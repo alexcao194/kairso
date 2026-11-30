@@ -5,6 +5,8 @@
 - 💻 Source: **https://github.com/alexcao194/kairso**
 - 🌐 Website & docs: **https://kairso.com** ([Install & self-host guide](https://kairso.com/install))
 - 🚀 Hosted app: **https://app.kairso.com**
+- 📱 iOS: **[App Store](https://apps.apple.com/us/app/kairso/id6785464828)** · beta on **[TestFlight](https://testflight.apple.com/join/vD9txZNd)**
+- 🤖 Android: APK on **[GitHub Releases](https://github.com/alexcao194/kairso/releases)**
 - 🐳 Image: **[`alexcao194/kairso`](https://hub.docker.com/r/alexcao194/kairso)** — all-in-one (web + API), multi-arch `amd64` + `arm64`
 
 ## Architecture
@@ -38,6 +40,8 @@ Both apps are versioned together: a `v*` tag builds and deploys both, and publis
 ## Self-host
 
 Self-hosting uses the prebuilt image from Docker Hub; no need to clone this repo. Follow the guide on [Docker Hub](https://hub.docker.com/r/alexcao194/kairso) or at https://kairso.com/install: one `docker-compose.yml`, one `.env`, then `docker compose up -d`.
+
+Set `ADMIN_EMAILS` in `.env` to choose the instance admins: comma-separated emails that become admins when they sign in with a verified email. Left empty, the first person to sign in becomes the admin. Admins run the instance from the console in the account menu (users, workspaces, sign-up policy, system status, audit log).
 
 This repository is for developing Kairso.
 

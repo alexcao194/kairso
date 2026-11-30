@@ -2,6 +2,8 @@
 
 Native iOS app for Kairso, written in SwiftUI (iOS 17+, Observation).
 
+Get it on the [App Store](https://apps.apple.com/us/app/kairso/id6785464828), or join the beta on [TestFlight](https://testflight.apple.com/join/vD9txZNd).
+
 ## Requirements
 
 - Xcode 16 or later. Swift packages (Firebase 12.x, GoogleSignIn 9.x) resolve on first build.
