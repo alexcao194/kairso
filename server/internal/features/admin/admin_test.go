@@ -1,6 +1,12 @@
 package admin
 
-import "testing"
+import (
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+	"time"
+)
 
 func TestNewerVersion(t *testing.T) {
 	cases := []struct {
@@ -55,5 +61,31 @@ func TestParseLogLine(t *testing.T) {
 	}
 	if !logLevelRe.MatchString(`time=x level=WARN msg=hi`) || logLevelRe.MatchString(`time=x level=INFO msg=WARN`) {
 		t.Fatal("level filter")
+	}
+}
+
+func TestReportClientError(t *testing.T) {
+	h := &Handler{}
+	post := func(body, ip string) int {
+		r := httptest.NewRequest(http.MethodPost, "/v1/client-errors", strings.NewReader(body))
+		r.Header.Set("X-Forwarded-For", ip)
+		w := httptest.NewRecorder()
+		h.ReportClientError(w, r)
+		return w.Code
+	}
+	if c := post(`{"message":""}`, "1.1.1.1"); c != http.StatusBadRequest {
+		t.Fatalf("empty message: %d", c)
+	}
+	if c := post(`{"message":"TypeError: x is undefined","source":"window"}`, "1.1.1.1"); c != http.StatusNoContent {
+		t.Fatalf("valid: %d", c)
+	}
+	l := &errorLimiter{hits: map[string][]time.Time{}}
+	for i := 0; i < 20; i++ {
+		if !l.allow("ip") {
+			t.Fatalf("hit %d refused", i)
+		}
+	}
+	if l.allow("ip") || !l.allow("other") {
+		t.Fatal("limiter")
 	}
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/telemetry";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { postWorkspaces } from "@/lib/api/endpoints";
@@ -29,6 +30,7 @@ function Form({ onClose }: { onClose: () => void }) {
     onSuccess: async (w) => {
       await qc.invalidateQueries({ queryKey: ["workspaces"] });
       setWorkspaceId(w.id);
+      track("workspace_create");
       toast.success(tr().createWs.created(w.name));
       onClose();
     },

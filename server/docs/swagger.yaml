@@ -772,6 +772,23 @@ definitions:
       checkOut:
         $ref: '#/definitions/CalendarEventCheckInfo'
     type: object
+  ClientErrorRequest:
+    properties:
+      message:
+        type: string
+      release:
+        type: string
+      source:
+        enum:
+        - window
+        - promise
+        - react
+        type: string
+      stack:
+        type: string
+      url:
+        type: string
+    type: object
   ClientResponse:
     properties:
       id:
@@ -5299,6 +5316,29 @@ paths:
       summary: Refresh Token
       tags:
       - Auth
+  /v1/client-errors:
+    post:
+      consumes:
+      - application/json
+      description: Uncaught errors from the web app, written to the server log (shown
+        in the admin console's System tab). No sign-in needed; rate limited.
+      parameters:
+      - description: Error
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/ClientErrorRequest'
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: Report a web client error
+      tags:
+      - Admin
   /v1/currencies:
     get:
       description: Every supported ISO 4217 currency with its minor-unit digits

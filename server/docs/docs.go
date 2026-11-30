@@ -1097,6 +1097,40 @@ const docTemplate = `{
                 }
             }
         },
+        "/v1/client-errors": {
+            "post": {
+                "description": "Uncaught errors from the web app, written to the server log (shown in the admin console's System tab). No sign-in needed; rate limited.",
+                "consumes": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "Report a web client error",
+                "parameters": [
+                    {
+                        "description": "Error",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/ClientErrorRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/v1/currencies": {
             "get": {
                 "security": [
@@ -13821,6 +13855,31 @@ const docTemplate = `{
                 },
                 "checkOut": {
                     "$ref": "#/definitions/CalendarEventCheckInfo"
+                }
+            }
+        },
+        "ClientErrorRequest": {
+            "type": "object",
+            "properties": {
+                "message": {
+                    "type": "string"
+                },
+                "release": {
+                    "type": "string"
+                },
+                "source": {
+                    "type": "string",
+                    "enum": [
+                        "window",
+                        "promise",
+                        "react"
+                    ]
+                },
+                "stack": {
+                    "type": "string"
+                },
+                "url": {
+                    "type": "string"
                 }
             }
         },

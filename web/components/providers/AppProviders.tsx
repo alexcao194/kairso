@@ -8,6 +8,7 @@ import { RealtimeProvider } from "@/lib/realtime/RealtimeProvider";
 import { ToastProvider } from "@/lib/toast/ToastProvider";
 import { LocaleProvider } from "@/lib/i18n";
 import { PushManager } from "@/components/providers/PushManager";
+import { Telemetry } from "@/components/providers/Telemetry";
 
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
@@ -18,6 +19,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
             <WorkspaceProvider>
               <RealtimeProvider>
                 <PushManager />
+                <Telemetry />
                 {children}
               </RealtimeProvider>
             </WorkspaceProvider>

@@ -413,6 +413,14 @@ export interface CalendarSessionInfo {
   checkOut?: CalendarEventCheckInfo;
 }
 
+export interface ClientErrorRequest {
+  message: string;
+  release?: string;
+  source?: "window" | "promise" | "react";
+  stack?: string;
+  url?: string;
+}
+
 export interface ClientResponse {
   id: string;
   name: string;

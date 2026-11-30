@@ -23,6 +23,8 @@ export function buildFirebaseConfig() {
     storageBucket: rt.firebaseStorageBucket || process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || "leaf-smallbites.firebasestorage.app",
     messagingSenderId: rt.firebaseMessagingSenderId || process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || "626351558175",
     appId: rt.firebaseAppId || process.env.NEXT_PUBLIC_FIREBASE_APP_ID || "1:626351558175:web:927d11969bfb033037cf2a",
+    // GA4; no default so self-hosted installs don't report anywhere unless configured (lib/telemetry.ts).
+    measurementId: rt.firebaseMeasurementId || process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID || undefined,
   };
 }
 

@@ -1,7 +1,9 @@
 "use client";
 
 import "./globals.css";
+import { useEffect } from "react";
 import { dict } from "@/lib/i18n/dict";
+import { reportError } from "@/lib/telemetry";
 
 function storedLang(): "vi" | "en" {
   try {
@@ -11,7 +13,8 @@ function storedLang(): "vi" | "en" {
   }
 }
 
-export default function GlobalError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  useEffect(() => reportError(error, "react"), [error]);
   const lang = typeof window === "undefined" ? "vi" : storedLang();
   const t = dict[lang].errors;
   return (

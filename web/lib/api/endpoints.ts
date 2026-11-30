@@ -165,6 +165,12 @@ export const postAuthFirebaseLogin = (body: S.FirebaseLoginRequest, opts?: Reque
 export const postAuthRefresh = (body: S.RefreshRequest, opts?: RequestOptions): Promise<S.TokenResponse> =>
   request<S.TokenResponse>("POST", `/v1/auth/refresh`, { body, ...opts });
 
+/** POST /v1/client-errors
+ * Report a web client error
+ * Uncaught errors from the web app, written to the server log (shown in the admin console's System tab). No sign-in needed; rate limited. */
+export const postClientErrors = (body: S.ClientErrorRequest, opts?: RequestOptions): Promise<void> =>
+  request<void>("POST", `/v1/client-errors`, { body, ...opts });
+
 /** GET /v1/currencies
  * List currencies
  * Every supported ISO 4217 currency with its minor-unit digits */

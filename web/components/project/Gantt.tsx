@@ -61,18 +61,22 @@ export function Gantt({ rows, defaultZoom = "week", empty, scrollToToday = false
       let j = 0;
       while (j < tl) {
         const b = addDays(d, j);
+        // The month after b (not after d): in quarter/year view one top cell spans many months.
+        const bNextMonth = new Date(b.getFullYear(), b.getMonth() + 1, 1);
         let step = 1;
         let label = `${b.getDate()}`;
         if (zoom === "week") {
           step = Math.min(tl - j, 7 - ((b.getDay() + 6) % 7));
           label = `${b.getDate()}`;
         } else if (zoom === "month") {
-          step = Math.min(tl - j, dayIndex(nextMonth, b));
+          step = Math.min(tl - j, dayIndex(bNextMonth, b));
           label = `T${b.getMonth() + 1}`;
         } else if (zoom === "quarter" || zoom === "year") {
-          step = Math.min(tl - j, dayIndex(nextMonth, b));
+          step = Math.min(tl - j, dayIndex(bNextMonth, b));
           label = `${b.getMonth() + 1}`;
         }
+        // Never stall: a non-positive step would loop forever and freeze the tab.
+        step = Math.max(1, step);
         bottom.push({ label, w: step * px });
         j += step;
       }

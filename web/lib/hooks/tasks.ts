@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/telemetry";
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import {
   deleteTask,
@@ -187,6 +188,7 @@ export function useCreateTask(ws: string, projectId: string) {
       return task;
     },
     onSuccess: () => {
+      track("task_create");
       qc.invalidateQueries({ queryKey: ["tasks"] });
       qc.invalidateQueries({ queryKey: ["my-tasks"] });
       qc.invalidateQueries({ queryKey: ["overviews"] });

@@ -7,6 +7,8 @@ type RuntimeEnv = {
   firebaseMessagingSenderId?: string;
   firebaseAppId?: string;
   firebaseVapidKey?: string;
+  /** GA4 measurement ID (G-…); analytics stays off without it. */
+  firebaseMeasurementId?: string;
   wsUrl?: string;
 };
 

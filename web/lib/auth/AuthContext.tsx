@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/telemetry";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { getUsersMe, postAuthFirebaseLogin } from "../api/endpoints";
@@ -135,6 +136,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loginWithEmail: (email, pass) =>
         run<boolean>(async () => {
           await exchangeFirebaseToken(await firebaseSignInWithEmail(email, pass));
+          track("login", { method: "email" });
           return true;
         }, () => false),
       registerWithEmail: (email, pass) =>
@@ -142,6 +144,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           async () => {
             const fbUser = await firebaseSignUpWithEmail(email, pass);
             await exchangeFirebaseToken(await fbUser.getIdToken());
+            track("sign_up", { method: "email" });
             return {
               success: true,
               message: tr().auth.signedUp,
@@ -152,6 +155,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loginWithGoogle: () =>
         run<boolean>(async () => {
           await exchangeFirebaseToken(await firebaseSignInWithGoogle());
+          track("login", { method: "google" });
           return true;
         }, () => false),
       loginWithAccessToken: (raw) =>

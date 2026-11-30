@@ -3,10 +3,12 @@
 import { useEffect } from "react";
 import { IconAlert, IconArrowLeft } from "@/components/icons";
 import { tr } from "@/lib/i18n";
+import { reportError } from "@/lib/telemetry";
 
 export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
     console.error(error);
+    reportError(error, "react");
   }, [error]);
 
   return (

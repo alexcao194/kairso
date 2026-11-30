@@ -141,6 +141,7 @@ REDIS_HOST=your-redis
 | `FIREBASE_API_KEY` `FIREBASE_AUTH_DOMAIN` `FIREBASE_PROJECT_ID` `FIREBASE_STORAGE_BUCKET` `FIREBASE_MESSAGING_SENDER_ID` `FIREBASE_APP_ID` `FIREBASE_VAPID_KEY` | — | Firebase web config |
 | `FIREBASE_CREDENTIALS_JSON` / `FIREBASE_CREDENTIALS_PATH` | `/etc/kairso/firebase-credentials.json` | Firebase service account (content or path) |
 | `JWT_SECRET` `APP_TOKEN_SECRET` | generated into `/data/secrets.env` | Session and internal signing secrets |
+| `FIREBASE_MEASUREMENT_ID` | — | GA4 measurement ID for web analytics; empty = no analytics |
 | `ADMIN_EMAILS` | — | Comma-separated emails that become instance admins on sign-in (verified emails only). Empty = the first person to sign in becomes admin |
 | `MAX_UPLOAD_SIZE` | `200m` | Upload size limit |
 | `PDF_FONT_DIR` | `/data/fonts` | Folder with the Times New Roman `.ttf` files for PDF export (see below) |

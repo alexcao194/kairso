@@ -21,6 +21,7 @@ func NewHandler(svc Service) *Handler {
 
 func (h *Handler) RegisterRoutes(mux *http.ServeMux, authMid *middleware.AuthMiddleware) {
 	mux.HandleFunc("GET /v1/instance", authMid.Handle(h.Instance))
+	mux.HandleFunc("POST /v1/client-errors", h.ReportClientError)
 
 	mux.HandleFunc("GET /v1/admin/overview", authMid.Handle(h.adminOnly(h.Overview)))
 	mux.HandleFunc("GET /v1/admin/system", authMid.Handle(h.adminOnly(h.System)))
