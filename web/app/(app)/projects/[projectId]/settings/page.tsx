@@ -42,8 +42,10 @@ export default function ProjectSettingsPage({ params }: { params: Promise<{ proj
   const router = useRouter();
 
   const members = useQuery({
-    queryKey: qk.projectMembers(workspaceId, projectId),
-    queryFn: () => getWorkspaceProjectMembers(workspaceId, projectId, { limit: 200 }),
+    // Own key under the "project-members" root: useProjectMembers caches only the items array under
+    // qk.projectMembers, while this page needs the whole response with the invite picker's list.
+    queryKey: [...qk.projectMembers(workspaceId, projectId), "manage"],
+    queryFn: () => getWorkspaceProjectMembers(workspaceId, projectId, { limit: 200, includeAvailable: true }),
     enabled: !!workspaceId,
   });
   const myRole = members.data?.items?.find((m) => m.userId === user?.id)?.role;
