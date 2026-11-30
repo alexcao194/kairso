@@ -24,7 +24,7 @@ import { useToast } from "@/lib/toast/ToastProvider";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Field, Input, Select } from "@/components/ui/form";
-import { Alert, Skeleton } from "@/components/ui/feedback";
+import { Alert, ErrorState, Skeleton } from "@/components/ui/feedback";
 import { Modal } from "@/components/ui/Modal";
 import { IconTrash } from "@/components/icons";
 import { tr } from "@/lib/i18n";
@@ -125,8 +125,10 @@ export default function ProjectSettingsPage({ params }: { params: Promise<{ proj
         </section>
 
         <section aria-labelledby="ps-members" className="rounded-lg border border-line bg-surface">
-          <h2 id="ps-members" className="border-b border-line px-4 py-3 text-[14px] font-semibold">{tr().projSettings.membersTitle(members.data?.items?.length ?? 0)}</h2>
-          {members.isLoading ? <div className="p-4"><Skeleton className="h-16" /></div> : (
+          <h2 id="ps-members" className="border-b border-line px-4 py-3 text-[14px] font-semibold">{members.data ? tr().projSettings.membersTitle(members.data.items?.length ?? 0) : tr().projSettings.membersHeading}</h2>
+          {members.isLoading ? <div className="p-4"><Skeleton className="h-16" /></div> : members.isError ? (
+            <ErrorState error={members.error} onRetry={() => members.refetch()} className="p-4" />
+          ) : (
             <ul>
               {(members.data?.items ?? []).map((m) => (
                 <li key={m.userId} className="flex min-h-[48px] items-center gap-3 border-b border-line-row px-4 py-1.5 last:border-b-0">
@@ -140,7 +142,7 @@ export default function ProjectSettingsPage({ params }: { params: Promise<{ proj
               ))}
             </ul>
           )}
-          {canManage && (
+          {canManage && members.data && (
             <div className="flex flex-wrap items-end gap-2 border-t border-line p-3">
               <Field label={tr().projSettings.addMember} className="min-w-[200px] flex-1">
                 {(p) => (

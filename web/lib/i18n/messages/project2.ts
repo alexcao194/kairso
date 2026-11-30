@@ -33,6 +33,7 @@ export const project2 = defineMessages({
     },
     projSettings: {
       membersTitle: (n: number) => `Thành viên dự án (${n})`,
+      membersHeading: "Thành viên dự án",
       changedField: (f: string) => `đổi ${f}`,
       "updated": "Đã cập nhật dự án",
       "deleted": "Đã xoá dự án",
@@ -167,6 +168,7 @@ export const project2 = defineMessages({
     },
     projSettings: {
       membersTitle: (n: number) => `Project members (${n})`,
+      membersHeading: "Project members",
       changedField: (f: string) => `changed ${f}`,
       "updated": "Project updated",
       "deleted": "Project deleted",
