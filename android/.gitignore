@@ -1,0 +1,14 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+captures/
+# Firebase config is per deployment: copy your own from the Firebase console.
+app/google-services.json
+
+# Release signing: keep these out of git and back them up somewhere safe.
+keystore.properties
+*.jks
+*.keystore

@@ -1,0 +1,6 @@
+xcuserdata/
+DerivedData/
+*.xcuserstate
+.build/
+# Firebase config is per deployment: copy your own from the Firebase console.
+Kairso/GoogleService-Info.plist

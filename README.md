@@ -26,6 +26,9 @@
 |---|---|
 | [`server/`](server) | Go API server: REST API, realtime WebSocket hub, migrations ([README](server/README.md)) |
 | [`web/`](web) | Next.js web app, with a signing proxy to the API ([README](web/README.md)) |
+| [`android/`](android) | Android app, Kotlin + Jetpack Compose ([README](android/README.md)) |
+| [`ios/`](ios) | iOS app, SwiftUI ([README](ios/README.md)) |
+| [`scripts/`](scripts) | Generators for the mobile API layer, UI strings and Android icons (`make mobile-api`, `make mobile-strings`, `make mobile-icons`) |
 | [`deploy/selfhost/`](deploy/selfhost) | The `docker-compose.yml` and `.env.example` self-hosters copy |
 | [`deploy/image/`](deploy/image) | Entrypoint and nginx config of the all-in-one image (built from the root `Dockerfile`) |
 | [`deploy/dockerhub/`](deploy/dockerhub) | Docker Hub overview page |

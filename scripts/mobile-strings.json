@@ -1,0 +1,2527 @@
+{
+  "app_name": [
+    "Kairso",
+    "Kairso"
+  ],
+  "common_save": [
+    "Save",
+    "Lưu"
+  ],
+  "common_cancel": [
+    "Cancel",
+    "Huỷ"
+  ],
+  "common_delete": [
+    "Delete",
+    "Xoá"
+  ],
+  "common_edit": [
+    "Edit",
+    "Sửa"
+  ],
+  "common_create": [
+    "Create",
+    "Tạo"
+  ],
+  "common_add": [
+    "Add",
+    "Thêm"
+  ],
+  "common_close": [
+    "Close",
+    "Đóng"
+  ],
+  "common_done": [
+    "Done",
+    "Xong"
+  ],
+  "common_retry": [
+    "Try again",
+    "Thử lại"
+  ],
+  "common_search": [
+    "Search",
+    "Tìm kiếm"
+  ],
+  "common_all": [
+    "All",
+    "Tất cả"
+  ],
+  "common_none": [
+    "None",
+    "Không có"
+  ],
+  "common_more": [
+    "More",
+    "Thêm"
+  ],
+  "common_back": [
+    "Back",
+    "Quay lại"
+  ],
+  "common_open": [
+    "Open",
+    "Mở"
+  ],
+  "common_copy": [
+    "Copy",
+    "Sao chép"
+  ],
+  "common_rename": [
+    "Rename",
+    "Đổi tên"
+  ],
+  "common_name": [
+    "Name",
+    "Tên"
+  ],
+  "common_title": [
+    "Title",
+    "Tiêu đề"
+  ],
+  "common_content": [
+    "Content",
+    "Nội dung"
+  ],
+  "common_description": [
+    "Description",
+    "Mô tả"
+  ],
+  "common_note": [
+    "Note",
+    "Ghi chú"
+  ],
+  "common_date": [
+    "Date",
+    "Ngày"
+  ],
+  "common_status": [
+    "Status",
+    "Trạng thái"
+  ],
+  "common_role": [
+    "Role",
+    "Vai trò"
+  ],
+  "common_confirm_delete": [
+    "Delete this item? This cannot be undone.",
+    "Xoá mục này? Không thể hoàn tác."
+  ],
+  "common_load_more": [
+    "Load more",
+    "Tải thêm"
+  ],
+  "common_empty": [
+    "Nothing here yet",
+    "Chưa có gì ở đây"
+  ],
+  "common_error": [
+    "Something went wrong",
+    "Đã có lỗi xảy ra"
+  ],
+  "common_saved": [
+    "Saved",
+    "Đã lưu"
+  ],
+  "common_today": [
+    "Today",
+    "Hôm nay"
+  ],
+  "common_yesterday": [
+    "Yesterday",
+    "Hôm qua"
+  ],
+  "common_tomorrow": [
+    "Tomorrow",
+    "Ngày mai"
+  ],
+  "common_just_now": [
+    "just now",
+    "vừa xong"
+  ],
+  "common_minutes_ago": [
+    "%dm ago",
+    "%d phút trước"
+  ],
+  "common_hours_ago": [
+    "%dh ago",
+    "%d giờ trước"
+  ],
+  "common_days_ago": [
+    "%dd ago",
+    "%d ngày trước"
+  ],
+  "common_hours_short": [
+    "%sh",
+    "%sh"
+  ],
+  "common_upload": [
+    "Upload",
+    "Tải lên"
+  ],
+  "common_uploading": [
+    "Uploading…",
+    "Đang tải lên…"
+  ],
+  "common_export_pdf": [
+    "Export PDF",
+    "Xuất PDF"
+  ],
+  "common_export_excel": [
+    "Export Excel",
+    "Xuất Excel"
+  ],
+  "common_select": [
+    "Select",
+    "Chọn"
+  ],
+  "common_clear": [
+    "Clear",
+    "Xoá trắng"
+  ],
+  "common_week": [
+    "Week",
+    "Tuần"
+  ],
+  "common_start": [
+    "Start",
+    "Bắt đầu"
+  ],
+  "common_end": [
+    "End",
+    "Kết thúc"
+  ],
+  "common_approve": [
+    "Approve",
+    "Duyệt"
+  ],
+  "common_reject": [
+    "Reject",
+    "Từ chối"
+  ],
+  "common_approved": [
+    "Approved",
+    "Đã duyệt"
+  ],
+  "common_rejected": [
+    "Rejected",
+    "Bị từ chối"
+  ],
+  "common_pending": [
+    "Pending",
+    "Chờ duyệt"
+  ],
+  "common_enabled": [
+    "Enabled",
+    "Đang bật"
+  ],
+  "common_disabled": [
+    "Disabled",
+    "Đang tắt"
+  ],
+  "common_version": [
+    "Version %s",
+    "Phiên bản %s"
+  ],
+  "common_not_set": [
+    "Not set",
+    "Chưa đặt"
+  ],
+  "common_url": [
+    "URL",
+    "Đường dẫn"
+  ],
+  "common_email": [
+    "Email",
+    "Email"
+  ],
+  "common_phone": [
+    "Phone",
+    "Điện thoại"
+  ],
+  "common_address": [
+    "Address",
+    "Địa chỉ"
+  ],
+  "common_send": [
+    "Send",
+    "Gửi"
+  ],
+  "common_history": [
+    "History",
+    "Lịch sử"
+  ],
+  "common_settings": [
+    "Settings",
+    "Cài đặt"
+  ],
+  "common_offline": [
+    "You're offline. Showing what was loaded.",
+    "Mất kết nối. Đang hiển thị dữ liệu đã tải."
+  ],
+  "common_permission_denied": [
+    "You don't have permission to do this.",
+    "Bạn không có quyền thực hiện thao tác này."
+  ],
+  "common_changed_from_to": [
+    "%s: %s → %s",
+    "%s: %s → %s"
+  ],
+  "common_by": [
+    "by %s",
+    "bởi %s"
+  ],
+  "role_holder": [
+    "Owner",
+    "Chủ sở hữu"
+  ],
+  "role_admin": [
+    "Admin",
+    "Quản trị viên"
+  ],
+  "role_member": [
+    "Member",
+    "Thành viên"
+  ],
+  "login_title": [
+    "Sign in to Kairso",
+    "Đăng nhập Kairso"
+  ],
+  "login_register_title": [
+    "Create your account",
+    "Tạo tài khoản"
+  ],
+  "login_subtitle": [
+    "Projects, tasks, attendance and KPIs for your team.",
+    "Dự án, task, chấm công và KPI cho cả nhóm."
+  ],
+  "login_email": [
+    "Email",
+    "Email"
+  ],
+  "login_password": [
+    "Password",
+    "Mật khẩu"
+  ],
+  "login_confirm_password": [
+    "Confirm password",
+    "Nhập lại mật khẩu"
+  ],
+  "login_sign_in": [
+    "Sign in",
+    "Đăng nhập"
+  ],
+  "login_sign_up": [
+    "Sign up",
+    "Đăng ký"
+  ],
+  "login_no_account": [
+    "No account yet? Sign up",
+    "Chưa có tài khoản? Đăng ký"
+  ],
+  "login_have_account": [
+    "Already have an account? Sign in",
+    "Đã có tài khoản? Đăng nhập"
+  ],
+  "login_forgot": [
+    "Forgot password?",
+    "Quên mật khẩu?"
+  ],
+  "login_reset_sent": [
+    "We sent a password reset link to %s.",
+    "Đã gửi link đặt lại mật khẩu tới %s."
+  ],
+  "login_enter_email_first": [
+    "Enter your email first.",
+    "Hãy nhập email trước."
+  ],
+  "login_enter_credentials": [
+    "Enter your email and password.",
+    "Hãy nhập email và mật khẩu."
+  ],
+  "login_more_options": [
+    "More sign-in options",
+    "Tuỳ chọn đăng nhập khác"
+  ],
+  "login_or_email": [
+    "or with email",
+    "hoặc dùng email"
+  ],
+  "login_google": [
+    "Continue with Google",
+    "Tiếp tục với Google"
+  ],
+  "login_apple": [
+    "Continue with Apple",
+    "Tiếp tục với Apple"
+  ],
+  "login_or": [
+    "or",
+    "hoặc"
+  ],
+  "login_token": [
+    "Sign in with an API key",
+    "Đăng nhập bằng API key"
+  ],
+  "login_token_hint": [
+    "Paste a personal API key (ksk_…) or an access token from the web app.",
+    "Dán API key cá nhân (ksk_…) hoặc access token lấy từ bản web."
+  ],
+  "login_token_label": [
+    "API key or token",
+    "API key hoặc token"
+  ],
+  "login_server": [
+    "Server",
+    "Máy chủ"
+  ],
+  "login_server_hint": [
+    "Self-hosting Kairso? Enter your web address, e.g. https://kairso.example.com",
+    "Tự host Kairso? Nhập địa chỉ web, ví dụ https://kairso.example.com"
+  ],
+  "login_pw_too_short": [
+    "Password must be at least 6 characters.",
+    "Mật khẩu cần ít nhất 6 ký tự."
+  ],
+  "login_pw_mismatch": [
+    "Passwords don't match.",
+    "Mật khẩu nhập lại không khớp."
+  ],
+  "login_failed": [
+    "Sign-in failed: %s",
+    "Đăng nhập thất bại: %s"
+  ],
+  "login_err_credentials": [
+    "Wrong email or password. If you usually sign in with Google, use “Continue with Google”, or reset your password.",
+    "Email hoặc mật khẩu không đúng. Nếu bạn thường đăng nhập bằng Google, hãy chọn “Tiếp tục với Google”, hoặc đặt lại mật khẩu."
+  ],
+  "login_err_email_exists": [
+    "This email already has an account. Sign in instead.",
+    "Email này đã có tài khoản. Hãy đăng nhập."
+  ],
+  "login_err_weak_password": [
+    "Choose a stronger password (at least 6 characters).",
+    "Hãy chọn mật khẩu mạnh hơn (ít nhất 6 ký tự)."
+  ],
+  "login_err_invalid_email": [
+    "That email address isn't valid.",
+    "Địa chỉ email không hợp lệ."
+  ],
+  "login_err_too_many": [
+    "Too many attempts. Wait a moment and try again.",
+    "Thử quá nhiều lần. Hãy đợi một lúc rồi thử lại."
+  ],
+  "login_err_disabled": [
+    "This account has been disabled.",
+    "Tài khoản này đã bị vô hiệu hoá."
+  ],
+  "login_err_no_google": [
+    "No Google account on this device. Add one in Settings and try again.",
+    "Thiết bị chưa có tài khoản Google. Hãy thêm trong Cài đặt rồi thử lại."
+  ],
+  "login_err_network": [
+    "Can't reach the server. Check your connection and try again.",
+    "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại."
+  ],
+  "login_signed_up": [
+    "Account created. Check your inbox to verify your email.",
+    "Đã tạo tài khoản. Kiểm tra hộp thư để xác minh email."
+  ],
+  "login_no_firebase": [
+    "Firebase isn't configured in this build. Use an API key to sign in.",
+    "Bản build này chưa cấu hình Firebase. Hãy đăng nhập bằng API key."
+  ],
+  "login_terms": [
+    "By continuing you agree to the Terms and Privacy Policy.",
+    "Tiếp tục nghĩa là bạn đồng ý với Điều khoản và Chính sách quyền riêng tư."
+  ],
+  "session_expired": [
+    "Your session expired. Please sign in again.",
+    "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại."
+  ],
+  "nav_home": [
+    "Home",
+    "Tổng quan"
+  ],
+  "nav_inbox": [
+    "Inbox",
+    "Hộp thư"
+  ],
+  "nav_my_tasks": [
+    "Tasks",
+    "Việc"
+  ],
+  "nav_threads": [
+    "Threads",
+    "Thảo luận"
+  ],
+  "nav_calendar": [
+    "Calendar",
+    "Lịch"
+  ],
+  "nav_projects": [
+    "Projects",
+    "Dự án"
+  ],
+  "nav_files": [
+    "Files",
+    "File"
+  ],
+  "nav_quotes": [
+    "Quotes",
+    "Báo giá"
+  ],
+  "nav_customers": [
+    "Customers",
+    "Khách hàng"
+  ],
+  "nav_meetings": [
+    "Meeting minutes",
+    "Biên bản họp"
+  ],
+  "nav_initiatives": [
+    "Initiatives",
+    "Sáng kiến"
+  ],
+  "nav_analytics": [
+    "Analytics",
+    "Phân tích"
+  ],
+  "nav_members": [
+    "Members",
+    "Thành viên"
+  ],
+  "nav_settings": [
+    "Settings",
+    "Cài đặt"
+  ],
+  "nav_resources": [
+    "Resources",
+    "Tài nguyên"
+  ],
+  "nav_whats_new": [
+    "What's new",
+    "Có gì mới"
+  ],
+  "nav_workspace_menu": [
+    "Workspace menu",
+    "Menu workspace"
+  ],
+  "nav_sign_out": [
+    "Sign out",
+    "Đăng xuất"
+  ],
+  "nav_sign_out_confirm": [
+    "Sign out of Kairso on this device?",
+    "Đăng xuất Kairso trên thiết bị này?"
+  ],
+  "nav_switch_workspace": [
+    "Switch workspace",
+    "Đổi workspace"
+  ],
+  "nav_section_work": [
+    "Work",
+    "Công việc"
+  ],
+  "nav_section_workspace": [
+    "Workspace",
+    "Workspace"
+  ],
+  "nav_section_business": [
+    "Business",
+    "Kinh doanh"
+  ],
+  "ws_choose": [
+    "Choose a workspace",
+    "Chọn workspace"
+  ],
+  "ws_choose_hint": [
+    "Workspaces hold your team's projects, members and settings.",
+    "Workspace chứa dự án, thành viên và cài đặt của nhóm."
+  ],
+  "ws_create": [
+    "Create workspace",
+    "Tạo workspace"
+  ],
+  "ws_create_hint": [
+    "Name your workspace",
+    "Đặt tên workspace"
+  ],
+  "ws_none": [
+    "You're not in any workspace yet. Create one or accept an invitation.",
+    "Bạn chưa thuộc workspace nào. Hãy tạo mới hoặc nhận lời mời."
+  ],
+  "ws_invitations": [
+    "Invitations",
+    "Lời mời"
+  ],
+  "ws_invited_by": [
+    "Invited by %s as %s",
+    "%s mời với vai trò %s"
+  ],
+  "ws_accept": [
+    "Accept",
+    "Nhận lời"
+  ],
+  "ws_decline": [
+    "Decline",
+    "Từ chối"
+  ],
+  "home_title": [
+    "Home",
+    "Tổng quan"
+  ],
+  "home_greeting": [
+    "Hello, %s",
+    "Chào %s"
+  ],
+  "home_active_tasks": [
+    "My tasks",
+    "Việc của tôi"
+  ],
+  "home_overdue": [
+    "Overdue",
+    "Quá hạn"
+  ],
+  "home_unread": [
+    "Unread",
+    "Chưa đọc"
+  ],
+  "home_threads": [
+    "Threads",
+    "Thảo luận"
+  ],
+  "home_attendance": [
+    "Attendance",
+    "Chấm công"
+  ],
+  "home_checked_in_at_time": [
+    "In at %s",
+    "Vào lúc %s"
+  ],
+  "home_needs_you": [
+    "Needs your attention",
+    "Cần bạn xử lý"
+  ],
+  "home_needs_you_empty": [
+    "You're all caught up.",
+    "Bạn đã xử lý hết việc."
+  ],
+  "home_projects": [
+    "Projects",
+    "Dự án"
+  ],
+  "home_all_projects": [
+    "All projects",
+    "Tất cả dự án"
+  ],
+  "home_overdue_days": [
+    {
+      "one": "Overdue %d day",
+      "other": "Overdue %d days"
+    },
+    "Quá hạn %d ngày"
+  ],
+  "home_not_checked_in": [
+    "Not checked in",
+    "Chưa chấm công"
+  ],
+  "home_kind_overdue": [
+    "Overdue",
+    "Quá hạn"
+  ],
+  "home_kind_due": [
+    "Due",
+    "Đến hạn"
+  ],
+  "notif_all": [
+    "All",
+    "Tất cả"
+  ],
+  "notif_unread": [
+    "Unread",
+    "Chưa đọc"
+  ],
+  "notif_mark_all_read": [
+    "Mark all read",
+    "Đánh dấu đã đọc hết"
+  ],
+  "notif_empty": [
+    "No notifications.",
+    "Chưa có thông báo."
+  ],
+  "notif_empty_unread": [
+    "No unread notifications.",
+    "Không có thông báo chưa đọc."
+  ],
+  "notif_kind_task": [
+    "Task",
+    "Task"
+  ],
+  "notif_kind_comment": [
+    "Comment",
+    "Bình luận"
+  ],
+  "notif_kind_approval": [
+    "Approval",
+    "Phê duyệt"
+  ],
+  "notif_kind_attendance": [
+    "Attendance",
+    "Chấm công"
+  ],
+  "notif_kind_member": [
+    "Members",
+    "Thành viên"
+  ],
+  "notif_kind_feedback": [
+    "Feedback",
+    "Feedback"
+  ],
+  "notif_kind_other": [
+    "Update",
+    "Cập nhật"
+  ],
+  "status_backlog": [
+    "Backlog",
+    "Backlog"
+  ],
+  "status_todo": [
+    "To do",
+    "Cần làm"
+  ],
+  "status_in_progress": [
+    "In progress",
+    "Đang làm"
+  ],
+  "status_review": [
+    "In review",
+    "Chờ duyệt"
+  ],
+  "status_done": [
+    "Done",
+    "Hoàn thành"
+  ],
+  "status_canceled": [
+    "Canceled",
+    "Đã huỷ"
+  ],
+  "priority_0": [
+    "Urgent",
+    "Gấp"
+  ],
+  "priority_1": [
+    "High",
+    "Cao"
+  ],
+  "priority_2": [
+    "Medium",
+    "Vừa"
+  ],
+  "priority_3": [
+    "Low",
+    "Thấp"
+  ],
+  "priority_none": [
+    "No priority",
+    "Chưa đặt ưu tiên"
+  ],
+  "tasks_my_title": [
+    "My tasks",
+    "Task của tôi"
+  ],
+  "tasks_tab_active": [
+    "Active",
+    "Đang mở"
+  ],
+  "tasks_tab_done": [
+    "Done",
+    "Đã xong"
+  ],
+  "tasks_tab_archived": [
+    "Archived",
+    "Lưu trữ"
+  ],
+  "tasks_empty": [
+    "No tasks here.",
+    "Không có task nào."
+  ],
+  "tasks_search_hint": [
+    "Search tasks",
+    "Tìm task"
+  ],
+  "tasks_new": [
+    "New task",
+    "Tạo task"
+  ],
+  "tasks_new_title_hint": [
+    "What needs to be done?",
+    "Cần làm gì?"
+  ],
+  "tasks_filter_project": [
+    "Project",
+    "Dự án"
+  ],
+  "tasks_filter_all_projects": [
+    "All projects",
+    "Mọi dự án"
+  ],
+  "tasks_group_by": [
+    "Group by",
+    "Nhóm theo"
+  ],
+  "tasks_group_status": [
+    "Status",
+    "Trạng thái"
+  ],
+  "tasks_group_module": [
+    "Module",
+    "Module"
+  ],
+  "tasks_group_priority": [
+    "Priority",
+    "Ưu tiên"
+  ],
+  "tasks_no_module": [
+    "No module",
+    "Không thuộc module"
+  ],
+  "tasks_show_archived": [
+    "Show archived",
+    "Hiện task lưu trữ"
+  ],
+  "task_title": [
+    "Task",
+    "Task"
+  ],
+  "task_status": [
+    "Status",
+    "Trạng thái"
+  ],
+  "task_priority": [
+    "Priority",
+    "Ưu tiên"
+  ],
+  "task_workers": [
+    "Assignees",
+    "Người làm"
+  ],
+  "task_fault_holders": [
+    "Fault holders",
+    "Người chịu lỗi"
+  ],
+  "task_labels": [
+    "Labels",
+    "Nhãn"
+  ],
+  "task_module": [
+    "Module",
+    "Module"
+  ],
+  "task_start": [
+    "Start",
+    "Bắt đầu"
+  ],
+  "task_due": [
+    "Due",
+    "Hạn"
+  ],
+  "task_estimate": [
+    "Estimate",
+    "Ước tính"
+  ],
+  "task_estimate_hours": [
+    "Estimate (hours)",
+    "Ước tính (giờ)"
+  ],
+  "task_returns": [
+    "Returned",
+    "Số lần trả lại"
+  ],
+  "task_parent": [
+    "Parent task",
+    "Task cha"
+  ],
+  "task_description": [
+    "Description",
+    "Mô tả"
+  ],
+  "task_description_empty": [
+    "No description. Tap to add one.",
+    "Chưa có mô tả. Chạm để thêm."
+  ],
+  "task_comments": [
+    "Comments",
+    "Bình luận"
+  ],
+  "task_subtasks": [
+    "Subtasks",
+    "Task con"
+  ],
+  "task_attachments": [
+    "Attachments",
+    "Tệp đính kèm"
+  ],
+  "task_feedback": [
+    "Feedback",
+    "Feedback"
+  ],
+  "task_comment_hint": [
+    "Write a comment",
+    "Viết bình luận"
+  ],
+  "task_comment_edited": [
+    "edited",
+    "đã sửa"
+  ],
+  "task_comment_delete_confirm": [
+    "Delete this comment?",
+    "Xoá bình luận này?"
+  ],
+  "task_no_comments": [
+    "No comments yet.",
+    "Chưa có bình luận."
+  ],
+  "task_no_subtasks": [
+    "No subtasks.",
+    "Chưa có task con."
+  ],
+  "task_no_attachments": [
+    "No attachments.",
+    "Chưa có tệp đính kèm."
+  ],
+  "task_no_history": [
+    "No changes yet.",
+    "Chưa có thay đổi."
+  ],
+  "task_add_subtask": [
+    "Add subtask",
+    "Thêm task con"
+  ],
+  "task_archive": [
+    "Archive",
+    "Lưu trữ"
+  ],
+  "task_unarchive": [
+    "Restore from archive",
+    "Khôi phục"
+  ],
+  "task_delete_confirm": [
+    "Delete this task and its comments?",
+    "Xoá task này cùng bình luận?"
+  ],
+  "task_copy_link": [
+    "Copy link",
+    "Sao chép link"
+  ],
+  "task_overdue": [
+    "Overdue",
+    "Quá hạn"
+  ],
+  "task_weight": [
+    "Weight %d%%",
+    "Trọng số %d%%"
+  ],
+  "task_add_worker": [
+    "Add assignee",
+    "Thêm người làm"
+  ],
+  "task_add_fault_holder": [
+    "Add fault holder",
+    "Thêm người chịu lỗi"
+  ],
+  "task_unassigned": [
+    "Unassigned",
+    "Chưa giao"
+  ],
+  "task_not_found": [
+    "This task no longer exists.",
+    "Task này không còn tồn tại."
+  ],
+  "task_feedback_linked": [
+    {
+      "one": "%d linked feedback",
+      "other": "%d linked feedback items"
+    },
+    "%d feedback liên kết"
+  ],
+  "threads_title": [
+    "Threads",
+    "Thảo luận"
+  ],
+  "threads_empty": [
+    "No discussions yet. Comments on your tasks show up here.",
+    "Chưa có thảo luận. Bình luận trong task của bạn sẽ hiện ở đây."
+  ],
+  "threads_mentioned": [
+    "Mentioned you",
+    "Nhắc đến bạn"
+  ],
+  "threads_filter_unread": [
+    "Unread",
+    "Chưa đọc"
+  ],
+  "threads_filter_mentions": [
+    "Mentions",
+    "Nhắc tên"
+  ],
+  "projects_title": [
+    "Projects",
+    "Dự án"
+  ],
+  "projects_empty": [
+    "No projects yet.",
+    "Chưa có dự án nào."
+  ],
+  "projects_new": [
+    "New project",
+    "Tạo dự án"
+  ],
+  "projects_progress": [
+    "Done %d/%d",
+    "Xong %d/%d"
+  ],
+  "project_tab_tasks": [
+    "Tasks",
+    "Task"
+  ],
+  "project_tab_board": [
+    "Board",
+    "Board"
+  ],
+  "project_tab_timeline": [
+    "Timeline",
+    "Timeline"
+  ],
+  "project_tab_modules": [
+    "Modules",
+    "Module"
+  ],
+  "project_tab_feedback": [
+    "Feedback",
+    "Feedback"
+  ],
+  "project_tab_stats": [
+    "Stats",
+    "Thống kê"
+  ],
+  "project_tab_resources": [
+    "Resources",
+    "Tài nguyên"
+  ],
+  "project_tab_settings": [
+    "Settings",
+    "Cài đặt"
+  ],
+  "project_rename": [
+    "Rename project",
+    "Đổi tên dự án"
+  ],
+  "project_delete": [
+    "Delete project",
+    "Xoá dự án"
+  ],
+  "project_delete_confirm": [
+    "Delete this project with all its tasks? This cannot be undone.",
+    "Xoá dự án cùng toàn bộ task? Không thể hoàn tác."
+  ],
+  "project_members": [
+    "Project members",
+    "Thành viên dự án"
+  ],
+  "project_add_member": [
+    "Add member",
+    "Thêm thành viên"
+  ],
+  "project_labels": [
+    "Labels",
+    "Nhãn"
+  ],
+  "project_new_label": [
+    "New label",
+    "Nhãn mới"
+  ],
+  "project_feedback_link": [
+    "Public feedback link",
+    "Link nhận feedback công khai"
+  ],
+  "project_feedback_link_hint": [
+    "Customers can send feedback and see answers without an account.",
+    "Khách hàng gửi feedback và xem phản hồi mà không cần tài khoản."
+  ],
+  "project_feedback_regenerate": [
+    "Regenerate link",
+    "Tạo link mới"
+  ],
+  "project_feedback_show_timeline": [
+    "Show module timeline",
+    "Hiện timeline module"
+  ],
+  "project_history": [
+    "Project history",
+    "Lịch sử dự án"
+  ],
+  "project_questions": [
+    "Questions for the customer",
+    "Câu hỏi cho khách hàng"
+  ],
+  "project_new_question": [
+    "New question",
+    "Câu hỏi mới"
+  ],
+  "project_question_answered": [
+    "Answered by %s",
+    "%s đã trả lời"
+  ],
+  "project_question_unanswered": [
+    "Waiting for an answer",
+    "Chờ trả lời"
+  ],
+  "board_move_to": [
+    "Move to",
+    "Chuyển sang"
+  ],
+  "board_empty_column": [
+    "No tasks",
+    "Không có task"
+  ],
+  "timeline_empty": [
+    "Add start and due dates to tasks or modules to see them here.",
+    "Đặt ngày bắt đầu và hạn cho task hoặc module để xem ở đây."
+  ],
+  "modules_empty": [
+    "No modules yet.",
+    "Chưa có module."
+  ],
+  "modules_new": [
+    "New module",
+    "Tạo module"
+  ],
+  "module_status_backlog": [
+    "Product backlog",
+    "Product Backlog"
+  ],
+  "module_status_in_progress": [
+    "In development",
+    "Đang phát triển"
+  ],
+  "module_status_done": [
+    "Done",
+    "Done"
+  ],
+  "module_status_released": [
+    "Released",
+    "Đã phát hành"
+  ],
+  "module_sprints": [
+    "Sprints",
+    "Sprint"
+  ],
+  "module_new_sprint": [
+    "New sprint",
+    "Tạo sprint"
+  ],
+  "module_sprint_goal": [
+    "Goal",
+    "Mục tiêu"
+  ],
+  "sprint_status_planned": [
+    "Planned",
+    "Lên kế hoạch"
+  ],
+  "sprint_status_active": [
+    "Active",
+    "Đang chạy"
+  ],
+  "sprint_status_completed": [
+    "Completed",
+    "Đã xong"
+  ],
+  "module_attachments": [
+    "Attachments",
+    "Tệp đính kèm"
+  ],
+  "module_delete_confirm": [
+    "Delete this module? Its tasks stay in the project.",
+    "Xoá module này? Task vẫn ở lại trong dự án."
+  ],
+  "feedback_empty": [
+    "No feedback yet.",
+    "Chưa có feedback."
+  ],
+  "feedback_new": [
+    "New feedback",
+    "Thêm feedback"
+  ],
+  "feedback_type_feature": [
+    "Feature",
+    "Tính năng mới"
+  ],
+  "feedback_type_improvement": [
+    "Improvement",
+    "Cải tiến"
+  ],
+  "feedback_type_bug": [
+    "Bug",
+    "Lỗi"
+  ],
+  "feedback_status_pending": [
+    "New",
+    "Mới"
+  ],
+  "feedback_status_discussing": [
+    "Discussing",
+    "Đang trao đổi"
+  ],
+  "feedback_status_acknowledged": [
+    "Acknowledged",
+    "Đã ghi nhận"
+  ],
+  "feedback_status_in_progress": [
+    "In progress",
+    "Đang xử lý"
+  ],
+  "feedback_status_resolved": [
+    "Resolved",
+    "Đã giải quyết"
+  ],
+  "feedback_status_deployed": [
+    "Deployed",
+    "Đã triển khai"
+  ],
+  "feedback_status_canceled": [
+    "Canceled",
+    "Đã huỷ"
+  ],
+  "feedback_feature_name": [
+    "Feature / screen",
+    "Tính năng / màn hình"
+  ],
+  "feedback_submitter": [
+    "Submitted by",
+    "Người gửi"
+  ],
+  "feedback_company": [
+    "Company",
+    "Công ty"
+  ],
+  "feedback_response": [
+    "Public response",
+    "Phản hồi công khai"
+  ],
+  "feedback_response_hint": [
+    "Shown to the customer on the feedback page",
+    "Hiển thị cho khách trên trang feedback"
+  ],
+  "feedback_expected_fix": [
+    "Expected fix date",
+    "Ngày dự kiến xử lý"
+  ],
+  "feedback_linked_tasks": [
+    "Linked tasks",
+    "Task liên kết"
+  ],
+  "stats_total_tasks": [
+    "Tasks",
+    "Task"
+  ],
+  "stats_done": [
+    "Done",
+    "Xong"
+  ],
+  "stats_overdue": [
+    "Overdue",
+    "Quá hạn"
+  ],
+  "stats_late": [
+    "Late (h)",
+    "Trễ (giờ)"
+  ],
+  "stats_bugs": [
+    "Bugs (h)",
+    "Lỗi (giờ)"
+  ],
+  "stats_estimate": [
+    "Estimate (h)",
+    "Ước tính (giờ)"
+  ],
+  "stats_cycle": [
+    "Avg. cycle",
+    "Chu kỳ TB"
+  ],
+  "stats_cycle_days": [
+    "%s days",
+    "%s ngày"
+  ],
+  "stats_by_member": [
+    "By member",
+    "Theo thành viên"
+  ],
+  "stats_by_status": [
+    "By status",
+    "Theo trạng thái"
+  ],
+  "stats_period_month": [
+    "This month",
+    "Tháng này"
+  ],
+  "stats_period_all": [
+    "All time",
+    "Toàn bộ"
+  ],
+  "res_notes": [
+    "Notes",
+    "Ghi chú"
+  ],
+  "res_links": [
+    "Links",
+    "Link"
+  ],
+  "res_files": [
+    "Files",
+    "File"
+  ],
+  "res_new_note": [
+    "New note",
+    "Ghi chú mới"
+  ],
+  "res_new_link": [
+    "New link",
+    "Link mới"
+  ],
+  "res_empty_notes": [
+    "No notes.",
+    "Chưa có ghi chú."
+  ],
+  "res_empty_links": [
+    "No links.",
+    "Chưa có link."
+  ],
+  "res_empty_files": [
+    "No files.",
+    "Chưa có file."
+  ],
+  "files_title": [
+    "Files",
+    "File"
+  ],
+  "files_new_folder": [
+    "New folder",
+    "Thư mục mới"
+  ],
+  "files_upload": [
+    "Upload file",
+    "Tải file lên"
+  ],
+  "files_empty": [
+    "This folder is empty.",
+    "Thư mục trống."
+  ],
+  "files_public": [
+    "Public",
+    "Công khai"
+  ],
+  "files_make_public": [
+    "Make public",
+    "Công khai"
+  ],
+  "files_make_private": [
+    "Make private",
+    "Bỏ công khai"
+  ],
+  "files_versions": [
+    "Versions",
+    "Phiên bản"
+  ],
+  "files_new_version": [
+    "Upload new version",
+    "Tải phiên bản mới"
+  ],
+  "files_restore": [
+    "Restore",
+    "Khôi phục"
+  ],
+  "files_locked": [
+    "System folder",
+    "Thư mục hệ thống"
+  ],
+  "files_root": [
+    "All files",
+    "Tất cả file"
+  ],
+  "files_max_size": [
+    "Max file size (MB)",
+    "Dung lượng tối đa (MB)"
+  ],
+  "files_allowed_types": [
+    "Allowed types",
+    "Định dạng cho phép"
+  ],
+  "files_allowed_types_hint": [
+    "Comma-separated, e.g. pdf,png,docx. Empty allows all.",
+    "Cách nhau bằng dấu phẩy, ví dụ pdf,png,docx. Để trống là cho phép tất cả."
+  ],
+  "files_delete_folder_confirm": [
+    "Delete this folder and everything in it?",
+    "Xoá thư mục cùng toàn bộ nội dung?"
+  ],
+  "cal_title": [
+    "Calendar & attendance",
+    "Lịch & chấm công"
+  ],
+  "cal_tab_month": [
+    "Calendar",
+    "Lịch"
+  ],
+  "cal_tab_schedule": [
+    "Schedule",
+    "Lịch làm"
+  ],
+  "cal_tab_requests": [
+    "Requests",
+    "Yêu cầu"
+  ],
+  "cal_tab_reports": [
+    "Reports",
+    "Báo cáo"
+  ],
+  "cal_tab_team": [
+    "Team",
+    "Nhóm"
+  ],
+  "cal_tab_late": [
+    "Late",
+    "Đi muộn"
+  ],
+  "cal_check_in": [
+    "Check in",
+    "Check-in"
+  ],
+  "cal_check_out": [
+    "Check out",
+    "Check-out"
+  ],
+  "cal_checked_in": [
+    "Checked in at %s",
+    "Đã check-in lúc %s"
+  ],
+  "cal_checked_out": [
+    "Checked out at %s",
+    "Đã check-out lúc %s"
+  ],
+  "cal_location_needed": [
+    "Kairso needs your location to check attendance against the office.",
+    "Kairso cần vị trí của bạn để kiểm tra chấm công tại văn phòng."
+  ],
+  "cal_distance": [
+    "%sm from the office",
+    "Cách văn phòng %sm"
+  ],
+  "cal_not_configured": [
+    "Attendance isn't set up for this workspace.",
+    "Workspace chưa cấu hình chấm công."
+  ],
+  "cal_day_full": [
+    "Full day",
+    "Đủ công"
+  ],
+  "cal_day_late": [
+    "Late / left early",
+    "Muộn / về sớm"
+  ],
+  "cal_day_missed": [
+    "Missed",
+    "Thiếu công"
+  ],
+  "cal_day_off": [
+    "No shift",
+    "Không có ca"
+  ],
+  "cal_day_pending": [
+    "Schedule pending",
+    "Chờ duyệt lịch"
+  ],
+  "cal_day_upcoming": [
+    "Upcoming",
+    "Sắp tới"
+  ],
+  "cal_no_events": [
+    "Nothing on this day.",
+    "Không có gì trong ngày này."
+  ],
+  "cal_event_birthday": [
+    "Birthday",
+    "Sinh nhật"
+  ],
+  "cal_event_holiday": [
+    "Holiday",
+    "Ngày nghỉ"
+  ],
+  "cal_session": [
+    "Shift %s – %s",
+    "Ca %s – %s"
+  ],
+  "cal_in_out": [
+    "In %s · Out %s",
+    "Vào %s · Ra %s"
+  ],
+  "cal_stats_title": [
+    "This month",
+    "Tháng này"
+  ],
+  "cal_stats_hours": [
+    "Worked",
+    "Đã làm"
+  ],
+  "cal_stats_registered": [
+    "Registered",
+    "Đăng ký"
+  ],
+  "cal_stats_late_days": [
+    "Late days",
+    "Ngày muộn"
+  ],
+  "cal_stats_early_days": [
+    "Left early",
+    "Về sớm"
+  ],
+  "cal_stats_task_hours": [
+    "Task hours",
+    "Giờ task"
+  ],
+  "cal_register_week": [
+    "Register this week",
+    "Đăng ký tuần này"
+  ],
+  "cal_register_hint": [
+    "Shifts you register need approval from an admin.",
+    "Ca đăng ký cần quản trị viên duyệt."
+  ],
+  "cal_add_session": [
+    "Add shift",
+    "Thêm ca"
+  ],
+  "cal_week_note": [
+    "Note for the week",
+    "Ghi chú tuần"
+  ],
+  "cal_use_default_week": [
+    "Fill from my default week",
+    "Điền theo tuần mặc định"
+  ],
+  "cal_default_week": [
+    "My default week",
+    "Tuần mặc định của tôi"
+  ],
+  "cal_workspace_week": [
+    "Workspace default week",
+    "Tuần mặc định của workspace"
+  ],
+  "cal_correction_new": [
+    "Request a correction",
+    "Yêu cầu bổ sung công"
+  ],
+  "cal_correction_reason": [
+    "Reason",
+    "Lý do"
+  ],
+  "cal_correction_in": [
+    "Check-in time",
+    "Giờ vào"
+  ],
+  "cal_correction_out": [
+    "Check-out time",
+    "Giờ ra"
+  ],
+  "cal_my_requests": [
+    "My requests",
+    "Yêu cầu của tôi"
+  ],
+  "cal_to_review": [
+    "Waiting for you",
+    "Chờ bạn duyệt"
+  ],
+  "cal_no_requests": [
+    "No requests.",
+    "Không có yêu cầu."
+  ],
+  "cal_pending_schedules": [
+    "Schedules to approve",
+    "Lịch chờ duyệt"
+  ],
+  "cal_approve_all": [
+    "Approve all",
+    "Duyệt tất cả"
+  ],
+  "cal_daily_report": [
+    "End-of-day report",
+    "Báo cáo cuối ngày"
+  ],
+  "cal_report_done": [
+    "Done today",
+    "Đã làm hôm nay"
+  ],
+  "cal_report_in_progress": [
+    "In progress",
+    "Đang làm"
+  ],
+  "cal_report_issues": [
+    "Issues / blockers",
+    "Vấn đề / vướng mắc"
+  ],
+  "cal_report_empty": [
+    "No reports yet.",
+    "Chưa có báo cáo."
+  ],
+  "cal_team_empty": [
+    "No schedules this week.",
+    "Tuần này chưa có lịch."
+  ],
+  "cal_late_new": [
+    "Log a late arrival",
+    "Ghi nhận đi muộn"
+  ],
+  "cal_late_who": [
+    "Who was late",
+    "Người đi muộn"
+  ],
+  "cal_late_time": [
+    "Arrived at",
+    "Giờ đến"
+  ],
+  "cal_late_estimate": [
+    "Impact (hours)",
+    "Ảnh hưởng (giờ)"
+  ],
+  "cal_late_empty": [
+    "No late arrivals logged.",
+    "Chưa ghi nhận đi muộn."
+  ],
+  "cal_settings_validate": [
+    "Check location when checking in",
+    "Kiểm tra vị trí khi chấm công"
+  ],
+  "cal_settings_lat": [
+    "Office latitude",
+    "Vĩ độ văn phòng"
+  ],
+  "cal_settings_lng": [
+    "Office longitude",
+    "Kinh độ văn phòng"
+  ],
+  "cal_settings_radius": [
+    "Allowed radius (m)",
+    "Bán kính cho phép (m)"
+  ],
+  "cal_settings_use_here": [
+    "Use my current location",
+    "Dùng vị trí hiện tại"
+  ],
+  "cal_settings_wifi": [
+    "Office Wi-Fi name (SSID)",
+    "Tên Wi-Fi văn phòng (SSID)"
+  ],
+  "weekday_1": [
+    "Monday",
+    "Thứ Hai"
+  ],
+  "weekday_2": [
+    "Tuesday",
+    "Thứ Ba"
+  ],
+  "weekday_3": [
+    "Wednesday",
+    "Thứ Tư"
+  ],
+  "weekday_4": [
+    "Thursday",
+    "Thứ Năm"
+  ],
+  "weekday_5": [
+    "Friday",
+    "Thứ Sáu"
+  ],
+  "weekday_6": [
+    "Saturday",
+    "Thứ Bảy"
+  ],
+  "weekday_0": [
+    "Sunday",
+    "Chủ Nhật"
+  ],
+  "quotes_title": [
+    "Quotes",
+    "Báo giá"
+  ],
+  "quotes_empty": [
+    "No quotes yet.",
+    "Chưa có báo giá."
+  ],
+  "quotes_new": [
+    "New quote",
+    "Tạo báo giá"
+  ],
+  "quotes_new_hint": [
+    "A quote is drafted from a module's tasks.",
+    "Báo giá được lập từ các task của một module."
+  ],
+  "quote_status_draft": [
+    "Draft",
+    "Nháp"
+  ],
+  "quote_status_sent": [
+    "Sent",
+    "Đã gửi"
+  ],
+  "quote_status_accepted": [
+    "Accepted",
+    "Đã chấp nhận"
+  ],
+  "quote_status_rejected": [
+    "Rejected",
+    "Bị từ chối"
+  ],
+  "quote_status_expired": [
+    "Expired",
+    "Hết hạn"
+  ],
+  "quote_status_cancelled": [
+    "Cancelled",
+    "Đã huỷ"
+  ],
+  "quote_customer": [
+    "Customer",
+    "Khách hàng"
+  ],
+  "quote_module": [
+    "Module",
+    "Module"
+  ],
+  "quote_items": [
+    "Items",
+    "Hạng mục"
+  ],
+  "quote_item_name": [
+    "Item",
+    "Hạng mục"
+  ],
+  "quote_qty": [
+    "Qty",
+    "SL"
+  ],
+  "quote_unit": [
+    "Unit",
+    "Đơn vị"
+  ],
+  "quote_unit_price": [
+    "Unit price",
+    "Đơn giá"
+  ],
+  "quote_discount_pct": [
+    "Discount %",
+    "Chiết khấu %"
+  ],
+  "quote_subtotal": [
+    "Subtotal",
+    "Tạm tính"
+  ],
+  "quote_discount": [
+    "Discount",
+    "Chiết khấu"
+  ],
+  "quote_tax": [
+    "VAT",
+    "VAT"
+  ],
+  "quote_vat_rate": [
+    "VAT rate (%)",
+    "Thuế VAT (%)"
+  ],
+  "quote_grand_total": [
+    "Total",
+    "Tổng cộng"
+  ],
+  "quote_issue_date": [
+    "Issued",
+    "Ngày lập"
+  ],
+  "quote_valid_until": [
+    "Valid until",
+    "Hiệu lực đến"
+  ],
+  "quote_notes": [
+    "Notes",
+    "Ghi chú"
+  ],
+  "quote_terms": [
+    "Terms",
+    "Điều khoản"
+  ],
+  "quote_currency": [
+    "Currency",
+    "Tiền tệ"
+  ],
+  "quote_send": [
+    "Mark as sent",
+    "Đánh dấu đã gửi"
+  ],
+  "quote_accept": [
+    "Mark accepted",
+    "Khách chấp nhận"
+  ],
+  "quote_reject": [
+    "Mark rejected",
+    "Khách từ chối"
+  ],
+  "quote_duplicate": [
+    "Duplicate",
+    "Nhân bản"
+  ],
+  "quote_new_version": [
+    "New version",
+    "Tạo phiên bản mới"
+  ],
+  "sign_role_preparer": [
+    "Preparer",
+    "Người lập"
+  ],
+  "sign_remove": [
+    "Remove my signature",
+    "Gỡ chữ ký của tôi"
+  ],
+  "quote_signed_by": [
+    "Signed by %s",
+    "%s đã ký"
+  ],
+  "quote_activity": [
+    "Activity",
+    "Hoạt động"
+  ],
+  "quote_versions": [
+    "Versions",
+    "Các phiên bản"
+  ],
+  "quote_add_item": [
+    "Add item",
+    "Thêm hạng mục"
+  ],
+  "quote_settings_company": [
+    "Company name",
+    "Tên công ty"
+  ],
+  "quote_settings_tax_code": [
+    "Tax code",
+    "Mã số thuế"
+  ],
+  "quote_settings_bank": [
+    "Bank details",
+    "Thông tin ngân hàng"
+  ],
+  "quote_settings_prefix": [
+    "Number prefix",
+    "Tiền tố số báo giá"
+  ],
+  "quote_settings_valid_days": [
+    "Valid for (days)",
+    "Hiệu lực (ngày)"
+  ],
+  "quote_settings_website": [
+    "Website",
+    "Website"
+  ],
+  "customers_empty": [
+    "No customers yet.",
+    "Chưa có khách hàng."
+  ],
+  "customers_new": [
+    "New customer",
+    "Thêm khách hàng"
+  ],
+  "customer_contact": [
+    "Contact person",
+    "Người liên hệ"
+  ],
+  "customer_tax_code": [
+    "Tax code",
+    "Mã số thuế"
+  ],
+  "meetings_title": [
+    "Meeting minutes",
+    "Biên bản họp"
+  ],
+  "meetings_empty": [
+    "No meeting minutes yet.",
+    "Chưa có biên bản họp."
+  ],
+  "meetings_new": [
+    "New minutes",
+    "Tạo biên bản"
+  ],
+  "meeting_date": [
+    "Meeting date",
+    "Ngày họp"
+  ],
+  "meeting_location": [
+    "Location / format",
+    "Địa điểm / hình thức"
+  ],
+  "meeting_attendees": [
+    "Attendees",
+    "Thành phần tham dự"
+  ],
+  "meeting_recorders": [
+    "Recorded by",
+    "Người ghi biên bản"
+  ],
+  "meeting_summary": [
+    "Summary",
+    "Nội dung"
+  ],
+  "meeting_project": [
+    "Project",
+    "Dự án"
+  ],
+  "meeting_items": [
+    "Items",
+    "Hạng mục"
+  ],
+  "meeting_section_deployed": [
+    "Deployed",
+    "Đã triển khai"
+  ],
+  "meeting_section_planned": [
+    "Planned",
+    "Cần triển khai"
+  ],
+  "meeting_section_backlog": [
+    "Backlog",
+    "Backlog"
+  ],
+  "meeting_item_priority": [
+    "Priority",
+    "Ưu tiên"
+  ],
+  "meeting_item_module": [
+    "Module",
+    "Phân hệ"
+  ],
+  "meeting_add_item": [
+    "Add item",
+    "Thêm hạng mục"
+  ],
+  "meeting_add_person": [
+    "Add person",
+    "Thêm người"
+  ],
+  "meeting_person_name": [
+    "Name (or group)",
+    "Tên (hoặc nhóm)"
+  ],
+  "sign_preparer": [
+    "Sign as preparer",
+    "Ký người lập"
+  ],
+  "sign_controller": [
+    "Sign as reviewer",
+    "Ký người kiểm soát"
+  ],
+  "meeting_signatures": [
+    "Signatures",
+    "Chữ ký"
+  ],
+  "meeting_items_count": [
+    {
+      "one": "%d item",
+      "other": "%d items"
+    },
+    "%d hạng mục"
+  ],
+  "perf_title": [
+    "Initiatives & feedback",
+    "Sáng kiến & feedback"
+  ],
+  "perf_tab_initiatives": [
+    "Initiatives",
+    "Sáng kiến"
+  ],
+  "perf_tab_feedbacks": [
+    "Customer feedback",
+    "Feedback khách hàng"
+  ],
+  "perf_tab_late": [
+    "Late arrivals",
+    "Đi muộn"
+  ],
+  "perf_new_initiative": [
+    "Propose an initiative",
+    "Đề xuất sáng kiến"
+  ],
+  "perf_new_feedback": [
+    "Record customer feedback",
+    "Ghi nhận feedback khách hàng"
+  ],
+  "perf_estimate": [
+    "Value (hours)",
+    "Giá trị (giờ)"
+  ],
+  "perf_ref_member": [
+    "Related member",
+    "Thành viên liên quan"
+  ],
+  "perf_earliest_approval": [
+    "Earliest approval date",
+    "Ngày duyệt sớm nhất"
+  ],
+  "perf_changes_after": [
+    "Changes after applying",
+    "Thay đổi sau khi áp dụng"
+  ],
+  "perf_beneficiaries": [
+    "Credited members",
+    "Thành viên được ghi nhận"
+  ],
+  "perf_feedback_text": [
+    "Customer's words",
+    "Lời khách hàng"
+  ],
+  "perf_empty_initiatives": [
+    "No initiatives yet.",
+    "Chưa có sáng kiến."
+  ],
+  "perf_empty_feedbacks": [
+    "No customer feedback yet.",
+    "Chưa có feedback khách hàng."
+  ],
+  "initiative_status_proposed": [
+    "Proposed",
+    "Đề xuất"
+  ],
+  "initiative_status_in_progress": [
+    "In progress",
+    "Đang thực hiện"
+  ],
+  "initiative_status_accepted": [
+    "Accepted",
+    "Được công nhận"
+  ],
+  "initiative_status_rejected": [
+    "Rejected",
+    "Không công nhận"
+  ],
+  "analytics_title": [
+    "Analytics",
+    "Phân tích"
+  ],
+  "analytics_tab_kpi": [
+    "KPI",
+    "KPI"
+  ],
+  "analytics_tab_tasks": [
+    "Tasks",
+    "Task"
+  ],
+  "analytics_tab_attendance": [
+    "Attendance",
+    "Chấm công"
+  ],
+  "analytics_my_kpi": [
+    "My KPI",
+    "KPI của tôi"
+  ],
+  "analytics_team_kpi": [
+    "Team KPI",
+    "KPI cả nhóm"
+  ],
+  "kpi_total": [
+    "Total KPI",
+    "Tổng KPI"
+  ],
+  "kpi_progress": [
+    "Progress",
+    "Tiến độ"
+  ],
+  "kpi_quality": [
+    "Quality",
+    "Chất lượng"
+  ],
+  "kpi_punctuality": [
+    "Punctuality",
+    "Chuyên cần"
+  ],
+  "kpi_initiative": [
+    "Initiative",
+    "Sáng kiến"
+  ],
+  "kpi_customer": [
+    "Customer",
+    "Khách hàng"
+  ],
+  "kpi_attitude": [
+    "Attitude",
+    "Thái độ"
+  ],
+  "kpi_set_attitude": [
+    "Score attitude",
+    "Chấm điểm thái độ"
+  ],
+  "kpi_score": [
+    "Score (0–100)",
+    "Điểm (0–100)"
+  ],
+  "kpi_comment": [
+    "Comment",
+    "Nhận xét"
+  ],
+  "kpi_weights_hint": [
+    "Weights should add up to 100.",
+    "Tổng trọng số nên bằng 100."
+  ],
+  "analytics_breakdown": [
+    "Monthly breakdown",
+    "Chi tiết tháng"
+  ],
+  "analytics_bug_tasks": [
+    "Bug tasks",
+    "Task lỗi"
+  ],
+  "analytics_late_tasks": [
+    "Completed late",
+    "Hoàn thành trễ"
+  ],
+  "analytics_overdue_tasks": [
+    "Overdue",
+    "Quá hạn"
+  ],
+  "analytics_rework_tasks": [
+    "Reworked",
+    "Bị trả lại"
+  ],
+  "analytics_no_data": [
+    "No data for this month.",
+    "Tháng này chưa có dữ liệu."
+  ],
+  "settings_title": [
+    "Settings",
+    "Cài đặt"
+  ],
+  "settings_group_you": [
+    "You",
+    "Bạn"
+  ],
+  "settings_group_workspace": [
+    "Workspace",
+    "Workspace"
+  ],
+  "settings_group_operations": [
+    "Operations",
+    "Vận hành"
+  ],
+  "settings_group_system": [
+    "System",
+    "Hệ thống"
+  ],
+  "settings_profile": [
+    "Profile",
+    "Hồ sơ"
+  ],
+  "settings_appearance": [
+    "Appearance",
+    "Giao diện"
+  ],
+  "settings_theme_system": [
+    "Match system",
+    "Theo hệ thống"
+  ],
+  "settings_theme_light": [
+    "Light",
+    "Sáng"
+  ],
+  "settings_theme_dark": [
+    "Dark",
+    "Tối"
+  ],
+  "settings_language": [
+    "Language",
+    "Ngôn ngữ"
+  ],
+  "settings_language_hint": [
+    "The app follows your device language (English or Vietnamese).",
+    "Ứng dụng theo ngôn ngữ của thiết bị (Tiếng Anh hoặc Tiếng Việt)."
+  ],
+  "settings_notifications": [
+    "Notifications",
+    "Thông báo"
+  ],
+  "settings_push_on": [
+    "Push notifications are on for this device.",
+    "Thiết bị này đang nhận thông báo đẩy."
+  ],
+  "settings_push_off": [
+    "Push notifications are off. Allow them in system settings.",
+    "Thông báo đẩy đang tắt. Hãy cho phép trong cài đặt hệ thống."
+  ],
+  "settings_workspace_general": [
+    "General",
+    "Thông tin chung"
+  ],
+  "settings_workspace_name": [
+    "Workspace name",
+    "Tên workspace"
+  ],
+  "settings_brand_color": [
+    "Brand color",
+    "Màu thương hiệu"
+  ],
+  "settings_workspace_delete": [
+    "Delete workspace",
+    "Xoá workspace"
+  ],
+  "settings_workspace_delete_confirm": [
+    "Delete this workspace and everything in it? This cannot be undone.",
+    "Xoá workspace cùng toàn bộ dữ liệu? Không thể hoàn tác."
+  ],
+  "settings_members": [
+    "Members",
+    "Thành viên"
+  ],
+  "settings_invite": [
+    "Invite member",
+    "Mời thành viên"
+  ],
+  "settings_invite_alias": [
+    "Username (alias)",
+    "Tên người dùng (alias)"
+  ],
+  "settings_invite_pending": [
+    "Invitation pending",
+    "Đang chờ nhận lời"
+  ],
+  "settings_remove_member": [
+    "Remove from workspace",
+    "Xoá khỏi workspace"
+  ],
+  "settings_remove_member_confirm": [
+    "Remove %s from this workspace?",
+    "Xoá %s khỏi workspace?"
+  ],
+  "settings_permissions": [
+    "Roles & permissions",
+    "Vai trò & quyền"
+  ],
+  "settings_labels": [
+    "Task labels",
+    "Nhãn task"
+  ],
+  "settings_attendance": [
+    "Attendance",
+    "Chấm công"
+  ],
+  "settings_work_week": [
+    "Work week",
+    "Tuần làm việc"
+  ],
+  "settings_kpi": [
+    "KPI",
+    "KPI"
+  ],
+  "settings_files": [
+    "Files",
+    "File"
+  ],
+  "settings_quotes": [
+    "Quotes",
+    "Báo giá"
+  ],
+  "settings_api_keys": [
+    "API keys",
+    "API key"
+  ],
+  "settings_webhooks": [
+    "Webhooks",
+    "Webhook"
+  ],
+  "settings_audit": [
+    "Activity log",
+    "Nhật ký hoạt động"
+  ],
+  "settings_about": [
+    "About",
+    "Giới thiệu"
+  ],
+  "settings_server": [
+    "Connected to %s",
+    "Đang kết nối tới %s"
+  ],
+  "profile_name": [
+    "Full name",
+    "Họ tên"
+  ],
+  "profile_alias": [
+    "Username",
+    "Tên người dùng"
+  ],
+  "profile_nickname": [
+    "Nickname",
+    "Biệt danh"
+  ],
+  "profile_phone": [
+    "Phone",
+    "Điện thoại"
+  ],
+  "profile_birthday": [
+    "Birthday",
+    "Sinh nhật"
+  ],
+  "profile_bio": [
+    "Bio",
+    "Giới thiệu"
+  ],
+  "profile_change_avatar": [
+    "Change photo",
+    "Đổi ảnh"
+  ],
+  "perm_workspace_settings": [
+    "Workspace settings",
+    "Cài đặt workspace"
+  ],
+  "perm_members_manage": [
+    "Manage members",
+    "Quản lý thành viên"
+  ],
+  "perm_attendance_manage": [
+    "Manage attendance",
+    "Quản lý chấm công"
+  ],
+  "perm_attendance_view_all": [
+    "View everyone's attendance",
+    "Xem chấm công mọi người"
+  ],
+  "perm_quotes_manage": [
+    "Manage quotes",
+    "Quản lý báo giá"
+  ],
+  "perm_meetings_manage": [
+    "Manage meeting minutes",
+    "Quản lý biên bản họp"
+  ],
+  "perm_files_manage": [
+    "Manage files",
+    "Quản lý file"
+  ],
+  "perm_webhooks_manage": [
+    "Manage webhooks",
+    "Quản lý webhook"
+  ],
+  "perm_performance_manage": [
+    "Manage initiatives & feedback",
+    "Quản lý sáng kiến & feedback"
+  ],
+  "perm_kpi_settings": [
+    "KPI settings",
+    "Cài đặt KPI"
+  ],
+  "apikey_new": [
+    "New API key",
+    "Tạo API key"
+  ],
+  "apikey_expires_days": [
+    "Expires in (days, empty = never)",
+    "Hết hạn sau (ngày, để trống = không hết hạn)"
+  ],
+  "apikey_created": [
+    "Copy your key now — it won't be shown again.",
+    "Hãy sao chép key ngay — key sẽ không hiển thị lại."
+  ],
+  "apikey_revoke": [
+    "Revoke",
+    "Thu hồi"
+  ],
+  "apikey_revoke_confirm": [
+    "Revoke this key? Apps using it stop working.",
+    "Thu hồi key này? Ứng dụng đang dùng sẽ ngừng hoạt động."
+  ],
+  "apikey_last_used": [
+    "Last used %s",
+    "Dùng lần cuối %s"
+  ],
+  "apikey_never_used": [
+    "Never used",
+    "Chưa dùng"
+  ],
+  "apikey_empty": [
+    "No API keys.",
+    "Chưa có API key."
+  ],
+  "webhook_new": [
+    "New webhook",
+    "Tạo webhook"
+  ],
+  "webhook_secret": [
+    "Secret token",
+    "Token bí mật"
+  ],
+  "webhook_test": [
+    "Send test event",
+    "Gửi sự kiện thử"
+  ],
+  "webhook_test_sent": [
+    "Test event sent",
+    "Đã gửi sự kiện thử"
+  ],
+  "webhook_deliveries": [
+    "Recent deliveries",
+    "Lần gửi gần đây"
+  ],
+  "webhook_empty": [
+    "No webhooks.",
+    "Chưa có webhook."
+  ],
+  "webhook_failures": [
+    {
+      "one": "%d failure",
+      "other": "%d failures"
+    },
+    "%d lần lỗi"
+  ],
+  "label_color": [
+    "Color",
+    "Màu"
+  ],
+  "labels_empty": [
+    "No labels.",
+    "Chưa có nhãn."
+  ],
+  "about_body": [
+    "Kairso is open source. Source code, docs and self-hosting guide at kairso.com.",
+    "Kairso là phần mềm mã nguồn mở. Mã nguồn, tài liệu và hướng dẫn tự host tại kairso.com."
+  ],
+  "whats_new_empty": [
+    "No release notes.",
+    "Chưa có ghi chú phát hành."
+  ],
+  "whats_new_feature": [
+    "New",
+    "Mới"
+  ],
+  "whats_new_improvement": [
+    "Improved",
+    "Cải tiến"
+  ],
+  "whats_new_fix": [
+    "Fixed",
+    "Sửa lỗi"
+  ],
+  "push_channel_name": [
+    "Kairso notifications",
+    "Thông báo Kairso"
+  ],
+  "push_channel_desc": [
+    "Tasks, comments, approvals and attendance reminders",
+    "Task, bình luận, phê duyệt và nhắc chấm công"
+  ],
+  "sign_role_controller": [
+    "Reviewer",
+    "Người kiểm soát"
+  ],
+  "cal_day_extra": [
+    "Extra day",
+    "Làm ngoài lịch"
+  ],
+  "count_tasks": [
+    {
+      "one": "%d task",
+      "other": "%d tasks"
+    },
+    "%d task"
+  ],
+  "count_members": [
+    {
+      "one": "%d member",
+      "other": "%d members"
+    },
+    "%d thành viên"
+  ],
+  "gantt_day": [
+    "Day",
+    "Ngày"
+  ],
+  "gantt_week": [
+    "Week",
+    "Tuần"
+  ],
+  "gantt_month": [
+    "Month",
+    "Tháng"
+  ],
+  "gantt_quarter": [
+    "Qtr",
+    "Quý"
+  ],
+  "gantt_year": [
+    "Year",
+    "Năm"
+  ],
+  "gantt_today": [
+    "Today",
+    "Hôm nay"
+  ],
+  "gantt_month_label": [
+    "M%d/%d",
+    "Th%d/%d"
+  ],
+  "timeline_unscheduled": [
+    {
+      "one": "%d task has no start or due date and isn't shown.",
+      "other": "%d tasks have no start or due date and aren't shown."
+    },
+    "%d task chưa có ngày bắt đầu/hạn nên không hiện trên timeline."
+  ],
+  "timeline_none_tasks": [
+    "No tasks are scheduled yet. Set a start or due date to see them here.",
+    "Chưa có task nào được lên lịch. Đặt ngày bắt đầu hoặc hạn để thấy trên timeline."
+  ],
+  "timeline_none_modules": [
+    "No module has dates or sprints yet.",
+    "Chưa có module nào có ngày hoặc sprint."
+  ],
+  "view_list": [
+    "List",
+    "Danh sách"
+  ],
+  "view_timeline": [
+    "Timeline",
+    "Timeline"
+  ],
+  "sprint_release": [
+    "Release",
+    "Phát hành"
+  ],
+  "tasks_tab_assigned": [
+    "Assigned",
+    "Được giao"
+  ],
+  "tasks_tab_review": [
+    "In review",
+    "Chờ duyệt"
+  ],
+  "due_overdue": [
+    "Overdue",
+    "Quá hạn"
+  ],
+  "due_today": [
+    "Today",
+    "Hôm nay"
+  ],
+  "due_next7": [
+    "Next 7 days",
+    "7 ngày tới"
+  ],
+  "due_later": [
+    "Later",
+    "Sau đó"
+  ],
+  "due_none": [
+    "No due date",
+    "Không có hạn"
+  ]
+}
