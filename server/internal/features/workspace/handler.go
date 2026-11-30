@@ -65,6 +65,7 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux, authMid *middleware.AuthMid
 // @Success 201 {object} WorkspaceResponse
 // @Failure 400 {object} httpx.ErrorResponse
 // @Failure 401 {object} httpx.ErrorResponse
+// @Failure 403 {object} httpx.ErrorResponse
 // @Failure 409 {object} httpx.ErrorResponse
 // @Router /v1/workspaces [post]
 func (h *Handler) CreateWorkspace(w http.ResponseWriter, r *http.Request) {
@@ -84,6 +85,10 @@ func (h *Handler) CreateWorkspace(w http.ResponseWriter, r *http.Request) {
 	}
 	resp, err := h.svc.CreateWorkspace(r.Context(), userID, req)
 	if err != nil {
+		if msg, ok := httpx.AsForbidden(err); ok {
+			httpx.Error(w, http.StatusForbidden, msg)
+			return
+		}
 		if pgutil.IsAliasConflict(err) {
 			httpx.Error(w, http.StatusConflict, "Alias đã tồn tại")
 			return

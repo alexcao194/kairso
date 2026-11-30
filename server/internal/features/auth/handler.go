@@ -48,6 +48,10 @@ func (h *Handler) LoginWithFirebase(w http.ResponseWriter, r *http.Request) {
 	}
 	resp, err := h.svc.LoginWithFirebase(r.Context(), req.IDToken)
 	if err != nil {
+		if msg, ok := httpx.AsForbidden(err); ok {
+			httpx.Error(w, http.StatusForbidden, msg)
+			return
+		}
 		if errors.Is(err, ErrInvalidFirebaseToken) {
 			httpx.Error(w, http.StatusUnauthorized, "Firebase token không hợp lệ")
 			return
@@ -86,6 +90,10 @@ func (h *Handler) Refresh(w http.ResponseWriter, r *http.Request) {
 
 	resp, err := h.svc.Refresh(r.Context(), req.RefreshToken)
 	if err != nil {
+		if msg, ok := httpx.AsForbidden(err); ok {
+			httpx.Error(w, http.StatusForbidden, msg)
+			return
+		}
 		if errors.Is(err, jwt.ErrInvalidToken) || errors.Is(err, jwt.ErrExpiredToken) {
 			httpx.Error(w, http.StatusUnauthorized, err.Error())
 			return

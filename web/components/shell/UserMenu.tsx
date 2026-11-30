@@ -11,6 +11,7 @@ import { Menu } from "@/components/ui/Popover";
 import { Avatar } from "@/components/ui/Avatar";
 import { IconBell, IconChevronDown, IconLogout, IconSettings, IconUser, IconUsers, IconBulb, IconSnowflake } from "@/components/icons";
 import { useDialogs } from "@/components/dialogs/DialogProvider";
+import { useInstance } from "@/lib/hooks/instance";
 
 const PUSH_TOKEN_KEY = "kairso-push-token";
 
@@ -23,6 +24,7 @@ export function UserMenu({ collapsed }: { collapsed?: boolean }) {
   const toast = useToast();
   const router = useRouter();
   const person = { id: user?.id, name: user?.name, avatar: user?.avatar };
+  const isInstanceAdmin = !!useInstance().data?.isAdmin;
 
   const [pushOn, setPushOn] = useState(false);
   useEffect(() => {
@@ -88,6 +90,9 @@ export function UserMenu({ collapsed }: { collapsed?: boolean }) {
         { label: t.userMenu.members, icon: <IconUsers size={14} />, onSelect: () => router.push("/settings/members") },
         { label: t.userMenu.whatsNew, icon: <IconBulb size={14} />, onSelect: () => router.push("/settings/whats-new") },
         { label: t.festive.settings, icon: <IconSnowflake size={14} />, onSelect: () => router.push("/settings/festive") },
+        ...(isInstanceAdmin
+          ? [{ label: t.instanceAdmin.menu, icon: <IconSettings size={14} />, separated: true, onSelect: () => router.push("/admin") }]
+          : []),
         {
           label: t.userMenu.logout,
           icon: <IconLogout size={14} />,

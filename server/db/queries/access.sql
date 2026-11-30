@@ -3,7 +3,7 @@
 SELECT wu.role, w.role_permissions
 FROM workspace_users wu
 JOIN workspaces w ON w.id = wu.workspace_id
-WHERE wu.workspace_id = $1 AND wu.user_id = $2 AND w.deleted_at IS NULL
+WHERE wu.workspace_id = $1 AND wu.user_id = $2 AND w.deleted_at IS NULL AND w.disabled_at IS NULL
 LIMIT 1;
 
 -- name: GetWorkspaceRolePermissions :one

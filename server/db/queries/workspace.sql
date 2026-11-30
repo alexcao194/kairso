@@ -1,31 +1,31 @@
 -- name: CreateWorkspace :one
 INSERT INTO workspaces (created_by_id, name)
 VALUES ($1, $2)
-RETURNING id, created_at, updated_at, deleted_at, created_by_id, name, avatar, brand_color, role_permissions;
+RETURNING id, created_at, updated_at, deleted_at, created_by_id, name, avatar, brand_color, role_permissions, disabled_at;
 
 -- name: ListWorkspacesByUser :many
-SELECT w.id, w.created_at, w.updated_at, w.deleted_at, w.created_by_id, w.name, w.avatar, w.brand_color, w.role_permissions
+SELECT w.id, w.created_at, w.updated_at, w.deleted_at, w.created_by_id, w.name, w.avatar, w.brand_color, w.role_permissions, w.disabled_at
 FROM workspaces w
 INNER JOIN workspace_users wu ON wu.workspace_id = w.id
-WHERE wu.user_id = $1 AND w.deleted_at IS NULL
+WHERE wu.user_id = $1 AND w.deleted_at IS NULL AND w.disabled_at IS NULL
 ORDER BY w.name;
 
 -- name: ListWorkspacesByUserPaginated :many
-SELECT w.id, w.created_at, w.updated_at, w.deleted_at, w.created_by_id, w.name, w.avatar, w.brand_color, w.role_permissions
+SELECT w.id, w.created_at, w.updated_at, w.deleted_at, w.created_by_id, w.name, w.avatar, w.brand_color, w.role_permissions, w.disabled_at
 FROM workspaces w
 INNER JOIN workspace_users wu ON wu.workspace_id = w.id
-WHERE wu.user_id = $1 AND w.deleted_at IS NULL
+WHERE wu.user_id = $1 AND w.deleted_at IS NULL AND w.disabled_at IS NULL
 ORDER BY w.name
 LIMIT $2 OFFSET $3;
 
 -- name: GetWorkspaceByID :one
-SELECT id, created_at, updated_at, deleted_at, created_by_id, name, avatar, brand_color, role_permissions
+SELECT id, created_at, updated_at, deleted_at, created_by_id, name, avatar, brand_color, role_permissions, disabled_at
 FROM workspaces
 WHERE id = $1 AND deleted_at IS NULL
 LIMIT 1;
 
 -- name: GetWorkspaceByIDForUpdate :one
-SELECT id, created_at, updated_at, deleted_at, created_by_id, name, avatar, brand_color, role_permissions
+SELECT id, created_at, updated_at, deleted_at, created_by_id, name, avatar, brand_color, role_permissions, disabled_at
 FROM workspaces
 WHERE id = $1 AND deleted_at IS NULL
 LIMIT 1
@@ -36,7 +36,7 @@ UPDATE workspaces
 SET
     name = COALESCE(sqlc.narg(name), name)
 WHERE id = $1 AND deleted_at IS NULL
-RETURNING id, created_at, updated_at, deleted_at, created_by_id, name, avatar, brand_color, role_permissions;
+RETURNING id, created_at, updated_at, deleted_at, created_by_id, name, avatar, brand_color, role_permissions, disabled_at;
 
 -- name: UpdateWorkspaceByID :one
 UPDATE workspaces
@@ -45,7 +45,7 @@ SET
     avatar = CASE WHEN sqlc.arg(avatar_present)::boolean THEN NULLIF(sqlc.arg(avatar), '') ELSE avatar END,
     brand_color = CASE WHEN sqlc.arg(brand_color_present)::boolean THEN NULLIF(sqlc.arg(brand_color), '') ELSE brand_color END
 WHERE id = sqlc.arg(id) AND deleted_at IS NULL
-RETURNING id, created_at, updated_at, deleted_at, created_by_id, name, avatar, brand_color, role_permissions;
+RETURNING id, created_at, updated_at, deleted_at, created_by_id, name, avatar, brand_color, role_permissions, disabled_at;
 
 -- name: SoftDeleteWorkspaceByID :exec
 UPDATE workspaces

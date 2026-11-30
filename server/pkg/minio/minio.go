@@ -185,3 +185,15 @@ func FileObjectName(kind, owner, filename string) string {
 	ext := strings.ToLower(filepath.Ext(filename))
 	return fmt.Sprintf("files/%s/%s/%s%s", kind, owner, uuid.NewString(), ext)
 }
+
+// Ping checks that MinIO answers and the bucket exists, without changing anything.
+func (c *Client) Ping(ctx context.Context) error {
+	exists, err := c.client.BucketExists(ctx, c.bucket)
+	if err != nil {
+		return err
+	}
+	if !exists {
+		return fmt.Errorf("bucket %q chưa được tạo", c.bucket)
+	}
+	return nil
+}

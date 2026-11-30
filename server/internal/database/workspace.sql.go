@@ -37,7 +37,7 @@ func (q *Queries) CancelWorkspaceInvitation(ctx context.Context, id pgtype.UUID)
 const createWorkspace = `-- name: CreateWorkspace :one
 INSERT INTO workspaces (created_by_id, name)
 VALUES ($1, $2)
-RETURNING id, created_at, updated_at, deleted_at, created_by_id, name, avatar, brand_color, role_permissions
+RETURNING id, created_at, updated_at, deleted_at, created_by_id, name, avatar, brand_color, role_permissions, disabled_at
 `
 
 type CreateWorkspaceParams struct {
@@ -58,6 +58,7 @@ func (q *Queries) CreateWorkspace(ctx context.Context, arg CreateWorkspaceParams
 		&i.Avatar,
 		&i.BrandColor,
 		&i.RolePermissions,
+		&i.DisabledAt,
 	)
 	return i, err
 }
@@ -355,7 +356,7 @@ func (q *Queries) GetPendingWorkspaceInvitationForAccept(ctx context.Context, ar
 }
 
 const getWorkspaceByID = `-- name: GetWorkspaceByID :one
-SELECT id, created_at, updated_at, deleted_at, created_by_id, name, avatar, brand_color, role_permissions
+SELECT id, created_at, updated_at, deleted_at, created_by_id, name, avatar, brand_color, role_permissions, disabled_at
 FROM workspaces
 WHERE id = $1 AND deleted_at IS NULL
 LIMIT 1
@@ -374,12 +375,13 @@ func (q *Queries) GetWorkspaceByID(ctx context.Context, id pgtype.UUID) (Workspa
 		&i.Avatar,
 		&i.BrandColor,
 		&i.RolePermissions,
+		&i.DisabledAt,
 	)
 	return i, err
 }
 
 const getWorkspaceByIDForUpdate = `-- name: GetWorkspaceByIDForUpdate :one
-SELECT id, created_at, updated_at, deleted_at, created_by_id, name, avatar, brand_color, role_permissions
+SELECT id, created_at, updated_at, deleted_at, created_by_id, name, avatar, brand_color, role_permissions, disabled_at
 FROM workspaces
 WHERE id = $1 AND deleted_at IS NULL
 LIMIT 1
@@ -399,6 +401,7 @@ func (q *Queries) GetWorkspaceByIDForUpdate(ctx context.Context, id pgtype.UUID)
 		&i.Avatar,
 		&i.BrandColor,
 		&i.RolePermissions,
+		&i.DisabledAt,
 	)
 	return i, err
 }
@@ -910,10 +913,10 @@ func (q *Queries) ListWorkspaceNotes(ctx context.Context, arg ListWorkspaceNotes
 }
 
 const listWorkspacesByUser = `-- name: ListWorkspacesByUser :many
-SELECT w.id, w.created_at, w.updated_at, w.deleted_at, w.created_by_id, w.name, w.avatar, w.brand_color, w.role_permissions
+SELECT w.id, w.created_at, w.updated_at, w.deleted_at, w.created_by_id, w.name, w.avatar, w.brand_color, w.role_permissions, w.disabled_at
 FROM workspaces w
 INNER JOIN workspace_users wu ON wu.workspace_id = w.id
-WHERE wu.user_id = $1 AND w.deleted_at IS NULL
+WHERE wu.user_id = $1 AND w.deleted_at IS NULL AND w.disabled_at IS NULL
 ORDER BY w.name
 `
 
@@ -936,6 +939,7 @@ func (q *Queries) ListWorkspacesByUser(ctx context.Context, userID pgtype.UUID) 
 			&i.Avatar,
 			&i.BrandColor,
 			&i.RolePermissions,
+			&i.DisabledAt,
 		); err != nil {
 			return nil, err
 		}
@@ -948,10 +952,10 @@ func (q *Queries) ListWorkspacesByUser(ctx context.Context, userID pgtype.UUID) 
 }
 
 const listWorkspacesByUserPaginated = `-- name: ListWorkspacesByUserPaginated :many
-SELECT w.id, w.created_at, w.updated_at, w.deleted_at, w.created_by_id, w.name, w.avatar, w.brand_color, w.role_permissions
+SELECT w.id, w.created_at, w.updated_at, w.deleted_at, w.created_by_id, w.name, w.avatar, w.brand_color, w.role_permissions, w.disabled_at
 FROM workspaces w
 INNER JOIN workspace_users wu ON wu.workspace_id = w.id
-WHERE wu.user_id = $1 AND w.deleted_at IS NULL
+WHERE wu.user_id = $1 AND w.deleted_at IS NULL AND w.disabled_at IS NULL
 ORDER BY w.name
 LIMIT $2 OFFSET $3
 `
@@ -981,6 +985,7 @@ func (q *Queries) ListWorkspacesByUserPaginated(ctx context.Context, arg ListWor
 			&i.Avatar,
 			&i.BrandColor,
 			&i.RolePermissions,
+			&i.DisabledAt,
 		); err != nil {
 			return nil, err
 		}
@@ -1026,7 +1031,7 @@ UPDATE workspaces
 SET
     name = COALESCE($2, name)
 WHERE id = $1 AND deleted_at IS NULL
-RETURNING id, created_at, updated_at, deleted_at, created_by_id, name, avatar, brand_color, role_permissions
+RETURNING id, created_at, updated_at, deleted_at, created_by_id, name, avatar, brand_color, role_permissions, disabled_at
 `
 
 type UpdateWorkspaceParams struct {
@@ -1047,6 +1052,7 @@ func (q *Queries) UpdateWorkspace(ctx context.Context, arg UpdateWorkspaceParams
 		&i.Avatar,
 		&i.BrandColor,
 		&i.RolePermissions,
+		&i.DisabledAt,
 	)
 	return i, err
 }
@@ -1058,7 +1064,7 @@ SET
     avatar = CASE WHEN $3::boolean THEN NULLIF($4, '') ELSE avatar END,
     brand_color = CASE WHEN $5::boolean THEN NULLIF($6, '') ELSE brand_color END
 WHERE id = $7 AND deleted_at IS NULL
-RETURNING id, created_at, updated_at, deleted_at, created_by_id, name, avatar, brand_color, role_permissions
+RETURNING id, created_at, updated_at, deleted_at, created_by_id, name, avatar, brand_color, role_permissions, disabled_at
 `
 
 type UpdateWorkspaceByIDParams struct {
@@ -1092,6 +1098,7 @@ func (q *Queries) UpdateWorkspaceByID(ctx context.Context, arg UpdateWorkspaceBy
 		&i.Avatar,
 		&i.BrandColor,
 		&i.RolePermissions,
+		&i.DisabledAt,
 	)
 	return i, err
 }

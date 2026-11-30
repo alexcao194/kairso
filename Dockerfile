@@ -11,7 +11,9 @@ RUN go mod download
 COPY server/ .
 ARG TARGETOS
 ARG TARGETARCH
-RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -buildvcs=false -o /out/server ./cmd/server \
+ARG KAIRSO_VERSION=dev
+RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -buildvcs=false \
+      -ldflags "-X github.com/alexcao194/kairso/pkg/buildinfo.Version=${KAIRSO_VERSION}" -o /out/server ./cmd/server \
  && CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go install github.com/pressly/goose/v3/cmd/goose@v3.26.0 \
  && GOOSE_BIN="$(go env GOPATH)/bin/${TARGETOS}_${TARGETARCH}/goose" \
  && if [ ! -f "$GOOSE_BIN" ]; then GOOSE_BIN="$(go env GOPATH)/bin/goose"; fi \

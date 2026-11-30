@@ -21,7 +21,20 @@ const ConnIDHeader = "X-Conn-Id"
 type AuthMiddleware struct {
 	jwtSvc jwt.TokenService
 	keys   APIKeyResolver
+	gate   UserGate
 }
+
+// UserGate reports whether an account may use the API (not disabled or deleted by an instance
+// admin). API keys are checked when they are resolved; this covers session tokens.
+type UserGate interface {
+	Active(ctx context.Context, userID string) bool
+}
+
+// AccountDisabledMessage is the answer to requests from a disabled account.
+const AccountDisabledMessage = "Tài khoản đã bị quản trị viên khoá"
+
+// SetUserGate turns on the disabled-account check for session tokens.
+func (m *AuthMiddleware) SetUserGate(g UserGate) { m.gate = g }
 
 func NewAuthMiddleware(jwtSvc jwt.TokenService) *AuthMiddleware {
 	return &AuthMiddleware{jwtSvc: jwtSvc}
@@ -62,6 +75,10 @@ func (m *AuthMiddleware) Authenticate(next http.Handler) http.Handler {
 		}
 		if !claims.AuthorizesRequests() {
 			httpx.Error(w, http.StatusUnauthorized, jwt.ErrInvalidToken.Error())
+			return
+		}
+		if m.gate != nil && !m.gate.Active(r.Context(), claims.UserID) {
+			httpx.Error(w, http.StatusForbidden, AccountDisabledMessage)
 			return
 		}
 		ctx := context.WithValue(r.Context(), UserContextKey, claims.UserID)

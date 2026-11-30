@@ -7,6 +7,7 @@ import { useWorkspace } from "@/lib/workspace/WorkspaceContext";
 import { Sidebar } from "@/components/shell/Sidebar";
 import { MobileNav } from "@/components/shell/MobileNav";
 import { OfflineBanner } from "@/components/shell/OfflineBanner";
+import { AnnouncementBanner } from "@/components/shell/AnnouncementBanner";
 import { FestiveLayer, FestiveGarland } from "@/components/seasonal/FestiveLayer";
 import { DialogProvider, useDialogs } from "@/components/dialogs/DialogProvider";
 import { EmptyState, Skeleton } from "@/components/ui/feedback";
@@ -93,13 +94,14 @@ function Shell({ children }: { children: ReactNode }) {
       <main className="relative flex min-w-0 flex-1 flex-col overflow-hidden pb-[60px] sm:pb-0">
         <FestiveGarland />
         <OfflineBanner />
+        <AnnouncementBanner />
         {isLoading ? (
           <div className="flex flex-col gap-3 p-6">
             <Skeleton className="h-6 w-48" />
             <Skeleton className="h-[58px] w-full" />
             <Skeleton className="h-[240px] w-full" />
           </div>
-        ) : !workspaceId ? (
+        ) : !workspaceId && !pathname.startsWith("/admin") ? (
           <NoWorkspace />
         ) : (
           <Suspense fallback={<div className="p-6"><Skeleton className="h-6 w-48" /></div>}>{children}</Suspense>

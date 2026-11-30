@@ -12,6 +12,7 @@ import (
 	"github.com/alexcao194/kairso/internal/api/rest/middleware"
 	"github.com/alexcao194/kairso/internal/config"
 	"github.com/alexcao194/kairso/internal/database"
+	"github.com/alexcao194/kairso/internal/features/admin"
 	"github.com/alexcao194/kairso/internal/features/apikey"
 	"github.com/alexcao194/kairso/internal/features/attendance"
 	"github.com/alexcao194/kairso/internal/features/auth"
@@ -73,6 +74,7 @@ type Server struct {
 	apiKeySvc        apikey.Service
 	apiKey           *apikey.Handler
 	oauth            *oauth.Handler
+	admin            *admin.Handler
 	authMid          *middleware.AuthMiddleware
 	appTokenMid      *middleware.AppTokenMiddleware
 	errorLogMid      *middleware.ErrorLogMiddleware
@@ -132,6 +134,15 @@ func NewServer(cfg config.Config, db *pgxpool.Pool) *Server {
 	workspaceSvc := workspace.NewService(workspaceRepo, workspace.NewNotificationPublisher(notificationSvc))
 	workspaceSvc.SetRealtime(events)
 
+	// Instance administration: sign-up policy, disabled accounts, quotas, admin console.
+	var storagePinger admin.Pinger
+	if minIOClient != nil {
+		storagePinger = minIOClient
+	}
+	adminSvc := admin.NewService(admin.NewRepository(db), &cfg.App, storagePinger, messenger != nil)
+	authSvc.SetPolicy(adminSvc)
+	workspaceSvc.SetQuota(adminSvc)
+
 	projectRepo := project.NewRepository(db)
 	projectSvc := project.NewService(projectRepo, project.NewNotificationPublisher(notificationSvc))
 	projectSvc.SetRealtime(events)
@@ -183,6 +194,7 @@ func NewServer(cfg config.Config, db *pgxpool.Pool) *Server {
 	apiKeySvc := apikey.NewService(apikey.NewRepository(db))
 	authMid := middleware.NewAuthMiddleware(jwtSvc)
 	authMid.SetAPIKeyResolver(apiKeySvc)
+	authMid.SetUserGate(adminSvc)
 	appTokenMid := middleware.NewAppTokenMiddleware(cfg.App.AppTokenSecret)
 	appTokenMid.SetAPIKeyResolver(apiKeySvc)
 
@@ -190,6 +202,7 @@ func NewServer(cfg config.Config, db *pgxpool.Pool) *Server {
 		cfg:              cfg,
 		db:               db,
 		authHandler:      auth.NewHandler(authSvc),
+		admin:            admin.NewHandler(adminSvc),
 		userHandler:      user.NewHandler(userSvc),
 		workspaceHandler: workspace.NewHandler(workspaceSvc),
 		projectHandler:   project.NewHandler(projectSvc),
@@ -219,6 +232,7 @@ func NewServer(cfg config.Config, db *pgxpool.Pool) *Server {
 		corsMid:          middleware.NewCORSMiddleware(),
 		backgroundCancel: backgroundCancel,
 	}
+	s.realtimeHandler.SetUserGate(adminSvc)
 	pdf := docpdf.New(cfg.PDF.FontDir, database.New(db))
 	s.quote.SetPDF(pdf)
 	s.meeting.SetPDF(pdf)
@@ -266,6 +280,7 @@ func (s *Server) setupRoutes(mux *http.ServeMux) {
 	s.uploadHandler.RegisterRoutes(apiMux, s.authMid)
 	s.apiKey.RegisterRoutes(apiMux, s.authMid)
 	s.oauth.RegisterRoutes(apiMux, s.authMid)
+	s.admin.RegisterRoutes(apiMux, s.authMid)
 
 	mux.Handle("/api/", s.appTokenMid.Handle(http.StripPrefix("/api", apiMux)))
 	// MCP for AI assistants: API key auth, tools run through apiMux as the key's owner.

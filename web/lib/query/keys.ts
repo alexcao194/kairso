@@ -1,6 +1,9 @@
 export const qk = {
   me: () => ["me"] as const,
   apiKeys: () => ["me", "api-keys"] as const,
+  // Instance info and the admin console live under "me": they depend on who is signed in.
+  instance: () => ["me", "instance"] as const,
+  admin: (part: string, params?: object) => ["me", "admin", part, params ?? {}] as const,
   workspaces: () => ["workspaces"] as const,
   invitations: () => ["invitations"] as const,
   members: (ws: string) => ["members", ws] as const,

@@ -30,6 +30,309 @@ definitions:
       userId:
         type: string
     type: object
+  AdminAuditEntry:
+    properties:
+      action:
+        type: string
+      actorAlias:
+        type: string
+      actorId:
+        type: string
+      actorName:
+        type: string
+      createdAt:
+        format: date-time
+        type: string
+      detail:
+        type: object
+      id:
+        type: string
+      targetId:
+        type: string
+      targetType:
+        type: string
+    type: object
+  AdminCheck:
+    properties:
+      detail:
+        type: string
+      latencyMs:
+        type: integer
+      name:
+        type: string
+      ok:
+        type: boolean
+    type: object
+  AdminGrowthPoint:
+    properties:
+      tasks:
+        type: integer
+      users:
+        type: integer
+      week:
+        format: date-time
+        type: string
+      workspaces:
+        type: integer
+    type: object
+  AdminLogEntry:
+    properties:
+      level:
+        type: string
+      message:
+        type: string
+      raw:
+        type: string
+      time:
+        type: string
+    type: object
+  AdminOverviewResponse:
+    properties:
+      active7d:
+        type: integer
+      active30d:
+        type: integer
+      admins:
+        type: integer
+      apiKeys:
+        type: integer
+      disabledUsers:
+        type: integer
+      disabledWorkspaces:
+        type: integer
+      growth:
+        items:
+          $ref: '#/definitions/AdminGrowthPoint'
+        type: array
+      projects:
+        type: integer
+      storageBytes:
+        type: integer
+      tasks:
+        type: integer
+      tasks7d:
+        type: integer
+      users:
+        type: integer
+      webhookFailed24h:
+        type: integer
+      webhookTotal24h:
+        type: integer
+      workspaces:
+        type: integer
+    type: object
+  AdminSettingsResponse:
+    properties:
+      adminEmailsFromEnv:
+        items:
+          type: string
+        type: array
+      allowedDomains:
+        items:
+          type: string
+        type: array
+      allowedEmails:
+        items:
+          type: string
+        type: array
+      announcement:
+        type: string
+      announcementLevel:
+        enum:
+        - info
+        - warning
+        - danger
+        type: string
+      instanceName:
+        type: string
+      maxWorkspacesPerUser:
+        type: integer
+      signupMode:
+        enum:
+        - open
+        - restricted
+        - closed
+        type: string
+      updatedAt:
+        format: date-time
+        type: string
+    type: object
+  AdminSystemResponse:
+    properties:
+      checks:
+        items:
+          $ref: '#/definitions/AdminCheck'
+        type: array
+      goVersion:
+        type: string
+      latestVersion:
+        type: string
+      migrationVersion:
+        type: integer
+      recentLogs:
+        items:
+          $ref: '#/definitions/AdminLogEntry'
+        type: array
+      startedAt:
+        format: date-time
+        type: string
+      updateAvailable:
+        type: boolean
+      updateError:
+        type: string
+      version:
+        type: string
+    type: object
+  AdminTransferWorkspaceRequest:
+    properties:
+      userId:
+        type: string
+    type: object
+  AdminUpdateSettingsRequest:
+    properties:
+      allowedDomains:
+        items:
+          type: string
+        type: array
+      allowedEmails:
+        items:
+          type: string
+        type: array
+      announcement:
+        type: string
+      announcementLevel:
+        enum:
+        - info
+        - warning
+        - danger
+        type: string
+      instanceName:
+        type: string
+      maxWorkspacesPerUser:
+        type: integer
+      signupMode:
+        enum:
+        - open
+        - restricted
+        - closed
+        type: string
+    type: object
+  AdminUpdateUserRequest:
+    properties:
+      disabled:
+        type: boolean
+      isAdmin:
+        type: boolean
+    type: object
+  AdminUpdateWorkspaceRequest:
+    properties:
+      disabled:
+        type: boolean
+    type: object
+  AdminUserDetailResponse:
+    properties:
+      alias:
+        type: string
+      avatar:
+        type: string
+      createdAt:
+        format: date-time
+        type: string
+      disabled:
+        type: boolean
+      disabledAt:
+        format: date-time
+        type: string
+      email:
+        type: string
+      id:
+        type: string
+      isAdmin:
+        type: boolean
+      lastSignInAt:
+        format: date-time
+        type: string
+      name:
+        type: string
+      provider:
+        type: string
+      workspaceList:
+        items:
+          $ref: '#/definitions/AdminUserWorkspace'
+        type: array
+      workspaces:
+        type: integer
+    type: object
+  AdminUserResponse:
+    properties:
+      alias:
+        type: string
+      avatar:
+        type: string
+      createdAt:
+        format: date-time
+        type: string
+      disabled:
+        type: boolean
+      disabledAt:
+        format: date-time
+        type: string
+      email:
+        type: string
+      id:
+        type: string
+      isAdmin:
+        type: boolean
+      lastSignInAt:
+        format: date-time
+        type: string
+      name:
+        type: string
+      provider:
+        type: string
+      workspaces:
+        type: integer
+    type: object
+  AdminUserWorkspace:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+      role:
+        type: string
+    type: object
+  AdminWorkspaceResponse:
+    properties:
+      avatar:
+        type: string
+      createdAt:
+        format: date-time
+        type: string
+      disabled:
+        type: boolean
+      id:
+        type: string
+      lastActivity:
+        format: date-time
+        type: string
+      members:
+        type: integer
+      name:
+        type: string
+      ownerEmail:
+        type: string
+      ownerId:
+        type: string
+      ownerName:
+        type: string
+      projects:
+        type: integer
+      storageBytes:
+        type: integer
+      tasks:
+        type: integer
+    type: object
   AnswerProjectQuestionRequest:
     properties:
       answer:
@@ -1114,6 +1417,23 @@ definitions:
     - InitiativeStatusInProgress
     - InitiativeStatusAccepted
     - InitiativeStatusRejected
+  InstanceInfoResponse:
+    properties:
+      announcement:
+        type: string
+      announcementLevel:
+        enum:
+        - info
+        - warning
+        - danger
+        type: string
+      isAdmin:
+        type: boolean
+      name:
+        type: string
+      version:
+        type: string
+    type: object
   InviteMemberRequest:
     properties:
       role:
@@ -2641,6 +2961,45 @@ definitions:
       items:
         items:
           $ref: '#/definitions/WorkspaceResponse'
+        type: array
+      limit:
+        type: integer
+      page:
+        type: integer
+    type: object
+  Response-internal_features_admin_AdminAuditEntry:
+    properties:
+      hasMore:
+        type: boolean
+      items:
+        items:
+          $ref: '#/definitions/AdminAuditEntry'
+        type: array
+      limit:
+        type: integer
+      page:
+        type: integer
+    type: object
+  Response-internal_features_admin_AdminUserResponse:
+    properties:
+      hasMore:
+        type: boolean
+      items:
+        items:
+          $ref: '#/definitions/AdminUserResponse'
+        type: array
+      limit:
+        type: integer
+      page:
+        type: integer
+    type: object
+  Response-internal_features_admin_AdminWorkspaceResponse:
+    properties:
+      hasMore:
+        type: boolean
+      items:
+        items:
+          $ref: '#/definitions/AdminWorkspaceResponse'
         type: array
       limit:
         type: integer
@@ -4508,6 +4867,368 @@ paths:
       summary: Create Presigned Upload URL For A Feedback Photo
       tags:
       - PublicFeedback
+  /v1/admin/audit:
+    get:
+      parameters:
+      - in: query
+        name: limit
+        type: integer
+      - in: query
+        name: page
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/Response-internal_features_admin_AdminAuditEntry'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Admin audit log
+      tags:
+      - Admin
+  /v1/admin/overview:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/AdminOverviewResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Admin overview
+      tags:
+      - Admin
+  /v1/admin/settings:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/AdminSettingsResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get instance settings
+      tags:
+      - Admin
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Settings
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/AdminUpdateSettingsRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/AdminSettingsResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Update instance settings
+      tags:
+      - Admin
+  /v1/admin/system:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/AdminSystemResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: System status
+      tags:
+      - Admin
+  /v1/admin/users:
+    get:
+      parameters:
+      - description: Search name, alias or email
+        in: query
+        name: q
+        type: string
+      - description: admin, disabled or active
+        enum:
+        - admin
+        - disabled
+        - active
+        in: query
+        name: status
+        type: string
+      - in: query
+        name: limit
+        type: integer
+      - in: query
+        name: page
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/Response-internal_features_admin_AdminUserResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: List users (admin)
+      tags:
+      - Admin
+  /v1/admin/users/{userId}:
+    delete:
+      description: Signs the user out everywhere and frees their alias and email.
+        Their tasks and comments stay.
+      parameters:
+      - description: User ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete a user (admin)
+      tags:
+      - Admin
+    get:
+      parameters:
+      - description: User ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/AdminUserDetailResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get user (admin)
+      tags:
+      - Admin
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: User ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: Changes
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/AdminUpdateUserRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/AdminUserDetailResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Disable, enable, promote or demote a user
+      tags:
+      - Admin
+  /v1/admin/workspaces:
+    get:
+      parameters:
+      - description: Search workspace name or owner
+        in: query
+        name: q
+        type: string
+      - in: query
+        name: limit
+        type: integer
+      - in: query
+        name: page
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/Response-internal_features_admin_AdminWorkspaceResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: List workspaces (admin)
+      tags:
+      - Admin
+  /v1/admin/workspaces/{workspaceId}:
+    delete:
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete a workspace (admin)
+      tags:
+      - Admin
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Changes
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/AdminUpdateWorkspaceRequest'
+      responses:
+        "204":
+          description: No Content
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Disable or enable a workspace (admin)
+      tags:
+      - Admin
+  /v1/admin/workspaces/{workspaceId}/transfer:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: New owner
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/AdminTransferWorkspaceRequest'
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Transfer workspace ownership (admin)
+      tags:
+      - Admin
   /v1/auth/firebase/login:
     post:
       consumes:
@@ -4784,6 +5505,21 @@ paths:
       summary: Update initiative
       tags:
       - Performance
+  /v1/instance:
+    get:
+      description: Name, announcement and whether the caller is an instance admin.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/InstanceInfoResponse'
+      security:
+      - BearerAuth: []
+      summary: Instance info
+      tags:
+      - Admin
   /v1/invitations:
     get:
       description: List pending workspace invitations for the authenticated user.
@@ -6523,6 +7259,10 @@ paths:
             $ref: '#/definitions/ErrorResponse'
         "401":
           description: Unauthorized
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
           schema:
             $ref: '#/definitions/ErrorResponse'
         "409":

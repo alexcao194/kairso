@@ -101,3 +101,16 @@ export const shortMonth = (key: string) =>
 
 /** Month heading for "YYYY-MM". */
 export const monthKeyTitle = (key: string) => monthTitle(new Date(Number(key.slice(0, 4)), Number(key.slice(5, 7)) - 1, 1));
+
+/** 1536 → "1.5 KB". */
+export function fmtBytes(n?: number | null): string {
+  if (!n || n < 0) return "0 B";
+  const units = ["B", "KB", "MB", "GB", "TB"];
+  let i = 0;
+  let v = n;
+  while (v >= 1024 && i < units.length - 1) {
+    v /= 1024;
+    i++;
+  }
+  return `${v >= 10 || i === 0 ? Math.round(v) : v.toFixed(1)} ${units[i]}`;
+}

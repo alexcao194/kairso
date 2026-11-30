@@ -5,6 +5,7 @@ import (
 	"errors"
 
 	"github.com/alexcao194/kairso/internal/config"
+	"github.com/alexcao194/kairso/pkg/httpx"
 	"github.com/alexcao194/kairso/pkg/jwt"
 	"github.com/jackc/pgx/v5"
 )
@@ -23,16 +24,26 @@ type Service interface {
 	Refresh(ctx context.Context, refreshToken string) (*TokenResponse, error)
 }
 
+// Policy is the instance admin's say over sign-in: who may sign up, who is disabled, who becomes admin.
+type Policy interface {
+	CheckSignup(ctx context.Context, email string, verified bool) error
+	AfterLogin(ctx context.Context, userID, email string, verified bool) error
+	Active(ctx context.Context, userID string) bool
+}
+
 type service struct {
+	policy   Policy
 	repo     Repository
 	verifier FirebaseVerifier
 	jwtSvc   jwt.TokenService
 	cfg      *config.AppConfig
 }
 
-func NewService(repo Repository, verifier FirebaseVerifier, jwtSvc jwt.TokenService, cfg *config.AppConfig) Service {
+func NewService(repo Repository, verifier FirebaseVerifier, jwtSvc jwt.TokenService, cfg *config.AppConfig) *service {
 	return &service{repo: repo, verifier: verifier, jwtSvc: jwtSvc, cfg: cfg}
 }
+
+func (s *service) SetPolicy(p Policy) { s.policy = p }
 
 func (s *service) LoginWithFirebase(ctx context.Context, idToken string) (*LoginResponse, error) {
 	if s.verifier == nil {
@@ -46,6 +57,11 @@ func (s *service) LoginWithFirebase(ctx context.Context, idToken string) (*Login
 	user, err := s.upsertFirebaseUser(ctx, params)
 	if err != nil {
 		return nil, err
+	}
+	if s.policy != nil {
+		if err := s.policy.AfterLogin(ctx, user.ID, user.Email, user.EmailVerified); err != nil {
+			return nil, err
+		}
 	}
 	accessToken, refreshToken, err := s.jwtSvc.GenerateToken(s.cfg, user.ID)
 	if err != nil {
@@ -62,6 +78,9 @@ func (s *service) Refresh(ctx context.Context, refreshToken string) (*TokenRespo
 	}
 	if claims.TokenType != jwt.TokenTypeRefresh {
 		return nil, jwt.ErrInvalidToken
+	}
+	if s.policy != nil && !s.policy.Active(ctx, claims.UserID) {
+		return nil, httpx.Forbidden("Tài khoản đã bị quản trị viên khoá")
 	}
 	newAccess, newRefresh, err := s.jwtSvc.GenerateToken(s.cfg, claims.UserID)
 	if err != nil {
@@ -83,6 +102,11 @@ func (s *service) upsertFirebaseUser(ctx context.Context, params FirebaseUserPar
 	}
 	if !errors.Is(err, pgx.ErrNoRows) {
 		return nil, err
+	}
+	if s.policy != nil {
+		if err := s.policy.CheckSignup(ctx, params.Email, params.EmailVerified); err != nil {
+			return nil, err
+		}
 	}
 
 	for _, alias := range aliasCandidates(params) {

@@ -80,7 +80,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const me = await getUsersMe();
         if (!cancelled) setUser(me);
       } catch (err) {
-        if (err instanceof ApiError && err.status === 401) {
+        // 403 here means the account was disabled by an instance admin: drop the session.
+        if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
           clearTokens();
           if (!cancelled) setToken(null);
         }

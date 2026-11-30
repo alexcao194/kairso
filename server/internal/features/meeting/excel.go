@@ -9,6 +9,7 @@ import (
 	"github.com/alexcao194/kairso/internal/api/rest/middleware"
 	"github.com/alexcao194/kairso/internal/features/docexport"
 	"github.com/alexcao194/kairso/internal/features/docsign"
+	_ "github.com/alexcao194/kairso/pkg/httpx" // swag resolves httpx.ErrorResponse through this file's imports
 )
 
 var sectionTitles = map[MeetingSection]string{

@@ -24,6 +24,157 @@ export interface AddProjectMemberRequest {
   userId: string;
 }
 
+export interface AdminAuditEntry {
+  action: string;
+  actorAlias?: string;
+  actorId?: string;
+  actorName?: string;
+  createdAt: string;
+  detail: Record<string, unknown>;
+  id: string;
+  targetId?: string;
+  targetType: string;
+}
+
+export interface AdminCheck {
+  detail?: string;
+  latencyMs: number;
+  name: string;
+  ok: boolean;
+}
+
+export interface AdminGrowthPoint {
+  tasks: number;
+  users: number;
+  week: string;
+  workspaces: number;
+}
+
+export interface AdminLogEntry {
+  level: string;
+  message: string;
+  raw: string;
+  time: string;
+}
+
+export interface AdminOverviewResponse {
+  active30d: number;
+  active7d: number;
+  admins: number;
+  apiKeys: number;
+  disabledUsers: number;
+  disabledWorkspaces: number;
+  growth: AdminGrowthPoint[];
+  projects: number;
+  storageBytes: number;
+  tasks: number;
+  tasks7d: number;
+  users: number;
+  webhookFailed24h: number;
+  webhookTotal24h: number;
+  workspaces: number;
+}
+
+export interface AdminSettingsResponse {
+  adminEmailsFromEnv: string[];
+  allowedDomains: string[];
+  allowedEmails: string[];
+  announcement: string;
+  announcementLevel: "info" | "warning" | "danger";
+  instanceName: string;
+  maxWorkspacesPerUser: number;
+  signupMode: "open" | "restricted" | "closed";
+  updatedAt: string;
+}
+
+export interface AdminSystemResponse {
+  checks: AdminCheck[];
+  goVersion: string;
+  latestVersion?: string;
+  migrationVersion: number;
+  recentLogs: AdminLogEntry[];
+  startedAt: string;
+  updateAvailable: boolean;
+  updateError?: string;
+  version: string;
+}
+
+export interface AdminTransferWorkspaceRequest {
+  userId: string;
+}
+
+export interface AdminUpdateSettingsRequest {
+  allowedDomains: string[];
+  allowedEmails: string[];
+  announcement: string;
+  announcementLevel: "info" | "warning" | "danger";
+  instanceName: string;
+  maxWorkspacesPerUser: number;
+  signupMode: "open" | "restricted" | "closed";
+}
+
+export interface AdminUpdateUserRequest {
+  disabled?: boolean;
+  isAdmin?: boolean;
+}
+
+export interface AdminUpdateWorkspaceRequest {
+  disabled?: boolean;
+}
+
+export interface AdminUserDetailResponse {
+  alias?: string;
+  avatar?: string;
+  createdAt?: string;
+  disabled?: boolean;
+  disabledAt?: string;
+  email?: string;
+  id?: string;
+  isAdmin?: boolean;
+  lastSignInAt?: string;
+  name?: string;
+  provider?: string;
+  workspaceList: AdminUserWorkspace[];
+  workspaces?: number;
+}
+
+export interface AdminUserResponse {
+  alias: string;
+  avatar?: string;
+  createdAt: string;
+  disabled: boolean;
+  disabledAt?: string;
+  email?: string;
+  id: string;
+  isAdmin: boolean;
+  lastSignInAt?: string;
+  name: string;
+  provider: string;
+  workspaces: number;
+}
+
+export interface AdminUserWorkspace {
+  id: string;
+  name: string;
+  role: string;
+}
+
+export interface AdminWorkspaceResponse {
+  avatar?: string;
+  createdAt: string;
+  disabled: boolean;
+  id: string;
+  lastActivity?: string;
+  members: number;
+  name: string;
+  ownerEmail?: string;
+  ownerId?: string;
+  ownerName?: string;
+  projects: number;
+  storageBytes: number;
+  tasks: number;
+}
+
 export interface AnswerProjectQuestionRequest {
   answer: string;
   answererCompany?: string;
@@ -620,6 +771,14 @@ export interface InitiativeResponse {
 }
 
 export type InitiativeStatus = "proposed" | "in_progress" | "accepted" | "rejected";
+
+export interface InstanceInfoResponse {
+  announcement: string;
+  announcementLevel: "info" | "warning" | "danger";
+  isAdmin: boolean;
+  name: string;
+  version: string;
+}
 
 export interface InviteMemberRequest {
   role: WorkspaceRole;

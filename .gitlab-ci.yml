@@ -87,7 +87,7 @@ server:build:
     - *wait_dind
   script:
     - cd server
-    - go build -buildvcs=false -o server ./cmd/server
+    - go build -buildvcs=false -ldflags "-X github.com/alexcao194/kairso/pkg/buildinfo.Version=$CI_COMMIT_TAG" -o server ./cmd/server
     - docker build --pull -f Dockerfile.prod -t "$APP_IMAGE" .
     - mkdir -p deploy-bundle
     - docker save "$APP_IMAGE" | gzip > deploy-bundle/server-image.tar.gz
@@ -190,4 +190,5 @@ release:
   script:
     - IMG="$DOCKERHUB_NAMESPACE/kairso"
     - docker buildx build --platform linux/amd64,linux/arm64 -f Dockerfile
+      --build-arg KAIRSO_VERSION="$CI_COMMIT_TAG"
       -t "$IMG:$CI_COMMIT_TAG" -t "$IMG:latest" --push .

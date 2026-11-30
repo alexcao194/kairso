@@ -69,6 +69,90 @@ export const postPublicProjectQuestionAnswer = (token: string, questionId: strin
 export const postPublicProjectUploadsPresignedUrl = (token: string, body: S.PublicUploadRequest, opts?: RequestOptions): Promise<S.PublicUploadResponse> =>
   request<S.PublicUploadResponse>("POST", `/public/projects/${enc(token)}/uploads/presigned-url`, { body, ...opts });
 
+export interface GetAdminAuditQuery {
+  limit?: number;
+  page?: number;
+}
+/** GET /v1/admin/audit
+ * Admin audit log */
+export const getAdminAudit = (query?: GetAdminAuditQuery, opts?: RequestOptions): Promise<Paged<S.AdminAuditEntry>> =>
+  request<Paged<S.AdminAuditEntry>>("GET", `/v1/admin/audit`, { query, ...opts });
+
+/** GET /v1/admin/overview
+ * Admin overview */
+export const getAdminOverview = (opts?: RequestOptions): Promise<S.AdminOverviewResponse> =>
+  request<S.AdminOverviewResponse>("GET", `/v1/admin/overview`, { ...opts });
+
+/** GET /v1/admin/settings
+ * Get instance settings */
+export const getAdminSettings = (opts?: RequestOptions): Promise<S.AdminSettingsResponse> =>
+  request<S.AdminSettingsResponse>("GET", `/v1/admin/settings`, { ...opts });
+
+/** PUT /v1/admin/settings
+ * Update instance settings */
+export const putAdminSettings = (body: S.AdminUpdateSettingsRequest, opts?: RequestOptions): Promise<S.AdminSettingsResponse> =>
+  request<S.AdminSettingsResponse>("PUT", `/v1/admin/settings`, { body, ...opts });
+
+/** GET /v1/admin/system
+ * System status */
+export const getAdminSystem = (opts?: RequestOptions): Promise<S.AdminSystemResponse> =>
+  request<S.AdminSystemResponse>("GET", `/v1/admin/system`, { ...opts });
+
+export interface GetAdminUsersQuery {
+  /** Search name, alias or email */
+  q?: string;
+  /** admin, disabled or active */
+  status?: "admin" | "disabled" | "active";
+  limit?: number;
+  page?: number;
+}
+/** GET /v1/admin/users
+ * List users (admin) */
+export const getAdminUsers = (query?: GetAdminUsersQuery, opts?: RequestOptions): Promise<Paged<S.AdminUserResponse>> =>
+  request<Paged<S.AdminUserResponse>>("GET", `/v1/admin/users`, { query, ...opts });
+
+/** GET /v1/admin/users/{userId}
+ * Get user (admin) */
+export const getAdminUser = (userId: string, opts?: RequestOptions): Promise<S.AdminUserDetailResponse> =>
+  request<S.AdminUserDetailResponse>("GET", `/v1/admin/users/${enc(userId)}`, { ...opts });
+
+/** DELETE /v1/admin/users/{userId}
+ * Delete a user (admin)
+ * Signs the user out everywhere and frees their alias and email. Their tasks and comments stay. */
+export const deleteAdminUser = (userId: string, opts?: RequestOptions): Promise<void> =>
+  request<void>("DELETE", `/v1/admin/users/${enc(userId)}`, { ...opts });
+
+/** PATCH /v1/admin/users/{userId}
+ * Disable, enable, promote or demote a user */
+export const patchAdminUser = (userId: string, body: S.AdminUpdateUserRequest, opts?: RequestOptions): Promise<S.AdminUserDetailResponse> =>
+  request<S.AdminUserDetailResponse>("PATCH", `/v1/admin/users/${enc(userId)}`, { body, ...opts });
+
+export interface GetAdminWorkspacesQuery {
+  /** Search workspace name or owner */
+  q?: string;
+  limit?: number;
+  page?: number;
+}
+/** GET /v1/admin/workspaces
+ * List workspaces (admin) */
+export const getAdminWorkspaces = (query?: GetAdminWorkspacesQuery, opts?: RequestOptions): Promise<Paged<S.AdminWorkspaceResponse>> =>
+  request<Paged<S.AdminWorkspaceResponse>>("GET", `/v1/admin/workspaces`, { query, ...opts });
+
+/** DELETE /v1/admin/workspaces/{workspaceId}
+ * Delete a workspace (admin) */
+export const deleteAdminWorkspace = (workspaceId: string, opts?: RequestOptions): Promise<void> =>
+  request<void>("DELETE", `/v1/admin/workspaces/${enc(workspaceId)}`, { ...opts });
+
+/** PATCH /v1/admin/workspaces/{workspaceId}
+ * Disable or enable a workspace (admin) */
+export const patchAdminWorkspace = (workspaceId: string, body: S.AdminUpdateWorkspaceRequest, opts?: RequestOptions): Promise<void> =>
+  request<void>("PATCH", `/v1/admin/workspaces/${enc(workspaceId)}`, { body, ...opts });
+
+/** POST /v1/admin/workspaces/{workspaceId}/transfer
+ * Transfer workspace ownership (admin) */
+export const postAdminWorkspaceTransfer = (workspaceId: string, body: S.AdminTransferWorkspaceRequest, opts?: RequestOptions): Promise<void> =>
+  request<void>("POST", `/v1/admin/workspaces/${enc(workspaceId)}/transfer`, { body, ...opts });
+
 /** POST /v1/auth/firebase/login
  * Login With Firebase
  * Verify a Firebase ID token from web, iOS, or Android sign-in providers such as Google and Apple, then return backend JWT tokens */
@@ -118,6 +202,12 @@ export const deleteInitiative = (initiativeId: string, opts?: RequestOptions): P
  * Update initiative */
 export const patchInitiative = (initiativeId: string, body: S.UpdateInitiativeRequest, opts?: RequestOptions): Promise<S.InitiativeResponse> =>
   request<S.InitiativeResponse>("PATCH", `/v1/initiatives/${enc(initiativeId)}`, { body, ...opts });
+
+/** GET /v1/instance
+ * Instance info
+ * Name, announcement and whether the caller is an instance admin. */
+export const getInstance = (opts?: RequestOptions): Promise<S.InstanceInfoResponse> =>
+  request<S.InstanceInfoResponse>("GET", `/v1/instance`, { ...opts });
 
 export interface GetInvitationsQuery {
   limit?: number;

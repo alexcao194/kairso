@@ -230,6 +230,16 @@ func (ns NullWorkspaceRole) Value() (driver.Value, error) {
 	return string(ns.WorkspaceRole), nil
 }
 
+type AdminAuditLog struct {
+	ID         pgtype.UUID        `json:"id"`
+	ActorID    pgtype.UUID        `json:"actor_id"`
+	Action     string             `json:"action"`
+	TargetType string             `json:"target_type"`
+	TargetID   pgtype.UUID        `json:"target_id"`
+	Detail     []byte             `json:"detail"`
+	CreatedAt  pgtype.Timestamptz `json:"created_at"`
+}
+
 type ApiKey struct {
 	ID               pgtype.UUID        `json:"id"`
 	UserID           pgtype.UUID        `json:"user_id"`
@@ -461,6 +471,19 @@ type Initiative struct {
 	EarliestApprovalDate pgtype.Date        `json:"earliest_approval_date"`
 	ApprovedAt           pgtype.Timestamptz `json:"approved_at"`
 	Estimate             float64            `json:"estimate"`
+}
+
+type InstanceSetting struct {
+	ID                   int16              `json:"id"`
+	InstanceName         string             `json:"instance_name"`
+	SignupMode           string             `json:"signup_mode"`
+	AllowedDomains       []string           `json:"allowed_domains"`
+	AllowedEmails        []string           `json:"allowed_emails"`
+	MaxWorkspacesPerUser int32              `json:"max_workspaces_per_user"`
+	Announcement         string             `json:"announcement"`
+	AnnouncementLevel    string             `json:"announcement_level"`
+	UpdatedAt            pgtype.Timestamptz `json:"updated_at"`
+	UpdatedBy            pgtype.UUID        `json:"updated_by"`
 }
 
 type LateLog struct {
@@ -853,6 +876,8 @@ type User struct {
 	Phone            pgtype.Text        `json:"phone"`
 	Nickname         pgtype.Text        `json:"nickname"`
 	Locale           string             `json:"locale"`
+	IsInstanceAdmin  bool               `json:"is_instance_admin"`
+	DisabledAt       pgtype.Timestamptz `json:"disabled_at"`
 }
 
 type Webhook struct {
@@ -934,6 +959,7 @@ type Workspace struct {
 	Avatar          pgtype.Text        `json:"avatar"`
 	BrandColor      pgtype.Text        `json:"brand_color"`
 	RolePermissions []byte             `json:"role_permissions"`
+	DisabledAt      pgtype.Timestamptz `json:"disabled_at"`
 }
 
 type WorkspaceAttendanceSetting struct {

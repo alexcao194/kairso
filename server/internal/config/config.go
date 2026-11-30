@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"net/url"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/joho/godotenv"
@@ -55,6 +56,9 @@ type AppConfig struct {
 	// WebhookAllowPrivateHosts lets outgoing webhooks target loopback/private
 	// addresses (off by default to prevent SSRF on shared deployments).
 	WebhookAllowPrivateHosts bool
+	// AdminEmails (ADMIN_EMAILS, comma separated) become instance admins when they sign in.
+	// Without it, the first account to sign in on an install with no admin becomes one.
+	AdminEmails []string
 }
 
 func (db DBConfig) DatabaseURL() string {
@@ -85,6 +89,7 @@ func Load() Config {
 			FirebaseCredentialsPath:  mustEnv("FIREBASE_CREDENTIALS_PATH"),
 			AppTokenSecret:           mustEnv("APP_TOKEN_SECRET"),
 			WebhookAllowPrivateHosts: parseBool(envDefault("WEBHOOK_ALLOW_PRIVATE_HOSTS", "false")),
+			AdminEmails:              parseList(envDefault("ADMIN_EMAILS", "")),
 		},
 		PDF: PDFConfig{
 			FontDir: envDefault("PDF_FONT_DIR", ""),
@@ -102,6 +107,17 @@ func Load() Config {
 			PublicURL:       envDefault("MINIO_PUBLIC_URL", ""),
 		},
 	}
+}
+
+// parseList splits a comma-separated value into trimmed, lower-cased, non-empty items.
+func parseList(s string) []string {
+	var out []string
+	for _, p := range strings.Split(s, ",") {
+		if p = strings.ToLower(strings.TrimSpace(p)); p != "" {
+			out = append(out, p)
+		}
+	}
+	return out
 }
 
 func parseBool(s string) bool {

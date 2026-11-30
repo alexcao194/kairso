@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/alexcao194/kairso/internal/api/rest/middleware"
 	"github.com/alexcao194/kairso/internal/database"
 	"github.com/alexcao194/kairso/pkg/httpx"
 	"github.com/alexcao194/kairso/pkg/jwt"
@@ -15,7 +16,11 @@ type RealtimeHandler struct {
 	hub     *realtime.Hub
 	jwtSvc  jwt.TokenService
 	queries *database.Queries
+	gate    middleware.UserGate
 }
+
+// SetUserGate refuses sockets from disabled accounts.
+func (h *RealtimeHandler) SetUserGate(g middleware.UserGate) { h.gate = g }
 
 func NewRealtimeHandler(hub *realtime.Hub, jwtSvc jwt.TokenService, queries *database.Queries) *RealtimeHandler {
 	return &RealtimeHandler{hub: hub, jwtSvc: jwtSvc, queries: queries}
@@ -43,6 +48,10 @@ func (h *RealtimeHandler) Serve(w http.ResponseWriter, r *http.Request) {
 	}
 	if !claims.AuthorizesRequests() {
 		httpx.Error(w, http.StatusUnauthorized, jwt.ErrInvalidToken.Error())
+		return
+	}
+	if h.gate != nil && !h.gate.Active(r.Context(), claims.UserID) {
+		httpx.Error(w, http.StatusForbidden, middleware.AccountDisabledMessage)
 		return
 	}
 	userID, err := pgutil.ParseUUID(claims.UserID)

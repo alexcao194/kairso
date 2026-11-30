@@ -81,6 +81,7 @@ Open http://localhost:8080/swagger/ for the API explorer.
 | `JWT_SECRET` | Signs user session tokens (long random value) |
 | `APP_TOKEN_SECRET` | HMAC shared with the web app — must match `kairso-web`'s `APP_SIGNATURE_SECRET` |
 | `FIREBASE_CREDENTIALS_PATH` | Path to the Firebase service-account JSON |
+| `ADMIN_EMAILS` | Optional. Comma-separated emails made instance admins on sign-in (verified emails only); empty = the first user becomes admin |
 
 ---
 

@@ -52,12 +52,14 @@ func (q *Queries) CreateApiKey(ctx context.Context, arg CreateApiKeyParams) (Api
 }
 
 const getActiveApiKeyByHash = `-- name: GetActiveApiKeyByHash :one
-SELECT id, user_id, name, prefix, key_hash, last_used_at, expires_at, revoked_at, created_at, client_id, refresh_hash, refresh_expires_at FROM api_keys
-WHERE key_hash = $1
-  AND revoked_at IS NULL
-  AND (expires_at IS NULL OR expires_at > now())
+SELECT k.id, k.user_id, k.name, k.prefix, k.key_hash, k.last_used_at, k.expires_at, k.revoked_at, k.created_at, k.client_id, k.refresh_hash, k.refresh_expires_at FROM api_keys k
+JOIN users u ON u.id = k.user_id AND u.deleted_at IS NULL AND u.disabled_at IS NULL
+WHERE k.key_hash = $1
+  AND k.revoked_at IS NULL
+  AND (k.expires_at IS NULL OR k.expires_at > now())
 `
 
+// Keys (and OAuth tokens) of disabled or deleted accounts never authenticate.
 func (q *Queries) GetActiveApiKeyByHash(ctx context.Context, keyHash string) (ApiKey, error) {
 	row := q.db.QueryRow(ctx, getActiveApiKeyByHash, keyHash)
 	var i ApiKey

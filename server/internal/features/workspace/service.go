@@ -59,6 +59,7 @@ type service struct {
 	repo      Repository
 	publisher NotificationPublisher
 	realtime  realtime.Broadcaster
+	quota     Quota
 }
 
 func NewService(repo Repository, publishers ...NotificationPublisher) *service {
@@ -87,7 +88,19 @@ func (s *service) broadcast(ctx context.Context, workspaceID, eventType, entityI
 	})
 }
 
+// Quota limits how many workspaces one user may own (set by the instance admin).
+type Quota interface {
+	CheckCreateWorkspace(ctx context.Context, userID string) error
+}
+
+func (s *service) SetQuota(q Quota) { s.quota = q }
+
 func (s *service) CreateWorkspace(ctx context.Context, userID string, req CreateWorkspaceRequest) (*WorkspaceResponse, error) {
+	if s.quota != nil {
+		if err := s.quota.CheckCreateWorkspace(ctx, userID); err != nil {
+			return nil, err
+		}
+	}
 	return s.repo.CreateWorkspace(ctx, userID, req)
 }
 

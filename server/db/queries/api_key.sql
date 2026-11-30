@@ -10,10 +10,12 @@ WHERE user_id = $1 AND revoked_at IS NULL
 ORDER BY created_at DESC;
 
 -- name: GetActiveApiKeyByHash :one
-SELECT * FROM api_keys
-WHERE key_hash = $1
-  AND revoked_at IS NULL
-  AND (expires_at IS NULL OR expires_at > now());
+-- Keys (and OAuth tokens) of disabled or deleted accounts never authenticate.
+SELECT k.* FROM api_keys k
+JOIN users u ON u.id = k.user_id AND u.deleted_at IS NULL AND u.disabled_at IS NULL
+WHERE k.key_hash = $1
+  AND k.revoked_at IS NULL
+  AND (k.expires_at IS NULL OR k.expires_at > now());
 
 -- name: TouchApiKey :exec
 UPDATE api_keys SET last_used_at = now() WHERE id = $1;
