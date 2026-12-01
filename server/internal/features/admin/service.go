@@ -42,6 +42,8 @@ type Service interface {
 	// Gate and policy used by auth, the middleware and other features.
 	Active(ctx context.Context, userID string) bool
 	IsAdmin(ctx context.Context, userID string) bool
+	// IsOwner is an admin whose email is in ADMIN_EMAILS (set by whoever runs the server, not in the UI).
+	IsOwner(ctx context.Context, userID string) bool
 	CheckSignup(ctx context.Context, email string, verified bool) error
 	AfterLogin(ctx context.Context, userID, email string, verified bool) error
 	CheckCreateWorkspace(ctx context.Context, userID string) error
@@ -128,6 +130,14 @@ func (s *service) forget(userID string) {
 func (s *service) Active(ctx context.Context, userID string) bool { return s.state(ctx, userID).active }
 
 func (s *service) IsAdmin(ctx context.Context, userID string) bool { return s.state(ctx, userID).admin }
+
+func (s *service) IsOwner(ctx context.Context, userID string) bool {
+	if !s.IsAdmin(ctx, userID) {
+		return false
+	}
+	row, err := s.repo.UserState(ctx, userID)
+	return err == nil && s.isEnvAdmin(row.Email.String)
+}
 
 // ---------- auth policy ----------
 
@@ -229,6 +239,7 @@ func (s *service) Instance(ctx context.Context, userID string) (*InstanceInfoRes
 	return &InstanceInfoResponse{
 		Name: set.InstanceName, Announcement: set.Announcement, AnnouncementLevel: set.AnnouncementLevel,
 		IsAdmin: s.IsAdmin(ctx, userID), Version: buildinfo.Version,
+		Fleet: s.cfg.TelemetryCollector && s.IsOwner(ctx, userID),
 	}, nil
 }
 

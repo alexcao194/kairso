@@ -484,6 +484,9 @@ type InstanceSetting struct {
 	AnnouncementLevel    string             `json:"announcement_level"`
 	UpdatedAt            pgtype.Timestamptz `json:"updated_at"`
 	UpdatedBy            pgtype.UUID        `json:"updated_by"`
+	TelemetryInstanceID  pgtype.UUID        `json:"telemetry_instance_id"`
+	TelemetryToken       string             `json:"telemetry_token"`
+	TelemetrySentAt      pgtype.Timestamptz `json:"telemetry_sent_at"`
 }
 
 type LateLog struct {
@@ -856,6 +859,24 @@ type TaskWorker struct {
 	UserID pgtype.UUID `json:"user_id"`
 	TaskID pgtype.UUID `json:"task_id"`
 	Weight int32       `json:"weight"`
+}
+
+type TelemetryInstance struct {
+	ID               pgtype.UUID        `json:"id"`
+	IpHash           string             `json:"ip_hash"`
+	CreatedAt        pgtype.Timestamptz `json:"created_at"`
+	LastSeenAt       pgtype.Timestamptz `json:"last_seen_at"`
+	Version          string             `json:"version"`
+	Platform         string             `json:"platform"`
+	UsersBucket      string             `json:"users_bucket"`
+	WorkspacesBucket string             `json:"workspaces_bucket"`
+}
+
+type TelemetryPing struct {
+	InstanceID pgtype.UUID `json:"instance_id"`
+	Day        pgtype.Date `json:"day"`
+	IpHash     string      `json:"ip_hash"`
+	Version    string      `json:"version"`
 }
 
 type User struct {

@@ -69,6 +69,18 @@ export const postPublicProjectQuestionAnswer = (token: string, questionId: strin
 export const postPublicProjectUploadsPresignedUrl = (token: string, body: S.PublicUploadRequest, opts?: RequestOptions): Promise<S.PublicUploadResponse> =>
   request<S.PublicUploadResponse>("POST", `/public/projects/${enc(token)}/uploads/presigned-url`, { body, ...opts });
 
+/** POST /public/telemetry/ping
+ * Daily ping from a Kairso server (telemetry)
+ * A registered server reports that it is still running, with its version and coarse user/workspace ranges. Only answered by the project's collector. */
+export const postPublicTelemetryPing = (body: S.PingRequest, opts?: RequestOptions): Promise<void> =>
+  request<void>("POST", `/public/telemetry/ping`, { body, ...opts });
+
+/** POST /public/telemetry/register
+ * Register a Kairso server (telemetry)
+ * Called by Kairso servers on first start to get an anonymous instance ID. Only answered by the project's collector; at most 5 registrations per network a day. */
+export const postPublicTelemetryRegister = (body: S.RegisterRequest, opts?: RequestOptions): Promise<S.RegisterResponse> =>
+  request<S.RegisterResponse>("POST", `/public/telemetry/register`, { body, ...opts });
+
 export interface GetAdminAuditQuery {
   limit?: number;
   page?: number;
@@ -77,6 +89,12 @@ export interface GetAdminAuditQuery {
  * Admin audit log */
 export const getAdminAudit = (query?: GetAdminAuditQuery, opts?: RequestOptions): Promise<Paged<S.AdminAuditEntry>> =>
   request<Paged<S.AdminAuditEntry>>("GET", `/v1/admin/audit`, { query, ...opts });
+
+/** GET /v1/admin/fleet
+ * How many Kairso servers are running
+ * Counts of servers that sent the daily ping, by period, version and size. Read-only, computed from the received pings. Only on the project's collector, for admins listed in ADMIN_EMAILS. */
+export const getAdminFleet = (opts?: RequestOptions): Promise<S.FleetResponse> =>
+  request<S.FleetResponse>("GET", `/v1/admin/fleet`, { ...opts });
 
 /** GET /v1/admin/overview
  * Admin overview */

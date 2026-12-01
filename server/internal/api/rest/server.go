@@ -30,6 +30,7 @@ import (
 	"github.com/alexcao194/kairso/internal/features/projectfeedback"
 	"github.com/alexcao194/kairso/internal/features/quote"
 	"github.com/alexcao194/kairso/internal/features/task"
+	"github.com/alexcao194/kairso/internal/features/telemetry"
 	"github.com/alexcao194/kairso/internal/features/user"
 	"github.com/alexcao194/kairso/internal/features/webhook"
 	"github.com/alexcao194/kairso/internal/features/whatsnew"
@@ -71,6 +72,7 @@ type Server struct {
 	realtimeHandler  *RealtimeHandler
 	projectFeedback  *projectfeedback.Handler
 	publicFeedback   *projectfeedback.PublicHandler
+	telemetry        *telemetry.Handler
 	apiKeySvc        apikey.Service
 	apiKey           *apikey.Handler
 	oauth            *oauth.Handler
@@ -141,6 +143,11 @@ func NewServer(cfg config.Config, db *pgxpool.Pool) *Server {
 	}
 	adminSvc := admin.NewService(admin.NewRepository(db), &cfg.App, storagePinger, messenger != nil)
 	authSvc.SetPolicy(adminSvc)
+
+	// Anonymous instance count: every server pings the collector daily; only the project's own
+	// server (TELEMETRY_COLLECTOR=true) receives the pings.
+	telemetryRepo := telemetry.NewRepository(db)
+	telemetrySvc := telemetry.NewService(telemetryRepo, &cfg.App)
 	workspaceSvc.SetQuota(adminSvc)
 
 	projectRepo := project.NewRepository(db)
@@ -164,6 +171,7 @@ func NewServer(cfg config.Config, db *pgxpool.Pool) *Server {
 	if db != nil {
 		attendance.NewAttendanceReminderService(attendanceRepo, attendancePublisher).Start(backgroundCtx)
 		task.NewDeadlineReminderService(taskRepo, task.NewNotificationPublisher(notificationSvc)).Start(backgroundCtx)
+		telemetry.NewSender(telemetryRepo, &cfg.App).Start(backgroundCtx)
 	}
 
 	performanceRepo := performance.NewRepository(db)
@@ -223,6 +231,9 @@ func NewServer(cfg config.Config, db *pgxpool.Pool) *Server {
 		realtimeHandler:  NewRealtimeHandler(realtimeHub, jwtSvc, database.New(db)),
 		projectFeedback:  projectfeedback.NewHandler(projectFeedbackSvc),
 		publicFeedback:   projectfeedback.NewPublicHandler(projectFeedbackSvc, minIOClient),
+		telemetry: telemetry.NewHandler(telemetrySvc, func(r *http.Request, userID string) bool {
+			return adminSvc.IsOwner(r.Context(), userID)
+		}),
 		apiKeySvc:        apiKeySvc,
 		apiKey:           apikey.NewHandler(apiKeySvc),
 		oauth:            oauth.NewHandler(oauth.NewService(oauth.NewRepository(db))),
@@ -257,6 +268,7 @@ func (s *Server) setupRoutes(mux *http.ServeMux) {
 	publicMux := http.NewServeMux()
 	s.publicFeedback.RegisterRoutes(publicMux)
 	s.files.RegisterPublicRoutes(publicMux)
+	s.telemetry.RegisterPublicRoutes(publicMux)
 	mux.Handle("/public/", s.corsMid.Handle(publicMux))
 
 	apiMux := http.NewServeMux()
@@ -281,6 +293,7 @@ func (s *Server) setupRoutes(mux *http.ServeMux) {
 	s.apiKey.RegisterRoutes(apiMux, s.authMid)
 	s.oauth.RegisterRoutes(apiMux, s.authMid)
 	s.admin.RegisterRoutes(apiMux, s.authMid)
+	s.telemetry.RegisterRoutes(apiMux, s.authMid)
 
 	mux.Handle("/api/", s.appTokenMid.Handle(http.StripPrefix("/api", apiMux)))
 	// MCP for AI assistants: API key auth, tools run through apiMux as the key's owner.

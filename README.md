@@ -43,6 +43,8 @@ Self-hosting uses the prebuilt image from Docker Hub; no need to clone this repo
 
 Set `ADMIN_EMAILS` in `.env` to choose the instance admins: comma-separated emails that become admins when they sign in with a verified email. Left empty, the first person to sign in becomes the admin. Admins run the instance from the console in the account menu (users, workspaces, sign-up policy, system status, audit log).
 
+Each server sends one anonymous ping a day (a random instance ID, the version, the platform and rough user/workspace ranges; no names, emails or content) so we know how many servers run Kairso. Set `KAIRSO_TELEMETRY=false` to turn it off.
+
 This repository is for developing Kairso.
 
 ## Develop from source

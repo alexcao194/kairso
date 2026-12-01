@@ -93,6 +93,10 @@ services:
       MINIO_PUBLIC_URL: ${MINIO_PUBLIC_URL:?MINIO_PUBLIC_URL is required}
       # PDFs use Times New Roman from ./fonts when its .ttf files are there, else Liberation Serif.
       PDF_FONT_DIR: /app/fonts
+      # Instance admins (comma-separated emails). They also see the instance count below.
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      # This is the project's own server: it receives the daily ping of every Kairso server.
+      TELEMETRY_COLLECTOR: "true"
     depends_on:
       postgres:
         condition: service_healthy

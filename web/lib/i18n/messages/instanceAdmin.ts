@@ -12,6 +12,21 @@ export const instanceAdmin = defineMessages({
       tabSystem: "Hệ thống",
       tabSettings: "Cài đặt",
       tabAudit: "Nhật ký",
+      tabFleet: "Instance",
+
+      // fleet (only on the telemetry collector)
+      fleetActive1d: "Hoạt động 24 giờ",
+      fleetActive7d: "Hoạt động 7 ngày",
+      fleetActive30d: "Hoạt động 30 ngày",
+      fleetVerified: "Đã xác minh",
+      fleetVerifiedSub: "ping ít nhất 2 ngày khác nhau",
+      fleetNetworks: (n: number) => `từ ${n} mạng khác nhau`,
+      fleetRegistered: (n: number) => `${n} đã đăng ký từ trước tới nay`,
+      fleetDaily: "Số instance gửi ping mỗi ngày",
+      fleetVersions: "Phiên bản (30 ngày)",
+      fleetSizes: "Số người dùng mỗi instance",
+      fleetEmpty: "Chưa có instance nào gửi ping.",
+      fleetNote: "Số liệu tính từ ping ẩn danh hằng ngày của các máy chủ Kairso, chỉ đọc. Máy chủ đặt KAIRSO_TELEMETRY=false sẽ không được đếm.",
 
       // overview
       users: "Người dùng",
@@ -188,6 +203,20 @@ export const instanceAdmin = defineMessages({
       tabSystem: "System",
       tabSettings: "Settings",
       tabAudit: "Audit log",
+      tabFleet: "Instances",
+
+      fleetActive1d: "Active in 24 hours",
+      fleetActive7d: "Active in 7 days",
+      fleetActive30d: "Active in 30 days",
+      fleetVerified: "Verified",
+      fleetVerifiedSub: "pinged on 2+ different days",
+      fleetNetworks: (n: number) => `from ${n} network${n === 1 ? "" : "s"}`,
+      fleetRegistered: (n: number) => `${n} registered all time`,
+      fleetDaily: "Instances pinging per day",
+      fleetVersions: "Versions (30 days)",
+      fleetSizes: "Users per instance",
+      fleetEmpty: "No instance has pinged yet.",
+      fleetNote: "Counted from the anonymous daily ping of Kairso servers; read-only. Servers with KAIRSO_TELEMETRY=false are not counted.",
 
       users: "Users",
       usersSub: (disabled: number, admins: number) => `${admins} admin${admins === 1 ? "" : "s"} · ${disabled} disabled`,

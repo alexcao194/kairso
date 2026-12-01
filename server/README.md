@@ -82,6 +82,8 @@ Open http://localhost:8080/swagger/ for the API explorer.
 | `APP_TOKEN_SECRET` | HMAC shared with the web app — must match `kairso-web`'s `APP_SIGNATURE_SECRET` |
 | `FIREBASE_CREDENTIALS_PATH` | Path to the Firebase service-account JSON |
 | `ADMIN_EMAILS` | Optional. Comma-separated emails made instance admins on sign-in (verified emails only); empty = the first user becomes admin |
+| `KAIRSO_TELEMETRY` | Default `true`: one anonymous ping a day to `TELEMETRY_URL` (instance ID, version, platform, user/workspace ranges). `false` turns it off; dev builds never send |
+| `TELEMETRY_COLLECTOR` | `true` only on the project's own server: receive pings at `/public/telemetry/*` and show the instance count (admin console → Instances) to `ADMIN_EMAILS` admins |
 
 ---
 

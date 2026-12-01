@@ -13,19 +13,23 @@ import { AdminUsers } from "./Users";
 import { AdminWorkspaces } from "./Workspaces";
 import { AdminAudit, AdminSystem } from "./System";
 import { AdminSettings } from "./Settings";
+import { AdminFleet } from "./Fleet";
 
-type Tab = "overview" | "users" | "workspaces" | "system" | "settings" | "audit";
-const TABS: Tab[] = ["overview", "users", "workspaces", "system", "settings", "audit"];
+type Tab = "overview" | "fleet" | "users" | "workspaces" | "system" | "settings" | "audit";
+const TABS: Tab[] = ["overview", "fleet", "users", "workspaces", "system", "settings", "audit"];
 
 export function AdminConsole() {
   const t = useT().instanceAdmin;
   const inst = useInstance();
   const [raw] = useUrlState("tab", "overview");
   const setParams = useSetUrlParams();
-  const tab = (TABS.includes(raw as Tab) ? raw : "overview") as Tab;
+  // The instance count only exists on the project's telemetry collector, for ADMIN_EMAILS admins.
+  const tabs = TABS.filter((v) => v !== "fleet" || inst.data?.fleet);
+  const tab = (tabs.includes(raw as Tab) ? raw : "overview") as Tab;
 
   const label: Record<Tab, string> = {
     overview: t.tabOverview,
+    fleet: t.tabFleet,
     users: t.tabUsers,
     workspaces: t.tabWorkspaces,
     system: t.tabSystem,
@@ -52,9 +56,10 @@ export function AdminConsole() {
               label={t.title}
               value={tab}
               onChange={(v) => setParams({ tab: v === "overview" ? null : v, q: null, status: null, user: null })}
-              tabs={TABS.map((v) => ({ value: v, label: label[v] }))}
+              tabs={tabs.map((v) => ({ value: v, label: label[v] }))}
             />
             {tab === "overview" && <AdminOverview />}
+            {tab === "fleet" && <AdminFleet />}
             {tab === "users" && <AdminUsers />}
             {tab === "workspaces" && <AdminWorkspaces />}
             {tab === "system" && <AdminSystem />}

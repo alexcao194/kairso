@@ -1722,6 +1722,43 @@ struct FirebaseLoginRequest: Codable, Hashable, Sendable {
     }
 }
 
+struct FleetCount: Codable, Hashable, Sendable {
+    var instances: Int?
+    var label: String?
+
+    init(instances: Int? = nil, label: String? = nil) {
+        self.instances = instances
+        self.label = label
+    }
+}
+
+struct FleetResponse: Codable, Hashable, Sendable {
+    /// Instances that pinged in the last 24 hours, 7 days and 30 days.
+    var active1d: Int?
+    var active30d: Int?
+    var active7d: Int?
+    var daily: [FleetCount]?
+    /// Distinct sender networks in 30 days: far fewer networks than instances hints at fake pings.
+    var networks30d: Int?
+    var registeredTotal: Int?
+    var sizes: [FleetCount]?
+    /// Active in 30 days and pinged on at least two different days (leaves out one-off and fake registrations).
+    var verified30d: Int?
+    var versions: [FleetCount]?
+
+    init(active1d: Int? = nil, active30d: Int? = nil, active7d: Int? = nil, daily: [FleetCount]? = nil, networks30d: Int? = nil, registeredTotal: Int? = nil, sizes: [FleetCount]? = nil, verified30d: Int? = nil, versions: [FleetCount]? = nil) {
+        self.active1d = active1d
+        self.active30d = active30d
+        self.active7d = active7d
+        self.daily = daily
+        self.networks30d = networks30d
+        self.registeredTotal = registeredTotal
+        self.sizes = sizes
+        self.verified30d = verified30d
+        self.versions = versions
+    }
+}
+
 struct FolderResponse: Codable, Hashable, Sendable {
     var createdAt: String?
     var id: String?
@@ -1819,13 +1856,16 @@ struct InitiativeResponse: Codable, Hashable, Sendable {
 struct InstanceInfoResponse: Codable, Hashable, Sendable {
     var announcement: String?
     var announcementLevel: String?
+    /// Fleet: this is the project's telemetry collector and the user may see the instance count.
+    var fleet: Bool?
     var isAdmin: Bool?
     var name: String?
     var version: String?
 
-    init(announcement: String? = nil, announcementLevel: String? = nil, isAdmin: Bool? = nil, name: String? = nil, version: String? = nil) {
+    init(announcement: String? = nil, announcementLevel: String? = nil, fleet: Bool? = nil, isAdmin: Bool? = nil, name: String? = nil, version: String? = nil) {
         self.announcement = announcement
         self.announcementLevel = announcementLevel
+        self.fleet = fleet
         self.isAdmin = isAdmin
         self.name = name
         self.version = version
@@ -2497,6 +2537,24 @@ struct PartyInfo: Codable, Hashable, Sendable {
         self.signatureUrl = signatureUrl
         self.taxCode = taxCode
         self.website = website
+    }
+}
+
+struct PingRequest: Codable, Hashable, Sendable {
+    var instanceId: String?
+    var platform: String?
+    var token: String?
+    var usersBucket: String?
+    var version: String?
+    var workspacesBucket: String?
+
+    init(instanceId: String? = nil, platform: String? = nil, token: String? = nil, usersBucket: String? = nil, version: String? = nil, workspacesBucket: String? = nil) {
+        self.instanceId = instanceId
+        self.platform = platform
+        self.token = token
+        self.usersBucket = usersBucket
+        self.version = version
+        self.workspacesBucket = workspacesBucket
     }
 }
 
@@ -3306,6 +3364,24 @@ struct RegisterDeviceRequest: Codable, Hashable, Sendable {
     init(locale: String? = nil, platform: String? = nil, token: String? = nil) {
         self.locale = locale
         self.platform = platform
+        self.token = token
+    }
+}
+
+struct RegisterRequest: Codable, Hashable, Sendable {
+    var version: String?
+
+    init(version: String? = nil) {
+        self.version = version
+    }
+}
+
+struct RegisterResponse: Codable, Hashable, Sendable {
+    var instanceId: String?
+    var token: String?
+
+    init(instanceId: String? = nil, token: String? = nil) {
+        self.instanceId = instanceId
         self.token = token
     }
 }

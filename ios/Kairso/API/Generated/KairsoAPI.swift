@@ -55,10 +55,27 @@ final class KairsoAPI: Sendable {
         return try await client.send("POST", "/public/projects/\(seg(token))/uploads/presigned-url", query: [], body: body)
     }
 
+    /// Daily ping from a Kairso server (telemetry) — `POST /public/telemetry/ping`
+    func dailyPingFromAKairsoServer(body: PingRequest) async throws {
+        try await client.sendVoid("POST", "/public/telemetry/ping", query: [], body: body)
+    }
+
+    /// Register a Kairso server (telemetry) — `POST /public/telemetry/register`
+    @discardableResult
+    func registerAKairsoServer(body: RegisterRequest) async throws -> RegisterResponse {
+        return try await client.send("POST", "/public/telemetry/register", query: [], body: body)
+    }
+
     /// Admin audit log — `GET /v1/admin/audit`
     @discardableResult
     func adminAuditLog(limit: Int? = nil, page: Int? = nil) async throws -> AdminAuditEntryPage {
         return try await client.send("GET", "/v1/admin/audit", query: [("limit", qv(limit)), ("page", qv(page))], body: nil as Empty?)
+    }
+
+    /// How many Kairso servers are running — `GET /v1/admin/fleet`
+    @discardableResult
+    func howManyKairsoServersAreRunning() async throws -> FleetResponse {
+        return try await client.send("GET", "/v1/admin/fleet", query: [], body: nil as Empty?)
     }
 
     /// Admin overview — `GET /v1/admin/overview`

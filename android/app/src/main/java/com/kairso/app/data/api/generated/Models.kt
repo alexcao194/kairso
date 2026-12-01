@@ -1072,6 +1072,28 @@ data class FirebaseLoginRequest(
 )
 
 @Serializable
+data class FleetCount(
+    val instances: Int? = null,
+    val label: String? = null,
+)
+
+@Serializable
+data class FleetResponse(
+    /** Instances that pinged in the last 24 hours, 7 days and 30 days. */
+    val active1d: Int? = null,
+    val active30d: Int? = null,
+    val active7d: Int? = null,
+    val daily: List<FleetCount>? = null,
+    /** Distinct sender networks in 30 days: far fewer networks than instances hints at fake pings. */
+    val networks30d: Int? = null,
+    val registeredTotal: Long? = null,
+    val sizes: List<FleetCount>? = null,
+    /** Active in 30 days and pinged on at least two different days (leaves out one-off and fake registrations). */
+    val verified30d: Int? = null,
+    val versions: List<FleetCount>? = null,
+)
+
+@Serializable
 data class FolderResponse(
     val createdAt: String? = null,
     val id: String? = null,
@@ -1127,6 +1149,8 @@ data class InitiativeResponse(
 data class InstanceInfoResponse(
     val announcement: String? = null,
     val announcementLevel: String? = null,
+    /** Fleet: this is the project's telemetry collector and the user may see the instance count. */
+    val fleet: Boolean? = null,
     val isAdmin: Boolean? = null,
     val name: String? = null,
     val version: String? = null,
@@ -1497,6 +1521,16 @@ data class PartyInfo(
     val signatureUrl: String? = null,
     val taxCode: String? = null,
     val website: String? = null,
+)
+
+@Serializable
+data class PingRequest(
+    val instanceId: String? = null,
+    val platform: String? = null,
+    val token: String? = null,
+    val usersBucket: String? = null,
+    val version: String? = null,
+    val workspacesBucket: String? = null,
 )
 
 @Serializable
@@ -1943,6 +1977,17 @@ data class RefreshRequest(
 data class RegisterDeviceRequest(
     val locale: String? = null,
     val platform: String? = null,
+    val token: String? = null,
+)
+
+@Serializable
+data class RegisterRequest(
+    val version: String? = null,
+)
+
+@Serializable
+data class RegisterResponse(
+    val instanceId: String? = null,
     val token: String? = null,
 )
 

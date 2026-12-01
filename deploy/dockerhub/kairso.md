@@ -144,6 +144,7 @@ REDIS_HOST=your-redis
 | `JWT_SECRET` `APP_TOKEN_SECRET` | generated into `/data/secrets.env` | Session and internal signing secrets |
 | `FIREBASE_MEASUREMENT_ID` | — | GA4 measurement ID for web analytics; empty = no analytics |
 | `ADMIN_EMAILS` | — | Comma-separated emails that become instance admins on sign-in (verified emails only). Empty = the first person to sign in becomes admin |
+| `KAIRSO_TELEMETRY` | `true` | One anonymous ping a day (random instance ID, version, platform, rough user/workspace ranges; nothing else) so the project can count running servers. `false` = off |
 | `MAX_UPLOAD_SIZE` | `200m` | Upload size limit |
 | `PDF_FONT_DIR` | `/data/fonts` | Folder with the Times New Roman `.ttf` files for PDF export (see below) |
 

@@ -738,6 +738,26 @@ export interface FirebaseLoginRequest {
   idToken: string;
 }
 
+export interface FleetCount {
+  instances: number;
+  label: string;
+}
+
+export interface FleetResponse {
+  /** Instances that pinged in the last 24 hours, 7 days and 30 days. */
+  active1d: number;
+  active30d: number;
+  active7d: number;
+  daily: FleetCount[];
+  /** Distinct sender networks in 30 days: far fewer networks than instances hints at fake pings. */
+  networks30d: number;
+  registeredTotal: number;
+  sizes: FleetCount[];
+  /** Active in 30 days and pinged on at least two different days (leaves out one-off and fake registrations). */
+  verified30d: number;
+  versions: FleetCount[];
+}
+
 export interface FolderResponse {
   createdAt: string;
   id: string;
@@ -783,6 +803,8 @@ export type InitiativeStatus = "proposed" | "in_progress" | "accepted" | "reject
 export interface InstanceInfoResponse {
   announcement: string;
   announcementLevel: "info" | "warning" | "danger";
+  /** Fleet: this is the project's telemetry collector and the user may see the instance count. */
+  fleet: boolean;
   isAdmin: boolean;
   name: string;
   version: string;
@@ -1086,6 +1108,15 @@ export interface PartyInfo {
   signatureUrl?: string;
   taxCode: string;
   website?: string;
+}
+
+export interface PingRequest {
+  instanceId: string;
+  platform: string;
+  token: string;
+  usersBucket: "0" | "1-5" | "6-20" | "21-100" | "101-500" | "500+";
+  version: string;
+  workspacesBucket: "0" | "1-5" | "6-20" | "21-100" | "101-500" | "500+";
 }
 
 export interface PresignUploadRequest {
@@ -1450,6 +1481,15 @@ export interface RefreshRequest {
 export interface RegisterDeviceRequest {
   locale?: string;
   platform?: string;
+  token: string;
+}
+
+export interface RegisterRequest {
+  version: string;
+}
+
+export interface RegisterResponse {
+  instanceId: string;
   token: string;
 }
 

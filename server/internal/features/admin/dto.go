@@ -26,6 +26,8 @@ type InstanceInfoResponse struct {
 	AnnouncementLevel string `json:"announcementLevel" enums:"info,warning,danger"`
 	IsAdmin           bool   `json:"isAdmin"`
 	Version           string `json:"version"`
+	// Fleet: this is the project's telemetry collector and the user may see the instance count.
+	Fleet bool `json:"fleet"`
 }
 
 // ---------- settings ----------

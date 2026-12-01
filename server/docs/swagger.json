@@ -405,6 +405,104 @@
                 }
             }
         },
+        "/public/telemetry/ping": {
+            "post": {
+                "description": "A registered server reports that it is still running, with its version and coarse user/workspace ranges. Only answered by the project's collector.",
+                "consumes": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Telemetry"
+                ],
+                "summary": "Daily ping from a Kairso server (telemetry)",
+                "parameters": [
+                    {
+                        "description": "Ping",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/PingRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/public/telemetry/register": {
+            "post": {
+                "description": "Called by Kairso servers on first start to get an anonymous instance ID. Only answered by the project's collector; at most 5 registrations per network a day.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Telemetry"
+                ],
+                "summary": "Register a Kairso server (telemetry)",
+                "parameters": [
+                    {
+                        "description": "Server version",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/RegisterRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/RegisterResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/v1/admin/audit": {
             "get": {
                 "security": [
@@ -440,6 +538,43 @@
                     },
                     "403": {
                         "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/admin/fleet": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Counts of servers that sent the daily ping, by period, version and size. Read-only, computed from the received pings. Only on the project's collector, for admins listed in ADMIN_EMAILS.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin"
+                ],
+                "summary": "How many Kairso servers are running",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/FleetResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/ErrorResponse"
                         }
@@ -14720,6 +14855,61 @@
                 }
             }
         },
+        "FleetCount": {
+            "type": "object",
+            "properties": {
+                "instances": {
+                    "type": "integer"
+                },
+                "label": {
+                    "type": "string"
+                }
+            }
+        },
+        "FleetResponse": {
+            "type": "object",
+            "properties": {
+                "active1d": {
+                    "description": "Instances that pinged in the last 24 hours, 7 days and 30 days.",
+                    "type": "integer"
+                },
+                "active30d": {
+                    "type": "integer"
+                },
+                "active7d": {
+                    "type": "integer"
+                },
+                "daily": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/FleetCount"
+                    }
+                },
+                "networks30d": {
+                    "description": "Distinct sender networks in 30 days: far fewer networks than instances hints at fake pings.",
+                    "type": "integer"
+                },
+                "registeredTotal": {
+                    "type": "integer"
+                },
+                "sizes": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/FleetCount"
+                    }
+                },
+                "verified30d": {
+                    "description": "Active in 30 days and pinged on at least two different days (leaves out one-off and fake registrations).",
+                    "type": "integer"
+                },
+                "versions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/FleetCount"
+                    }
+                }
+            }
+        },
         "FolderResponse": {
             "type": "object",
             "properties": {
@@ -14856,6 +15046,10 @@
                         "warning",
                         "danger"
                     ]
+                },
+                "fleet": {
+                    "description": "Fleet: this is the project's telemetry collector and the user may see the instance count.",
+                    "type": "boolean"
                 },
                 "isAdmin": {
                     "type": "boolean"
@@ -15799,6 +15993,45 @@
                 },
                 "website": {
                     "type": "string"
+                }
+            }
+        },
+        "PingRequest": {
+            "type": "object",
+            "properties": {
+                "instanceId": {
+                    "type": "string"
+                },
+                "platform": {
+                    "type": "string"
+                },
+                "token": {
+                    "type": "string"
+                },
+                "usersBucket": {
+                    "type": "string",
+                    "enum": [
+                        "0",
+                        "1-5",
+                        "6-20",
+                        "21-100",
+                        "101-500",
+                        "500+"
+                    ]
+                },
+                "version": {
+                    "type": "string"
+                },
+                "workspacesBucket": {
+                    "type": "string",
+                    "enum": [
+                        "0",
+                        "1-5",
+                        "6-20",
+                        "21-100",
+                        "101-500",
+                        "500+"
+                    ]
                 }
             }
         },
@@ -16828,6 +17061,25 @@
                     "type": "string"
                 },
                 "platform": {
+                    "type": "string"
+                },
+                "token": {
+                    "type": "string"
+                }
+            }
+        },
+        "RegisterRequest": {
+            "type": "object",
+            "properties": {
+                "version": {
+                    "type": "string"
+                }
+            }
+        },
+        "RegisterResponse": {
+            "type": "object",
+            "properties": {
+                "instanceId": {
                     "type": "string"
                 },
                 "token": {

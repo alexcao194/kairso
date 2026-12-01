@@ -62,6 +62,14 @@ type AppConfig struct {
 	// AdminEmails (ADMIN_EMAILS, comma separated) become instance admins when they sign in.
 	// Without it, the first account to sign in on an install with no admin becomes one.
 	AdminEmails []string
+
+	// Telemetry: a daily anonymous ping so the project knows how many servers run Kairso.
+	// On unless KAIRSO_TELEMETRY=false. TelemetryURL is the collector (api.kairso.com).
+	Telemetry    bool
+	TelemetryURL string
+	// TelemetryCollector (TELEMETRY_COLLECTOR=true) makes this server receive pings and show the
+	// instance count to the admins listed in ADMIN_EMAILS. Only the project's own server sets it.
+	TelemetryCollector bool
 }
 
 func (db DBConfig) DatabaseURL() string {
@@ -93,6 +101,9 @@ func Load() Config {
 			AppTokenSecret:           mustEnv("APP_TOKEN_SECRET"),
 			WebhookAllowPrivateHosts: parseBool(envDefault("WEBHOOK_ALLOW_PRIVATE_HOSTS", "false")),
 			AdminEmails:              parseList(envDefault("ADMIN_EMAILS", "")),
+			Telemetry:                parseBool(envDefault("KAIRSO_TELEMETRY", "true")),
+			TelemetryURL:             envDefault("TELEMETRY_URL", "https://api.kairso.com/public/telemetry"),
+			TelemetryCollector:       parseBool(envDefault("TELEMETRY_COLLECTOR", "false")),
 		},
 		PDF: PDFConfig{
 			FontDir: envDefault("PDF_FONT_DIR", ""),

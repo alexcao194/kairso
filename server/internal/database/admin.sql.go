@@ -480,7 +480,7 @@ func (q *Queries) DemoteWorkspaceHolders(ctx context.Context, workspaceID pgtype
 const getInstanceSettings = `-- name: GetInstanceSettings :one
 
 
-SELECT id, instance_name, signup_mode, allowed_domains, allowed_emails, max_workspaces_per_user, announcement, announcement_level, updated_at, updated_by FROM instance_settings WHERE id = 1
+SELECT id, instance_name, signup_mode, allowed_domains, allowed_emails, max_workspaces_per_user, announcement, announcement_level, updated_at, updated_by, telemetry_instance_id, telemetry_token, telemetry_sent_at FROM instance_settings WHERE id = 1
 `
 
 // Instance administration (self-hosted installs).
@@ -499,6 +499,9 @@ func (q *Queries) GetInstanceSettings(ctx context.Context) (InstanceSetting, err
 		&i.AnnouncementLevel,
 		&i.UpdatedAt,
 		&i.UpdatedBy,
+		&i.TelemetryInstanceID,
+		&i.TelemetryToken,
+		&i.TelemetrySentAt,
 	)
 	return i, err
 }
@@ -641,7 +644,7 @@ SET instance_name = $1,
     updated_at = now(),
     updated_by = $8
 WHERE id = 1
-RETURNING id, instance_name, signup_mode, allowed_domains, allowed_emails, max_workspaces_per_user, announcement, announcement_level, updated_at, updated_by
+RETURNING id, instance_name, signup_mode, allowed_domains, allowed_emails, max_workspaces_per_user, announcement, announcement_level, updated_at, updated_by, telemetry_instance_id, telemetry_token, telemetry_sent_at
 `
 
 type UpdateInstanceSettingsParams struct {
@@ -678,6 +681,9 @@ func (q *Queries) UpdateInstanceSettings(ctx context.Context, arg UpdateInstance
 		&i.AnnouncementLevel,
 		&i.UpdatedAt,
 		&i.UpdatedBy,
+		&i.TelemetryInstanceID,
+		&i.TelemetryToken,
+		&i.TelemetrySentAt,
 	)
 	return i, err
 }

@@ -40,9 +40,21 @@ class KairsoApi(private val http: ApiClient) {
     suspend fun createPublicFeedbackUploadUrl(token: String, body: PublicUploadRequest): PublicUploadResponse =
         http.send<PublicUploadResponse>("POST", "/public/projects/${http.seg(token)}/uploads/presigned-url", listOf(), http.encode(body))
 
+    /** Daily ping from a Kairso server (telemetry) — `POST /public/telemetry/ping` */
+    suspend fun dailyPingFromAKairsoServer(body: PingRequest): Unit =
+        http.sendUnit("POST", "/public/telemetry/ping", listOf(), http.encode(body))
+
+    /** Register a Kairso server (telemetry) — `POST /public/telemetry/register` */
+    suspend fun registerAKairsoServer(body: RegisterRequest): RegisterResponse =
+        http.send<RegisterResponse>("POST", "/public/telemetry/register", listOf(), http.encode(body))
+
     /** Admin audit log — `GET /v1/admin/audit` */
     suspend fun adminAuditLog(limit: Int? = null, page: Int? = null): AdminAuditEntryPage =
         http.send<AdminAuditEntryPage>("GET", "/v1/admin/audit", listOf("limit" to limit, "page" to page), null)
+
+    /** How many Kairso servers are running — `GET /v1/admin/fleet` */
+    suspend fun howManyKairsoServersAreRunning(): FleetResponse =
+        http.send<FleetResponse>("GET", "/v1/admin/fleet", listOf(), null)
 
     /** Admin overview — `GET /v1/admin/overview` */
     suspend fun adminOverview(): AdminOverviewResponse =
