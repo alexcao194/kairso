@@ -140,6 +140,12 @@ export const IconAlert = (p: Props) => (
     <path d="M12 9.5v4.5M12 17.3v.01" />
   </Svg>
 );
+export const IconInfo = (p: Props) => (
+  <Svg strokeWidth={1.9} {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 11v5.5M12 7.7v.01" />
+  </Svg>
+);
 export const IconSettings = (p: Props) => (
   <Svg {...p}>
     <path d="M4 7h16M4 12h16M4 17h16" />

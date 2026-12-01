@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { Alert, ErrorState, SkeletonRows } from "@/components/ui/feedback";
 import { Field, Input, SegmentedControl, Textarea } from "@/components/ui/form";
 import { Card, errMsg } from "./shared";
+import { AnnouncementIcon, announcementTone } from "@/components/shell/AnnouncementBanner";
 
 type Mode = "open" | "restricted" | "closed";
 type Level = "info" | "warning" | "danger";
@@ -141,7 +142,10 @@ export function AdminSettings() {
           {f.announcement.trim() && (
             <div className="flex flex-col gap-1">
               <span className="text-[12px] font-medium text-ink-2">{t.preview}</span>
-              <Alert tone={f.level}>{f.announcement}</Alert>
+              <div className={`flex items-center gap-2 rounded-md border px-3 py-2 text-[12.5px] ${announcementTone(f.level)}`}>
+                <AnnouncementIcon level={f.level} className="shrink-0" />
+                <p className="min-w-0 flex-1">{f.announcement}</p>
+              </div>
             </div>
           )}
         </div>
