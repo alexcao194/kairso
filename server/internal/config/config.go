@@ -38,6 +38,9 @@ type StorageConfig struct {
 	Bucket          string
 	UseSSL          bool
 	PublicURL       string
+	// Region of the bucket (MINIO_REGION, default us-east-1, MinIO's default). Known up
+	// front so presigning never has to ask the server, which the public URL may not allow.
+	Region string
 }
 
 // PDFConfig drives server-side PDF export.
@@ -105,6 +108,7 @@ func Load() Config {
 			Bucket:          mustEnv("MINIO_BUCKET"),
 			UseSSL:          parseBool(envDefault("MINIO_USE_SSL", "false")),
 			PublicURL:       envDefault("MINIO_PUBLIC_URL", ""),
+			Region:          envDefault("MINIO_REGION", "us-east-1"),
 		},
 	}
 }

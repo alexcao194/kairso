@@ -43,7 +43,7 @@ export function Modal({
       }}
       aria-labelledby="modal-title"
       style={{ maxWidth: width }}
-      className="m-auto w-[calc(100%-32px)] rounded-xl border border-line bg-surface p-0 text-ink shadow-overlay backdrop:bg-[var(--scrim)] max-sm:mb-0 max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none"
+      className="m-auto w-[calc(100%-32px)] overflow-hidden rounded-xl border border-line bg-surface p-0 text-ink shadow-overlay backdrop:bg-[var(--scrim)] max-sm:mb-0 max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none"
     >
       {open && (
         <div className="flex max-h-[86vh] flex-col">
@@ -58,7 +58,9 @@ export function Modal({
               <IconClose size={14} />
             </IconButton>
           </header>
-          <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
+          {/* relative: absolutely positioned content (e.g. an sr-only file input) belongs to this
+              scroll area; otherwise it is laid out against the <dialog>, which then scrolls too. */}
+          <div className="relative min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
           {footer && (
             <footer className="flex items-center justify-end gap-2 border-t border-line px-5 py-3">{footer}</footer>
           )}

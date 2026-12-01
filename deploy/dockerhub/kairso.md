@@ -138,6 +138,7 @@ REDIS_HOST=your-redis
 | `REDIS_HOST` `REDIS_PORT` | `redis` `6379` | Redis |
 | `MINIO_ENDPOINT` `MINIO_ACCESS_KEY` `MINIO_SECRET_KEY` `MINIO_BUCKET` `MINIO_USE_SSL` | `minio:9000` — — `kairso` `false` | S3-compatible storage (keys required) |
 | `MINIO_PUBLIC_URL` | `<PUBLIC_URL>/cdn` | Public URL of the bucket; unset = served through the container |
+| `MINIO_REGION` | `us-east-1` | Region of the bucket; set it when using S3 in another region |
 | `FIREBASE_API_KEY` `FIREBASE_AUTH_DOMAIN` `FIREBASE_PROJECT_ID` `FIREBASE_STORAGE_BUCKET` `FIREBASE_MESSAGING_SENDER_ID` `FIREBASE_APP_ID` `FIREBASE_VAPID_KEY` | — | Firebase web config |
 | `FIREBASE_CREDENTIALS_JSON` / `FIREBASE_CREDENTIALS_PATH` | `/etc/kairso/firebase-credentials.json` | Firebase service account (content or path) |
 | `JWT_SECRET` `APP_TOKEN_SECRET` | generated into `/data/secrets.env` | Session and internal signing secrets |

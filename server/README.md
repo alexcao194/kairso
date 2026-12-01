@@ -77,7 +77,7 @@ Open http://localhost:8080/swagger/ for the API explorer.
 |---|---|
 | `DB_HOST` `DB_PORT` `DB_NAME` `DB_USER` `DB_PASSWORD` `DB_SSLMODE` | PostgreSQL |
 | `REDIS_HOST` `REDIS_PORT` | Redis |
-| `MINIO_ENDPOINT` `MINIO_ACCESS_KEY` `MINIO_SECRET_KEY` `MINIO_BUCKET` `MINIO_USE_SSL` `MINIO_PUBLIC_URL` | Object storage |
+| `MINIO_ENDPOINT` `MINIO_ACCESS_KEY` `MINIO_SECRET_KEY` `MINIO_BUCKET` `MINIO_USE_SSL` `MINIO_PUBLIC_URL` `MINIO_REGION` | Object storage (`MINIO_REGION` defaults to `us-east-1`; set it for S3 buckets in another region) |
 | `JWT_SECRET` | Signs user session tokens (long random value) |
 | `APP_TOKEN_SECRET` | HMAC shared with the web app — must match `kairso-web`'s `APP_SIGNATURE_SECRET` |
 | `FIREBASE_CREDENTIALS_PATH` | Path to the Firebase service-account JSON |

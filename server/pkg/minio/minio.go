@@ -22,6 +22,9 @@ type Client struct {
 	presignClient *miniogo.Client
 	bucket        string
 	publicURL     string
+	// presignPrefix is the path of MINIO_PUBLIC_URL (e.g. "/cdn" when the bucket is
+	// proxied under the app's origin); presigned URLs are signed without it.
+	presignPrefix string
 	useSSL        bool
 	endpoint      string
 	bucketReady   atomic.Bool
@@ -46,21 +49,28 @@ func NewClient(cfg config.StorageConfig) (*Client, error) {
 	client, err := miniogo.New(cfg.Endpoint, &miniogo.Options{
 		Creds:  creds,
 		Secure: cfg.UseSSL,
+		Region: cfg.Region,
 	})
 	if err != nil {
 		return nil, err
 	}
 	publicURL := strings.TrimRight(cfg.PublicURL, "/")
 	presignClient := client
+	presignPrefix := ""
 	if publicURL != "" {
 		pub, err := url.Parse(publicURL)
 		if err == nil && pub.Host != "" {
+			// With a Region set, minio-go signs offline instead of first asking the
+			// public host for the bucket location (a request that reverse proxies such as
+			// the image's /cdn route answer with the web app, failing every upload).
 			pc, err := miniogo.New(pub.Host, &miniogo.Options{
 				Creds:  creds,
 				Secure: pub.Scheme == "https",
+				Region: cfg.Region,
 			})
 			if err == nil {
 				presignClient = pc
+				presignPrefix = strings.TrimRight(pub.Path, "/")
 			}
 		}
 	}
@@ -69,6 +79,7 @@ func NewClient(cfg config.StorageConfig) (*Client, error) {
 		presignClient: presignClient,
 		bucket:        cfg.Bucket,
 		publicURL:     publicURL,
+		presignPrefix: presignPrefix,
 		useSSL:        cfg.UseSSL,
 		endpoint:      cfg.Endpoint,
 	}, nil
@@ -89,6 +100,12 @@ func (c *Client) PresignPutObject(ctx context.Context, input PresignPutInput) (P
 	uploadURL, err := c.presignClient.PresignedPutObject(ctx, c.bucket, input.ObjectName, input.Expires)
 	if err != nil {
 		return PresignPutOutput{}, err
+	}
+	// The proxy strips the prefix before MinIO checks the signature, so it is added to
+	// the URL only after signing.
+	if c.presignPrefix != "" {
+		uploadURL.Path = c.presignPrefix + uploadURL.Path
+		uploadURL.RawPath = ""
 	}
 	return PresignPutOutput{
 		Method:     "PUT",
