@@ -14,11 +14,11 @@ private struct TaskBundle {
 
 struct TaskDetailView: View {
     let taskId: String
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
-    @Environment(Router.self) private var router
-    @State private var bundle = Query<TaskBundle>()
-    @State private var comments = Query<[TaskCommentResponse]>()
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
+    @EnvironmentObject private var router: Router
+    @StateObject private var bundle = Query<TaskBundle>()
+    @StateObject private var comments = Query<[TaskCommentResponse]>()
     @State private var tab = 0
     @State private var sheet: SheetID?
     @State private var confirmDelete = false
@@ -158,7 +158,7 @@ struct TaskDetailView: View {
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Menu {
-                    ShareLink(item: "\(app.serverURL)/projects/\(t.projectId ?? "")/tasks/\(t.id ?? "")?ws=\(ws.id)") { Label(L("task_copy_link"), systemImage: "link") }
+                    KShareLink(item: "\(app.serverURL)/projects/\(t.projectId ?? "")/tasks/\(t.id ?? "")?ws=\(ws.id)") { Label(L("task_copy_link"), systemImage: "link") }
                     Button { patch(["archived": .bool(t.archived != true)]) } label: {
                         Label(L(t.archived == true ? "task_unarchive" : "task_archive"), systemImage: "archivebox")
                     }
@@ -252,7 +252,7 @@ struct DateSheet: View {
     @State private var date = Date()
     @Environment(\.dismiss) private var dismiss
     var body: some View {
-        NavigationStack {
+        KNavStack {
             DatePicker(title, selection: $date, displayedComponents: .date).datePickerStyle(.graphical).padding()
                 .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
                 .toolbar {
@@ -261,7 +261,7 @@ struct DateSheet: View {
                     if clearable { ToolbarItem(placement: .bottomBar) { Button(L("common_clear"), role: .destructive) { onPick(nil); dismiss() } } }
                 }
         }
-        .presentationDetents([.large])
+        .kDetents(.large)
         .onAppear { date = initial ?? Date() }
     }
 }
@@ -276,7 +276,7 @@ private struct PeopleSheet: View {
     @State private var picking = false
     @Environment(\.dismiss) private var dismiss
     var body: some View {
-        NavigationStack {
+        KNavStack {
             List {
                 ForEach(Array(people.enumerated()), id: \.offset) { _, p in
                     HStack {
@@ -298,7 +298,7 @@ private struct PeopleSheet: View {
                 MemberPicker(title: addLabel, exclude: Set(people.compactMap { $0.0?.id })) { id, _ in onAdd(id); dismiss() }
             }
         }
-        .presentationDetents([.medium, .large])
+        .kDetents(.medium, .large)
     }
 }
 
@@ -306,8 +306,8 @@ private struct CommentRow: View {
     let taskId: String
     let comment: TaskCommentResponse
     let onChanged: () -> Void
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
     @State private var editing = false
     @State private var deleting = false
 
@@ -350,7 +350,7 @@ private struct CommentRow: View {
 private struct CommentComposer: View {
     let taskId: String
     let onSent: () -> Void
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @State private var text = ""
     @State private var files: [PickedFile] = []
     @State private var importing = false
@@ -363,7 +363,7 @@ private struct CommentComposer: View {
             }
             HStack(alignment: .bottom, spacing: 8) {
                 Button { importing = true } label: { Image(systemName: "paperclip").font(.title3) }.accessibilityLabel(L("task_attachments"))
-                TextField(L("task_comment_hint"), text: $text, axis: .vertical).lineLimit(1...5)
+                KMultiField(L("task_comment_hint"), text: $text, lines: 1...5)
                     .padding(8).background(K.surface, in: RoundedRectangle(cornerRadius: 10)).overlay(RoundedRectangle(cornerRadius: 10).stroke(K.border))
                 if busy { ProgressView() } else {
                     Button {
@@ -396,8 +396,8 @@ private struct CommentComposer: View {
 
 private struct AttachmentsSection: View {
     let taskId: String
-    @Environment(AppModel.self) private var app
-    @State private var list = Query<[TaskAttachmentResponse]>()
+    @EnvironmentObject private var app: AppModel
+    @StateObject private var list = Query<[TaskAttachmentResponse]>()
     @State private var importing = false
     @State private var busy = false
     var body: some View {
@@ -441,8 +441,8 @@ private struct AttachmentsSection: View {
 
 private struct HistorySection: View {
     let taskId: String
-    @Environment(AppModel.self) private var app
-    @State private var list = Query<[TaskHistoryResponse]>()
+    @EnvironmentObject private var app: AppModel
+    @StateObject private var list = Query<[TaskHistoryResponse]>()
     var body: some View {
         Group {
             if let items = list.data {
@@ -464,8 +464,8 @@ private struct HistorySection: View {
 
 private struct TaskFeedbackSection: View {
     let taskId: String
-    @Environment(AppModel.self) private var app
-    @State private var list = Query<[ProjectFeedbackResponse]>()
+    @EnvironmentObject private var app: AppModel
+    @StateObject private var list = Query<[ProjectFeedbackResponse]>()
     var body: some View {
         Group {
             if let items = list.data {

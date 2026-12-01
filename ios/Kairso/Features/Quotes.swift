@@ -3,11 +3,11 @@ import SwiftUI
 private let quoteStatuses = ["draft", "sent", "accepted", "rejected", "expired", "cancelled"]
 
 struct QuotesView: View {
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
-    @Environment(Router.self) private var router
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
+    @EnvironmentObject private var router: Router
     @State private var status: String?
-    @State private var list = Paged<QuoteSummaryResponse>()
+    @StateObject private var list = Paged<QuoteSummaryResponse>()
     @State private var creating = false
 
     var body: some View {
@@ -51,18 +51,18 @@ struct QuotesView: View {
 /// Pick project → module → customer, then create a draft from the module's tasks.
 private struct NewQuoteSheet: View {
     let onCreated: (String) -> Void
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
     @Environment(\.dismiss) private var dismiss
-    @State private var projects = Query<[ProjectResponse]>()
-    @State private var modules = Query<[ModuleResponse]>()
-    @State private var customers = Query<[CustomerResponse]>()
+    @StateObject private var projects = Query<[ProjectResponse]>()
+    @StateObject private var modules = Query<[ModuleResponse]>()
+    @StateObject private var customers = Query<[CustomerResponse]>()
     @State private var projectId = ""
     @State private var moduleId = ""
     @State private var customerId = ""
 
     var body: some View {
-        NavigationStack {
+        KNavStack {
             Form {
                 Text(L("quotes_new_hint")).font(.footnote).foregroundStyle(K.inkFaint)
                 Picker(L("meeting_project"), selection: $projectId) {
@@ -108,10 +108,10 @@ private extension QuoteItemResponse {
 
 struct QuoteDetailView: View {
     let quoteId: String
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
-    @Environment(Router.self) private var router
-    @State private var quote = Query<QuoteResponse>()
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
+    @EnvironmentObject private var router: Router
+    @StateObject private var quote = Query<QuoteResponse>()
     @State private var editingItem: SheetID?
     @State private var editingInfo = false
     @State private var share: SharedFile?
@@ -137,10 +137,10 @@ struct QuoteDetailView: View {
                     Spacer()
                     Pill(text: quoteStatusLabel(q.status), hue: K.quote(q.status), dot: true)
                 }
-                LabeledContent(L("quote_customer"), value: q.customer?.name ?? "—")
-                LabeledContent(L("quote_issue_date"), value: fmtDate(q.issueDate))
-                LabeledContent(L("quote_valid_until"), value: fmtDate(q.validUntil))
-                LabeledContent(L("quote_currency"), value: q.currency ?? "")
+                KLabeled(L("quote_customer"), value: q.customer?.name ?? "—")
+                KLabeled(L("quote_issue_date"), value: fmtDate(q.issueDate))
+                KLabeled(L("quote_valid_until"), value: fmtDate(q.validUntil))
+                KLabeled(L("quote_currency"), value: q.currency ?? "")
                 if editable { Button { editingInfo = true } label: { Label(L("common_edit"), systemImage: "pencil") } }
             }
             Section {
@@ -157,10 +157,10 @@ struct QuoteDetailView: View {
                 if editable { Button { editingItem = SheetID("new") } label: { Label(L("quote_add_item"), systemImage: "plus") } }
             } header: { Text(L("quote_items")) }
             Section {
-                LabeledContent(L("quote_subtotal"), value: formatMoney(q.subtotal, currency: q.currency, minorUnits: q.minorUnits))
-                if (q.discountTotal ?? 0) > 0 { LabeledContent(L("quote_discount"), value: "−" + formatMoney(q.discountTotal, currency: q.currency, minorUnits: q.minorUnits)) }
-                LabeledContent("\(L("quote_tax")) \(fmtNumber(q.vatRate))%", value: formatMoney(q.taxTotal, currency: q.currency, minorUnits: q.minorUnits))
-                LabeledContent { Text(formatMoney(q.grandTotal, currency: q.currency, minorUnits: q.minorUnits)).font(.headline) } label: { Text(L("quote_grand_total")).font(.headline) }
+                KLabeled(L("quote_subtotal"), value: formatMoney(q.subtotal, currency: q.currency, minorUnits: q.minorUnits))
+                if (q.discountTotal ?? 0) > 0 { KLabeled(L("quote_discount"), value: "−" + formatMoney(q.discountTotal, currency: q.currency, minorUnits: q.minorUnits)) }
+                KLabeled("\(L("quote_tax")) \(fmtNumber(q.vatRate))%", value: formatMoney(q.taxTotal, currency: q.currency, minorUnits: q.minorUnits))
+                KLabeled { Text(formatMoney(q.grandTotal, currency: q.currency, minorUnits: q.minorUnits)).font(.headline) } label: { Text(L("quote_grand_total")).font(.headline) }
                 if let w = q.amountInWords, !w.isEmpty { Text(w).font(.caption).foregroundStyle(K.inkMuted) }
             }
             if !(q.notes ?? "").isEmpty || !(q.terms ?? "").isEmpty {
@@ -172,7 +172,7 @@ struct QuoteDetailView: View {
             if !(q.signatures ?? []).isEmpty {
                 Section(L("meeting_signatures")) {
                     ForEach(q.signatures ?? [], id: \.role) { s in
-                        LabeledContent(L("quote_signed_by", s.name ?? ""), value: signatureText(s))
+                        KLabeled(L("quote_signed_by", s.name ?? ""), value: signatureText(s))
                     }
                 }
             }
@@ -277,10 +277,10 @@ struct QuoteDetailView: View {
 private struct QuoteInfoSheet: View {
     let quote: QuoteResponse
     let onSave: (UpdateQuoteRequest) -> Void
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
     @Environment(\.dismiss) private var dismiss
-    @State private var customers = Query<[CustomerResponse]>()
+    @StateObject private var customers = Query<[CustomerResponse]>()
     @State private var title = ""
     @State private var customerId = ""
     @State private var issue = Date()
@@ -291,7 +291,7 @@ private struct QuoteInfoSheet: View {
     @State private var terms = ""
 
     var body: some View {
-        NavigationStack {
+        KNavStack {
             Form {
                 TextField(L("common_title"), text: $title)
                 Picker(L("quote_customer"), selection: $customerId) {
@@ -302,8 +302,8 @@ private struct QuoteInfoSheet: View {
                 DatePicker(L("quote_valid_until"), selection: $valid, displayedComponents: .date)
                 TextField(L("quote_vat_rate"), text: $vat).keyboardType(.decimalPad)
                 TextField(L("quote_discount_pct"), text: $disc).keyboardType(.decimalPad)
-                TextField(L("quote_notes"), text: $notes, axis: .vertical)
-                TextField(L("quote_terms"), text: $terms, axis: .vertical)
+                KMultiField(L("quote_notes"), text: $notes)
+                KMultiField(L("quote_terms"), text: $terms)
             }
             .navigationTitle(L("common_edit")).navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -332,9 +332,9 @@ private struct QuoteInfoSheet: View {
 extension CustomerResponse: Identifiable {}
 
 struct CustomersView: View {
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
-    @State private var list = Query<[CustomerResponse]>()
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
+    @StateObject private var list = Query<[CustomerResponse]>()
     @State private var editing: CustomerResponse?
     @State private var creating = false
 

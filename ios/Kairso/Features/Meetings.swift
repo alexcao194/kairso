@@ -1,12 +1,12 @@
 import SwiftUI
 
 struct MeetingsView: View {
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
-    @Environment(Router.self) private var router
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
+    @EnvironmentObject private var router: Router
     @State private var search = ""
-    @State private var list = Paged<MeetingMinutesResponse>()
-    @State private var projects = Query<[String: String]>()
+    @StateObject private var list = Paged<MeetingMinutesResponse>()
+    @StateObject private var projects = Query<[String: String]>()
 
     var body: some View {
         List {
@@ -37,12 +37,12 @@ struct MeetingsView: View {
 /// Create (`meetingId == "new"`) or edit meeting minutes.
 struct MeetingDetailView: View {
     let meetingId: String
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
-    @Environment(Router.self) private var router
-    @State private var meeting = Query<MeetingMinutesResponse?>()
-    @State private var projects = Query<[ProjectResponse]>()
-    @State private var members = Query<[WorkspaceMemberResponse]>()
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
+    @EnvironmentObject private var router: Router
+    @StateObject private var meeting = Query<MeetingMinutesResponse?>()
+    @StateObject private var projects = Query<[ProjectResponse]>()
+    @StateObject private var members = Query<[WorkspaceMemberResponse]>()
     @State private var title = ""
     @State private var date = Date()
     @State private var location = ""
@@ -76,13 +76,13 @@ struct MeetingDetailView: View {
                 }
                 participants(L("meeting_attendees"), $attendees, key: "attendees")
                 participants(L("meeting_recorders"), $recorders, key: "recorders")
-                Section(L("meeting_summary")) { TextField(L("meeting_summary"), text: $summary, axis: .vertical).lineLimit(3...10) }
+                Section(L("meeting_summary")) { KMultiField(L("meeting_summary"), text: $summary, lines: 3...10) }
                 ForEach([MeetingSection.deployed, .planned, .backlog], id: \.self) { section in
                     itemsSection(section)
                 }
                 if let sigs = meeting.data??.signatures, !sigs.isEmpty {
                     Section(L("meeting_signatures")) {
-                        ForEach(sigs, id: \.role) { s in LabeledContent(s.name ?? "", value: signatureText(s)) }
+                        ForEach(sigs, id: \.role) { s in KLabeled(s.name ?? "", value: signatureText(s)) }
                     }
                 }
             }
@@ -114,7 +114,7 @@ struct MeetingDetailView: View {
         .query(meeting, id: meetingId, topics: [.meetings]) { isNew ? nil : try await app.api.getMeeting(meetingId: meetingId) }
         .query(projects, id: ws.id) { try await app.api.allProjects(ws.id) }
         .query(members, id: ws.id) { try await app.api.allMembers(ws.id) }
-        .onChange(of: (meeting.data ?? nil)?.id) { _, _ in fill() }
+        .onValueChange(of: (meeting.data ?? nil)?.id) { _ in fill() }
         .onAppear { if isNew { loaded = true } else { fill() } }
         .sheet(item: $share) { ShareSheet(items: [$0.url]) }
         .sheet(item: $editingItem) { s in itemSheet(Int(s.id) ?? 0) }
@@ -271,11 +271,11 @@ private struct MeetingItemSheet: View {
     @State private var priority = false
     @Environment(\.dismiss) private var dismiss
     var body: some View {
-        NavigationStack {
+        KNavStack {
             Form {
-                TextField(L("common_content"), text: $content, axis: .vertical).lineLimit(2...8)
+                KMultiField(L("common_content"), text: $content, lines: 2...8)
                 TextField(L("meeting_item_module"), text: $module)
-                TextField(L("common_note"), text: $note, axis: .vertical)
+                KMultiField(L("common_note"), text: $note)
                 Toggle(L("meeting_item_priority"), isOn: $priority)
                 Button(L("common_delete"), role: .destructive) { onDone(nil); dismiss() }
             }

@@ -375,6 +375,8 @@
     <string name="cal_stats_title">This month</string>
     <string name="cal_stats_hours">Worked</string>
     <string name="cal_stats_registered">Registered</string>
+    <string name="cal_stats_planned">On schedule</string>
+    <string name="cal_stats_actual">Actually worked</string>
     <string name="cal_stats_late_days">Late days</string>
     <string name="cal_stats_early_days">Left early</string>
     <string name="cal_stats_task_hours">Task hours</string>

@@ -10,10 +10,10 @@ private struct HomeData {
 }
 
 struct HomeView: View {
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
-    @Environment(Router.self) private var router
-    @State private var data = Query<HomeData>()
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
+    @EnvironmentObject private var router: Router
+    @StateObject private var data = Query<HomeData>()
 
     var body: some View {
         Group {
@@ -53,7 +53,7 @@ struct HomeView: View {
             }
             Section {
                 Button { router.tab = .calendar } label: {
-                    LabeledContent {
+                    KLabeled {
                         Text(d.checkedInAt.map { L("home_checked_in_at_time", fmtTime($0)) } ?? L("home_not_checked_in")).foregroundStyle(.secondary)
                     } label: {
                         Label(L("home_attendance"), systemImage: "clock.fill").foregroundStyle(K.ink)
@@ -143,10 +143,10 @@ struct ProjectProgressRow: View {
 }
 
 struct InboxView: View {
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
-    @Environment(Router.self) private var router
-    @State private var list = Paged<NotificationResponse>()
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
+    @EnvironmentObject private var router: Router
+    @StateObject private var list = Paged<NotificationResponse>()
     @State private var filter = "all"
 
     var body: some View {
@@ -214,10 +214,10 @@ private struct NotificationRow: View {
 }
 
 struct ThreadsView: View {
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
-    @Environment(Router.self) private var router
-    @State private var list = Paged<ThreadResponse>()
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
+    @EnvironmentObject private var router: Router
+    @StateObject private var list = Paged<ThreadResponse>()
     @State private var filter = "all"
 
     var body: some View {

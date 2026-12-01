@@ -31,9 +31,54 @@ func dayState(schedule: CalendarScheduleInfo?, sessions: [CalendarSessionInfo]?,
     return late || early ? .late : .full
 }
 
+/// The three hour counts of a day.
+struct DayHours {
+    /// Length of the shifts registered for the day.
+    var registered: Double = 0
+    /// Time present inside the registered shifts (the server's `attendanceHours`).
+    var planned: Double = 0
+    /// Time present from check-in to check-out, whether or not it falls in a shift.
+    var actual: Double = 0
+
+    static func + (a: DayHours, b: DayHours) -> DayHours {
+        DayHours(registered: a.registered + b.registered, planned: a.planned + b.planned, actual: a.actual + b.actual)
+    }
+}
+
+func dayHours(_ day: CalendarDayResponse?) -> DayHours {
+    let shifts: [(Date, Date)] = (day?.schedule?.sessions ?? []).compactMap { s in
+        guard let a = parseDate(s.startAt), let b = parseDate(s.endAt), b > a else { return nil }
+        return (a, b)
+    }
+    // Only finished check-in → check-out pairs count, as on the server.
+    let present = mergeIntervals((day?.sessions ?? []).compactMap { s in
+        guard let a = parseDate(s.checkIn?.recordedAt), let b = parseDate(s.checkOut?.recordedAt), b > a else { return nil }
+        return (a, b)
+    })
+    var h = DayHours()
+    h.registered = shifts.reduce(0) { $0 + $1.1.timeIntervalSince($1.0) } / 3600
+    h.actual = present.reduce(0) { $0 + $1.1.timeIntervalSince($1.0) } / 3600
+    h.planned = shifts.reduce(0) { total, shift in
+        total + present.reduce(0) { $0 + max(0, min($1.1, shift.1).timeIntervalSince(max($1.0, shift.0))) }
+    } / 3600
+    return h
+}
+
+private func mergeIntervals(_ list: [(Date, Date)]) -> [(Date, Date)] {
+    var out: [(Date, Date)] = []
+    for iv in list.sorted(by: { $0.0 < $1.0 }) {
+        if let last = out.last, iv.0 <= last.1 {
+            out[out.count - 1].1 = max(last.1, iv.1)
+        } else {
+            out.append(iv)
+        }
+    }
+    return out
+}
+
 struct CalendarView: View {
     @State var initialTab: String
-    @Environment(WorkspaceContext.self) private var ws
+    @EnvironmentObject private var ws: WorkspaceContext
 
     var body: some View {
         let tabs = ["month", "schedule", "requests", "reports", "team", "late"].filter { $0 != "team" || ws.isAdmin || ws.can("attendance.view_all") }
@@ -60,25 +105,28 @@ struct CalendarView: View {
 }
 
 private struct MonthTab: View {
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
     @State private var month = Calendar.current.date(from: Calendar.current.dateComponents([.year, .month], from: Date()))!
     @State private var selected = Calendar.current.startOfDay(for: Date())
-    @State private var days = Query<[String: CalendarDayResponse]>()
-    @State private var stats = Query<MyAttendanceStatisticsResponse?>()
+    @StateObject private var days = Query<[String: CalendarDayResponse]>()
+    @StateObject private var stats = Query<MyAttendanceStatisticsResponse?>()
 
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
                 CheckInCard { Task { await days.reload(); await stats.reload() } }
                 if let s = stats.data ?? nil {
+                    // Actual hours aren't in the statistics: add up the month's check-in/out pairs.
+                    let actual = (days.data ?? [:]).values.reduce(0) { $0 + dayHours($1).actual }
                     SectionHeader(L("cal_stats_title"))
                     MetricStrip(metrics: [
-                        Metric(label: L("cal_stats_hours"), value: hoursShort(s.attendanceHours), hue: K.green, systemImage: "briefcase"),
                         Metric(label: L("cal_stats_registered"), value: hoursShort(s.registeredHours), hue: K.blue, systemImage: "calendar.badge.clock"),
+                        Metric(label: L("cal_stats_planned"), value: hoursShort(s.attendanceHours), hue: K.green, systemImage: "briefcase"),
+                        Metric(label: L("cal_stats_actual"), value: hoursShort(actual), hue: K.teal, systemImage: "stopwatch"),
+                        Metric(label: L("cal_stats_task_hours"), value: hoursShort(s.estimatedTaskHours), hue: K.violet, systemImage: "clock"),
                         Metric(label: L("cal_stats_late_days"), value: fmtNumber(s.lateDays), hue: K.amber, systemImage: "timer"),
                         Metric(label: L("cal_stats_early_days"), value: fmtNumber(s.earlyLeaveDays), hue: K.orange, systemImage: "figure.walk.departure"),
-                        Metric(label: L("cal_stats_task_hours"), value: hoursShort(s.estimatedTaskHours), hue: K.violet, systemImage: "clock"),
                     ])
                 }
                 KCard {
@@ -165,6 +213,16 @@ private struct DayDetails: View {
                 let attended = day?.sessions ?? []
                 let events = day?.events ?? []
                 if planned.isEmpty && attended.isEmpty && events.isEmpty { EmptyStateView(text: L("cal_no_events")) }
+                if !planned.isEmpty || !attended.isEmpty {
+                    let h = dayHours(day)
+                    HStack(spacing: 0) {
+                        hourCell(L("cal_stats_registered"), h.registered, K.blue)
+                        hourCell(L("cal_stats_planned"), h.planned, K.green)
+                        hourCell(L("cal_stats_actual"), h.actual, K.teal)
+                    }
+                    .padding(.vertical, 10)
+                    Divider()
+                }
                 ForEach(Array(planned.enumerated()), id: \.offset) { _, s in
                     HStack(spacing: 10) { IconTile(systemImage: "calendar.badge.clock", hue: K.blue); Text(L("cal_session", fmtTime(s.startAt), fmtTime(s.endAt))) }.padding(10)
                 }
@@ -190,15 +248,23 @@ private struct DayDetails: View {
             .padding(.horizontal, 16)
         }
     }
+
+    private func hourCell(_ label: String, _ hours: Double, _ hue: Hue) -> some View {
+        VStack(spacing: 2) {
+            Text(hoursShort(hours)).font(.headline).monospacedDigit().foregroundStyle(hue.ink)
+            Text(label).font(.caption2).foregroundStyle(K.inkMuted).lineLimit(1).minimumScaleFactor(0.8)
+        }
+        .frame(maxWidth: .infinity)
+    }
 }
 
 /// Today's attendance: where you are relative to the office and the next action.
 private struct CheckInCard: View {
     let onChanged: () -> Void
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
     @State private var status: AttendanceStatusResponse?
-    @State private var today = Query<CalendarDayResponse?>()
+    @StateObject private var today = Query<CalendarDayResponse?>()
     @State private var busy = false
 
     var body: some View {

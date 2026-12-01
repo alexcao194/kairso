@@ -41,12 +41,12 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
 @main
 struct KairsoApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var delegate
-    @State private var app = AppModel()
+    @StateObject private var app = AppModel()
 
     var body: some Scene {
         WindowGroup {
             RootView()
-                .environment(app)
+                .environmentObject(app)
                 .preferredColorScheme(app.colorScheme)
                 .onAppear { delegate.model = app }
                 .onOpenURL { GIDSignIn.sharedInstance.handle($0) }
@@ -56,7 +56,7 @@ struct KairsoApp: App {
 
 /// Sign-in, then workspace choice, then the app.
 struct RootView: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -66,7 +66,7 @@ struct RootView: View {
                 } else if let ws = app.workspaceId {
                     MainShell(workspaceId: ws).id(ws)
                 } else {
-                    NavigationStack { WorkspacePickerView(embedded: false) }
+                    KNavStack { WorkspacePickerView(embedded: false) }
                 }
             }
             if let t = app.toast {

@@ -1,10 +1,10 @@
 import SwiftUI
 
 struct ProjectsView: View {
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
-    @Environment(Router.self) private var router
-    @State private var data = Query<[ProjectOverviewResponse]>()
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
+    @EnvironmentObject private var router: Router
+    @StateObject private var data = Query<[ProjectOverviewResponse]>()
     @State private var creating = false
 
     var body: some View {
@@ -12,7 +12,7 @@ struct ProjectsView: View {
             List {
                 if list.isEmpty { EmptyStateView(text: L("projects_empty"), systemImage: "square.grid.2x2") }
                 ForEach(list, id: \.project?.id) { o in
-                    NavigationLink(value: Route.project(o.project?.id ?? "", "tasks")) { ProjectProgressRow(overview: o) }
+                    RouteLink(Route.project(o.project?.id ?? "", "tasks")) { ProjectProgressRow(overview: o) }
                 }
             }
             .listStyle(.insetGrouped)
@@ -44,10 +44,10 @@ struct ProjectData {
 struct ProjectView: View {
     let projectId: String
     @State var initialTab: String
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
-    @State private var overview = Query<ProjectOverviewResponse?>()
-    @State private var pending = Query<Int>()
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
+    @StateObject private var overview = Query<ProjectOverviewResponse?>()
+    @StateObject private var pending = Query<Int>()
 
     var body: some View {
         VStack(spacing: 0) {
@@ -80,9 +80,9 @@ struct ProjectView: View {
 private struct ProjectWorkTab: View {
     let projectId: String
     let mode: String
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
-    @State private var data = Query<ProjectData>()
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
+    @StateObject private var data = Query<ProjectData>()
 
     var body: some View {
         QueryView(query: data) { d in
@@ -104,7 +104,7 @@ private struct ProjectTasksTab: View {
     let projectId: String
     let data: ProjectData
     let refresh: () -> Void
-    @Environment(Router.self) private var router
+    @EnvironmentObject private var router: Router
     @State private var search = ""
     @State private var groupBy = "status"
     @State private var archived = false
@@ -164,8 +164,8 @@ private struct ProjectTasksTab: View {
 private struct BoardTab: View {
     let data: ProjectData
     let refresh: () -> Void
-    @Environment(AppModel.self) private var app
-    @Environment(Router.self) private var router
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var router: Router
 
     var body: some View {
         let open = data.tasks.filter { $0.archived != true && $0.parentId == nil }
@@ -217,7 +217,7 @@ private struct BoardTab: View {
 /// Timeline: the project's dated tasks on a Gantt chart, like the web's timeline page.
 private struct TimelineTab: View {
     let data: ProjectData
-    @Environment(Router.self) private var router
+    @EnvironmentObject private var router: Router
 
     var body: some View {
         let tasks = data.tasks.filter { $0.archived != true }

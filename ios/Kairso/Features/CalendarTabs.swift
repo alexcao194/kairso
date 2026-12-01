@@ -53,7 +53,7 @@ struct ShiftSheet: View {
     @State private var end = Calendar.current.date(bySettingHour: 17, minute: 30, second: 0, of: Date())!
     @Environment(\.dismiss) private var dismiss
     var body: some View {
-        NavigationStack {
+        KNavStack {
             Form {
                 DatePicker(L("common_start"), selection: $start, displayedComponents: .hourAndMinute)
                 DatePicker(L("common_end"), selection: $end, displayedComponents: .hourAndMinute)
@@ -71,17 +71,17 @@ struct ShiftSheet: View {
                 }
             }
         }
-        .presentationDetents([.medium])
+        .kDetents(.medium)
     }
 }
 
 // MARK: My schedule
 
 struct ScheduleTab: View {
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
     @State private var monday = mondayOf(Date())
-    @State private var data = Query<([WorkScheduleDayResponse], WorkWeekResponse?)>()
+    @StateObject private var data = Query<([WorkScheduleDayResponse], WorkWeekResponse?)>()
     @State private var edits: [Date: [Shift]] = [:]
     @State private var weekNote = ""
     @State private var adding: Date?
@@ -120,7 +120,7 @@ struct ScheduleTab: View {
                 }
             }
             Section {
-                TextField(L("cal_week_note"), text: $weekNote, axis: .vertical)
+                KMultiField(L("cal_week_note"), text: $weekNote)
                 Button {
                     busy = true
                     Task {
@@ -145,7 +145,7 @@ struct ScheduleTab: View {
             async let def = try? await app.api.getMyWorkWeek(workspaceId: ws.id)
             return try await (days, def ?? nil)
         }
-        .onChange(of: data.data?.0.count) { _, _ in fill() }
+        .onValueChange(of: data.data?.0.count) { _ in fill() }
         .onAppear { fill() }
         .sheet(item: Binding(get: { adding.map { SheetID(dayKey($0)) } }, set: { if $0 == nil { adding = nil } })) { _ in
             ShiftSheet { s in if let d = adding { edits[d, default: []].append(s) } }
@@ -175,13 +175,13 @@ struct WorkWeekEditor: View {
     let title: String
     let load: () async throws -> WorkWeekResponse
     let save: (UpsertWorkWeekRequest) async throws -> Void
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
     @State private var edits: [Int: [Shift]] = [:]
     @State private var adding: Int?
 
     var body: some View {
-        NavigationStack {
+        KNavStack {
             List {
                 ForEach([1, 2, 3, 4, 5, 6, 0], id: \.self) { dow in
                     Section(weekdayLabel(dow)) {
@@ -225,9 +225,9 @@ struct WorkWeekEditor: View {
 // MARK: Correction requests
 
 struct RequestsTab: View {
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
-    @State private var data = Query<([AttendanceCorrectionRequestResponse], [AttendanceCorrectionRequestResponse])>()
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
+    @StateObject private var data = Query<([AttendanceCorrectionRequestResponse], [AttendanceCorrectionRequestResponse])>()
     @State private var creating = false
 
     var body: some View {
@@ -281,20 +281,20 @@ struct RequestsTab: View {
 
 private struct CorrectionSheet: View {
     let submit: (@escaping () async throws -> Void) -> Void
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
     @Environment(\.dismiss) private var dismiss
     @State private var checkIn = Calendar.current.date(bySettingHour: 8, minute: 0, second: 0, of: Date())!
     @State private var hasOut = true
     @State private var checkOut = Calendar.current.date(bySettingHour: 17, minute: 30, second: 0, of: Date())!
     @State private var reason = ""
     var body: some View {
-        NavigationStack {
+        KNavStack {
             Form {
                 DatePicker(L("cal_correction_in"), selection: $checkIn)
                 Toggle(L("cal_correction_out"), isOn: $hasOut)
                 if hasOut { DatePicker(L("cal_correction_out"), selection: $checkOut) }
-                TextField(L("cal_correction_reason"), text: $reason, axis: .vertical).lineLimit(3...6)
+                KMultiField(L("cal_correction_reason"), text: $reason, lines: 3...6)
             }
             .navigationTitle(L("cal_correction_new")).navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -315,9 +315,9 @@ private struct CorrectionSheet: View {
 // MARK: Daily reports
 
 struct ReportsTab: View {
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
-    @State private var data = Query<([DailyReportResponse], [DailyReportResponse])>()
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
+    @StateObject private var data = Query<([DailyReportResponse], [DailyReportResponse])>()
     @State private var done = ""
     @State private var doing = ""
     @State private var issues = ""
@@ -326,9 +326,9 @@ struct ReportsTab: View {
         let today = dayKey(Date())
         List {
             Section(L("cal_daily_report") + " · " + fmtDate(Date())) {
-                TextField(L("cal_report_done"), text: $done, axis: .vertical).lineLimit(3...8)
-                TextField(L("cal_report_in_progress"), text: $doing, axis: .vertical).lineLimit(2...6)
-                TextField(L("cal_report_issues"), text: $issues, axis: .vertical).lineLimit(2...6)
+                KMultiField(L("cal_report_done"), text: $done, lines: 3...8)
+                KMultiField(L("cal_report_in_progress"), text: $doing, lines: 2...6)
+                KMultiField(L("cal_report_issues"), text: $issues, lines: 2...6)
                 Button(L("common_save")) {
                     Task { await app.run(success: L("common_saved")) {
                         _ = try await app.api.saveMyDailyReport(workspaceId: ws.id, body: UpsertDailyReportRequest(date: today, done: done, inProgress: doing, issues: issues))
@@ -351,7 +351,7 @@ struct ReportsTab: View {
             async let team = ws.isAdmin ? ((try? await app.api.listDailyReports(workspaceId: ws.id, from: today, to: today, limit: 100).items) ?? []) : []
             return try await (mine, team)
         }
-        .onChange(of: data.data?.0.count) { _, _ in
+        .onValueChange(of: data.data?.0.count) { _ in
             if let r = data.data?.0.first(where: { ($0.date ?? "").hasPrefix(today) }) { done = r.done ?? ""; doing = r.inProgress ?? ""; issues = r.issues ?? "" }
         }
     }
@@ -380,10 +380,10 @@ private struct ReportRow: View {
 // MARK: Team (admins)
 
 struct TeamTab: View {
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
     @State private var monday = mondayOf(Date())
-    @State private var data = Query<([WorkScheduleDayResponse], [MemberCalendarResponse], AttendanceStatisticsSummaryResponse?)>()
+    @StateObject private var data = Query<([WorkScheduleDayResponse], [MemberCalendarResponse], AttendanceStatisticsSummaryResponse?)>()
 
     var body: some View {
         List {
@@ -454,9 +454,9 @@ struct TeamTab: View {
 // MARK: Late arrivals
 
 struct LateTab: View {
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
-    @State private var list = Query<[LateLogResponse]>()
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
+    @StateObject private var list = Query<[LateLogResponse]>()
     @State private var creating = false
 
     var body: some View {
@@ -487,8 +487,8 @@ struct LateTab: View {
 
 private struct LateSheet: View {
     let onDone: () -> Void
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
     @Environment(\.dismiss) private var dismiss
     @State private var who: (String, String)?
     @State private var picking = false
@@ -496,11 +496,11 @@ private struct LateSheet: View {
     @State private var content = ""
     @State private var estimate = ""
     var body: some View {
-        NavigationStack {
+        KNavStack {
             Form {
-                Button { picking = true } label: { LabeledContent(L("cal_late_who"), value: who?.1 ?? "—") }
+                Button { picking = true } label: { KLabeled(L("cal_late_who"), value: who?.1 ?? "—") }
                 DatePicker(L("cal_late_time"), selection: $time)
-                TextField(L("common_content"), text: $content, axis: .vertical)
+                KMultiField(L("common_content"), text: $content)
                 TextField(L("cal_late_estimate"), text: $estimate).keyboardType(.decimalPad)
             }
             .navigationTitle(L("cal_late_new")).navigationBarTitleDisplayMode(.inline)

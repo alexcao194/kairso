@@ -1,15 +1,13 @@
 import Combine
-import Observation
 import SwiftUI
 
 /// Result of a fetch that reloads when its id changes or a realtime topic it depends on fires.
 @MainActor
-@Observable
-final class Query<T> {
-    var data: T?
-    var error: Error?
-    var loading = false
-    @ObservationIgnored private var fetcher: (() async throws -> T)?
+final class Query<T>: ObservableObject {
+    @Published var data: T?
+    @Published var error: Error?
+    @Published var loading = false
+    private var fetcher: (() async throws -> T)?
 
     init() {}
 
@@ -35,14 +33,13 @@ final class Query<T> {
 
 /// A list fetched page by page (`page`/`limit`/`hasMore` envelopes).
 @MainActor
-@Observable
-final class Paged<T> {
-    var items: [T] = []
-    var hasMore = false
-    var loading = false
-    var error: Error?
-    @ObservationIgnored private var page = 1
-    @ObservationIgnored private var fetcher: ((Int) async throws -> ([T], Bool))?
+final class Paged<T>: ObservableObject {
+    @Published var items: [T] = []
+    @Published var hasMore = false
+    @Published var loading = false
+    @Published var error: Error?
+    private var page = 1
+    private var fetcher: ((Int) async throws -> ([T], Bool))?
 
     init() {}
 
@@ -74,7 +71,7 @@ final class Paged<T> {
 }
 
 private struct RealtimeReload: ViewModifier {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     let topics: Set<Topic>
     let reload: () async -> Void
     func body(content: Content) -> some View {
@@ -99,7 +96,7 @@ extension View {
 
 /// Shows loading, error (with retry) or the data of a [Query].
 struct QueryView<T, Content: View>: View {
-    let query: Query<T>
+    @ObservedObject var query: Query<T>
     @ViewBuilder let content: (T) -> Content
 
     var body: some View {

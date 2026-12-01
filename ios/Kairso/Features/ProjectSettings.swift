@@ -24,9 +24,9 @@ struct ResourceSource {
 struct ResourcesPane: View {
     let key: String
     let source: ResourceSource
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @State private var tab = "notes"
-    @State private var data = Query<[Resource]>()
+    @StateObject private var data = Query<[Resource]>()
     @State private var editing: Resource?
     @State private var creating = false
     @State private var importing = false
@@ -101,8 +101,8 @@ struct ResourcesPane: View {
 
 struct ProjectResourcesTab: View {
     let projectId: String
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
 
     var body: some View {
         let api = app.api, w = ws.id, p = projectId
@@ -138,10 +138,10 @@ extension ProjectMemberResponse: Identifiable { var id: String { userId ?? "" } 
 struct ProjectSettingsTab: View {
     let projectId: String
     let project: ProjectResponse?
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
-    @Environment(Router.self) private var router
-    @State private var data = Query<ProjectSettingsData>()
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
+    @EnvironmentObject private var router: Router
+    @StateObject private var data = Query<ProjectSettingsData>()
     @State private var sheet: SheetID?
     @State private var memberTarget: ProjectMemberResponse?
     @State private var labelTarget: TaskLabelResponse?
@@ -151,7 +151,7 @@ struct ProjectSettingsTab: View {
         List {
             if let d = data.data {
                 Section(L("settings_workspace_general")) {
-                    Button { sheet = SheetID("rename") } label: { LabeledContent(L("project_rename"), value: project?.name ?? "") }
+                    Button { sheet = SheetID("rename") } label: { KLabeled(L("project_rename"), value: project?.name ?? "") }
                 }
                 Section {
                     ForEach(d.members.items ?? []) { m in
@@ -177,7 +177,7 @@ struct ProjectSettingsTab: View {
                     }))
                     if d.feedback?.enabled == true, let token = d.feedback?.token {
                         let link = "\(app.serverURL)/f/\(token)"
-                        ShareLink(item: link) { Text(link).font(.caption).lineLimit(1) }
+                        KShareLink(item: link) { Text(link).font(.caption).lineLimit(1) }
                         Toggle(L("project_feedback_show_timeline"), isOn: Binding(get: { d.feedback?.showModuleTimeline == true }, set: { on in
                             run { _ = try await app.api.setFeedbackShowTimeline(workspaceId: ws.id, projectId: projectId, body: UpdateFeedbackSettingsRequest(showModuleTimeline: on)) }
                         }))
@@ -272,7 +272,7 @@ private struct LabelSheet: View {
     @State private var color = labelColors[0]
     @Environment(\.dismiss) private var dismiss
     var body: some View {
-        NavigationStack {
+        KNavStack {
             Form {
                 TextField(L("common_name"), text: $name)
                 Section(L("label_color")) {

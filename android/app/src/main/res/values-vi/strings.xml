@@ -373,6 +373,8 @@
     <string name="cal_stats_title">Tháng này</string>
     <string name="cal_stats_hours">Đã làm</string>
     <string name="cal_stats_registered">Đăng ký</string>
+    <string name="cal_stats_planned">Theo kế hoạch</string>
+    <string name="cal_stats_actual">Làm thực tế</string>
     <string name="cal_stats_late_days">Ngày muộn</string>
     <string name="cal_stats_early_days">Về sớm</string>
     <string name="cal_stats_task_hours">Giờ task</string>

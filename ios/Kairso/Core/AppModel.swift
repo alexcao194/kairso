@@ -1,34 +1,32 @@
 import Combine
 import FirebaseMessaging
 import Foundation
-import Observation
 import SwiftUI
 import UserNotifications
 
 /// Everything the app shares, created once at launch.
 @MainActor
-@Observable
-final class AppModel {
+final class AppModel: ObservableObject {
     let credentials = Credentials()
-    @ObservationIgnored let client: APIClient
-    @ObservationIgnored let api: KairsoAPI
-    @ObservationIgnored let auth: AuthService
-    @ObservationIgnored let realtime: Realtime
+    let client: APIClient
+    let api: KairsoAPI
+    let auth: AuthService
+    let realtime: Realtime
 
-    var isSignedIn: Bool
-    var serverURL: String
-    var workspaceId: String? {
+    @Published var isSignedIn: Bool
+    @Published var serverURL: String
+    @Published var workspaceId: String? {
         didSet {
             UserDefaults.standard.set(workspaceId, forKey: "workspace_id")
             realtime.workspaceId = workspaceId
         }
     }
-    var themeMode: String { didSet { UserDefaults.standard.set(themeMode, forKey: "theme_mode") } }
+    @Published var themeMode: String { didSet { UserDefaults.standard.set(themeMode, forKey: "theme_mode") } }
     /// Short message shown at the bottom (errors, confirmations).
-    var toast: String?
+    @Published var toast: String?
     /// Data of the push notification the app was opened from.
-    var pendingPush: [String: String]?
-    var pushToken: String?
+    @Published var pendingPush: [String: String]?
+    @Published var pushToken: String?
 
     init() {
         client = APIClient(credentials: credentials)
@@ -85,7 +83,7 @@ final class AppModel {
     func registerPushToken(_ token: String) {
         pushToken = token
         guard isSignedIn else { return }
-        Task { try? await api.registerDevice(body: RegisterDeviceRequest(locale: Locale.current.language.languageCode?.identifier, platform: "ios", token: token)) }
+        Task { try? await api.registerDevice(body: RegisterDeviceRequest(locale: Locale.current.languageCode, platform: "ios", token: token)) }
     }
 
     func signOut() async {

@@ -28,10 +28,10 @@ struct PerformanceView: View {
 extension InitiativeResponse: Identifiable {}
 
 private struct InitiativesTab: View {
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
     @State private var status: String?
-    @State private var list = Paged<InitiativeResponse>()
+    @StateObject private var list = Paged<InitiativeResponse>()
     @State private var open: InitiativeResponse?
     @State private var creating = false
 
@@ -73,8 +73,8 @@ private struct InitiativesTab: View {
 private struct InitiativeSheet: View {
     let initiative: InitiativeResponse?
     let onChanged: () -> Void
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
     @Environment(\.dismiss) private var dismiss
     @State private var content = ""
     @State private var estimate = ""
@@ -88,17 +88,17 @@ private struct InitiativeSheet: View {
 
     var body: some View {
         let canManage = ws.isAdmin || ws.can("performance.manage")
-        NavigationStack {
+        KNavStack {
             Form {
-                TextField(L("common_content"), text: $content, axis: .vertical).lineLimit(3...10)
+                KMultiField(L("common_content"), text: $content, lines: 3...10)
                 TextField(L("perf_estimate"), text: $estimate).keyboardType(.decimalPad)
                 if initiative == nil {
-                    Button { picking = true } label: { LabeledContent(L("perf_ref_member"), value: ref?.1 ?? "—") }
+                    Button { picking = true } label: { KLabeled(L("perf_ref_member"), value: ref?.1 ?? "—") }
                     Toggle(L("perf_earliest_approval"), isOn: $hasEarliest)
                     if hasEarliest { DatePicker(L("perf_earliest_approval"), selection: $earliest, displayedComponents: .date) }
                 } else {
-                    LabeledContent(L("perf_ref_member"), value: initiative?.refMember?.name ?? "—")
-                    TextField(L("perf_changes_after"), text: $changes, axis: .vertical)
+                    KLabeled(L("perf_ref_member"), value: initiative?.refMember?.name ?? "—")
+                    KMultiField(L("perf_changes_after"), text: $changes)
                     if canManage {
                         Picker(L("common_status"), selection: $status) { ForEach(InitiativeStatus.allCases, id: \.self) { Text(initiativeStatusLabel($0)).tag($0) } }
                     }
@@ -141,9 +141,9 @@ private struct InitiativeSheet: View {
 }
 
 private struct CustomerFeedbackTab: View {
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
-    @State private var list = Paged<FeedbackResponse>()
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
+    @StateObject private var list = Paged<FeedbackResponse>()
     @State private var creating = false
 
     var body: some View {
@@ -175,23 +175,23 @@ private struct CustomerFeedbackTab: View {
 
 private struct CustomerFeedbackSheet: View {
     let onDone: () -> Void
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
     @Environment(\.dismiss) private var dismiss
-    @State private var members = Query<[WorkspaceMemberResponse]>()
+    @StateObject private var members = Query<[WorkspaceMemberResponse]>()
     @State private var content = ""
     @State private var text = ""
     @State private var estimate = ""
     @State private var chosen: Set<String> = []
     @State private var picking = false
     var body: some View {
-        NavigationStack {
+        KNavStack {
             Form {
-                TextField(L("common_content"), text: $content, axis: .vertical).lineLimit(3...8)
-                TextField(L("perf_feedback_text"), text: $text, axis: .vertical)
+                KMultiField(L("common_content"), text: $content, lines: 3...8)
+                KMultiField(L("perf_feedback_text"), text: $text)
                 TextField(L("perf_estimate"), text: $estimate).keyboardType(.decimalPad)
                 Button { picking = true } label: {
-                    LabeledContent(L("perf_beneficiaries"), value: (members.data ?? []).filter { chosen.contains($0.userId ?? "") }.compactMap(\.userName).joined(separator: ", "))
+                    KLabeled(L("perf_beneficiaries"), value: (members.data ?? []).filter { chosen.contains($0.userId ?? "") }.compactMap(\.userName).joined(separator: ", "))
                 }
             }
             .navigationTitle(L("perf_new_feedback")).navigationBarTitleDisplayMode(.inline)

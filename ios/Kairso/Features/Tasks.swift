@@ -61,8 +61,8 @@ struct CreateTaskSheet: View {
     var modules: [ModuleResponse] = []
     var initialModuleId: String?
     var onCreated: (TaskResponse) -> Void = { _ in }
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
     @Environment(\.dismiss) private var dismiss
     @State private var title = ""
     @State private var description = ""
@@ -77,11 +77,11 @@ struct CreateTaskSheet: View {
     @State private var busy = false
 
     var body: some View {
-        NavigationStack {
+        KNavStack {
             Form {
                 Section {
-                    TextField(L("tasks_new_title_hint"), text: $title, axis: .vertical)
-                    TextField(L("task_description"), text: $description, axis: .vertical).lineLimit(2...6)
+                    KMultiField(L("tasks_new_title_hint"), text: $title)
+                    KMultiField(L("task_description"), text: $description, lines: 2...6)
                 }
                 Section {
                     Picker(L("task_status"), selection: $status) { ForEach(taskStatuses, id: \.self) { Text($0.label).tag($0) } }
@@ -152,14 +152,14 @@ private func dueBuckets(_ tasks: [TaskResponse]) -> [(String, [TaskResponse])] {
 }
 
 struct MyTasksView: View {
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
-    @Environment(Router.self) private var router
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
+    @EnvironmentObject private var router: Router
     @State private var tab = "assigned"
     @State private var view = "list"
     @State private var search = ""
     @State private var projectFilter: String?
-    @State private var data = Query<([TaskResponse], [ProjectResponse])>()
+    @StateObject private var data = Query<([TaskResponse], [ProjectResponse])>()
     @State private var pickProject = false
     @State private var createIn: SheetID?
 
@@ -194,7 +194,7 @@ struct MyTasksView: View {
                     ForEach(dueBuckets(list), id: \.0) { key, group in
                         Section {
                             ForEach(group, id: \.id) { t in
-                                NavigationLink(value: Route.task(t.id ?? "")) { TaskRow(task: t, projectName: projectFilter == nil ? names[t.projectId ?? ""] : nil) }
+                                RouteLink(Route.task(t.id ?? "")) { TaskRow(task: t, projectName: projectFilter == nil ? names[t.projectId ?? ""] : nil) }
                             }
                         } header: {
                             HStack { Text(L("due_\(key)")); CountBadge(count: group.count) }
@@ -210,7 +210,7 @@ struct MyTasksView: View {
         .navigationTitle(L("tasks_my_title"))
         .tabRootToolbar()
         .toolbar {
-            ToolbarItemGroup(placement: .topBarLeading) {
+            ToolbarItemGroup(placement: .navigationBarLeading) {
                 Menu {
                     Picker(L("tasks_filter_project"), selection: $projectFilter) {
                         Text(L("tasks_filter_all_projects")).tag(String?.none)

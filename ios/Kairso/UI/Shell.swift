@@ -1,15 +1,13 @@
-import Observation
 import SwiftUI
 
 /// The workspace the user is working in, with who they are and what they may do.
 @MainActor
-@Observable
-final class WorkspaceContext {
+final class WorkspaceContext: ObservableObject {
     let id: String
-    var workspace: WorkspaceResponse?
-    var me: UserResponse?
-    var role: String?
-    var permissions: Set<String> = []
+    @Published var workspace: WorkspaceResponse?
+    @Published var me: UserResponse?
+    @Published var role: String?
+    @Published var permissions: Set<String> = []
 
     init(id: String) { self.id = id }
 
@@ -48,12 +46,11 @@ enum Tab: String, CaseIterable {
 }
 
 @MainActor
-@Observable
-final class Router {
-    var tab: Tab = .home
-    var paths: [Tab: [Route]] = [:]
-    var menuOpen = false
-    var calendarTab = "month"
+final class Router: ObservableObject {
+    @Published var tab: Tab = .home
+    @Published var paths: [Tab: [Route]] = [:]
+    @Published var menuOpen = false
+    @Published var calendarTab = "month"
 
     func go(_ r: Route) {
         if case .calendar(let t) = r {
@@ -117,24 +114,22 @@ func destination(_ r: Route) -> some View {
 
 /// Signed in, with a workspace: five tabs plus the workspace menu.
 struct MainShell: View {
-    @Environment(AppModel.self) private var app
-    @State private var ws: WorkspaceContext
-    @State private var router = Router()
+    @EnvironmentObject private var app: AppModel
+    @StateObject private var ws: WorkspaceContext
+    @StateObject private var router = Router()
     @State private var loaded = false
-    @State private var unread = Query<Int>()
-    @State private var myCount = Query<Int>()
-    @State private var threadCount = Query<Int>()
+    @StateObject private var unread = Query<Int>()
+    @StateObject private var myCount = Query<Int>()
+    @StateObject private var threadCount = Query<Int>()
 
-    init(workspaceId: String) { _ws = State(initialValue: WorkspaceContext(id: workspaceId)) }
+    init(workspaceId: String) { _ws = StateObject(wrappedValue: WorkspaceContext(id: workspaceId)) }
 
     var body: some View {
         Group {
             if loaded {
                 TabView(selection: $router.tab) {
                     ForEach(Tab.allCases, id: \.self) { t in
-                        NavigationStack(path: router.binding(t)) {
-                            root(t).navigationDestination(for: Route.self) { destination($0) }
-                        }
+                        KPathStack(path: router.binding(t)) { root(t) } destination: { AnyView(destination($0)) }
                         .tabItem { Label(t.title, systemImage: t.icon) }
                         .badge(badge(t))
                         .tag(t)
@@ -148,8 +143,8 @@ struct MainShell: View {
                 LoadingView()
             }
         }
-        .environment(ws)
-        .environment(router)
+        .environmentObject(ws)
+        .environmentObject(router)
         .task(id: ws.id) { await loadContext() }
         .query(unread, id: ws.id, topics: [.notifications]) { try await app.api.getUnreadNotificationCount(workspaceId: ws.id).unreadCount ?? 0 }
         .query(myCount, id: ws.id, topics: [.tasks]) { try await app.api.countMyActiveTasks(workspaceId: ws.id).count ?? 0 }
@@ -163,7 +158,7 @@ struct MainShell: View {
             app.requestPush()
             if let t = app.pushToken { app.registerPushToken(t) }
         }
-        .onChange(of: app.pendingPush) { _, data in
+        .onValueChange(of: app.pendingPush) { data in
             guard let data else { return }
             if let target = data["workspaceId"], !target.isEmpty, target != ws.id { app.workspaceId = target }
             if let r = notificationRoute(data) { router.go(r) }
@@ -211,8 +206,8 @@ struct MainShell: View {
 
 /// Toolbar button with the workspace avatar that opens the workspace menu.
 struct MenuButton: View {
-    @Environment(Router.self) private var router
-    @Environment(WorkspaceContext.self) private var ws
+    @EnvironmentObject private var router: Router
+    @EnvironmentObject private var ws: WorkspaceContext
     var body: some View {
         Button { router.menuOpen = true } label: {
             AvatarView(name: ws.workspace?.name, url: ws.workspace?.avatar, size: 30, seed: ws.id)
@@ -224,15 +219,15 @@ struct MenuButton: View {
 extension View {
     /// Standard top bar for tab roots: workspace menu on the leading side.
     func tabRootToolbar() -> some View {
-        toolbar { ToolbarItem(placement: .topBarTrailing) { MenuButton() } }
+        toolbar { ToolbarItem(placement: .navigationBarTrailing) { MenuButton() } }
     }
 }
 
 /// Everything that doesn't fit the five tabs: the mobile stand-in for the web sidebar.
 struct WorkspaceMenu: View {
-    @Environment(AppModel.self) private var app
-    @Environment(Router.self) private var router
-    @Environment(WorkspaceContext.self) private var ws
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var router: Router
+    @EnvironmentObject private var ws: WorkspaceContext
     @Environment(\.dismiss) private var dismiss
     @State private var confirmSignOut = false
 
@@ -242,7 +237,7 @@ struct WorkspaceMenu: View {
     }
 
     var body: some View {
-        NavigationStack {
+        KNavStack {
             List {
                 Button { go(.workspaces) } label: {
                     HStack(spacing: 12) {

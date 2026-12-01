@@ -28,7 +28,7 @@ func loginErrorMessage(_ error: Error) -> String? {
 }
 
 struct LoginView: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.colorScheme) private var colorScheme
     @State private var register = false
     @State private var email = ""
@@ -153,7 +153,7 @@ struct LoginView: View {
             .frame(maxWidth: 440)
             .frame(maxWidth: .infinity)
         }
-        .scrollDismissesKeyboard(.interactively)
+        .kScrollDismissesKeyboard()
         .background(K.bg.ignoresSafeArea())
         .sheet(isPresented: $tokenSheet) {
             FormSheet(title: L("login_token"), fields: [FieldSpec(id: "t", label: L("login_token_label"), keyboard: .asciiCapable, required: true, hint: L("login_token_hint"))], confirm: L("login_sign_in")) {
@@ -229,9 +229,9 @@ private struct GoogleButton: View {
 /// The user's workspaces and pending invitations; shown after sign-in and from the workspace menu.
 struct WorkspacePickerView: View {
     let embedded: Bool
-    @Environment(AppModel.self) private var app
-    @State private var workspaces = Query<[WorkspaceResponse]>()
-    @State private var invitations = Query<[WorkspaceInvitationSummaryResponse]>()
+    @EnvironmentObject private var app: AppModel
+    @StateObject private var workspaces = Query<[WorkspaceResponse]>()
+    @StateObject private var invitations = Query<[WorkspaceInvitationSummaryResponse]>()
     @State private var creating = false
 
     var body: some View {
@@ -284,7 +284,7 @@ struct WorkspacePickerView: View {
         .toolbar {
             ToolbarItem(placement: .primaryAction) { Button { creating = true } label: { Image(systemName: "plus") }.accessibilityLabel(L("ws_create")) }
             if !embedded {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .navigationBarLeading) {
                     Button(L("nav_sign_out")) { Task { await app.signOut() } }
                 }
             }

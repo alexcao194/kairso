@@ -37,13 +37,13 @@ struct FormSheet<Extra: View>: View {
     private var valid: Bool { fields.allSatisfy { !$0.required || !(values[$0.id] ?? "").trimmingCharacters(in: .whitespaces).isEmpty } }
 
     var body: some View {
-        NavigationStack {
+        KNavStack {
             Form {
                 Section {
                     ForEach(fields) { f in
                         VStack(alignment: .leading, spacing: 2) {
                             if f.multiline {
-                                TextField(f.label, text: binding(f.id), axis: .vertical).lineLimit(3...10)
+                                KMultiField(f.label, text: binding(f.id), lines: 3...10)
                             } else {
                                 TextField(f.label, text: binding(f.id)).keyboardType(f.keyboard)
                                     .textInputAutocapitalization(f.keyboard == .default ? .sentences : .never)
@@ -67,7 +67,7 @@ struct FormSheet<Extra: View>: View {
                 }
             }
         }
-        .presentationDetents([.medium, .large])
+        .kDetents(.medium, .large)
     }
 }
 
@@ -95,7 +95,7 @@ struct PickerSheet<T: Hashable>: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
+        KNavStack {
             List(options) { o in
                 Button {
                     onSelect(o.value)
@@ -109,7 +109,7 @@ struct PickerSheet<T: Hashable>: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L("common_cancel")) { dismiss() } } }
         }
-        .presentationDetents([.medium, .large])
+        .kDetents(.medium, .large)
     }
 }
 
@@ -122,7 +122,7 @@ struct MultiPickerSheet<T: Hashable>: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
+        KNavStack {
             List(options) { o in
                 Button {
                     if chosen.contains(o.value) { chosen.remove(o.value) } else { chosen.insert(o.value) }
@@ -138,7 +138,7 @@ struct MultiPickerSheet<T: Hashable>: View {
                 ToolbarItem(placement: .confirmationAction) { Button(L("common_done")) { onDone(chosen); dismiss() } }
             }
         }
-        .presentationDetents([.medium, .large])
+        .kDetents(.medium, .large)
     }
 }
 
@@ -166,9 +166,9 @@ struct MemberPicker: View {
     let title: String
     var exclude: Set<String> = []
     let onPick: (String, String) -> Void
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
-    @State private var members = Query<[WorkspaceMemberResponse]>()
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
+    @StateObject private var members = Query<[WorkspaceMemberResponse]>()
 
     var body: some View {
         Group {

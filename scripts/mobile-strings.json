@@ -1477,6 +1477,14 @@
     "Registered",
     "Đăng ký"
   ],
+  "cal_stats_planned": [
+    "On schedule",
+    "Theo kế hoạch"
+  ],
+  "cal_stats_actual": [
+    "Actually worked",
+    "Làm thực tế"
+  ],
   "cal_stats_late_days": [
     "Late days",
     "Ngày muộn"

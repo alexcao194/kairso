@@ -90,7 +90,7 @@ struct GanttView: View {
                                 Rectangle().fill(Color.accentColor).frame(width: 1.5).offset(x: todayX).allowsHitTesting(false)
                             }
                         }
-                        .task(id: current) { try? await Task.sleep(for: .milliseconds(50)); proxy.scrollTo("today", anchor: .leading) }
+                        .task(id: current) { try? await Task.sleep(nanoseconds: 50_000_000); proxy.scrollTo("today", anchor: .leading) }
                     }
                 }
             }

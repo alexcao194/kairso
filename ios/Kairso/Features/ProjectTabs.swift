@@ -4,8 +4,8 @@ import SwiftUI
 
 struct ModulesTab: View {
     let projectId: String
-    @Environment(AppModel.self) private var app
-    @State private var modules = Query<[ModuleResponse]>()
+    @EnvironmentObject private var app: AppModel
+    @StateObject private var modules = Query<[ModuleResponse]>()
     @State private var editing: ModuleResponse?
     @State private var creating = false
     @State private var newSprintFor: SheetID?
@@ -126,7 +126,7 @@ private struct ModuleSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
+        KNavStack {
             Form {
                 TextField(L("common_name"), text: $name)
                 Toggle(L("common_start"), isOn: $hasStart)
@@ -164,10 +164,10 @@ private struct SprintSheet: View {
     @State private var end = Calendar.current.date(byAdding: .day, value: 13, to: Date())!
     @Environment(\.dismiss) private var dismiss
     var body: some View {
-        NavigationStack {
+        KNavStack {
             Form {
                 TextField(L("common_name"), text: $name)
-                TextField(L("module_sprint_goal"), text: $goal, axis: .vertical)
+                KMultiField(L("module_sprint_goal"), text: $goal)
                 DatePicker(L("common_start"), selection: $start, displayedComponents: .date)
                 DatePicker(L("common_end"), selection: $end, displayedComponents: .date)
             }
@@ -182,8 +182,8 @@ private struct SprintSheet: View {
 
 private struct ModuleAttachments: View {
     let moduleId: String
-    @Environment(AppModel.self) private var app
-    @State private var list = Query<[ModuleAttachmentResponse]>()
+    @EnvironmentObject private var app: AppModel
+    @StateObject private var list = Query<[ModuleAttachmentResponse]>()
     @State private var importing = false
     var body: some View {
         DisclosureGroup(L("module_attachments") + " (\(list.data?.count ?? 0))") {
@@ -215,10 +215,10 @@ private struct ModuleAttachments: View {
 
 struct FeedbackTab: View {
     let projectId: String
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
     @State private var status: String?
-    @State private var list = Paged<ProjectFeedbackResponse>()
+    @StateObject private var list = Paged<ProjectFeedbackResponse>()
     @State private var open: ProjectFeedbackResponse?
     @State private var creating = false
 
@@ -278,7 +278,7 @@ extension ProjectFeedbackResponse: Identifiable {}
 private struct FeedbackDetailSheet: View {
     let feedback: ProjectFeedbackResponse
     let onChanged: () -> Void
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
     @State private var response = ""
     @State private var hasFix = false
@@ -286,25 +286,25 @@ private struct FeedbackDetailSheet: View {
     @State private var status: FeedbackStatus = .pending
 
     var body: some View {
-        NavigationStack {
+        KNavStack {
             Form {
                 Section {
                     Text(feedback.content ?? "")
                     ForEach(feedback.images ?? [], id: \.self) { u in if let url = URL(string: u) { Link(url.lastPathComponent, destination: url) } }
-                    LabeledContent(L("feedback_submitter"), value: [feedback.submitterName, feedback.submitterCompany].compactMap { $0 }.joined(separator: " · "))
-                    LabeledContent(L("feedback_feature_name"), value: feedback.featureName ?? "—")
+                    KLabeled(L("feedback_submitter"), value: [feedback.submitterName, feedback.submitterCompany].compactMap { $0 }.joined(separator: " · "))
+                    KLabeled(L("feedback_feature_name"), value: feedback.featureName ?? "—")
                 }
                 Section {
                     Picker(L("common_status"), selection: $status) { ForEach(FeedbackStatus.allCases, id: \.self) { Text(feedbackStatusLabel($0)).tag($0) } }
                 }
                 Section(L("feedback_response")) {
-                    TextField(L("feedback_response_hint"), text: $response, axis: .vertical).lineLimit(3...8)
+                    KMultiField(L("feedback_response_hint"), text: $response, lines: 3...8)
                     Toggle(L("feedback_expected_fix"), isOn: $hasFix)
                     if hasFix { DatePicker(L("feedback_expected_fix"), selection: $fix, displayedComponents: .date) }
                 }
                 if !(feedback.tasks ?? []).isEmpty {
                     Section(L("feedback_linked_tasks")) {
-                        ForEach(feedback.tasks ?? [], id: \.code) { t in LabeledContent(t.code ?? "", value: TaskStatus(rawValue: t.status ?? "backlog").label) }
+                        ForEach(feedback.tasks ?? [], id: \.code) { t in KLabeled(t.code ?? "", value: TaskStatus(rawValue: t.status ?? "backlog").label) }
                     }
                 }
             }
@@ -339,10 +339,10 @@ private struct FeedbackDetailSheet: View {
 
 struct StatsTab: View {
     let projectId: String
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
     @State private var period = "month"
-    @State private var stats = Query<TaskStatisticsSummaryResponse>()
+    @StateObject private var stats = Query<TaskStatisticsSummaryResponse>()
 
     var body: some View {
         ScrollView {

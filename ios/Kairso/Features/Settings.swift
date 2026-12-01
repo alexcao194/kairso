@@ -36,8 +36,8 @@ private let groups: [(String, [SectionItem])] = [
 ]
 
 struct SettingsView: View {
-    @Environment(WorkspaceContext.self) private var ws
-    @Environment(Router.self) private var router
+    @EnvironmentObject private var ws: WorkspaceContext
+    @EnvironmentObject private var router: Router
 
     var body: some View {
         List {
@@ -97,10 +97,9 @@ struct SettingsSectionView: View {
 // MARK: You
 
 private struct ProfileSection: View {
-    @Environment(AppModel.self) private var app
-    @State private var me = Query<UserResponse>()
+    @EnvironmentObject private var app: AppModel
+    @StateObject private var me = Query<UserResponse>()
     @State private var f: [String: String] = [:]
-    @State private var photo: PhotosPickerItem?
 
     var body: some View {
         Form {
@@ -108,13 +107,13 @@ private struct ProfileSection: View {
                 Section {
                     HStack {
                         AvatarView(name: u.name, url: u.avatar, size: 64)
-                        PhotosPicker(L("profile_change_avatar"), selection: $photo, matching: .images)
+                        KPhotoPicker(L("profile_change_avatar")) { setAvatar($0) }
                     }
                     Text(u.email ?? "").foregroundStyle(K.inkFaint)
                 }
                 Section {
                     ForEach([("name", "profile_name"), ("alias", "profile_alias"), ("nickname", "profile_nickname"), ("phone", "profile_phone"), ("birthday", "profile_birthday"), ("bio", "profile_bio")], id: \.0) { k, label in
-                        TextField(L(label) + (k == "birthday" ? " (YYYY-MM-DD)" : ""), text: Binding(get: { f[k] ?? "" }, set: { f[k] = $0 }), axis: k == "bio" ? .vertical : .horizontal)
+                        field(L(label) + (k == "birthday" ? " (YYYY-MM-DD)" : ""), Binding(get: { f[k] ?? "" }, set: { f[k] = $0 }), multiline: k == "bio")
                     }
                 }
                 Button(L("common_save")) {
@@ -127,26 +126,24 @@ private struct ProfileSection: View {
             } else { LoadingView() }
         }
         .query(me, topics: [.me]) { try await app.api.getCurrentUser() }
-        .onChange(of: me.data?.id) { _, _ in
+        .onValueChange(of: me.data?.id) { _ in
             guard let u = me.data else { return }
             f = ["name": u.name ?? "", "alias": u.alias ?? "", "nickname": u.nickname ?? "", "phone": u.phone ?? "", "birthday": String((u.birthday ?? "").prefix(10)), "bio": u.bio ?? ""]
         }
-        .onChange(of: photo) { _, item in
-            guard let item else { return }
-            Task { await app.run {
-                guard let data = try await item.loadTransferable(type: Data.self) else { return }
+    }
+
+    private func setAvatar(_ data: Data) {
+        Task { await app.run {
                 let up = try await app.upload(PickedFile(name: "avatar.jpg", contentType: "image/jpeg", data: data), kind: "user")
                 me.data = try await app.api.updateCurrentUser(body: UpdateMeRequest(avatar: up.fileURL))
                 app.realtime.invalidate(.me)
-            } }
-        }
+        } }
     }
 }
 
 private struct AppearanceSection: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     var body: some View {
-        @Bindable var app = app
         Form {
             Picker(L("settings_appearance"), selection: $app.themeMode) {
                 Text(L("settings_theme_system")).tag("system")
@@ -176,8 +173,8 @@ private struct NotificationsSection: View {
 extension APIKeyResponse: Identifiable {}
 
 private struct APIKeysSection: View {
-    @Environment(AppModel.self) private var app
-    @State private var keys = Query<[APIKeyResponse]>()
+    @EnvironmentObject private var app: AppModel
+    @StateObject private var keys = Query<[APIKeyResponse]>()
     @State private var creating = false
     @State private var created: String?
     @State private var revoking: APIKeyResponse?
@@ -188,7 +185,7 @@ private struct APIKeysSection: View {
                 Section {
                     Text(c).font(.mono(13)).textSelection(.enabled)
                     Text(L("apikey_created")).font(.caption).foregroundStyle(K.amber.ink)
-                    ShareLink(item: c) { Label(L("common_copy"), systemImage: "doc.on.doc") }
+                    KShareLink(item: c) { Label(L("common_copy"), systemImage: "doc.on.doc") }
                 }
             }
             if let list = keys.data {
@@ -221,17 +218,16 @@ private struct APIKeysSection: View {
 private let brandColors = ["#4F46E5", "#2563EB", "#7C3AED", "#DB2777", "#E11D48", "#EA580C", "#D97706", "#059669", "#0D9488", "#0891B2"]
 
 private struct WorkspaceSection: View {
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
     @State private var name = ""
     @State private var color: String?
-    @State private var photo: PhotosPickerItem?
     @State private var confirmDelete = false
 
     var body: some View {
         Form {
             Section {
-                HStack { AvatarView(name: ws.workspace?.name, url: ws.workspace?.avatar, size: 56, seed: ws.id); PhotosPicker(L("profile_change_avatar"), selection: $photo, matching: .images) }
+                HStack { AvatarView(name: ws.workspace?.name, url: ws.workspace?.avatar, size: 56, seed: ws.id); KPhotoPicker(L("profile_change_avatar")) { setAvatar($0) } }
                 TextField(L("settings_workspace_name"), text: $name)
             }
             Section(L("settings_brand_color")) {
@@ -251,27 +247,26 @@ private struct WorkspaceSection: View {
             if ws.isHolder { Section { Button(L("settings_workspace_delete"), role: .destructive) { confirmDelete = true } } }
         }
         .onAppear { name = ws.workspace?.name ?? ""; color = ws.workspace?.brandColor }
-        .onChange(of: photo) { _, item in
-            guard let item else { return }
-            Task { await app.run {
-                guard let data = try await item.loadTransferable(type: Data.self) else { return }
-                let up = try await app.upload(PickedFile(name: "workspace.jpg", contentType: "image/jpeg", data: data), kind: "workspace_file", owner: ws.id)
-                _ = try await app.api.updateWorkspace(workspaceId: ws.id, body: UpdateWorkspaceRequest(avatar: up.fileURL))
-                app.realtime.invalidate(.workspaces)
-            } }
-        }
         .confirmationDialog(L("settings_workspace_delete_confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(L("common_delete"), role: .destructive) { Task { await app.run { try await app.api.deleteWorkspace(workspaceId: ws.id); app.workspaceId = nil } } }
         }
+    }
+
+    private func setAvatar(_ data: Data) {
+        Task { await app.run {
+            let up = try await app.upload(PickedFile(name: "workspace.jpg", contentType: "image/jpeg", data: data), kind: "workspace_file", owner: ws.id)
+            _ = try await app.api.updateWorkspace(workspaceId: ws.id, body: UpdateWorkspaceRequest(avatar: up.fileURL))
+            app.realtime.invalidate(.workspaces)
+        } }
     }
 }
 
 extension WorkspaceMemberResponse: Identifiable { var id: String { userId ?? invitationId ?? "" } }
 
 private struct MembersSection: View {
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
-    @State private var members = Query<[WorkspaceMemberResponse]>()
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
+    @StateObject private var members = Query<[WorkspaceMemberResponse]>()
     @State private var inviting = false
     @State private var target: WorkspaceMemberResponse?
     @State private var removing: WorkspaceMemberResponse?
@@ -320,13 +315,13 @@ private struct MembersSection: View {
 
 private struct InviteSheet: View {
     let onDone: () -> Void
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
     @Environment(\.dismiss) private var dismiss
     @State private var alias = ""
     @State private var role = "member"
     var body: some View {
-        NavigationStack {
+        KNavStack {
             Form {
                 TextField(L("settings_invite_alias"), text: $alias).textInputAutocapitalization(.never).autocorrectionDisabled()
                 Picker(L("common_role"), selection: $role) { Text(roleLabel("member")).tag("member"); Text(roleLabel("admin")).tag("admin") }
@@ -359,9 +354,9 @@ private let permissionKeys: [(String, String)] = [
 
 /// The role × permission matrix.
 private struct PermissionsSection: View {
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
-    @State private var perms = Query<RolePermissionsResponse>()
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
+    @StateObject private var perms = Query<RolePermissionsResponse>()
     @State private var matrix: [String: Set<String>] = [:]
 
     var body: some View {
@@ -384,13 +379,13 @@ private struct PermissionsSection: View {
             .disabled(!ws.isHolder)
         }
         .query(perms, id: ws.id) { try await app.api.getPermissions(workspaceId: ws.id) }
-        .onChange(of: perms.data?.roles?.count) { _, _ in matrix = (perms.data?.roles ?? [:]).mapValues { Set($0) } }
+        .onValueChange(of: perms.data?.roles?.count) { _ in matrix = (perms.data?.roles ?? [:]).mapValues { Set($0) } }
     }
 }
 
 private struct WorkspaceResources: View {
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
     var body: some View {
         let api = app.api, w = ws.id
         ResourcesPane(key: "workspace:\(w)", source: ResourceSource(
@@ -410,9 +405,9 @@ private struct WorkspaceResources: View {
 }
 
 private struct LabelsSection: View {
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
-    @State private var labels = Query<[TaskLabelResponse]>()
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
+    @StateObject private var labels = Query<[TaskLabelResponse]>()
     var body: some View {
         List {
             if let l = labels.data {
@@ -427,9 +422,9 @@ private struct LabelsSection: View {
 // MARK: Operations
 
 private struct AttendanceSettingsSection: View {
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
-    @State private var settings = Query<AttendanceSettingResponse>()
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
+    @StateObject private var settings = Query<AttendanceSettingResponse>()
     @State private var validate = false
     @State private var f: [String: String] = [:]
     @State private var week = false
@@ -461,7 +456,7 @@ private struct AttendanceSettingsSection: View {
             Section(L("settings_work_week")) { Button(L("cal_workspace_week")) { week = true } }
         }
         .query(settings, id: ws.id, topics: [.attendance]) { try await app.api.getAttendanceSettings(workspaceId: ws.id) }
-        .onChange(of: settings.data?.updatedAt) { _, _ in
+        .onValueChange(of: settings.data?.updatedAt) { _ in
             guard let s = settings.data else { return }
             validate = s.validationEnabled == true
             f = ["lat": s.companyLatitude.map { String($0) } ?? "", "lng": s.companyLongitude.map { String($0) } ?? "", "radius": s.allowedRadiusMeters.map { String($0) } ?? "",
@@ -474,9 +469,9 @@ private struct AttendanceSettingsSection: View {
 }
 
 private struct KPISettingsSection: View {
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
-    @State private var s = Query<KPISettingsResponse>()
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
+    @StateObject private var s = Query<KPISettingsResponse>()
     @State private var f: [String: String] = [:]
     private let keys = [("progress", "kpi_progress"), ("quality", "kpi_quality"), ("punctuality", "kpi_punctuality"), ("initiative", "kpi_initiative"), ("customer", "kpi_customer"), ("attitude", "kpi_attitude")]
 
@@ -485,7 +480,7 @@ private struct KPISettingsSection: View {
         Form {
             Text(L("kpi_weights_hint") + " (\(fmtNumber(sum)))").foregroundStyle(sum == 100 ? K.inkMuted : K.danger)
             ForEach(keys, id: \.0) { k, label in
-                LabeledContent(L(label)) { TextField("0", text: Binding(get: { f[k] ?? "" }, set: { f[k] = $0 })).keyboardType(.decimalPad).multilineTextAlignment(.trailing) }
+                KLabeled(L(label)) { TextField("0", text: Binding(get: { f[k] ?? "" }, set: { f[k] = $0 })).keyboardType(.decimalPad).multilineTextAlignment(.trailing) }
             }
             Button(L("common_save")) {
                 func v(_ k: String) -> Double? { parseDecimal(f[k] ?? "") }
@@ -497,7 +492,7 @@ private struct KPISettingsSection: View {
             }
         }
         .query(s, id: ws.id, topics: [.performance]) { try await app.api.getKpiSettings(workspaceId: ws.id) }
-        .onChange(of: s.data?.updatedAt) { _, _ in
+        .onValueChange(of: s.data?.updatedAt) { _ in
             guard let d = s.data else { return }
             f = ["progress": fmtNumber(d.progressWeight), "quality": fmtNumber(d.qualityWeight), "punctuality": fmtNumber(d.punctualityWeight),
                  "initiative": fmtNumber(d.initiativeWeight), "customer": fmtNumber(d.customerWeight), "attitude": fmtNumber(d.attitudeWeight)]
@@ -506,9 +501,9 @@ private struct KPISettingsSection: View {
 }
 
 private struct FileSettingsSection: View {
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
-    @State private var s = Query<FileSettingsResponse>()
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
+    @StateObject private var s = Query<FileSettingsResponse>()
     @State private var max = ""
     @State private var types = ""
     var body: some View {
@@ -520,14 +515,14 @@ private struct FileSettingsSection: View {
             }
         }
         .query(s, id: ws.id) { try await app.api.getFileSettings(workspaceId: ws.id) }
-        .onChange(of: s.data?.maxFileSizeMb) { _, _ in max = s.data?.maxFileSizeMb.map { String($0) } ?? ""; types = s.data?.allowedTypes ?? "" }
+        .onValueChange(of: s.data?.maxFileSizeMb) { _ in max = s.data?.maxFileSizeMb.map { String($0) } ?? ""; types = s.data?.allowedTypes ?? "" }
     }
 }
 
 private struct QuoteSettingsSection: View {
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
-    @State private var s = Query<QuoteSettingsResponse>()
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
+    @StateObject private var s = Query<QuoteSettingsResponse>()
     @State private var f: [String: String] = [:]
     private let fields = [("companyName", "quote_settings_company"), ("taxCode", "quote_settings_tax_code"), ("address", "common_address"), ("phone", "common_phone"),
                           ("email", "common_email"), ("website", "quote_settings_website"), ("bankInfo", "quote_settings_bank"), ("numberPrefix", "quote_settings_prefix"),
@@ -536,7 +531,7 @@ private struct QuoteSettingsSection: View {
     var body: some View {
         Form {
             ForEach(fields, id: \.0) { k, label in
-                TextField(L(label), text: Binding(get: { f[k] ?? "" }, set: { f[k] = $0 }), axis: ["bankInfo", "defaultTerms", "address"].contains(k) ? .vertical : .horizontal)
+                field(L(label), Binding(get: { f[k] ?? "" }, set: { f[k] = $0 }), multiline: ["bankInfo", "defaultTerms", "address"].contains(k))
             }
             Button(L("common_save")) {
                 let cur = s.data
@@ -550,7 +545,7 @@ private struct QuoteSettingsSection: View {
             }
         }
         .query(s, id: ws.id, topics: [.quotes]) { try await app.api.getQuoteSettings(workspaceId: ws.id) }
-        .onChange(of: s.data?.companyName) { _, _ in
+        .onValueChange(of: s.data?.companyName) { _ in
             guard let d = s.data else { return }
             f = ["companyName": d.companyName ?? "", "taxCode": d.taxCode ?? "", "address": d.address ?? "", "phone": d.phone ?? "", "email": d.email ?? "",
                  "website": d.website ?? "", "bankInfo": d.bankInfo ?? "", "numberPrefix": d.numberPrefix ?? "", "defaultCurrency": d.defaultCurrency ?? "",
@@ -564,9 +559,9 @@ private struct QuoteSettingsSection: View {
 extension WebhookResponse: Identifiable {}
 
 private struct WebhooksSection: View {
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
-    @State private var hooks = Query<[WebhookResponse]>()
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
+    @StateObject private var hooks = Query<[WebhookResponse]>()
     @State private var editing: WebhookResponse?
     @State private var creating = false
 
@@ -599,17 +594,17 @@ private struct WebhooksSection: View {
 private struct WebhookSheet: View {
     let hook: WebhookResponse?
     let onChanged: () -> Void
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
     @Environment(\.dismiss) private var dismiss
     @State private var name = ""
     @State private var url = ""
     @State private var token = ""
     @State private var enabled = true
-    @State private var deliveries = Query<[WebhookDeliveryResponse]>()
+    @StateObject private var deliveries = Query<[WebhookDeliveryResponse]>()
 
     var body: some View {
-        NavigationStack {
+        KNavStack {
             Form {
                 TextField(L("common_name"), text: $name)
                 TextField(L("common_url"), text: $url).keyboardType(.URL).textInputAutocapitalization(.never)
@@ -658,9 +653,9 @@ private struct WebhookSheet: View {
 }
 
 private struct AuditSection: View {
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
-    @State private var history = Query<[WorkspaceHistoryResponse]>()
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
+    @StateObject private var history = Query<[WorkspaceHistoryResponse]>()
     var body: some View {
         List {
             if let list = history.data {
@@ -681,10 +676,10 @@ private struct AuditSection: View {
 }
 
 private struct AboutSection: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app: AppModel
     var body: some View {
         Form {
-            LabeledContent(L("app_name"), value: L("common_version", Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""))
+            KLabeled(L("app_name"), value: L("common_version", Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""))
             Text(L("settings_server", app.serverURL))
             Text(L("about_body")).foregroundStyle(K.inkMuted)
             Link("kairso.com", destination: URL(string: "https://kairso.com")!)
@@ -693,8 +688,8 @@ private struct AboutSection: View {
 }
 
 struct WhatsNewView: View {
-    @Environment(AppModel.self) private var app
-    @State private var list = Query<[WhatsNewReleaseResponse]>()
+    @EnvironmentObject private var app: AppModel
+    @StateObject private var list = Query<[WhatsNewReleaseResponse]>()
     var body: some View {
         List {
             if let releases = list.data {
@@ -718,4 +713,10 @@ struct WhatsNewView: View {
         .navigationTitle(L("nav_whats_new"))
         .query(list) { try await app.api.listWhatsNew(limit: 30).items ?? [] }
     }
+}
+
+/// A one-line or growing text field, chosen per form field.
+@ViewBuilder
+private func field(_ title: String, _ text: Binding<String>, multiline: Bool) -> some View {
+    if multiline { KMultiField(title, text: text) } else { TextField(title, text: text) }
 }

@@ -12,9 +12,9 @@ extension FileResponse: Identifiable {}
 extension TreeNode: Identifiable {}
 
 struct FilesView: View {
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
-    @State private var tree = Query<TreeResponse>()
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
+    @StateObject private var tree = Query<TreeResponse>()
     @State private var path: [String] = []
     @State private var newFolder = false
     @State private var importing = false
@@ -134,16 +134,16 @@ private struct FileSheet: View {
     let file: FileResponse
     let presign: (PickedFile) async throws -> (String, Int)
     let onChanged: () -> Void
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
     @Environment(\.dismiss) private var dismiss
-    @State private var versions = Query<[FileVersionResponse]>()
+    @StateObject private var versions = Query<[FileVersionResponse]>()
     @State private var renaming = false
     @State private var importing = false
     @State private var confirmDelete = false
 
     var body: some View {
-        NavigationStack {
+        KNavStack {
             List {
                 if let u = URL(string: file.url ?? "") { Link(destination: u) { Label(L("common_open"), systemImage: "arrow.up.forward.square") } }
                 Button { renaming = true } label: { Label(L("common_rename"), systemImage: "pencil") }

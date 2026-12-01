@@ -20,8 +20,8 @@ private func startOfMonth(_ d: Date) -> Date { Calendar.current.date(from: Calen
 extension KPIMemberResponse: Identifiable { var id: String { memberId ?? "" } }
 
 struct AnalyticsView: View {
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
     @State private var tab = "kpi"
     @State private var month = startOfMonth(Date())
     @State private var share: SharedFile?
@@ -65,11 +65,11 @@ struct AnalyticsView: View {
 
 private struct KpiTab: View {
     let month: Date
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
-    @Environment(Router.self) private var router
-    @State private var mine = Query<KPIMemberResponse?>()
-    @State private var team = Query<[KPIMemberResponse]>()
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
+    @EnvironmentObject private var router: Router
+    @StateObject private var mine = Query<KPIMemberResponse?>()
+    @StateObject private var team = Query<[KPIMemberResponse]>()
     @State private var scoring: KPIMemberResponse?
 
     var body: some View {
@@ -134,9 +134,9 @@ struct KpiCard: View {
 
 private struct TaskStatsTab: View {
     let month: Date
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
-    @State private var stats = Query<(TaskStatsTotalsResponse?, [TaskStatsMemberResponse])>()
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
+    @StateObject private var stats = Query<(TaskStatsTotalsResponse?, [TaskStatsMemberResponse])>()
     var body: some View {
         ScrollView {
             QueryView(query: stats) { s in StatsBody(totals: s.0, members: s.1) }
@@ -155,9 +155,9 @@ private struct TaskStatsTab: View {
 
 private struct AttendanceStatsTab: View {
     let month: Date
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
-    @State private var rows = Query<[AttendanceStatisticsMemberResponse]>()
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
+    @StateObject private var rows = Query<[AttendanceStatisticsMemberResponse]>()
     var body: some View {
         List {
             if let list = rows.data {
@@ -187,12 +187,12 @@ private struct AttendanceStatsTab: View {
 
 struct MemberBreakdownView: View {
     let memberId: String
-    @Environment(AppModel.self) private var app
-    @Environment(WorkspaceContext.self) private var ws
-    @Environment(Router.self) private var router
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
+    @EnvironmentObject private var router: Router
     @State private var month = startOfMonth(Date())
-    @State private var data = Query<MemberTaskBreakdownResponse>()
-    @State private var kpi = Query<KPIMemberResponse?>()
+    @StateObject private var data = Query<MemberTaskBreakdownResponse>()
+    @StateObject private var kpi = Query<KPIMemberResponse?>()
 
     var body: some View {
         List {

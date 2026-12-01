@@ -6282,6 +6282,40 @@
         }
       }
     },
+    "cal_stats_planned": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On schedule"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Theo kế hoạch"
+          }
+        }
+      }
+    },
+    "cal_stats_actual": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actually worked"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Làm thực tế"
+          }
+        }
+      }
+    },
     "cal_stats_late_days": {
       "extractionState": "manual",
       "localizations": {
