@@ -270,6 +270,9 @@ private struct MembersSection: View {
     @State private var inviting = false
     @State private var target: WorkspaceMemberResponse?
     @State private var removing: WorkspaceMemberResponse?
+    /// Picked in the action sheet; the confirmation opens once that sheet has finished closing —
+    /// presenting it while the sheet was still dismissing was silently dropped.
+    @State private var removeAfterSheet: WorkspaceMemberResponse?
 
     var body: some View {
         let canManage = ws.isAdmin || ws.can("members.manage")
@@ -294,12 +297,14 @@ private struct MembersSection: View {
         .toolbar { if canManage { ToolbarItem(placement: .primaryAction) { Button { inviting = true } label: { Image(systemName: "person.badge.plus") }.accessibilityLabel(L("settings_invite")) } } }
         .query(members, id: ws.id, topics: [.members]) { try await app.api.allMembers(ws.id) }
         .sheet(isPresented: $inviting) { InviteSheet { Task { await members.reload() } } }
-        .sheet(item: $target) { m in
+        .sheet(item: $target, onDismiss: {
+            if let m = removeAfterSheet { removeAfterSheet = nil; removing = m }
+        }) { m in
             let pending = m.status?.rawValue == "pending"
             PickerSheet(title: m.userName ?? "", options: (pending ? [] : ["member", "admin"].map { Option(value: $0, label: roleLabel($0)) }) + [Option(value: "", label: L(pending ? "common_cancel" : "settings_remove_member"))], selected: m.role?.rawValue) { r in
                 if r.isEmpty {
                     if pending { Task { await app.run { try await app.api.cancelWorkspaceInvitation(workspaceId: ws.id, invitationId: m.invitationId ?? ""); await members.reload() } } }
-                    else { removing = m }
+                    else { removeAfterSheet = m }
                 } else {
                     Task { await app.run { _ = try await app.api.updateMemberRoleInWorkspace(workspaceId: ws.id, userId: m.userId ?? "", body: UpdateMemberRoleRequest(role: WorkspaceRole(rawValue: r))); await members.reload() } }
                 }
@@ -407,15 +412,25 @@ private struct WorkspaceResources: View {
 private struct LabelsSection: View {
     @EnvironmentObject private var app: AppModel
     @EnvironmentObject private var ws: WorkspaceContext
-    @StateObject private var labels = Query<[TaskLabelResponse]>()
+    @StateObject private var labels = Query<[(String, [TaskLabelResponse])]>()
     var body: some View {
         List {
-            if let l = labels.data {
-                if l.isEmpty { Text(L("labels_empty")).foregroundStyle(K.inkFaint) }
-                ForEach(l) { LabelChip(name: $0.name, color: $0.color) }
+            if let groups = labels.data {
+                if groups.isEmpty { Text(L("labels_empty")).foregroundStyle(K.inkFaint) }
+                ForEach(groups, id: \.0) { project, rows in
+                    Section(project) { ForEach(rows) { LabelChip(name: $0.name, color: $0.color) } }
+                }
             } else { LoadingView() }
         }
-        .query(labels, id: ws.id, topics: [.labels]) { try await app.api.listTaskLabelsAcrossProjects(workspaceId: ws.id).items ?? [] }
+        // The endpoint needs the project ids (as on the web); called without them it returned nothing.
+        .query(labels, id: ws.id, topics: [.labels, .projects]) {
+            let projects = try await app.api.allProjects(ws.id)
+            if projects.isEmpty { return [] }
+            let names = Dictionary(projects.compactMap { p in p.id.map { ($0, p.name ?? "") } }, uniquingKeysWith: { a, _ in a })
+            let items = try await app.api.listTaskLabelsAcrossProjects(workspaceId: ws.id, projectIds: projects.compactMap(\.id).joined(separator: ",")).items ?? []
+            let grouped = Dictionary(grouping: items) { names[$0.projectId ?? ""] ?? "" }
+            return grouped.sorted { $0.key < $1.key }.map { ($0.key, $0.value) }
+        }
     }
 }
 

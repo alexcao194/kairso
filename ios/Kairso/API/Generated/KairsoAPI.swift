@@ -377,10 +377,16 @@ final class KairsoAPI: Sendable {
         return try await client.send("PATCH", "/v1/project-questions/\(seg(questionId))", query: [], body: body)
     }
 
-    /// Clear Project Question Answer — `DELETE /v1/project-questions/{questionId}/answer`
+    /// Clear Project Question Answers — `DELETE /v1/project-questions/{questionId}/answer`
     @discardableResult
     func clearProjectQuestionAnswer(questionId: String) async throws -> ProjectQuestionResponse {
         return try await client.send("DELETE", "/v1/project-questions/\(seg(questionId))/answer", query: [], body: nil as Empty?)
+    }
+
+    /// Delete Project Question Answer — `DELETE /v1/project-questions/{questionId}/answers/{answerId}`
+    @discardableResult
+    func deleteProjectQuestionAnswer(questionId: String, answerId: String) async throws -> ProjectQuestionResponse {
+        return try await client.send("DELETE", "/v1/project-questions/\(seg(questionId))/answers/\(seg(answerId))", query: [], body: nil as Empty?)
     }
 
     /// List Modules — `GET /v1/projects/{projectId}/modules`

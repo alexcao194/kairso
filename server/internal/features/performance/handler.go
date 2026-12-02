@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"strconv"
+	"strings"
 
 	"github.com/alexcao194/kairso/internal/api/rest/middleware"
 	"github.com/alexcao194/kairso/pkg/httpx"
@@ -53,6 +54,8 @@ func writeServiceError(w http.ResponseWriter, err error, fallback string) {
 		httpx.Error(w, http.StatusForbidden, err.Error())
 	case errors.Is(err, ErrNotFound):
 		httpx.Error(w, http.StatusNotFound, err.Error())
+	case errors.Is(err, ErrInvalid):
+		httpx.Error(w, http.StatusBadRequest, strings.TrimPrefix(err.Error(), ErrInvalid.Error()+": "))
 	default:
 		httpx.Error(w, http.StatusInternalServerError, fmt.Sprintf("%s: %s", fallback, err.Error()))
 	}

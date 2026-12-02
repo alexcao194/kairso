@@ -2380,6 +2380,20 @@ definitions:
           $ref: '#/definitions/ProjectOverviewResponse'
         type: array
     type: object
+  ProjectQuestionAnswerResponse:
+    properties:
+      answer:
+        type: string
+      answeredAt:
+        format: date-time
+        type: string
+      answeredByCompany:
+        type: string
+      answeredByName:
+        type: string
+      id:
+        type: string
+    type: object
   ProjectQuestionResponse:
     properties:
       answer:
@@ -2391,6 +2405,10 @@ definitions:
         type: string
       answeredByName:
         type: string
+      answers:
+        items:
+          $ref: '#/definitions/ProjectQuestionAnswerResponse'
+        type: array
       createdAt:
         format: date-time
         type: string
@@ -4892,7 +4910,7 @@ paths:
       consumes:
       - application/json
       description: No authentication required — gated only by the unguessable token.
-        Only unanswered questions can be answered.
+        Each person (name + company) answers a question once; a repeat gets 409.
       parameters:
       - description: Public feedback token
         in: path
@@ -6675,8 +6693,8 @@ paths:
       - ProjectQuestion
   /v1/project-questions/{questionId}/answer:
     delete:
-      description: Removes the answer so the question can be answered again from the
-        public link.
+      description: Removes every answer so the question can be answered again from
+        the public link.
       parameters:
       - description: Question ID
         in: path
@@ -6700,7 +6718,42 @@ paths:
             $ref: '#/definitions/ErrorResponse'
       security:
       - BearerAuth: []
-      summary: Clear Project Question Answer
+      summary: Clear Project Question Answers
+      tags:
+      - ProjectQuestion
+  /v1/project-questions/{questionId}/answers/{answerId}:
+    delete:
+      description: Removes one answer; that person can then answer again from the
+        public link.
+      parameters:
+      - description: Question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: Answer ID
+        in: path
+        name: answerId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ProjectQuestionResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete Project Question Answer
       tags:
       - ProjectQuestion
   /v1/projects/{projectId}/modules:
@@ -12189,9 +12242,10 @@ paths:
       - Task Statistics
   /v1/workspaces/{workspaceId}/threads:
     get:
-      description: Tasks with unread comment activity for the authenticated user —
-        assigned to them, or they were @mentioned — ordered by most recently active
-        first. Powers the "Threads" nav destination.
+      description: Tasks with comments that involve the authenticated user — assigned
+        to them, or they were @mentioned — ordered by most recently active first,
+        read or not (unreadCommentCount and mentioned let clients filter). Powers
+        the "Threads" nav destination.
       parameters:
       - description: Workspace ID
         in: path

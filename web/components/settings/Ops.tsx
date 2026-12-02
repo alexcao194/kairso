@@ -55,7 +55,7 @@ export function WorkspaceSection() {
   return (
     <div className="flex flex-col gap-5">
       <Card title={tr().ops.wsInfo}>
-        <div className="flex flex-wrap items-end gap-4">
+        <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-1">
             <span className="text-[12px] font-medium text-ink-2">{tr().ops.avatar}</span>
             <div className="flex items-center gap-3">
@@ -63,8 +63,10 @@ export function WorkspaceSection() {
               {canEditWorkspace && (<><input ref={fileRef} type="file" accept="image/*" className="sr-only" aria-label={tr().ops.pickAvatar} onChange={async (e) => { const f = e.target.files?.[0]; if (f) { try { save.mutate({ avatar: (await uploadFile(f, "workspace_file", workspaceId)).fileUrl }); } catch (er) { toast.error(er); } } }} /><Button size="sm" onClick={() => fileRef.current?.click()}>{tr().ops.changeAvatar}</Button></>)}
             </div>
           </div>
-          <Field label={tr().ops.wsName} className="min-w-[240px] flex-1">{(p) => <Input {...p} disabled={!canEditWorkspace} value={name} onChange={(e) => setName(e.target.value)} />}</Field>
-          {canEditWorkspace && <Button variant="primary" loading={save.isPending} disabled={!name.trim() || name.trim() === workspace.name} onClick={() => save.mutate({ name: name.trim() })}>{tr().ops.save}</Button>}
+          <div className="flex flex-wrap items-end gap-3">
+            <Field label={tr().ops.wsName} className="min-w-[240px] flex-1">{(p) => <Input {...p} disabled={!canEditWorkspace} value={name} onChange={(e) => setName(e.target.value)} />}</Field>
+            {canEditWorkspace && <Button variant="primary" loading={save.isPending} disabled={!name.trim() || name.trim() === workspace.name} onClick={() => save.mutate({ name: name.trim() })}>{tr().ops.save}</Button>}
+          </div>
         </div>
         <p className="mt-3 text-[12px] text-ink-faint">{tr().ops.createdOn(fmtDate(workspace.createdAt))}</p>
       </Card>

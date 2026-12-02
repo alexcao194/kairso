@@ -80,6 +80,7 @@ func notificationRoute(_ d: [String: String]) -> Route? {
     case "workspace_invitation": return .workspaces
     case "initiative_created": return .performance("initiatives")
     case "customer_feedback_created": return .performance("feedbacks")
+    case "project_feedback_created": return projectId.isEmpty ? nil : .project(projectId, "feedback")
     case "late_log_created": return .calendar("late")
     case "work_schedule_registration": return .calendar("team")
     case "attendance_correction_request_submitted", "attendance_correction_request_approved", "attendance_correction_request_rejected": return .calendar("requests")
@@ -127,7 +128,12 @@ struct MainShell: View {
     var body: some View {
         Group {
             if loaded {
-                TabView(selection: $router.tab) {
+                // Tapping the tab you're already on goes back to its first screen (standard iOS behaviour):
+                // from a project opened in Tổng quan, tapping Tổng quan did nothing.
+                TabView(selection: Binding(get: { router.tab }, set: { t in
+                    if t == router.tab { router.paths[t] = [] }
+                    router.tab = t
+                })) {
                     ForEach(Tab.allCases, id: \.self) { t in
                         KPathStack(path: router.binding(t)) { root(t) } destination: { AnyView(destination($0)) }
                         .tabItem { Label(t.title, systemImage: t.icon) }

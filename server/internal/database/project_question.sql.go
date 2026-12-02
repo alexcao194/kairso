@@ -12,78 +12,57 @@ import (
 )
 
 const answerProjectQuestion = `-- name: AnswerProjectQuestion :one
-UPDATE project_questions
-SET answer = $1, answered_by_name = $2,
-    answered_by_company = $3, answered_at = NOW()
-WHERE id = $4 AND project_id = $5 AND deleted_at IS NULL AND answer IS NULL
-RETURNING id, project_id, question, created_by_id, answer, answered_by_name, answered_by_company, answered_at, created_at, updated_at, deleted_at
+INSERT INTO project_question_answers (question_id, answer, answered_by_name, answered_by_company)
+SELECT q.id, $1, $2, $3
+FROM project_questions q
+WHERE q.id = $4 AND q.project_id = $5 AND q.deleted_at IS NULL
+ON CONFLICT DO NOTHING
+RETURNING id, question_id, answer, answered_by_name, answered_by_company, created_at
 `
 
 type AnswerProjectQuestionParams struct {
-	Answer            pgtype.Text `json:"answer"`
-	AnsweredByName    pgtype.Text `json:"answered_by_name"`
-	AnsweredByCompany pgtype.Text `json:"answered_by_company"`
-	ID                pgtype.UUID `json:"id"`
+	Answer            string      `json:"answer"`
+	AnsweredByName    string      `json:"answered_by_name"`
+	AnsweredByCompany string      `json:"answered_by_company"`
+	QuestionID        pgtype.UUID `json:"question_id"`
 	ProjectID         pgtype.UUID `json:"project_id"`
 }
 
-// Public answer: only succeeds while the question is still unanswered, so a
-// link holder cannot overwrite an earlier answer.
-func (q *Queries) AnswerProjectQuestion(ctx context.Context, arg AnswerProjectQuestionParams) (ProjectQuestion, error) {
+// Public answer: one per person (name + company) per question; a repeat by the same person
+// returns no row instead of overwriting the earlier answer.
+func (q *Queries) AnswerProjectQuestion(ctx context.Context, arg AnswerProjectQuestionParams) (ProjectQuestionAnswer, error) {
 	row := q.db.QueryRow(ctx, answerProjectQuestion,
 		arg.Answer,
 		arg.AnsweredByName,
 		arg.AnsweredByCompany,
-		arg.ID,
+		arg.QuestionID,
 		arg.ProjectID,
 	)
-	var i ProjectQuestion
+	var i ProjectQuestionAnswer
 	err := row.Scan(
 		&i.ID,
-		&i.ProjectID,
-		&i.Question,
-		&i.CreatedByID,
+		&i.QuestionID,
 		&i.Answer,
 		&i.AnsweredByName,
 		&i.AnsweredByCompany,
-		&i.AnsweredAt,
 		&i.CreatedAt,
-		&i.UpdatedAt,
-		&i.DeletedAt,
 	)
 	return i, err
 }
 
-const clearProjectQuestionAnswer = `-- name: ClearProjectQuestionAnswer :one
-UPDATE project_questions
-SET answer = NULL, answered_by_name = NULL, answered_by_company = NULL, answered_at = NULL
-WHERE id = $1 AND deleted_at IS NULL
-RETURNING id, project_id, question, created_by_id, answer, answered_by_name, answered_by_company, answered_at, created_at, updated_at, deleted_at
+const clearProjectQuestionAnswers = `-- name: ClearProjectQuestionAnswers :exec
+DELETE FROM project_question_answers WHERE question_id = $1
 `
 
-func (q *Queries) ClearProjectQuestionAnswer(ctx context.Context, id pgtype.UUID) (ProjectQuestion, error) {
-	row := q.db.QueryRow(ctx, clearProjectQuestionAnswer, id)
-	var i ProjectQuestion
-	err := row.Scan(
-		&i.ID,
-		&i.ProjectID,
-		&i.Question,
-		&i.CreatedByID,
-		&i.Answer,
-		&i.AnsweredByName,
-		&i.AnsweredByCompany,
-		&i.AnsweredAt,
-		&i.CreatedAt,
-		&i.UpdatedAt,
-		&i.DeletedAt,
-	)
-	return i, err
+func (q *Queries) ClearProjectQuestionAnswers(ctx context.Context, questionID pgtype.UUID) error {
+	_, err := q.db.Exec(ctx, clearProjectQuestionAnswers, questionID)
+	return err
 }
 
 const createProjectQuestion = `-- name: CreateProjectQuestion :one
 INSERT INTO project_questions (project_id, question, created_by_id)
 VALUES ($1, $2, $3)
-RETURNING id, project_id, question, created_by_id, answer, answered_by_name, answered_by_company, answered_at, created_at, updated_at, deleted_at
+RETURNING id, project_id, question, created_by_id, created_at, updated_at, deleted_at
 `
 
 type CreateProjectQuestionParams struct {
@@ -100,10 +79,6 @@ func (q *Queries) CreateProjectQuestion(ctx context.Context, arg CreateProjectQu
 		&i.ProjectID,
 		&i.Question,
 		&i.CreatedByID,
-		&i.Answer,
-		&i.AnsweredByName,
-		&i.AnsweredByCompany,
-		&i.AnsweredAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.DeletedAt,
@@ -121,8 +96,31 @@ func (q *Queries) DeleteProjectQuestion(ctx context.Context, id pgtype.UUID) err
 	return err
 }
 
+const deleteProjectQuestionAnswer = `-- name: DeleteProjectQuestionAnswer :one
+DELETE FROM project_question_answers WHERE id = $1
+RETURNING question_id
+`
+
+func (q *Queries) DeleteProjectQuestionAnswer(ctx context.Context, id pgtype.UUID) (pgtype.UUID, error) {
+	row := q.db.QueryRow(ctx, deleteProjectQuestionAnswer, id)
+	var question_id pgtype.UUID
+	err := row.Scan(&question_id)
+	return question_id, err
+}
+
+const getProjectQuestionAnswerQuestionID = `-- name: GetProjectQuestionAnswerQuestionID :one
+SELECT question_id FROM project_question_answers WHERE id = $1
+`
+
+func (q *Queries) GetProjectQuestionAnswerQuestionID(ctx context.Context, id pgtype.UUID) (pgtype.UUID, error) {
+	row := q.db.QueryRow(ctx, getProjectQuestionAnswerQuestionID, id)
+	var question_id pgtype.UUID
+	err := row.Scan(&question_id)
+	return question_id, err
+}
+
 const getProjectQuestionByID = `-- name: GetProjectQuestionByID :one
-SELECT id, project_id, question, created_by_id, answer, answered_by_name, answered_by_company, answered_at, created_at, updated_at, deleted_at
+SELECT id, project_id, question, created_by_id, created_at, updated_at, deleted_at
 FROM project_questions
 WHERE id = $1 AND deleted_at IS NULL
 `
@@ -135,10 +133,6 @@ func (q *Queries) GetProjectQuestionByID(ctx context.Context, id pgtype.UUID) (P
 		&i.ProjectID,
 		&i.Question,
 		&i.CreatedByID,
-		&i.Answer,
-		&i.AnsweredByName,
-		&i.AnsweredByCompany,
-		&i.AnsweredAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.DeletedAt,
@@ -146,8 +140,42 @@ func (q *Queries) GetProjectQuestionByID(ctx context.Context, id pgtype.UUID) (P
 	return i, err
 }
 
+const listProjectQuestionAnswers = `-- name: ListProjectQuestionAnswers :many
+SELECT id, question_id, answer, answered_by_name, answered_by_company, created_at
+FROM project_question_answers
+WHERE question_id = ANY($1::uuid[])
+ORDER BY created_at
+`
+
+func (q *Queries) ListProjectQuestionAnswers(ctx context.Context, questionIds []pgtype.UUID) ([]ProjectQuestionAnswer, error) {
+	rows, err := q.db.Query(ctx, listProjectQuestionAnswers, questionIds)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ProjectQuestionAnswer{}
+	for rows.Next() {
+		var i ProjectQuestionAnswer
+		if err := rows.Scan(
+			&i.ID,
+			&i.QuestionID,
+			&i.Answer,
+			&i.AnsweredByName,
+			&i.AnsweredByCompany,
+			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listProjectQuestions = `-- name: ListProjectQuestions :many
-SELECT id, project_id, question, created_by_id, answer, answered_by_name, answered_by_company, answered_at, created_at, updated_at, deleted_at
+SELECT id, project_id, question, created_by_id, created_at, updated_at, deleted_at
 FROM project_questions
 WHERE project_id = $1 AND deleted_at IS NULL
 ORDER BY created_at DESC
@@ -167,10 +195,6 @@ func (q *Queries) ListProjectQuestions(ctx context.Context, projectID pgtype.UUI
 			&i.ProjectID,
 			&i.Question,
 			&i.CreatedByID,
-			&i.Answer,
-			&i.AnsweredByName,
-			&i.AnsweredByCompany,
-			&i.AnsweredAt,
 			&i.CreatedAt,
 			&i.UpdatedAt,
 			&i.DeletedAt,
@@ -188,7 +212,7 @@ func (q *Queries) ListProjectQuestions(ctx context.Context, projectID pgtype.UUI
 const updateProjectQuestionText = `-- name: UpdateProjectQuestionText :one
 UPDATE project_questions SET question = $1
 WHERE id = $2 AND deleted_at IS NULL
-RETURNING id, project_id, question, created_by_id, answer, answered_by_name, answered_by_company, answered_at, created_at, updated_at, deleted_at
+RETURNING id, project_id, question, created_by_id, created_at, updated_at, deleted_at
 `
 
 type UpdateProjectQuestionTextParams struct {
@@ -204,10 +228,6 @@ func (q *Queries) UpdateProjectQuestionText(ctx context.Context, arg UpdateProje
 		&i.ProjectID,
 		&i.Question,
 		&i.CreatedByID,
-		&i.Answer,
-		&i.AnsweredByName,
-		&i.AnsweredByCompany,
-		&i.AnsweredAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.DeletedAt,

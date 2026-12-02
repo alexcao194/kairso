@@ -198,6 +198,21 @@ private struct MonthGrid: View {
             }
         }
         .padding(.horizontal, 8)
+        // What each dot means, events included (their pink dot read as "missed" without it).
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: 8, alignment: .leading)], alignment: .leading, spacing: 6) {
+            ForEach([DayState.full, .late, .missed, .pending, .upcoming, .extra], id: \.self) { st in
+                legendItem(st.label, st.hue?.vivid ?? K.inkFaint)
+            }
+            legendItem(L("cal_legend_event"), K.pink.vivid)
+        }
+        .padding(.horizontal, 14).padding(.vertical, 10)
+    }
+
+    private func legendItem(_ label: String, _ color: Color) -> some View {
+        HStack(spacing: 4) {
+            Circle().fill(color).frame(width: 7, height: 7)
+            Text(label).font(.caption2).foregroundStyle(K.inkMuted).lineLimit(1)
+        }
     }
 }
 
@@ -288,7 +303,9 @@ private struct CheckInCard: View {
                         if s.valid == false { Pill(text: s.validationMsg ?? "", hue: K.rose) }
                     }
                 }
-                let isOut = status?.nextAction == .checkOut
+                // Today's sessions decide the button (an open session means check-out). The status call
+                // waits for a location fix first, so the button used to lag behind the "checked in" line.
+                let isOut = today.data != nil ? (last != nil && last?.checkOut == nil) : status?.nextAction == .checkOut
                 Button {
                     busy = true
                     Task {
@@ -318,8 +335,8 @@ private struct CheckInCard: View {
     }
 
     private func refresh() async {
+        await today.reload()
         let body = await LocationProvider.shared.attendanceBody()
         status = try? await app.api.checkAttendanceStatus(workspaceId: ws.id, body: body)
-        await today.reload()
     }
 }

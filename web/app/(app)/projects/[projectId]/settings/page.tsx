@@ -97,7 +97,8 @@ export default function ProjectSettingsPage({ params }: { params: Promise<{ proj
 
         <section aria-labelledby="ps-general" className="rounded-lg border border-line bg-surface p-4">
           <h2 id="ps-general" className="mb-3 text-[14px] font-semibold">{tr().projSettings.general}</h2>
-          <div className="flex flex-wrap items-end gap-4">
+          {/* Avatar on its own row: side by side with the name field, the two labels sat at different heights. */}
+          <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-1">
               <span className="text-[12px] font-medium text-ink-2">{tr().projSettings.avatar}</span>
               <div className="flex items-center gap-3">
@@ -117,10 +118,12 @@ export default function ProjectSettingsPage({ params }: { params: Promise<{ proj
                 )}
               </div>
             </div>
-            <Field label={tr().projSettings.name} className="min-w-[240px] flex-1">
-              {(p) => <Input {...p} value={name} disabled={!canManage} onChange={(e) => setName(e.target.value)} />}
-            </Field>
-            {canManage && <Button variant="primary" loading={rename.isPending} disabled={!name.trim() || name.trim() === project.name} onClick={() => rename.mutate({ name: name.trim() })}>{tr().projSettings.save}</Button>}
+            <div className="flex flex-wrap items-end gap-3">
+              <Field label={tr().projSettings.name} className="min-w-[240px] flex-1">
+                {(p) => <Input {...p} value={name} disabled={!canManage} onChange={(e) => setName(e.target.value)} />}
+              </Field>
+              {canManage && <Button variant="primary" loading={rename.isPending} disabled={!name.trim() || name.trim() === project.name} onClick={() => rename.mutate({ name: name.trim() })}>{tr().projSettings.save}</Button>}
+            </div>
           </div>
         </section>
 

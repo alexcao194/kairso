@@ -1717,11 +1717,21 @@ data class ProjectPage(
 )
 
 @Serializable
+data class ProjectQuestionAnswerResponse(
+    val answer: String? = null,
+    val answeredAt: String? = null,
+    val answeredByCompany: String? = null,
+    val answeredByName: String? = null,
+    val id: String? = null,
+)
+
+@Serializable
 data class ProjectQuestionResponse(
     val answer: String? = null,
     val answeredAt: String? = null,
     val answeredByCompany: String? = null,
     val answeredByName: String? = null,
+    val answers: List<ProjectQuestionAnswerResponse>? = null,
     val createdAt: String? = null,
     val id: String? = null,
     val question: String? = null,

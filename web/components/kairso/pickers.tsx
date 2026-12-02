@@ -470,14 +470,33 @@ export function DateField({
   disabled?: boolean;
   min?: string;
 }) {
+  // Chrome reports every keystroke of a typed year ("0002", "0020"…). Saving those right away
+  // (task detail saves on change) rewrote the field mid-typing. Commit only a full year, and a
+  // cleared field on blur.
+  const [draft, setDraft] = useState(value);
+  useEffect(() => setDraft(value), [value]);
+  const complete = (v: string) => {
+    const y = Number(v.slice(0, 4));
+    return v.length === 10 && y >= 1900 && y <= 9999;
+  };
   return (
     <input
       type="date"
       aria-label={label}
-      value={value}
+      value={draft}
       min={min}
+      max="9999-12-31"
       disabled={disabled}
-      onChange={(e) => onChange(e.target.value)}
+      onChange={(e) => {
+        const v = e.target.value;
+        setDraft(v);
+        if (complete(v) && v !== value) onChange(v);
+      }}
+      onBlur={(e) => {
+        const v = e.target.value;
+        if (v === "" && value !== "") onChange("");
+        else if (!complete(v)) setDraft(value);
+      }}
       className="h-ctl-sm w-[128px] rounded-md border border-line-strong bg-surface px-2 font-mono text-[12px] text-ink outline-none hover:border-ink-disabled focus:border-accent focus:ring-1 focus:ring-accent disabled:bg-hover disabled:text-ink-disabled"
     />
   );

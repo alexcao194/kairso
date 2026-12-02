@@ -93,10 +93,11 @@ fun FormDialog(
     onDismiss: () -> Unit,
     confirmLabel: String = stringResource(R.string.common_save),
     extra: (@Composable () -> Unit)? = null,
+    canConfirm: Boolean = true,
     onConfirm: (Map<String, String>) -> Unit,
 ) {
     val values = remember { fields.associate { it.key to mutableStateOf(it.initial) } }
-    val valid = fields.all { !it.required || values.getValue(it.key).value.isNotBlank() }
+    val valid = canConfirm && fields.all { !it.required || values.getValue(it.key).value.isNotBlank() }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
@@ -107,7 +108,7 @@ fun FormDialog(
                     OutlinedTextField(
                         value = v,
                         onValueChange = { v = it },
-                        label = { Text(f.label) },
+                        label = { Text(if (f.required) "${f.label} *" else f.label) },
                         supportingText = f.hint?.let { { Text(it) } },
                         singleLine = !f.multiline,
                         minLines = if (f.multiline) 3 else 1,
@@ -228,7 +229,7 @@ fun TimePickDialog(initial: LocalTime?, onDismiss: () -> Unit, onPick: (LocalTim
 fun DateField(label: String, value: LocalDate?, onChange: (LocalDate?) -> Unit, modifier: Modifier = Modifier, clearable: Boolean = true) {
     var open by remember { mutableStateOf(false) }
     PropertyRow(label, modifier, onClick = { open = true }) {
-        Mono(if (value == null) stringResource(R.string.common_not_set) else fmtDate(value), color = if (value == null) K.colors.inkFaint else K.colors.ink, size = 14)
+        Mono(if (value == null) "dd/mm/yyyy" else fmtDate(value), color = if (value == null) K.colors.inkFaint else K.colors.ink, size = 14)
     }
     if (open) DatePickDialog(value, onDismiss = { open = false }, onClear = if (clearable) ({ onChange(null) }) else null) { onChange(it) }
 }

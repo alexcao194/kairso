@@ -109,7 +109,7 @@ export const project1 = defineMessages({
       "returns": "Số lần trả lại",
       "add": "Thêm task",
       "newTitle": "Tiêu đề task mới",
-      "newTitlePh": "Tiêu đề task — Enter để tạo, Esc để huỷ",
+      "newTitlePh": "Tiêu đề task — Enter tạo nhanh (Cần làm · P2 Vừa, sửa thêm trong chi tiết), Esc để huỷ",
     },
     gantt: {
       todayIs: (d: string) => `Hôm nay là ${d}`,
@@ -248,7 +248,7 @@ export const project1 = defineMessages({
       "returns": "Times returned",
       "add": "Add task",
       "newTitle": "New task title",
-      "newTitlePh": "Task title — Enter to create, Esc to cancel",
+      "newTitlePh": "Task title — Enter for a quick task (To do · P2 Medium, edit the rest in its details), Esc to cancel",
     },
     gantt: {
       todayIs: (d: string) => `Today is ${d}`,

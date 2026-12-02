@@ -2,6 +2,7 @@ package workspace
 
 import (
 	"context"
+	"strings"
 
 	"github.com/alexcao194/kairso/internal/features/access"
 	"github.com/alexcao194/kairso/internal/features/history"
@@ -29,6 +30,7 @@ type Repository interface {
 	ListWorkspaceMembers(ctx context.Context, workspaceID string, params pagination.Params) (pagination.Response[WorkspaceMemberResponse], error)
 	ListMyInvitations(ctx context.Context, userID string, params pagination.Params) (pagination.Response[WorkspaceInvitationSummaryResponse], error)
 	GetUserIDByAlias(ctx context.Context, userAlias string) (string, error)
+	GetUserDisplayName(ctx context.Context, userID string) string
 	InviteMember(ctx context.Context, workspaceID, inviteeID, inviterID string, role WorkspaceRole) (*WorkspaceInvitationResponse, error)
 	GetWorkspaceIDByInvitationID(ctx context.Context, invitationID string) (string, error)
 	AcceptInvitation(ctx context.Context, invitationID, callerID string) error
@@ -615,6 +617,22 @@ func (r *repository) DeleteWorkspaceFile(ctx context.Context, fileID string) (st
 		return "", err
 	}
 	return pgutil.UUIDToString(wid), nil
+}
+
+// GetUserDisplayName returns the user's name (alias if unnamed), or "" when unknown.
+func (r *repository) GetUserDisplayName(ctx context.Context, userID string) string {
+	uid, err := pgutil.ParseUUID(userID)
+	if err != nil {
+		return ""
+	}
+	u, err := r.queries.GetUserByID(ctx, uid)
+	if err != nil {
+		return ""
+	}
+	if strings.TrimSpace(u.Name) != "" {
+		return u.Name
+	}
+	return u.Alias
 }
 
 func (r *repository) GetUserIDByAlias(ctx context.Context, userAlias string) (string, error) {

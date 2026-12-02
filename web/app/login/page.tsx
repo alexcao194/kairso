@@ -114,8 +114,15 @@ const t = useT();
     setErrorMsg(null);
     clearError();
     setIsLoading(true);
+    // Firebase only notices a closed popup after several seconds (it can't always read popup.closed),
+    // so a cancelled Google sign-in left the buttons on "Đang xử lý…". When focus comes back to this
+    // page, unlock them shortly after; a sign-in that does finish still carries on below.
+    let settled = false;
+    const onFocus = () => setTimeout(() => { if (!settled) setIsLoading(false); }, 1200);
+    window.addEventListener("focus", onFocus);
     try {
       const ok = await loginWithGoogle();
+      settled = true;
       if (ok) {
         setSuccessMsg(t.login.googleOk);
         setTimeout(() => {
@@ -127,6 +134,8 @@ const t = useT();
     } catch (err: any) {
       setErrorMsg(err.message || t.login.googleError);
     } finally {
+      settled = true;
+      window.removeEventListener("focus", onFocus);
       setIsLoading(false);
     }
   };

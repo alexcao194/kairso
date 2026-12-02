@@ -257,14 +257,22 @@ private fun MonthGrid(ym: YearMonth, days: Map<String, CalendarDayResponse>, sel
     }
 }
 
+/** Every dot the month grid can show, events included (their pink dot was missing and read as "missed"). */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun Legend() {
-    Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        listOf(DayState.Full, DayState.Late, DayState.Missed, DayState.Pending).forEach { s ->
+    androidx.compose.foundation.layout.FlowRow(
+        Modifier.fillMaxWidth().padding(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        val items = listOf(DayState.Full, DayState.Late, DayState.Missed, DayState.Pending, DayState.Upcoming, DayState.Extra)
+            .map { stringResource(it.label) to dayStateHue(K.colors, it)!!.vivid } +
+            (stringResource(R.string.cal_legend_event) to K.colors.pink.vivid)
+        items.forEach { (label, color) ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(7.dp).clip(CircleShape).background(dayStateHue(K.colors, s)!!.vivid))
+                Box(Modifier.size(7.dp).clip(CircleShape).background(color))
                 Spacer(Modifier.width(4.dp))
-                Text(stringResource(s.label), style = MaterialTheme.typography.labelSmall, color = K.colors.inkMuted)
+                Text(label, style = MaterialTheme.typography.labelSmall, color = K.colors.inkMuted)
             }
         }
     }
@@ -344,7 +352,9 @@ private fun CheckInCard(onChanged: () -> Unit) {
                     if (s.valid == false) Pill(s.validationMsg.orEmpty(), K.colors.rose)
                 }
             }
-            val isOut = s?.nextAction == AttendanceType.CheckOut
+            // Today's sessions decide (an open one means check-out): the status call waits for a location
+            // fix, so the button lagged behind the "checked in" line.
+            val isOut = if (today.data != null || !today.loading) lastIn != null && lastIn.checkOut == null else s?.nextAction == AttendanceType.CheckOut
             PrimaryButton(
                 stringResource(if (isOut) R.string.cal_check_out else R.string.cal_check_in),
                 icon = if (isOut) Solar.Logout else Solar.Login,

@@ -35,6 +35,9 @@ export function Modal({
     <dialog
       ref={ref}
       onCancel={(e) => {
+        // A file input inside fires a bubbling "cancel" when its picker is dismissed: only Esc on the
+        // dialog itself should close it.
+        if (e.target !== e.currentTarget) return;
         e.preventDefault();
         onClose();
       }}

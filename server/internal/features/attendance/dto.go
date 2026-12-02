@@ -954,22 +954,28 @@ func pgClock(value string) (pgtype.Time, error) {
 	return pgtype.Time{Microseconds: int64(minutes) * int64(time.Minute/time.Microsecond), Valid: true}, nil
 }
 
+// normalizeWorkWeekRequest validates a default week. A day sent with no sessions is a day off
+// and is dropped, so clients may send all seven days.
 func normalizeWorkWeekRequest(req *UpsertWorkWeekRequest) error {
 	seen := make(map[int]bool)
-	for i := range req.Days {
-		d := &req.Days[i]
+	days := req.Days[:0]
+	for _, d := range req.Days {
 		if d.DayOfWeek < 0 || d.DayOfWeek > 6 {
-			return fmt.Errorf("dayOfWeek phải từ 0 (Chủ nhật) đến 6 (Thứ bảy)")
+			return fmt.Errorf("%w: dayOfWeek phải từ 0 (Chủ nhật) đến 6 (Thứ bảy)", ErrInvalidWorkSchedule)
 		}
 		if seen[d.DayOfWeek] {
-			return fmt.Errorf("dayOfWeek bị trùng: %d", d.DayOfWeek)
+			return fmt.Errorf("%w: dayOfWeek bị trùng: %d", ErrInvalidWorkSchedule, d.DayOfWeek)
 		}
 		seen[d.DayOfWeek] = true
-		if len(d.Sessions) == 0 {
-			return fmt.Errorf("Ngày %d phải có ít nhất một ca", d.DayOfWeek)
+		if len(d.Sessions) > 0 {
+			days = append(days, d)
 		}
+	}
+	req.Days = days
+	for i := range req.Days {
+		d := &req.Days[i]
 		if len(d.Sessions) > 3 {
-			return fmt.Errorf("Ngày %d: tối đa 3 ca", d.DayOfWeek)
+			return fmt.Errorf("%w: Ngày %d: tối đa 3 ca", ErrInvalidWorkSchedule, d.DayOfWeek)
 		}
 		type ps struct{ start, end int }
 		parsed := make([]ps, 0, len(d.Sessions))
@@ -979,21 +985,21 @@ func normalizeWorkWeekRequest(req *UpsertWorkWeekRequest) error {
 			s.EndTime = strings.TrimSpace(s.EndTime)
 			start, err := parseClockMinutes(s.StartTime)
 			if err != nil {
-				return fmt.Errorf("Ngày %d, ca %d: startTime không hợp lệ", d.DayOfWeek, j)
+				return fmt.Errorf("%w: Ngày %d, ca %d: startTime không hợp lệ", ErrInvalidWorkSchedule, d.DayOfWeek, j)
 			}
 			end, err := parseClockMinutes(s.EndTime)
 			if err != nil {
-				return fmt.Errorf("Ngày %d, ca %d: endTime không hợp lệ", d.DayOfWeek, j)
+				return fmt.Errorf("%w: Ngày %d, ca %d: endTime không hợp lệ", ErrInvalidWorkSchedule, d.DayOfWeek, j)
 			}
 			if start >= end {
-				return fmt.Errorf("Ngày %d, ca %d: startTime phải trước endTime", d.DayOfWeek, j)
+				return fmt.Errorf("%w: Ngày %d, ca %d: startTime phải trước endTime", ErrInvalidWorkSchedule, d.DayOfWeek, j)
 			}
 			parsed = append(parsed, ps{start, end})
 		}
 		sort.Slice(parsed, func(a, b int) bool { return parsed[a].start < parsed[b].start })
 		for j := 1; j < len(parsed); j++ {
 			if parsed[j].start < parsed[j-1].end {
-				return fmt.Errorf("Ngày %d: các ca không được chồng lấn", d.DayOfWeek)
+				return fmt.Errorf("%w: Ngày %d: các ca không được chồng lấn", ErrInvalidWorkSchedule, d.DayOfWeek)
 			}
 		}
 	}

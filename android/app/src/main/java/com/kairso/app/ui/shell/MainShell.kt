@@ -98,7 +98,15 @@ import androidx.compose.runtime.rememberCoroutineScope
 
 /** Navigation entry points shared by every screen (only ids travel through routes). */
 class Nav(private val controller: NavHostController, val openMenu: () -> Unit) {
-    fun go(route: String) = controller.navigate(route) { launchSingleTop = true }
+    /**
+     * Opens [route]. A tab's own screen (e.g. "calendar?tab=late" from Home) switches to that tab
+     * instead of being stacked on the current one: stacked on Home it was later restored when Home
+     * was tapped, so "Tổng quan" showed the calendar.
+     */
+    fun go(route: String) {
+        if (route.substringBefore("?") in TAB_ROUTES) tab(route, fresh = true)
+        else controller.navigate(route) { launchSingleTop = true }
+    }
     fun back() { controller.popBackStack() }
     fun task(id: String) = go("task/$id")
     fun project(id: String, tab: String = "tasks") = go("project/$id?tab=$tab")
@@ -107,11 +115,22 @@ class Nav(private val controller: NavHostController, val openMenu: () -> Unit) {
     fun member(id: String) = go("member/$id")
     fun settings(section: String) = go("settings/$section")
 
-    /** Jump to a top-level tab, keeping one copy of it on the stack. */
-    fun tab(route: String) = controller.navigate(route) {
-        popUpTo(controller.graph.startDestinationId) { saveState = true }
-        launchSingleTop = true
-        restoreState = true
+    /**
+     * Jump to a top-level tab, keeping one copy of it on the stack. Home is the start destination,
+     * so it is reached by popping back to it. [fresh] opens the tab with the route's arguments
+     * instead of restoring where the user left it.
+     */
+    fun tab(route: String, fresh: Boolean = false) {
+        val start = controller.graph.startDestinationId
+        if (route == "home") {
+            controller.popBackStack(start, inclusive = false, saveState = true)
+            return
+        }
+        controller.navigate(route) {
+            popUpTo(start) { saveState = true }
+            launchSingleTop = true
+            restoreState = !fresh
+        }
     }
 }
 
@@ -134,6 +153,7 @@ fun notificationRoute(d: Map<String, String>): String? {
         "workspace_invitation" -> "workspaces"
         "initiative_created" -> "performance?tab=initiatives"
         "customer_feedback_created" -> "performance?tab=feedbacks"
+        "project_feedback_created" -> if (projectId.isNotEmpty()) "project/$projectId?tab=feedback" else null
         "late_log_created" -> "calendar?tab=late"
         "work_schedule_registration" -> "calendar?tab=team"
         "attendance_correction_request_submitted", "attendance_correction_request_approved", "attendance_correction_request_rejected" -> "calendar?tab=requests"
@@ -144,6 +164,8 @@ fun notificationRoute(d: Map<String, String>): String? {
 }
 
 private data class TabItem(val route: String, val label: Int, val icon: ImageVector, val selectedIcon: ImageVector)
+
+private val TAB_ROUTES = setOf("home", "inbox", "my-tasks", "threads", "calendar")
 
 private val TABS = listOf(
     TabItem("home", R.string.nav_home, Solar.Home, Solar.Bold.Home),

@@ -74,15 +74,9 @@ WHERE p.workspace_id = $2
     EXISTS (SELECT 1 FROM task_workers tw WHERE tw.task_id = t.id AND tw.user_id = $1)
     OR EXISTS (SELECT 1 FROM task_comment_mentions m2 WHERE m2.task_id = t.id AND m2.user_id = $1)
   )
-  AND EXISTS (
-    SELECT 1 FROM task_comments c2
-    WHERE c2.task_id = t.id
-      AND c2.author_id != $1
-      AND c2.created_at > COALESCE(
-        (SELECT r.last_read_at FROM task_comment_reads r WHERE r.task_id = t.id AND r.user_id = $1),
-        '-infinity'::timestamptz
-      )
-  )
+  -- Every discussion, read or not: the clients filter unread / mentions themselves (unreadCommentCount,
+  -- mentioned). Listing only unread ones made a thread vanish once opened. The badge stays unread-only.
+  AND EXISTS (SELECT 1 FROM task_comments c2 WHERE c2.task_id = t.id)
 ORDER BY lc.created_at DESC NULLS LAST
 LIMIT $4 OFFSET $3
 `

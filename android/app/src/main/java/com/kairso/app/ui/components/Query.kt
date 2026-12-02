@@ -140,23 +140,35 @@ fun <T> rememberPaged(vararg keys: Any?, topics: Set<String> = emptySet(), fetch
     return state
 }
 
-/** Runs mutations: shows a snackbar on failure and tracks whether one is in flight. */
+/**
+ * Runs mutations and tracks whether one is in flight. Failures show as a toast: the shell's snackbar sits
+ * under bottom sheets and dialogs, where most mutations start, so an error there would go unseen.
+ * The snackbar for [successMessage] is launched separately so `busy` never waits on it.
+ */
 @Stable
-class Actions(private val scope: CoroutineScope, private val snackbar: SnackbarHostState, private val describe: (Throwable) -> String) {
+class Actions(
+    private val scope: CoroutineScope,
+    private val snackbar: SnackbarHostState,
+    private val showError: (String) -> Unit,
+    private val describe: (Throwable) -> String,
+) {
     var busy by mutableStateOf(false)
         private set
 
     fun run(successMessage: String? = null, onError: ((Throwable) -> Unit)? = null, block: suspend () -> Unit) {
+        if (busy) return
         scope.launch {
             busy = true
             try {
                 block()
-                successMessage?.let { snackbar.showSnackbar(it) }
+                busy = false
+                successMessage?.let { scope.launch { snackbar.showSnackbar(it) } }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Throwable) {
+                busy = false
                 onError?.invoke(e)
-                snackbar.showSnackbar(describe(e))
+                showError(describe(e))
             } finally {
                 busy = false
             }
@@ -169,8 +181,9 @@ fun rememberActions(): Actions {
     val scope = rememberCoroutineScope()
     val snackbar = LocalSnackbar.current
     val res = LocalResources.current
-    return remember(scope, snackbar, res) {
-        Actions(scope, snackbar) { e ->
+    val context = androidx.compose.ui.platform.LocalContext.current
+    return remember(scope, snackbar, res, context) {
+        Actions(scope, snackbar, { msg -> android.widget.Toast.makeText(context, msg, android.widget.Toast.LENGTH_LONG).show() }) { e ->
             when {
                 e is ApiException && e.status == 403 -> res.getString(R.string.common_permission_denied)
                 e is java.io.IOException -> res.getString(R.string.common_offline)

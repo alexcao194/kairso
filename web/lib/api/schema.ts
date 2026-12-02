@@ -1248,11 +1248,20 @@ export interface ProjectOverviewsByIDsResponse {
   items: ProjectOverviewResponse[];
 }
 
+export interface ProjectQuestionAnswerResponse {
+  answer: string;
+  answeredAt: string;
+  answeredByCompany?: string;
+  answeredByName: string;
+  id: string;
+}
+
 export interface ProjectQuestionResponse {
   answer?: string;
   answeredAt?: string;
   answeredByCompany?: string;
   answeredByName?: string;
+  answers: ProjectQuestionAnswerResponse[];
   createdAt: string;
   id: string;
   question: string;

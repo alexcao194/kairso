@@ -34,7 +34,8 @@ export function BoardView({
   const [over, setOver] = useState<TaskStatus | null>(null);
 
   const moduleName = new Map(modules.map((m) => [m.id, m.name]));
-  const statuses = TASK_STATUSES.filter((s) => s !== "canceled" || tasks.some((t) => t.status === "canceled"));
+  // Every status, "Đã huỷ" included (like the list view), so a card can be dropped there too.
+  const statuses = TASK_STATUSES;
 
   const move = (id: string, status: TaskStatus) => {
     const t = tasks.find((x) => x.id === id);

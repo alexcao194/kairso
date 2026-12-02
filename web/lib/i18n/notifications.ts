@@ -54,6 +54,7 @@ const CATALOG: Record<Lang, Record<string, Tmpl>> = {
     initiative_created: { title: "Có sáng kiến mới", body: "Một sáng kiến mới vừa được gửi để xem xét" },
     late_log_created: { title: "Có ghi nhận đi muộn mới", body: "Một ghi nhận đi muộn mới vừa được thêm" },
     customer_feedback_created: { title: "Có feedback khách hàng mới", body: "Một feedback khách hàng mới vừa được thêm" },
+    project_feedback_created: { title: "Phản hồi mới", body: "{submitter} gửi phản hồi về \"{featureName}\" trong {projectName}" },
     workspace_performance_updated: { title: "Cập nhật hiệu suất workspace", body: "Một bản ghi hiệu suất workspace vừa được tạo" },
   },
   en: {
@@ -90,6 +91,7 @@ const CATALOG: Record<Lang, Record<string, Tmpl>> = {
     initiative_created: { title: "New initiative", body: "A new initiative was submitted for review" },
     late_log_created: { title: "New late arrival log", body: "A new late arrival log was added" },
     customer_feedback_created: { title: "New customer feedback", body: "New customer feedback was added" },
+    project_feedback_created: { title: "New feedback", body: "{submitter} sent feedback on \"{featureName}\" in {projectName}" },
     workspace_performance_updated: { title: "Workspace performance updated", body: "A workspace performance record was created" },
   },
 };

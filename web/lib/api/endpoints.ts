@@ -59,7 +59,7 @@ export const getPublicProjectQuestions = (token: string, opts?: RequestOptions):
 
 /** POST /public/projects/{token}/questions/{questionId}/answer
  * Answer Public Question
- * No authentication required — gated only by the unguessable token. Only unanswered questions can be answered. */
+ * No authentication required — gated only by the unguessable token. Each person (name + company) answers a question once; a repeat gets 409. */
 export const postPublicProjectQuestionAnswer = (token: string, questionId: string, body: S.AnswerProjectQuestionRequest, opts?: RequestOptions): Promise<S.ProjectQuestionResponse> =>
   request<S.ProjectQuestionResponse>("POST", `/public/projects/${enc(token)}/questions/${enc(questionId)}/answer`, { body, ...opts });
 
@@ -414,10 +414,16 @@ export const patchProjectQuestion = (questionId: string, body: S.CreateProjectQu
   request<S.ProjectQuestionResponse>("PATCH", `/v1/project-questions/${enc(questionId)}`, { body, ...opts });
 
 /** DELETE /v1/project-questions/{questionId}/answer
- * Clear Project Question Answer
- * Removes the answer so the question can be answered again from the public link. */
+ * Clear Project Question Answers
+ * Removes every answer so the question can be answered again from the public link. */
 export const deleteProjectQuestionAnswer = (questionId: string, opts?: RequestOptions): Promise<S.ProjectQuestionResponse> =>
   request<S.ProjectQuestionResponse>("DELETE", `/v1/project-questions/${enc(questionId)}/answer`, { ...opts });
+
+/** DELETE /v1/project-questions/{questionId}/answers/{answerId}
+ * Delete Project Question Answer
+ * Removes one answer; that person can then answer again from the public link. */
+export const deleteProjectQuestionAnswer2 = (questionId: string, answerId: string, opts?: RequestOptions): Promise<S.ProjectQuestionResponse> =>
+  request<S.ProjectQuestionResponse>("DELETE", `/v1/project-questions/${enc(questionId)}/answers/${enc(answerId)}`, { ...opts });
 
 export interface GetProjectModulesQuery {
   limit?: number;
@@ -1630,7 +1636,7 @@ export interface GetWorkspaceThreadsQuery {
 }
 /** GET /v1/workspaces/{workspaceId}/threads
  * List Threads
- * Tasks with unread comment activity for the authenticated user — assigned to them, or they were @mentioned — ordered by most recently active first. Powers the "Threads" nav destination. */
+ * Tasks with comments that involve the authenticated user — assigned to them, or they were @mentioned — ordered by most recently active first, read or not (unreadCommentCount and mentioned let clients filter). Powers the "Threads" nav destination. */
 export const getWorkspaceThreads = (workspaceId: string, query?: GetWorkspaceThreadsQuery, opts?: RequestOptions): Promise<Paged<S.ThreadResponse>> =>
   request<Paged<S.ThreadResponse>>("GET", `/v1/workspaces/${enc(workspaceId)}/threads`, { query, ...opts });
 

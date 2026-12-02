@@ -22,14 +22,15 @@ export function MetricStrip({ metrics, compact = false }: { metrics: Metric[]; c
           <div
             key={m.label}
             style={hueVars(hue)}
-            className={`relative flex flex-1 items-center py-2.5 ${compact ? "min-w-0 gap-2 px-3" : "min-w-[132px] gap-3 px-4"} ${i > 0 ? "border-l border-line" : ""}`}
+            // Top-aligned: cards whose hint wraps to a second line made the others float in the middle.
+            className={`relative flex flex-1 items-start py-2.5 ${compact ? "min-w-0 gap-2 px-3" : "min-w-[132px] gap-3 px-4"} ${i > 0 ? "border-l border-line" : ""}`}
           >
             {compact ? null : m.icon ? (
               <IconTile hue={hue} size={34}>
                 {m.icon}
               </IconTile>
             ) : (
-              <span className="h-8 w-1 shrink-0 rounded-full bg-(--hv)" aria-hidden="true" />
+              <span className="mt-0.5 h-8 w-1 shrink-0 rounded-full bg-(--hv)" aria-hidden="true" />
             )}
             <div className="min-w-0">
               <dt className="truncate text-[11.5px] font-medium text-ink-muted">{m.label}</dt>

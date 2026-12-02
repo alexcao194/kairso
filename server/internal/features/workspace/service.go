@@ -167,7 +167,7 @@ func (s *service) InviteMember(ctx context.Context, workspaceID, callerID string
 		}
 		if err := s.publisher.PublishWorkspaceNotification(ctx, WorkspaceNotificationEvent{
 			Type: NotificationTypeWorkspaceInvitation, RecipientID: invitation.InviteeID, WorkspaceID: invitation.WorkspaceID,
-			WorkspaceName: workspace.Name, Role: invitation.Role,
+			WorkspaceName: workspace.Name, Role: invitation.Role, ActorAlias: s.repo.GetUserDisplayName(ctx, callerID),
 		}); err != nil {
 			return nil, err
 		}
@@ -220,7 +220,7 @@ func (s *service) RemoveMember(ctx context.Context, workspaceID, callerID, userI
 	if s.publisher != nil && userID != callerID {
 		return s.publisher.PublishWorkspaceNotification(ctx, WorkspaceNotificationEvent{
 			Type: NotificationTypeWorkspaceMemberRemoved, RecipientID: userID, WorkspaceID: workspace.ID,
-			WorkspaceName: workspace.Name,
+			WorkspaceName: workspace.Name, ActorAlias: s.repo.GetUserDisplayName(ctx, callerID),
 		})
 	}
 	return nil
@@ -253,7 +253,7 @@ func (s *service) UpdateMemberRole(ctx context.Context, workspaceID, callerID, u
 		}
 		if err := s.publisher.PublishWorkspaceNotification(ctx, WorkspaceNotificationEvent{
 			Type: NotificationTypeWorkspaceMemberRoleUpdated, RecipientID: member.UserID, WorkspaceID: member.WorkspaceID,
-			WorkspaceName: workspace.Name, Role: member.Role,
+			WorkspaceName: workspace.Name, Role: member.Role, ActorAlias: s.repo.GetUserDisplayName(ctx, callerID),
 		}); err != nil {
 			return nil, err
 		}

@@ -48,9 +48,12 @@ type Repository interface {
 	ClearQuestionAnswer(ctx context.Context, questionID string) (*ProjectQuestionResponse, error)
 	DeleteQuestion(ctx context.Context, questionID string) error
 	AnswerQuestion(ctx context.Context, projectID, questionID string, req AnswerProjectQuestionRequest) (*ProjectQuestionResponse, error)
+	DeleteQuestionAnswer(ctx context.Context, answerID string) (*ProjectQuestionResponse, error)
+	GetAnswerQuestionID(ctx context.Context, answerID string) (string, error)
 
 	CheckProjectMembership(ctx context.Context, projectID, userID string) (bool, error)
 	CheckProjectManageAuth(ctx context.Context, projectID, userID string) (bool, error)
+	ListFeedbackRecipients(ctx context.Context, projectID pgtype.UUID) ([]database.ListProjectFeedbackRecipientsRow, error)
 }
 
 type repository struct {
@@ -598,4 +601,8 @@ func (r *repository) ListPublicModules(ctx context.Context, projectID string) ([
 		return nil, err
 	}
 	return publicModulesFromDatabase(modules, sprints), nil
+}
+
+func (r *repository) ListFeedbackRecipients(ctx context.Context, projectID pgtype.UUID) ([]database.ListProjectFeedbackRecipientsRow, error) {
+	return r.queries.ListProjectFeedbackRecipients(ctx, projectID)
 }

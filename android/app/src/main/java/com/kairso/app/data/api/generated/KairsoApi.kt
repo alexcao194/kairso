@@ -268,9 +268,13 @@ class KairsoApi(private val http: ApiClient) {
     suspend fun updateProjectQuestion(questionId: String, body: CreateProjectQuestionRequest): ProjectQuestionResponse =
         http.send<ProjectQuestionResponse>("PATCH", "/v1/project-questions/${http.seg(questionId)}", listOf(), http.encode(body))
 
-    /** Clear Project Question Answer — `DELETE /v1/project-questions/{questionId}/answer` */
+    /** Clear Project Question Answers — `DELETE /v1/project-questions/{questionId}/answer` */
     suspend fun clearProjectQuestionAnswer(questionId: String): ProjectQuestionResponse =
         http.send<ProjectQuestionResponse>("DELETE", "/v1/project-questions/${http.seg(questionId)}/answer", listOf(), null)
+
+    /** Delete Project Question Answer — `DELETE /v1/project-questions/{questionId}/answers/{answerId}` */
+    suspend fun deleteProjectQuestionAnswer(questionId: String, answerId: String): ProjectQuestionResponse =
+        http.send<ProjectQuestionResponse>("DELETE", "/v1/project-questions/${http.seg(questionId)}/answers/${http.seg(answerId)}", listOf(), null)
 
     /** List Modules — `GET /v1/projects/{projectId}/modules` */
     suspend fun listModules(projectId: String, limit: Int? = null, month: String? = null, page: Int? = null): ModulePage =

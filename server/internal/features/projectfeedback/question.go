@@ -18,7 +18,7 @@ import (
 
 var (
 	ErrQuestionNotFound = errors.New("Không tìm thấy câu hỏi")
-	ErrAlreadyAnswered  = errors.New("Câu hỏi này đã được trả lời")
+	ErrAlreadyAnswered  = errors.New("Bạn đã trả lời câu hỏi này rồi")
 )
 
 const (
@@ -27,14 +27,25 @@ const (
 	maxAnswererFields = 150
 )
 
+// ProjectQuestionResponse carries every answer in Answers. Answer / AnsweredBy* / AnsweredAt mirror the
+// first answer so clients built before multi-answer support keep showing something.
 type ProjectQuestionResponse struct {
-	ID                string     `json:"id"`
-	Question          string     `json:"question"`
-	Answer            string     `json:"answer,omitempty"`
-	AnsweredByName    string     `json:"answeredByName,omitempty"`
-	AnsweredByCompany string     `json:"answeredByCompany,omitempty"`
-	AnsweredAt        *time.Time `json:"answeredAt,omitempty" swaggertype:"string" format:"date-time"`
-	CreatedAt         time.Time  `json:"createdAt" swaggertype:"string" format:"date-time"`
+	ID                string                          `json:"id"`
+	Question          string                          `json:"question"`
+	Answers           []ProjectQuestionAnswerResponse `json:"answers"`
+	Answer            string                          `json:"answer,omitempty"`
+	AnsweredByName    string                          `json:"answeredByName,omitempty"`
+	AnsweredByCompany string                          `json:"answeredByCompany,omitempty"`
+	AnsweredAt        *time.Time                      `json:"answeredAt,omitempty" swaggertype:"string" format:"date-time"`
+	CreatedAt         time.Time                       `json:"createdAt" swaggertype:"string" format:"date-time"`
+}
+
+type ProjectQuestionAnswerResponse struct {
+	ID                string    `json:"id"`
+	Answer            string    `json:"answer"`
+	AnsweredByName    string    `json:"answeredByName"`
+	AnsweredByCompany string    `json:"answeredByCompany,omitempty"`
+	AnsweredAt        time.Time `json:"answeredAt" swaggertype:"string" format:"date-time"`
 }
 
 type CreateProjectQuestionRequest struct {
@@ -47,25 +58,60 @@ type AnswerProjectQuestionRequest struct {
 	AnswererCompany string `json:"answererCompany,omitempty"`
 }
 
-func textValue(s string) pgtype.Text { return pgtype.Text{String: s, Valid: true} }
-
-func questionResponse(row database.ProjectQuestion) ProjectQuestionResponse {
-	resp := ProjectQuestionResponse{
+func answerResponse(row database.ProjectQuestionAnswer) ProjectQuestionAnswerResponse {
+	return ProjectQuestionAnswerResponse{
 		ID:                pgutil.UUIDToString(row.ID),
-		Question:          row.Question,
-		Answer:            row.Answer.String,
-		AnsweredByName:    row.AnsweredByName.String,
-		AnsweredByCompany: row.AnsweredByCompany.String,
-		CreatedAt:         row.CreatedAt.Time,
+		Answer:            row.Answer,
+		AnsweredByName:    row.AnsweredByName,
+		AnsweredByCompany: row.AnsweredByCompany,
+		AnsweredAt:        row.CreatedAt.Time,
 	}
-	if row.AnsweredAt.Valid {
-		t := row.AnsweredAt.Time
-		resp.AnsweredAt = &t
+}
+
+func questionResponse(row database.ProjectQuestion, answers []database.ProjectQuestionAnswer) ProjectQuestionResponse {
+	resp := ProjectQuestionResponse{
+		ID:        pgutil.UUIDToString(row.ID),
+		Question:  row.Question,
+		Answers:   make([]ProjectQuestionAnswerResponse, 0, len(answers)),
+		CreatedAt: row.CreatedAt.Time,
+	}
+	for _, a := range answers {
+		resp.Answers = append(resp.Answers, answerResponse(a))
+	}
+	if len(resp.Answers) > 0 {
+		first := resp.Answers[0]
+		resp.Answer, resp.AnsweredByName, resp.AnsweredByCompany = first.Answer, first.AnsweredByName, first.AnsweredByCompany
+		resp.AnsweredAt = &first.AnsweredAt
 	}
 	return resp
 }
 
 // ---- repository ----
+
+func (r *repository) answersFor(ctx context.Context, ids []pgtype.UUID) (map[string][]database.ProjectQuestionAnswer, error) {
+	out := make(map[string][]database.ProjectQuestionAnswer, len(ids))
+	if len(ids) == 0 {
+		return out, nil
+	}
+	rows, err := r.queries.ListProjectQuestionAnswers(ctx, ids)
+	if err != nil {
+		return nil, err
+	}
+	for _, row := range rows {
+		k := pgutil.UUIDToString(row.QuestionID)
+		out[k] = append(out[k], row)
+	}
+	return out, nil
+}
+
+func (r *repository) questionWithAnswers(ctx context.Context, row database.ProjectQuestion) (*ProjectQuestionResponse, error) {
+	answers, err := r.answersFor(ctx, []pgtype.UUID{row.ID})
+	if err != nil {
+		return nil, err
+	}
+	resp := questionResponse(row, answers[pgutil.UUIDToString(row.ID)])
+	return &resp, nil
+}
 
 func (r *repository) CreateQuestion(ctx context.Context, projectID, userID, question string) (*ProjectQuestionResponse, error) {
 	pid, err := pgutil.ParseUUID(projectID)
@@ -80,7 +126,7 @@ func (r *repository) CreateQuestion(ctx context.Context, projectID, userID, ques
 	if err != nil {
 		return nil, err
 	}
-	resp := questionResponse(row)
+	resp := questionResponse(row, nil)
 	return &resp, nil
 }
 
@@ -93,9 +139,17 @@ func (r *repository) ListQuestions(ctx context.Context, projectID string) ([]Pro
 	if err != nil {
 		return nil, err
 	}
+	ids := make([]pgtype.UUID, 0, len(rows))
+	for _, row := range rows {
+		ids = append(ids, row.ID)
+	}
+	answers, err := r.answersFor(ctx, ids)
+	if err != nil {
+		return nil, err
+	}
 	out := make([]ProjectQuestionResponse, 0, len(rows))
 	for _, row := range rows {
-		out = append(out, questionResponse(row))
+		out = append(out, questionResponse(row, answers[pgutil.UUIDToString(row.ID)]))
 	}
 	return out, nil
 }
@@ -127,8 +181,18 @@ func (r *repository) UpdateQuestionText(ctx context.Context, questionID, questio
 	if err != nil {
 		return nil, err
 	}
-	resp := questionResponse(row)
-	return &resp, nil
+	return r.questionWithAnswers(ctx, row)
+}
+
+func (r *repository) getQuestion(ctx context.Context, qid pgtype.UUID) (*ProjectQuestionResponse, error) {
+	row, err := r.queries.GetProjectQuestionByID(ctx, qid)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, ErrQuestionNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
+	return r.questionWithAnswers(ctx, row)
 }
 
 func (r *repository) ClearQuestionAnswer(ctx context.Context, questionID string) (*ProjectQuestionResponse, error) {
@@ -136,15 +200,45 @@ func (r *repository) ClearQuestionAnswer(ctx context.Context, questionID string)
 	if err != nil {
 		return nil, ErrQuestionNotFound
 	}
-	row, err := r.queries.ClearProjectQuestionAnswer(ctx, qid)
+	if _, err := r.getQuestion(ctx, qid); err != nil {
+		return nil, err
+	}
+	if err := r.queries.ClearProjectQuestionAnswers(ctx, qid); err != nil {
+		return nil, err
+	}
+	return r.getQuestion(ctx, qid)
+}
+
+// DeleteQuestionAnswer removes one answer and returns its question.
+func (r *repository) DeleteQuestionAnswer(ctx context.Context, answerID string) (*ProjectQuestionResponse, error) {
+	aid, err := pgutil.ParseUUID(answerID)
+	if err != nil {
+		return nil, ErrQuestionNotFound
+	}
+	qid, err := r.queries.DeleteProjectQuestionAnswer(ctx, aid)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, ErrQuestionNotFound
 	}
 	if err != nil {
 		return nil, err
 	}
-	resp := questionResponse(row)
-	return &resp, nil
+	return r.getQuestion(ctx, qid)
+}
+
+// GetAnswerQuestionID returns the question an answer belongs to.
+func (r *repository) GetAnswerQuestionID(ctx context.Context, answerID string) (string, error) {
+	aid, err := pgutil.ParseUUID(answerID)
+	if err != nil {
+		return "", ErrQuestionNotFound
+	}
+	qid, err := r.queries.GetProjectQuestionAnswerQuestionID(ctx, aid)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", ErrQuestionNotFound
+	}
+	if err != nil {
+		return "", err
+	}
+	return pgutil.UUIDToString(qid), nil
 }
 
 func (r *repository) DeleteQuestion(ctx context.Context, questionID string) error {
@@ -164,14 +258,14 @@ func (r *repository) AnswerQuestion(ctx context.Context, projectID, questionID s
 	if err != nil {
 		return nil, ErrQuestionNotFound
 	}
-	row, err := r.queries.AnswerProjectQuestion(ctx, database.AnswerProjectQuestionParams{
-		ID: qid, ProjectID: pid,
-		Answer:            textValue(req.Answer),
-		AnsweredByName:    textValue(req.AnswererName),
-		AnsweredByCompany: textValue(req.AnswererCompany),
+	_, err = r.queries.AnswerProjectQuestion(ctx, database.AnswerProjectQuestionParams{
+		QuestionID: qid, ProjectID: pid,
+		Answer:            req.Answer,
+		AnsweredByName:    req.AnswererName,
+		AnsweredByCompany: req.AnswererCompany,
 	})
 	if errors.Is(err, pgx.ErrNoRows) {
-		// Either the question is not in this project, or it was already answered.
+		// Either the question is not in this project, or this person already answered it.
 		existing, getErr := r.queries.GetProjectQuestionByID(ctx, qid)
 		if getErr == nil && existing.ProjectID == pid {
 			return nil, ErrAlreadyAnswered
@@ -181,8 +275,7 @@ func (r *repository) AnswerQuestion(ctx context.Context, projectID, questionID s
 	if err != nil {
 		return nil, err
 	}
-	resp := questionResponse(row)
-	return &resp, nil
+	return r.getQuestion(ctx, qid)
 }
 
 // ---- service ----
@@ -253,6 +346,20 @@ func (s *service) ClearQuestionAnswer(ctx context.Context, questionID, callerID 
 	return s.repo.ClearQuestionAnswer(ctx, questionID)
 }
 
+func (s *service) DeleteQuestionAnswer(ctx context.Context, questionID, answerID, callerID string) (*ProjectQuestionResponse, error) {
+	owner, err := s.repo.GetAnswerQuestionID(ctx, answerID)
+	if err != nil {
+		return nil, err
+	}
+	if owner != questionID {
+		return nil, ErrQuestionNotFound
+	}
+	if err := s.memberOfQuestion(ctx, questionID, callerID); err != nil {
+		return nil, err
+	}
+	return s.repo.DeleteQuestionAnswer(ctx, answerID)
+}
+
 func (s *service) DeleteQuestion(ctx context.Context, questionID, callerID string) error {
 	if err := s.memberOfQuestion(ctx, questionID, callerID); err != nil {
 		return err
@@ -305,6 +412,7 @@ func (h *Handler) registerQuestionRoutes(mux *http.ServeMux, authMid *middleware
 	mux.HandleFunc("PATCH /v1/project-questions/{questionId}", authMid.Handle(h.UpdateQuestion))
 	mux.HandleFunc("DELETE /v1/project-questions/{questionId}/answer", authMid.Handle(h.ClearQuestionAnswer))
 	mux.HandleFunc("DELETE /v1/project-questions/{questionId}", authMid.Handle(h.DeleteQuestion))
+	mux.HandleFunc("DELETE /v1/project-questions/{questionId}/answers/{answerId}", authMid.Handle(h.DeleteQuestionAnswer))
 }
 
 func questionError(w http.ResponseWriter, err error, action string) {
@@ -420,8 +528,8 @@ func (h *Handler) UpdateQuestion(w http.ResponseWriter, r *http.Request) {
 	httpx.JSON(w, http.StatusOK, resp)
 }
 
-// @Summary Clear Project Question Answer
-// @Description Removes the answer so the question can be answered again from the public link.
+// @Summary Clear Project Question Answers
+// @Description Removes every answer so the question can be answered again from the public link.
 // @Tags ProjectQuestion
 // @Produce json
 // @Security BearerAuth
@@ -436,6 +544,30 @@ func (h *Handler) ClearQuestionAnswer(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	resp, err := h.svc.ClearQuestionAnswer(r.Context(), r.PathValue("questionId"), callerID)
+	if err != nil {
+		writeQuestionError(w, err, "xoá câu trả lời")
+		return
+	}
+	httpx.JSON(w, http.StatusOK, resp)
+}
+
+// @Summary Delete Project Question Answer
+// @Description Removes one answer; that person can then answer again from the public link.
+// @Tags ProjectQuestion
+// @Produce json
+// @Security BearerAuth
+// @Param questionId path string true "Question ID"
+// @Param answerId path string true "Answer ID"
+// @Success 200 {object} ProjectQuestionResponse
+// @Failure 403 {object} httpx.ErrorResponse
+// @Failure 404 {object} httpx.ErrorResponse
+// @Router /v1/project-questions/{questionId}/answers/{answerId} [delete]
+func (h *Handler) DeleteQuestionAnswer(w http.ResponseWriter, r *http.Request) {
+	callerID, ok := middleware.RequireUser(w, r)
+	if !ok {
+		return
+	}
+	resp, err := h.svc.DeleteQuestionAnswer(r.Context(), r.PathValue("questionId"), r.PathValue("answerId"), callerID)
 	if err != nil {
 		writeQuestionError(w, err, "xoá câu trả lời")
 		return
@@ -488,7 +620,7 @@ func (h *PublicHandler) ListQuestions(w http.ResponseWriter, r *http.Request) {
 }
 
 // @Summary Answer Public Question
-// @Description No authentication required — gated only by the unguessable token. Only unanswered questions can be answered.
+// @Description No authentication required — gated only by the unguessable token. Each person (name + company) answers a question once; a repeat gets 409.
 // @Tags PublicFeedback
 // @Accept json
 // @Produce json

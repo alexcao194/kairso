@@ -143,6 +143,9 @@ struct ProjectSettingsTab: View {
     @EnvironmentObject private var router: Router
     @StateObject private var data = Query<ProjectSettingsData>()
     @State private var sheet: SheetID?
+    /// Picked in "add member"; the role sheet opens once that sheet has closed.
+    @State private var pendingMember: String?
+    @State private var roleFor: SheetID?
     @State private var memberTarget: ProjectMemberResponse?
     @State private var labelTarget: TaskLabelResponse?
     @State private var confirmDelete = false
@@ -187,11 +190,22 @@ struct ProjectSettingsTab: View {
                 Section {
                     ForEach(d.questions, id: \.id) { q in
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(q.question ?? "")
-                            if (q.answer ?? "").isEmpty { Text(L("project_question_unanswered")).font(.caption).foregroundStyle(K.inkFaint) }
-                            else {
-                                Text(L("project_question_answered", [q.answeredByName, q.answeredByCompany].compactMap { $0 }.joined(separator: " · "))).font(.caption).foregroundStyle(K.inkFaint)
-                                MarkdownText(md: q.answer)
+                            Text(q.question ?? "").fontWeight(.medium)
+                            // Every answer (one per person); a menu removes one so that person can answer again.
+                            let answers = q.answers ?? []
+                            if answers.isEmpty { Text(L("project_question_unanswered")).font(.caption).foregroundStyle(K.inkFaint) }
+                            ForEach(answers, id: \.id) { a in
+                                HStack(alignment: .top) {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(L("project_question_answered", [a.answeredByName, a.answeredByCompany].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))).font(.caption).foregroundStyle(K.inkFaint)
+                                        MarkdownText(md: a.answer)
+                                    }
+                                    Spacer()
+                                    Menu {
+                                        Button(L("common_delete"), role: .destructive) { run { _ = try await app.api.deleteProjectQuestionAnswer(questionId: q.id ?? "", answerId: a.id ?? "") } }
+                                    } label: { Image(systemName: "ellipsis").foregroundStyle(K.inkFaint).padding(6) }
+                                }
+                                .padding(.top, 4)
                             }
                         }
                         .swipeActions { Button(L("common_delete"), role: .destructive) { run { try await app.api.deleteProjectQuestion(questionId: q.id ?? "") } } }
@@ -221,7 +235,9 @@ struct ProjectSettingsTab: View {
             async let history = (try? await app.api.listProjectUpdateHistory(workspaceId: ws.id, projectId: projectId, limit: 20).items) ?? []
             return try await ProjectSettingsData(members: members, labels: labels, feedback: fb ?? nil, questions: questions, history: history)
         }
-        .sheet(item: $sheet) { s in
+        .sheet(item: $sheet, onDismiss: {
+            if let uid = pendingMember { pendingMember = nil; roleFor = SheetID(uid) }
+        }) { s in
             switch s.id {
             case "rename":
                 FormSheet(title: L("project_rename"), fields: [FieldSpec(id: "v", label: L("common_name"), initial: project?.name ?? "", required: true)]) { v in
@@ -229,7 +245,7 @@ struct ProjectSettingsTab: View {
                 }
             case "addMember":
                 PickerSheet(title: L("project_add_member"), options: (data.data?.members.availableMembers ?? []).map { Option(value: $0.userId ?? "", label: $0.userName ?? "", avatar: ($0.userName, $0.userAvatar)) }) { uid in
-                    run { _ = try await app.api.addMemberToProject(workspaceId: ws.id, projectId: projectId, body: AddProjectMemberRequest(role: .member, userId: uid)) }
+                    pendingMember = uid
                 }
             case "label": LabelSheet(label: nil) { name, color in run { _ = try await app.api.createTaskLabel(workspaceId: ws.id, projectId: projectId, body: CreateTaskLabelRequest(color: color, name: name)) } }
             case "question":
@@ -237,6 +253,12 @@ struct ProjectSettingsTab: View {
                     run { _ = try await app.api.createProjectQuestion(workspaceId: ws.id, projectId: projectId, body: CreateProjectQuestionRequest(question: v["v"])) }
                 }
             default: EmptyView()
+            }
+        }
+        // Second step of "add member": the role, as on the web (Thành viên / Quản trị viên).
+        .sheet(item: $roleFor) { target in
+            PickerSheet(title: L("project_member_role"), options: [ProjectRole.member, ProjectRole.admin].map { Option(value: $0.rawValue, label: roleLabel($0.rawValue)) }) { r in
+                run { _ = try await app.api.addMemberToProject(workspaceId: ws.id, projectId: projectId, body: AddProjectMemberRequest(role: ProjectRole(rawValue: r), userId: target.id)) }
             }
         }
         .sheet(item: $memberTarget) { m in

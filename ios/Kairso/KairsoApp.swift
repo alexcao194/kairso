@@ -12,6 +12,12 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         Telemetry.start()
         UNUserNotificationCenter.current().delegate = self
         if AuthService.hasNativeConfig { Messaging.messaging().delegate = self }
+        // Tab roots nest their scroll views (chip pager → list), so UIKit can't tell they're scrolled
+        // and keeps the bar's transparent scroll-edge look: content showed through the tab bar.
+        let tabBar = UITabBarAppearance()
+        tabBar.configureWithDefaultBackground()
+        UITabBar.appearance().standardAppearance = tabBar
+        UITabBar.appearance().scrollEdgeAppearance = tabBar
         return true
     }
 
@@ -59,32 +65,15 @@ struct RootView: View {
     @EnvironmentObject private var app: AppModel
 
     var body: some View {
-        ZStack(alignment: .bottom) {
-            Group {
-                if !app.isSignedIn {
-                    LoginView()
-                } else if let ws = app.workspaceId {
-                    MainShell(workspaceId: ws).id(ws)
-                } else {
-                    KNavStack { WorkspacePickerView(embedded: false) }
-                }
-            }
-            if let t = app.toast {
-                // A brief system-style banner (material background, adapts to light/dark).
-                Text(t)
-                    .font(.subheadline.weight(.medium)).multilineTextAlignment(.center)
-                    .padding(.horizontal, 18).padding(.vertical, 12)
-                    .background(.regularMaterial, in: Capsule())
-                    .shadow(color: .black.opacity(0.12), radius: 12, y: 4)
-                    .padding(.horizontal, 16).padding(.bottom, 90)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
-                    .task(id: t) {
-                        try? await Task.sleep(nanoseconds: 3_000_000_000)
-                        withAnimation { app.toast = nil }
-                    }
-                    .onTapGesture { app.toast = nil }
+        Group {
+            if !app.isSignedIn {
+                LoginView()
+            } else if let ws = app.workspaceId {
+                MainShell(workspaceId: ws).id(ws)
+            } else {
+                KNavStack { WorkspacePickerView(embedded: false) }
             }
         }
-        .animation(.default, value: app.toast)
+        .onAppear { ToastPresenter.attach(app) }
     }
 }

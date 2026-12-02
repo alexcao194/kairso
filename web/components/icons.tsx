@@ -190,6 +190,11 @@ export const IconMaximize = (p: Props) => (
     <path d="M14 4h6v6M20 4l-7.5 7.5M10 20H4v-6M4 20l7.5-7.5" />
   </Svg>
 );
+export const IconMinimize = (p: Props) => (
+  <Svg strokeWidth={1.9} {...p}>
+    <path d="M20 4l-6 6M14 4v6h6M4 20l6-6M10 20v-6H4" />
+  </Svg>
+);
 export const IconSend = (p: Props) => (
   <Svg {...p}>
     <path d="m22 2-7 20-4-9-9-4Z" />

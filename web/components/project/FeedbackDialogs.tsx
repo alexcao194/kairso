@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { ProjectFeedbackResponse, TaskResponse } from "@/lib/api/schema";
 import { FEEDBACK_STATUSES, FEEDBACK_STATUS_LABEL, FEEDBACK_TYPES, FEEDBACK_TYPE_LABEL } from "@/lib/domain/feedback";
 import { PRIORITY_LEVELS, PRIORITY_META, priorityToApi } from "@/lib/domain/task";
@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/feedback";
 import { IconClose, IconPlus } from "@/components/icons";
 import { StatusChip } from "@/components/kairso/StatusChip";
 import { tr } from "@/lib/i18n";
+import { uploadFile } from "@/lib/upload";
 
 export function CreateFeedbackDialog({ open, projectId, onClose }: { open: boolean; projectId: string; onClose: () => void }) {
   return (
@@ -31,8 +32,23 @@ function CreateForm({ projectId, onClose }: { projectId: string; onClose: () => 
   const toast = useToast();
   const { create } = useFeedbackMutations(workspaceId, projectId);
   const [f, setF] = useState({ featureName: "", content: "", feedbackType: "feature", priority: priorityToApi(2), submitterName: "", submitterCompany: "" });
+  const [images, setImages] = useState<string[]>([]);
+  const [uploading, setUploading] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((s) => ({ ...s, [k]: v }));
-  const ok = f.featureName.trim() && f.content.trim() && f.submitterName.trim();
+  // The server requires all four text fields (company included).
+  const ok = f.featureName.trim() && f.content.trim() && f.submitterName.trim() && f.submitterCompany.trim();
+
+  const addImages = async (list: FileList | null) => {
+    if (!list?.length) return;
+    setUploading(true);
+    try {
+      for (const file of Array.from(list)) {
+        const up = await uploadFile(file, "project", projectId);
+        setImages((x) => [...x, up.fileUrl]);
+      }
+    } catch (e) { toast.error(e); } finally { setUploading(false); if (fileRef.current) fileRef.current.value = ""; }
+  };
 
   return (
     <form
@@ -40,7 +56,7 @@ function CreateForm({ projectId, onClose }: { projectId: string; onClose: () => 
         e.preventDefault();
         if (!ok) return;
         create.mutate(
-          { ...f, featureName: f.featureName.trim(), content: f.content.trim(), submitterName: f.submitterName.trim(), submitterCompany: f.submitterCompany.trim() },
+          { ...f, featureName: f.featureName.trim(), content: f.content.trim(), submitterName: f.submitterName.trim(), submitterCompany: f.submitterCompany.trim(), images },
           { onSuccess: () => (toast.success(tr().fbDialog.added), onClose()), onError: (e) => toast.error(e) },
         );
       }}
@@ -64,11 +80,24 @@ function CreateForm({ projectId, onClose }: { projectId: string; onClose: () => 
           )}
         </Field>
         <Field label={tr().fbDialog.submitter} required>{(p) => <Input {...p} value={f.submitterName} onChange={(e) => set("submitterName", e.target.value)} />}</Field>
-        <Field label={tr().fbDialog.company}>{(p) => <Input {...p} value={f.submitterCompany} onChange={(e) => set("submitterCompany", e.target.value)} />}</Field>
+        <Field label={tr().fbDialog.company} required>{(p) => <Input {...p} value={f.submitterCompany} onChange={(e) => set("submitterCompany", e.target.value)} />}</Field>
+      </div>
+      <div>
+        <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple className="sr-only" aria-label={tr().publicFb.pickImages} onChange={(e) => addImages(e.target.files)} />
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" loading={uploading} onClick={() => fileRef.current?.click()}>{tr().publicFb.attachImages}</Button>
+          {images.map((src, i) => (
+            <span key={src} className="relative">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={src} alt={tr().publicFb.imageN(i + 1)} className="h-12 rounded border border-line object-cover" />
+              <button type="button" aria-label={tr().publicFb.removeImage(i + 1)} onClick={() => setImages((x) => x.filter((_, j) => j !== i))} className="absolute -right-1.5 -top-1.5 rounded-full bg-surface p-0.5 shadow"><IconClose size={10} /></button>
+            </span>
+          ))}
+        </div>
       </div>
       <div className="flex justify-end gap-2 border-t border-line pt-3">
         <Button onClick={onClose}>{tr().fbDialog.cancel}</Button>
-        <Button type="submit" variant="primary" loading={create.isPending} disabled={!ok}>{tr().fbDialog.add}</Button>
+        <Button type="submit" variant="primary" loading={create.isPending} disabled={!ok || uploading}>{tr().fbDialog.add}</Button>
       </div>
     </form>
   );
@@ -133,7 +162,7 @@ function Detail({ feedback: f, projectId, onClose }: { feedback: ProjectFeedback
         <div className="flex flex-wrap items-center gap-2">
           <label className="flex items-center gap-2 text-[12px] text-ink-muted">
             {tr().fbDialog.expected}
-            <input type="date" value={fixDate} onChange={(e) => setFixDate(e.target.value)} className="h-ctl-sm rounded-md border border-line-strong bg-surface px-2 font-mono text-[12px] text-ink" />
+            <input type="date" max="9999-12-31" value={fixDate} onChange={(e) => setFixDate(e.target.value)} className="h-ctl-sm rounded-md border border-line-strong bg-surface px-2 font-mono text-[12px] text-ink" />
           </label>
           <span className="flex-1" />
           {f.respondedAt && <span className="text-[11.5px] text-ink-faint">{tr().fbDialog.responded(fmtDate(f.respondedAt), f.respondedBy?.name ?? "")}</span>}

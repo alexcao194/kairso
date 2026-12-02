@@ -13,7 +13,12 @@ import (
 
 const countUnreadNotifications = `-- name: CountUnreadNotifications :one
 SELECT COUNT(*) FROM notifications
-WHERE workspace_id = $1 AND user_id = $2 AND read_at IS NULL
+WHERE (notifications.workspace_id = $1 OR (
+    -- An invitation is stored under the inviting workspace, which the invitee cannot open yet:
+    -- show it in whatever workspace they are in until they join.
+    data->>'type' = 'workspace_invitation'
+    AND NOT EXISTS (SELECT 1 FROM workspace_users wu WHERE wu.workspace_id = notifications.workspace_id AND wu.user_id = notifications.user_id)
+  )) AND notifications.user_id = $2 AND read_at IS NULL
 `
 
 type CountUnreadNotificationsParams struct {
@@ -68,7 +73,12 @@ func (q *Queries) CreateNotification(ctx context.Context, arg CreateNotification
 const listNotifications = `-- name: ListNotifications :many
 SELECT id, created_at, updated_at, workspace_id, user_id, title, body, data, read_at
 FROM notifications
-WHERE workspace_id = $1 AND user_id = $2
+WHERE (notifications.workspace_id = $1 OR (
+    -- An invitation is stored under the inviting workspace, which the invitee cannot open yet:
+    -- show it in whatever workspace they are in until they join.
+    data->>'type' = 'workspace_invitation'
+    AND NOT EXISTS (SELECT 1 FROM workspace_users wu WHERE wu.workspace_id = notifications.workspace_id AND wu.user_id = notifications.user_id)
+  )) AND notifications.user_id = $2
 ORDER BY created_at DESC
 LIMIT $3 OFFSET $4
 `
@@ -118,7 +128,12 @@ func (q *Queries) ListNotifications(ctx context.Context, arg ListNotificationsPa
 const readAllNotifications = `-- name: ReadAllNotifications :exec
 UPDATE notifications
 SET read_at = COALESCE(read_at, NOW())
-WHERE workspace_id = $1 AND user_id = $2
+WHERE (notifications.workspace_id = $1 OR (
+    -- An invitation is stored under the inviting workspace, which the invitee cannot open yet:
+    -- show it in whatever workspace they are in until they join.
+    data->>'type' = 'workspace_invitation'
+    AND NOT EXISTS (SELECT 1 FROM workspace_users wu WHERE wu.workspace_id = notifications.workspace_id AND wu.user_id = notifications.user_id)
+  )) AND notifications.user_id = $2
 `
 
 type ReadAllNotificationsParams struct {
@@ -134,7 +149,12 @@ func (q *Queries) ReadAllNotifications(ctx context.Context, arg ReadAllNotificat
 const readNotificationsByIDs = `-- name: ReadNotificationsByIDs :exec
 UPDATE notifications
 SET read_at = COALESCE(read_at, NOW())
-WHERE workspace_id = $1 AND user_id = $2 AND id = ANY($3::uuid[])
+WHERE (notifications.workspace_id = $1 OR (
+    -- An invitation is stored under the inviting workspace, which the invitee cannot open yet:
+    -- show it in whatever workspace they are in until they join.
+    data->>'type' = 'workspace_invitation'
+    AND NOT EXISTS (SELECT 1 FROM workspace_users wu WHERE wu.workspace_id = notifications.workspace_id AND wu.user_id = notifications.user_id)
+  )) AND notifications.user_id = $2 AND id = ANY($3::uuid[])
 `
 
 type ReadNotificationsByIDsParams struct {

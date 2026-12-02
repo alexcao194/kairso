@@ -284,17 +284,35 @@ private struct CorrectionSheet: View {
     @EnvironmentObject private var app: AppModel
     @EnvironmentObject private var ws: WorkspaceContext
     @Environment(\.dismiss) private var dismiss
-    @State private var checkIn = Calendar.current.date(bySettingHour: 8, minute: 0, second: 0, of: Date())!
+    // One day plus two clock times: two separate date-time pickers let the check-out land on
+    // another day (or later today, i.e. in the future), which the server rejects.
+    @State private var day = Calendar.current.startOfDay(for: Date())
+    @State private var inTime = Calendar.current.date(bySettingHour: 8, minute: 0, second: 0, of: Date())!
     @State private var hasOut = true
-    @State private var checkOut = Calendar.current.date(bySettingHour: 17, minute: 30, second: 0, of: Date())!
+    @State private var outTime = Calendar.current.date(bySettingHour: 17, minute: 30, second: 0, of: Date())!
     @State private var reason = ""
+
+    private func on(_ time: Date) -> Date {
+        let c = Calendar.current.dateComponents([.hour, .minute], from: time)
+        return Calendar.current.date(bySettingHour: c.hour ?? 0, minute: c.minute ?? 0, second: 0, of: day)!
+    }
+    private var checkIn: Date { on(inTime) }
+    private var checkOut: Date { on(outTime) }
+    private var problem: String? {
+        if checkIn > Date() || (hasOut && checkOut > Date()) { return L("cal_correction_err_future") }
+        if hasOut && checkOut <= checkIn { return L("cal_correction_err_order") }
+        return nil
+    }
+
     var body: some View {
         KNavStack {
             Form {
-                DatePicker(L("cal_correction_in"), selection: $checkIn)
+                DatePicker(L("common_date"), selection: $day, in: ...Date(), displayedComponents: .date)
+                DatePicker(L("cal_correction_in"), selection: $inTime, displayedComponents: .hourAndMinute)
                 Toggle(L("cal_correction_out"), isOn: $hasOut)
-                if hasOut { DatePicker(L("cal_correction_out"), selection: $checkOut) }
+                if hasOut { DatePicker(L("cal_correction_out"), selection: $outTime, displayedComponents: .hourAndMinute) }
                 KMultiField(L("cal_correction_reason"), text: $reason, lines: 3...6)
+                if let problem { Text(problem).font(.footnote).foregroundStyle(K.danger) }
             }
             .navigationTitle(L("cal_correction_new")).navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -305,7 +323,7 @@ private struct CorrectionSheet: View {
                         submit { _ = try await app.api.createCheckRequest(workspaceId: ws.id, body: body) }
                         dismiss()
                     }
-                    .disabled(reason.trimmingCharacters(in: .whitespaces).isEmpty)
+                    .disabled(reason.trimmingCharacters(in: .whitespaces).isEmpty || problem != nil)
                 }
             }
         }
@@ -500,7 +518,7 @@ private struct LateSheet: View {
             Form {
                 Button { picking = true } label: { KLabeled(L("cal_late_who"), value: who?.1 ?? "—") }
                 DatePicker(L("cal_late_time"), selection: $time)
-                KMultiField(L("common_content"), text: $content)
+                KMultiField(L("common_content") + " *", text: $content)
                 TextField(L("cal_late_estimate"), text: $estimate).keyboardType(.decimalPad)
             }
             .navigationTitle(L("cal_late_new")).navigationBarTitleDisplayMode(.inline)
@@ -511,16 +529,17 @@ private struct LateSheet: View {
                         guard let who else { return }
                         Task {
                             let ok = await app.run {
-                                _ = try await app.api.createLateLog(workspaceId: ws.id, body: CreateLateLogRequest(content: content.isEmpty ? nil : content, estimate: parseDecimal(estimate), lateTime: isoString(time), lateUserId: who.0))
+                                _ = try await app.api.createLateLog(workspaceId: ws.id, body: CreateLateLogRequest(content: content.trimmingCharacters(in: .whitespacesAndNewlines), estimate: parseDecimal(estimate), lateTime: isoString(time), lateUserId: who.0))
                                 onDone()
                             }
                             if ok { dismiss() }
                         }
                     }
-                    .disabled(who == nil)
+                    .disabled(who == nil || content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
             .sheet(isPresented: $picking) { MemberPicker(title: L("cal_late_who")) { who = ($0, $1) } }
+            .onAppear { if who == nil, let me = ws.me, let id = me.id { who = (id, me.name ?? "") } }
         }
     }
 }

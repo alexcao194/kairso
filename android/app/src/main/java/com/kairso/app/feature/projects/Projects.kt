@@ -23,6 +23,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -224,11 +226,21 @@ private fun ProjectTasksTab(projectId: String, d: ProjectData, refresh: () -> Un
         LazyColumn(Modifier.padding(pad).fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
             item {
                 SearchField(query, { query = it }, stringResource(R.string.tasks_search_hint), Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp))
-                Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // "Nhóm theo" picks one of three; "Lưu trữ" is a separate on/off filter. Labelled and split
+                // apart, two lit chips no longer look like a bug.
+                Row(
+                    Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(stringResource(R.string.tasks_group_by), style = MaterialTheme.typography.labelMedium, color = K.colors.inkMuted)
                     listOf("status" to R.string.tasks_group_status, "module" to R.string.tasks_group_module, "priority" to R.string.tasks_group_priority).forEach { (k, l) ->
                         FilterChip(groupBy == k, onClick = { groupBy = k }, label = { Text(stringResource(l)) })
                     }
-                    FilterChip(showArchived, onClick = { showArchived = !showArchived }, label = { Text(stringResource(R.string.tasks_tab_archived)) })
+                    Box(Modifier.width(1.dp).height(24.dp).background(K.colors.border))
+                    FilterChip(
+                        showArchived, onClick = { showArchived = !showArchived }, label = { Text(stringResource(R.string.tasks_tab_archived)) },
+                        leadingIcon = { Icon(Solar.Archive, null, Modifier.size(16.dp)) },
+                    )
                 }
             }
             val groups: List<Triple<String, String, List<TaskResponse>>> = when (groupBy) {

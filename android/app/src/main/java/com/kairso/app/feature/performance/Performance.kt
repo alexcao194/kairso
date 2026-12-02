@@ -1,5 +1,6 @@
 package com.kairso.app.feature.performance
 
+import androidx.compose.foundation.layout.WindowInsets
 import com.kairso.app.ui.icons.Solar
 import com.kairso.app.ui.components.KTab
 import com.kairso.app.ui.components.KFab
@@ -106,6 +107,7 @@ private fun InitiativesTab() {
         app.api.listInitiatives(ws.id, status = status, limit = 30, page = page).let { Page(it.items.orEmpty(), it.hasMore == true) }
     }
     Scaffold(
+        contentWindowInsets = WindowInsets(0),
         floatingActionButton = { KFab(stringResource(R.string.perf_new_initiative)) { creating = true } },
         containerColor = K.colors.surface,
     ) { pad ->
@@ -213,6 +215,7 @@ private fun CustomerFeedbackTab() {
     }
     val canManage = ws.isAdmin || ws.can("performance.manage")
     Scaffold(
+        contentWindowInsets = WindowInsets(0),
         floatingActionButton = {
             if (canManage) KFab(stringResource(R.string.perf_new_feedback)) { creating = true }
         },

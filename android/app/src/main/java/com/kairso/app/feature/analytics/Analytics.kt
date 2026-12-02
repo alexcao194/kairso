@@ -227,6 +227,8 @@ private fun TaskStatsTab(month: YearMonth, onMonth: (YearMonth) -> Unit) {
                     KCard(Modifier.padding(16.dp)) {
                         StatusBar(listOf(t?.backlog, t?.todo, t?.inProgress, t?.review, t?.done, t?.canceled).map { it ?: 0 })
                     }
+                    // Workspace-wide version of the project stats page.
+                    if (ws.isAdmin) com.kairso.app.feature.projects.TaskStatsSections(null, t, members)
                     if (members.isNotEmpty()) {
                         SectionHeader(stringResource(R.string.stats_by_member))
                         KCard(Modifier.padding(horizontal = 16.dp)) {

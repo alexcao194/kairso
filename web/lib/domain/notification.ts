@@ -33,6 +33,8 @@ export function notificationHref(n: Pick<NotificationResponse, "data" | "workspa
     case "workspace_member_role_updated":
       return withWs("/settings/members");
     case "workspace_invitation":
+      // The invitee isn't in that workspace yet: the switcher lists the invitation to accept.
+      return "/";
     case "workspace_member_removed":
     case "project_member_removed":
       return withWs("/");
@@ -40,6 +42,8 @@ export function notificationHref(n: Pick<NotificationResponse, "data" | "workspa
       return withWs("/initiatives");
     case "late_log_created":
       return withWs("/calendar?tab=late");
+    case "project_feedback_created":
+      return projectId ? withWs(`/projects/${projectId}/feedback`) : withWs("/");
     case "customer_feedback_created":
       return withWs("/initiatives?tab=feedbacks");
     case "work_schedule_registration":

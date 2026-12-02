@@ -16,6 +16,9 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.Alignment
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -52,6 +55,7 @@ import com.kairso.app.domain.relativeTime
 import com.kairso.app.domain.roleRes
 import com.kairso.app.ui.components.Avatar
 import com.kairso.app.ui.components.ChipRow
+import com.kairso.app.ui.components.ColorSwatches
 import com.kairso.app.ui.components.ConfirmDialog
 import com.kairso.app.ui.components.EmptyState
 import com.kairso.app.ui.components.FormDialog
@@ -95,6 +99,8 @@ class ResourceSource(
     val owner: String?,
     val createFile: suspend (UploadedFile) -> Unit,
     val deleteFile: suspend (id: String) -> Unit,
+    /** Meeting minutes, read-only here (they open in the meetings screen); null hides the tab. */
+    val meetings: (suspend () -> List<Resource>)? = null,
 )
 
 /** Notes / Links / Files with create, edit and delete. */
@@ -102,12 +108,14 @@ class ResourceSource(
 fun ResourcesPane(key: String, source: ResourceSource) {
     val app = LocalApp.current
     val ctx = LocalContext.current
+    val nav = LocalNav.current
     val actions = rememberActions()
     var tab by rememberSaveable { mutableStateOf("notes") }
-    val data = rememberQuery(key, tab, topics = setOf(Topic.RESOURCES)) {
+    val data = rememberQuery(key, tab, topics = setOf(Topic.RESOURCES, Topic.MEETINGS)) {
         when (tab) {
             "links" -> source.links()
             "files" -> source.files()
+            "meetings" -> source.meetings?.invoke().orEmpty()
             else -> source.notes()
         }
     }
@@ -119,24 +127,24 @@ fun ResourcesPane(key: String, source: ResourceSource) {
     }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {
         item {
-            ChipRow(listOf("notes", "links", "files"), tab, label = {
-                stringResource(when (it) { "links" -> R.string.res_links; "files" -> R.string.res_files; else -> R.string.res_notes })
+            ChipRow(listOfNotNull("notes", "links", "files", "meetings".takeIf { source.meetings != null }), tab, label = {
+                stringResource(when (it) { "links" -> R.string.res_links; "files" -> R.string.res_files; "meetings" -> R.string.res_meetings; else -> R.string.res_notes })
             }, onSelect = { tab = it })
         }
         item {
             TextButton(
-                onClick = { if (tab == "files") picker.launch("*/*") else creating = true },
+                onClick = { when (tab) { "files" -> picker.launch("*/*"); "meetings" -> nav.go("meetings"); else -> creating = true } },
                 enabled = !actions.busy, modifier = Modifier.padding(horizontal = 8.dp),
             ) {
                 Icon(Solar.Add, null); Spacer(Modifier.width(4.dp))
-                Text(stringResource(when (tab) { "links" -> R.string.res_new_link; "files" -> R.string.common_upload; else -> R.string.res_new_note }))
+                Text(stringResource(when (tab) { "links" -> R.string.res_new_link; "files" -> R.string.common_upload; "meetings" -> R.string.meetings_new; else -> R.string.res_new_note }))
             }
         }
         val list = data.data
         if (list == null) item { LoadingBox() }
         else {
             if (list.isEmpty()) item {
-                EmptyState(stringResource(when (tab) { "links" -> R.string.res_empty_links; "files" -> R.string.res_empty_files; else -> R.string.res_empty_notes }))
+                EmptyState(stringResource(when (tab) { "links" -> R.string.res_empty_links; "files" -> R.string.res_empty_files; "meetings" -> R.string.res_empty_meetings; else -> R.string.res_empty_notes }))
             }
             items(list, key = { it.id }) { r ->
                 ListRow(
@@ -144,12 +152,12 @@ fun ResourcesPane(key: String, source: ResourceSource) {
                     subtitle = listOfNotNull(if (tab == "notes") plainText(r.body).take(120) else r.url?.takeIf { tab == "links" }, r.meta).joinToString("\n"),
                     leading = {
                         Icon(
-                            when (tab) { "links" -> Solar.Link; "files" -> Solar.File; else -> Solar.Document },
+                            when (tab) { "links" -> Solar.Link; "files" -> Solar.File; "meetings" -> Solar.Notes; else -> Solar.Document },
                             null, tint = K.colors.accent,
                         )
                     },
-                    trailing = { IconButton(onClick = { deleting = r }) { Icon(Solar.Trash, stringResource(R.string.common_delete), tint = K.colors.inkFaint) } },
-                    onClick = { if (tab == "notes") editing = r else openUrl(ctx, r.url) },
+                    trailing = if (tab == "meetings") null else ({ IconButton(onClick = { deleting = r }) { Icon(Solar.Trash, stringResource(R.string.common_delete), tint = K.colors.inkFaint) } }),
+                    onClick = { when (tab) { "notes" -> editing = r; "meetings" -> nav.meeting(r.id); else -> openUrl(ctx, r.url) } },
                 )
                 KDivider(start = 56.dp)
             }
@@ -209,6 +217,11 @@ fun ProjectResourcesTab(projectId: String) {
             uploadKind = "project_file", owner = projectId,
             createFile = { f -> api.createProjectFile(ws, projectId, CreateProjectFileRequest(f.contentType, f.fileName, f.fileUrl, f.sizeBytes, f.fileName)) },
             deleteFile = { api.deleteProjectFile(ws, projectId, it) },
+            meetings = {
+                api.listMeetings(ws, projectId = projectId, limit = 100).items.orEmpty().map {
+                    Resource(it.id.orEmpty(), it.title.orEmpty(), null, null, fmtDate(it.meetingDate ?: it.createdAt))
+                }
+            },
         )
     }
     ResourcesPane("project:$projectId", source)
@@ -243,6 +256,13 @@ fun ProjectSettingsTab(projectId: String, project: ProjectResponse?) {
     }
     var dialog by remember { mutableStateOf<String?>(null) }
     var target by remember { mutableStateOf<String?>(null) }
+    val avatarPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) actions.run {
+            val f = app.upload(readPicked(ctx, uri), "project_file", projectId)
+            app.api.updateProject(ws.id, projectId, UpdateProjectRequest(avatar = f.fileUrl))
+            app.realtime.invalidate(Topic.PROJECTS)
+        }
+    }
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp)) {
         val d = data.data
@@ -255,6 +275,12 @@ fun ProjectSettingsTab(projectId: String, project: ProjectResponse?) {
         item {
             SectionHeader(stringResource(R.string.settings_workspace_general))
             KCard(Modifier.padding(horizontal = 16.dp)) {
+                ListRow(
+                    stringResource(R.string.project_change_avatar),
+                    leading = { Avatar(project?.name, url = project?.avatar, size = 36.dp) },
+                    onClick = { avatarPicker.launch("image/*") },
+                )
+                KDivider()
                 ListRow(stringResource(R.string.project_rename), subtitle = project?.name, onClick = { dialog = "rename" })
             }
         }
@@ -312,11 +338,20 @@ fun ProjectSettingsTab(projectId: String, project: ProjectResponse?) {
                 questions.forEachIndexed { i, q ->
                     if (i > 0) KDivider()
                     Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
-                        Text(q.question.orEmpty())
-                        if (q.answer.isNullOrBlank()) Text(stringResource(R.string.project_question_unanswered), color = K.colors.inkFaint)
-                        else {
-                            Text(stringResource(R.string.project_question_answered, listOfNotNull(q.answeredByName, q.answeredByCompany).joinToString(" · ")), color = K.colors.inkFaint)
-                            MarkdownText(q.answer)
+                        Text(q.question.orEmpty(), fontWeight = androidx.compose.ui.text.font.FontWeight.Medium)
+                        // Every answer (one per person), each removable so that person can answer again.
+                        val answers = q.answers.orEmpty()
+                        if (answers.isEmpty()) Text(stringResource(R.string.project_question_unanswered), color = K.colors.inkFaint)
+                        answers.forEach { a ->
+                            Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.Top) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(stringResource(R.string.project_question_answered, listOfNotNull(a.answeredByName, a.answeredByCompany?.ifBlank { null }).joinToString(" · ")), color = K.colors.inkFaint, style = MaterialTheme.typography.bodySmall)
+                                    MarkdownText(a.answer)
+                                }
+                                IconButton(onClick = { actions.run { app.api.deleteProjectQuestionAnswer(q.id.orEmpty(), a.id.orEmpty()); data.refresh() } }) {
+                                    Icon(Solar.Trash, stringResource(R.string.common_delete), tint = K.colors.inkFaint)
+                                }
+                            }
                         }
                         TextButton(onClick = { actions.run { app.api.deleteProjectQuestion(q.id.orEmpty()); data.refresh() } }) {
                             Text(stringResource(R.string.common_delete), color = K.colors.danger)
@@ -345,60 +380,68 @@ fun ProjectSettingsTab(projectId: String, project: ProjectResponse?) {
             }
         }
 
-        // Dialogs need the loaded data, so they live in the list's scope through `item`.
-        item {
-            when (dialog) {
-                "rename" -> TextFieldDialog(stringResource(R.string.project_rename), stringResource(R.string.common_name), project?.name.orEmpty(), onDismiss = { dialog = null }) {
-                    actions.run { app.api.updateProject(ws.id, projectId, UpdateProjectRequest(name = it)); app.realtime.invalidate(Topic.PROJECTS) }
-                }
-                "addMember" -> OptionsSheet(
-                    stringResource(R.string.project_add_member),
-                    members.availableMembers.orEmpty().map { SheetOption(it.userId.orEmpty(), it.userName.orEmpty(), leading = { Avatar(it.userName, url = it.userAvatar, size = 30.dp) }) },
-                    onDismiss = { dialog = null },
-                ) { uid -> actions.run { app.api.addMemberToProject(ws.id, projectId, AddProjectMemberRequest(role = ProjectRole.Member, userId = uid)); data.refresh() } }
-                "member" -> {
-                    val m = members.items.orEmpty().firstOrNull { it.userId == target }
-                    OptionsSheet(
-                        m?.userName.orEmpty(),
-                        ProjectRole.entries.map { SheetOption<ProjectRole?>(it, stringResource(roleRes(it.value))) } + SheetOption<ProjectRole?>(null, stringResource(R.string.settings_remove_member)),
-                        selected = m?.role, onDismiss = { dialog = null },
-                    ) { role ->
-                        actions.run {
-                            if (role == null) app.api.removeMemberFromProject(ws.id, projectId, target.orEmpty())
-                            else app.api.updateProjectMemberRole(ws.id, projectId, target.orEmpty(), UpdateProjectMemberRoleRequest(role = role))
-                            data.refresh()
-                        }
-                    }
-                }
-                "label" -> {
-                    val l = labels.firstOrNull { it.id == target }
-                    var color by remember(target) { mutableStateOf(l?.color ?: LABEL_COLORS.first()) }
-                    FormDialog(
-                        stringResource(if (l == null) R.string.project_new_label else R.string.common_edit),
-                        listOf(FormField("name", stringResource(R.string.common_name), l?.name.orEmpty(), required = true)),
-                        onDismiss = { dialog = null },
-                        extra = {
-                            ChipRow(LABEL_COLORS, color, label = { "" }, onSelect = { color = it })
-                            LabelChip(stringResource(R.string.label_color), color)
-                            if (l != null) TextButton(onClick = {
-                                actions.run { app.api.deleteTaskLabel(l.id.orEmpty()); data.refresh() }; dialog = null
-                            }) { Text(stringResource(R.string.common_delete), color = K.colors.danger) }
-                        },
-                    ) { v ->
-                        actions.run {
-                            if (l == null) app.api.createTaskLabel(ws.id, projectId, CreateTaskLabelRequest(color = color, name = v["name"]))
-                            else app.api.updateTaskLabel(l.id.orEmpty(), UpdateTaskLabelRequest(color = color, name = v["name"]))
-                            data.refresh()
-                        }
-                    }
-                }
-                "question" -> TextFieldDialog(stringResource(R.string.project_new_question), stringResource(R.string.common_content), multiline = true, onDismiss = { dialog = null }) {
-                    actions.run { app.api.createProjectQuestion(ws.id, projectId, CreateProjectQuestionRequest(question = it)); data.refresh() }
-                }
-                "delete" -> ConfirmDialog(stringResource(R.string.project_delete_confirm), onDismiss = { dialog = null }, onConfirm = {
-                    actions.run { app.api.deleteProject(ws.id, projectId); app.realtime.invalidate(Topic.PROJECTS); nav.back() }
-                })
-            }
-        }
     }
+
+    // Dialogs sit outside the list: inside a LazyColumn item they were only composed once that
+    // last item was scrolled into view, so "Đổi tên", "Thêm thành viên"… seemed to do nothing.
+    val d = data.data ?: return
+    val (members, labels, _, _, _) = d
+        when (dialog) {
+            "rename" -> TextFieldDialog(stringResource(R.string.project_rename), stringResource(R.string.common_name), project?.name.orEmpty(), onDismiss = { dialog = null }) {
+                actions.run { app.api.updateProject(ws.id, projectId, UpdateProjectRequest(name = it)); app.realtime.invalidate(Topic.PROJECTS) }
+            }
+            "addMember" -> OptionsSheet(
+                stringResource(R.string.project_add_member),
+                members.availableMembers.orEmpty().map { SheetOption(it.userId.orEmpty(), it.userName.orEmpty(), leading = { Avatar(it.userName, url = it.userAvatar, size = 30.dp) }) },
+                onDismiss = { if (dialog == "addMember") dialog = null },
+            ) { uid -> target = uid; dialog = "addMemberRole" }
+            // Second step: the role, as on the web (Thành viên / Quản trị viên).
+            "addMemberRole" -> OptionsSheet(
+                stringResource(R.string.project_member_role),
+                listOf(ProjectRole.Member, ProjectRole.Admin).map { SheetOption(it, stringResource(roleRes(it.value))) },
+                onDismiss = { dialog = null },
+            ) { role -> actions.run { app.api.addMemberToProject(ws.id, projectId, AddProjectMemberRequest(role = role, userId = target.orEmpty())); data.refresh() } }
+            "member" -> {
+                val m = members.items.orEmpty().firstOrNull { it.userId == target }
+                OptionsSheet(
+                    m?.userName.orEmpty(),
+                    ProjectRole.entries.map { SheetOption<ProjectRole?>(it, stringResource(roleRes(it.value))) } + SheetOption<ProjectRole?>(null, stringResource(R.string.settings_remove_member)),
+                    selected = m?.role, onDismiss = { dialog = null },
+                ) { role ->
+                    actions.run {
+                        if (role == null) app.api.removeMemberFromProject(ws.id, projectId, target.orEmpty())
+                        else app.api.updateProjectMemberRole(ws.id, projectId, target.orEmpty(), UpdateProjectMemberRoleRequest(role = role))
+                        data.refresh()
+                    }
+                }
+            }
+            "label" -> {
+                val l = labels.firstOrNull { it.id == target }
+                var color by remember(target) { mutableStateOf(l?.color ?: LABEL_COLORS.first()) }
+                FormDialog(
+                    stringResource(if (l == null) R.string.project_new_label else R.string.common_edit),
+                    listOf(FormField("name", stringResource(R.string.common_name), l?.name.orEmpty(), required = true)),
+                    onDismiss = { dialog = null },
+                    extra = {
+                        Text(stringResource(R.string.label_color), style = MaterialTheme.typography.labelLarge)
+                        ColorSwatches(LABEL_COLORS, color) { color = it }
+                        if (l != null) TextButton(onClick = {
+                            actions.run { app.api.deleteTaskLabel(l.id.orEmpty()); data.refresh() }; dialog = null
+                        }) { Text(stringResource(R.string.common_delete), color = K.colors.danger) }
+                    },
+                ) { v ->
+                    actions.run {
+                        if (l == null) app.api.createTaskLabel(ws.id, projectId, CreateTaskLabelRequest(color = color, name = v["name"]))
+                        else app.api.updateTaskLabel(l.id.orEmpty(), UpdateTaskLabelRequest(color = color, name = v["name"]))
+                        data.refresh()
+                    }
+                }
+            }
+            "question" -> TextFieldDialog(stringResource(R.string.project_new_question), stringResource(R.string.common_content), multiline = true, onDismiss = { dialog = null }) {
+                actions.run { app.api.createProjectQuestion(ws.id, projectId, CreateProjectQuestionRequest(question = it)); data.refresh() }
+            }
+            "delete" -> ConfirmDialog(stringResource(R.string.project_delete_confirm), onDismiss = { dialog = null }, onConfirm = {
+                actions.run { app.api.deleteProject(ws.id, projectId); app.realtime.invalidate(Topic.PROJECTS); nav.back() }
+            })
+        }
 }

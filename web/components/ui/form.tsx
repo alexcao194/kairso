@@ -49,6 +49,8 @@ export function Input({
 }: ComponentProps<"input"> & { invalid?: boolean; small?: boolean }) {
   return (
     <input
+      // A date input without max lets Chrome take a 5–6 digit year.
+      max={rest.type === "date" ? "9999-12-31" : undefined}
       {...rest}
       className={`${controlBase} ${border(invalid)} ${small ? "h-ctl-sm px-2" : "h-ctl px-2.5"} ${className}`}
     />

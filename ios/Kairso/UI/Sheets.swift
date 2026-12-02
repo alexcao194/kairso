@@ -43,9 +43,9 @@ struct FormSheet<Extra: View>: View {
                     ForEach(fields) { f in
                         VStack(alignment: .leading, spacing: 2) {
                             if f.multiline {
-                                KMultiField(f.label, text: binding(f.id), lines: 3...10)
+                                KMultiField(f.required ? f.label + " *" : f.label, text: binding(f.id), lines: 3...10)
                             } else {
-                                TextField(f.label, text: binding(f.id)).keyboardType(f.keyboard)
+                                TextField(f.required ? f.label + " *" : f.label, text: binding(f.id)).keyboardType(f.keyboard)
                                     .textInputAutocapitalization(f.keyboard == .default ? .sentences : .never)
                             }
                             if let hint = f.hint { Text(hint).font(.caption).foregroundStyle(K.inkFaint) }

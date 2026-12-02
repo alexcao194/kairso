@@ -171,6 +171,7 @@ export default function HomePage() {
                   <IconTile hue="accent" size={26}><IconBell size={14} /></IconTile>
                   {t.home.needsYou} {items.length > 0 && <span className="rounded-full bg-accent-soft px-2 font-mono text-[12px] font-semibold text-accent-ink">{items.length}</span>}
                 </h2>
+                <p className="border-b border-line px-4 py-2 text-[12px] text-ink-muted">{t.home.needsYouHint}</p>
                 {loading ? (
                   <div className="flex flex-col gap-2 p-3">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-9" />)}</div>
                 ) : items.length === 0 ? (

@@ -2886,20 +2886,38 @@ struct ProjectPage: Codable, Hashable, Sendable {
     }
 }
 
+struct ProjectQuestionAnswerResponse: Codable, Hashable, Sendable {
+    var answer: String?
+    var answeredAt: String?
+    var answeredByCompany: String?
+    var answeredByName: String?
+    var id: String?
+
+    init(answer: String? = nil, answeredAt: String? = nil, answeredByCompany: String? = nil, answeredByName: String? = nil, id: String? = nil) {
+        self.answer = answer
+        self.answeredAt = answeredAt
+        self.answeredByCompany = answeredByCompany
+        self.answeredByName = answeredByName
+        self.id = id
+    }
+}
+
 struct ProjectQuestionResponse: Codable, Hashable, Sendable {
     var answer: String?
     var answeredAt: String?
     var answeredByCompany: String?
     var answeredByName: String?
+    var answers: [ProjectQuestionAnswerResponse]?
     var createdAt: String?
     var id: String?
     var question: String?
 
-    init(answer: String? = nil, answeredAt: String? = nil, answeredByCompany: String? = nil, answeredByName: String? = nil, createdAt: String? = nil, id: String? = nil, question: String? = nil) {
+    init(answer: String? = nil, answeredAt: String? = nil, answeredByCompany: String? = nil, answeredByName: String? = nil, answers: [ProjectQuestionAnswerResponse]? = nil, createdAt: String? = nil, id: String? = nil, question: String? = nil) {
         self.answer = answer
         self.answeredAt = answeredAt
         self.answeredByCompany = answeredByCompany
         self.answeredByName = answeredByName
+        self.answers = answers
         self.createdAt = createdAt
         self.id = id
         self.question = question

@@ -464,8 +464,8 @@
     "Dự án"
   ],
   "nav_files": [
-    "Files",
-    "File"
+    "Documents",
+    "Tài liệu"
   ],
   "nav_quotes": [
     "Quotes",
@@ -1302,8 +1302,8 @@
     "Chưa có file."
   ],
   "files_title": [
-    "Files",
-    "File"
+    "Documents",
+    "Tài liệu"
   ],
   "files_new_folder": [
     "New folder",
@@ -1346,8 +1346,8 @@
     "Thư mục hệ thống"
   ],
   "files_root": [
-    "All files",
-    "Tất cả file"
+    "All documents",
+    "Tất cả tài liệu"
   ],
   "files_max_size": [
     "Max file size (MB)",
@@ -2531,5 +2531,136 @@
   "due_none": [
     "No due date",
     "Không có hạn"
+  ],
+  "cal_correction_err_future": [
+    "Times can't be in the future",
+    "Giờ không được ở tương lai"
+  ],
+  "cal_correction_err_order": [
+    "Check-out must be after check-in",
+    "Giờ ra phải sau giờ vào"
+  ],
+  "feedback_type": [
+    "Type",
+    "Loại"
+  ],
+  "feedback_images": [
+    "Images",
+    "Ảnh đính kèm"
+  ],
+  "feedback_attach_image": [
+    "Attach image",
+    "Đính kèm ảnh"
+  ],
+  "feedback_uploading": [
+    "Uploading…",
+    "Đang tải lên…"
+  ],
+  "cal_legend_event": [
+    "Event / holiday",
+    "Sự kiện / ngày lễ"
+  ],
+  "cal_use_company_week": [
+    "Company standard week",
+    "Lịch chuẩn công ty"
+  ],
+  "stats_by_priority": [
+    "By priority",
+    "Theo độ ưu tiên"
+  ],
+  "stats_est_by_member": [
+    "Estimated hours by member",
+    "Giờ ước tính theo thành viên"
+  ],
+  "stats_trend": [
+    "Last 6 months",
+    "Xu hướng 6 tháng"
+  ],
+  "stats_by_module": [
+    "By module",
+    "Theo module"
+  ],
+  "res_meetings": [
+    "Meeting minutes",
+    "Biên bản họp"
+  ],
+  "res_empty_meetings": [
+    "No meeting minutes for this project yet",
+    "Dự án chưa có biên bản họp"
+  ],
+  "project_change_avatar": [
+    "Change project picture",
+    "Đổi ảnh đại diện"
+  ],
+  "project_member_role": [
+    "Role in the project",
+    "Vai trò trong dự án"
+  ],
+  "task_due_before_start": [
+    "Due date can't be before the start date",
+    "Hạn không được trước ngày bắt đầu"
+  ],
+  "task_add_files": [
+    "Add files",
+    "Thêm file"
+  ],
+  "files_count": [
+    {
+      "one": "%d file",
+      "other": "%d files"
+    },
+    "%d file"
+  ],
+  "files_search": [
+    "Search all documents",
+    "Tìm trong mọi tài liệu"
+  ],
+  "files_kind_all": [
+    "All types",
+    "Mọi loại"
+  ],
+  "files_kind_image": [
+    "Images",
+    "Ảnh"
+  ],
+  "files_kind_pdf": [
+    "PDF",
+    "PDF"
+  ],
+  "files_kind_doc": [
+    "Documents",
+    "Văn bản"
+  ],
+  "files_kind_sheet": [
+    "Spreadsheets",
+    "Bảng tính"
+  ],
+  "files_kind_slide": [
+    "Slides",
+    "Trình chiếu"
+  ],
+  "files_kind_video": [
+    "Videos",
+    "Video"
+  ],
+  "files_kind_archive": [
+    "Archives",
+    "File nén"
+  ],
+  "files_kind_other": [
+    "Other",
+    "Khác"
+  ],
+  "meetings_export": [
+    "Export minutes",
+    "Xuất biên bản"
+  ],
+  "quote_no_modules": [
+    "This project has no modules yet — pick another project",
+    "Dự án chưa có module — chọn dự án khác"
+  ],
+  "stats_by_project": [
+    "By project",
+    "Theo dự án"
   ]
 }

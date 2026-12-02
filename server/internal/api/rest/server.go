@@ -188,6 +188,7 @@ func NewServer(cfg config.Config, db *pgxpool.Pool) *Server {
 
 	projectFeedbackRepo := projectfeedback.NewRepository(db)
 	projectFeedbackSvc := projectfeedback.NewService(projectFeedbackRepo)
+	projectFeedbackSvc.SetNotifier(notificationSvc)
 
 	filesRepo := files.NewRepository(db)
 	var filesStorage files.Storage

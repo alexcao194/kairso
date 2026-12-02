@@ -255,20 +255,95 @@ struct FeedbackTab: View {
             return (r.items ?? [], r.hasMore ?? false)
         }
         .sheet(item: $open) { f in FeedbackDetailSheet(feedback: f) { Task { await list.reload() } } }
-        .sheet(isPresented: $creating) {
-            FormSheet(title: L("feedback_new"), fields: [
-                FieldSpec(id: "content", label: L("common_content"), multiline: true, required: true),
-                FieldSpec(id: "feature", label: L("feedback_feature_name")),
-                FieldSpec(id: "name", label: L("feedback_submitter")),
-                FieldSpec(id: "company", label: L("feedback_company")),
-            ]) { v in
-                Task { await app.run {
-                    _ = try await app.api.createProjectFeedback(workspaceId: ws.id, projectId: projectId, body: CreateProjectFeedbackRequest(
-                        content: v["content"], featureName: v["feature"].flatMap { $0.isEmpty ? nil : $0 }, feedbackType: FeedbackType.feature.rawValue,
-                        submitterCompany: v["company"].flatMap { $0.isEmpty ? nil : $0 }, submitterName: v["name"].flatMap { $0.isEmpty ? nil : $0 }))
-                    await list.reload()
-                } }
+        .sheet(isPresented: $creating) { CreateFeedbackSheet(projectId: projectId) { Task { await list.reload() } } }
+    }
+}
+
+/// Same fields as the web form; the server requires feature, content, submitter, company and priority.
+private struct CreateFeedbackSheet: View {
+    let projectId: String
+    let onCreated: () -> Void
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var ws: WorkspaceContext
+    @Environment(\.dismiss) private var dismiss
+    @State private var feature = ""
+    @State private var content = ""
+    @State private var type = FeedbackType.feature
+    @State private var priority = 2
+    @State private var name = ""
+    @State private var company = ""
+    @State private var images: [String] = []
+    @State private var uploading = false
+    @State private var saving = false
+
+    private var valid: Bool {
+        [feature, content, name, company].allSatisfy { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    }
+
+    var body: some View {
+        KNavStack {
+            Form {
+                Section {
+                    TextField(L("feedback_feature_name") + " *", text: $feature)
+                    KMultiField(L("common_content") + " *", text: $content, lines: 3...8)
+                }
+                Section {
+                    Picker(L("feedback_type"), selection: $type) {
+                        ForEach(FeedbackType.allCases, id: \.self) { Text(feedbackTypeLabel($0)).tag($0) }
+                    }
+                    Picker(L("task_priority") + " *", selection: $priority) {
+                        ForEach(priorityLevels, id: \.self) { Text(priorityLabel($0)).tag($0) }
+                    }
+                }
+                Section {
+                    TextField(L("feedback_submitter") + " *", text: $name)
+                    TextField(L("feedback_company") + " *", text: $company)
+                }
+                Section(L("feedback_images")) {
+                    ForEach(images, id: \.self) { u in
+                        HStack {
+                            if let url = URL(string: u) { CachedImage(url: url).frame(width: 44, height: 44).clipShape(RoundedRectangle(cornerRadius: 6)) }
+                            Spacer()
+                            Button(role: .destructive) { images.removeAll { $0 == u } } label: { Image(systemName: "xmark.circle.fill") }
+                        }
+                    }
+                    if uploading { ProgressView() }
+                    KPhotoPicker(L("feedback_attach_image")) { data in
+                        uploading = true
+                        Task {
+                            _ = await app.run {
+                                let f = PickedFile(name: "feedback-\(Int(Date().timeIntervalSince1970)).jpg", contentType: "image/jpeg", data: data)
+                                images.append(try await app.upload(f, kind: "project", owner: projectId).fileURL)
+                            }
+                            uploading = false
+                        }
+                    }
+                }
             }
+            .navigationTitle(L("feedback_new")).navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(L("common_cancel")) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(L("common_save")) {
+                        saving = true
+                        Task {
+                            // Stay open on failure so the error shows over the form and nothing typed is lost.
+                            let ok = await app.run {
+                                _ = try await app.api.createProjectFeedback(workspaceId: ws.id, projectId: projectId, body: CreateProjectFeedbackRequest(
+                                    content: content.trimmingCharacters(in: .whitespacesAndNewlines),
+                                    featureName: feature.trimmingCharacters(in: .whitespaces), feedbackType: type.rawValue,
+                                    images: images.isEmpty ? nil : images, priority: priorityToAPI(priority),
+                                    submitterCompany: company.trimmingCharacters(in: .whitespaces), submitterName: name.trimmingCharacters(in: .whitespaces)))
+                                onCreated()
+                            }
+                            saving = false
+                            if ok { dismiss() }
+                        }
+                    }
+                    .disabled(!valid || uploading || saving)
+                }
+            }
+            .onAppear { if name.isEmpty { name = ws.me?.name ?? "" } }
         }
     }
 }

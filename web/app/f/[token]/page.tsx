@@ -157,34 +157,39 @@ function QuestionItem({ token, q }: { token: string; q: ProjectQuestionResponse 
   const ok = f.answer.trim() && f.answererName.trim();
   const send = useMutation({
     mutationFn: () => postPublicProjectQuestionAnswer(token, q.id, { answer: f.answer.trim(), answererName: f.answererName.trim(), answererCompany: f.answererCompany.trim() }),
-    onSuccess: () => { toast.success(tr().publicFb.qaThanks); qc.invalidateQueries({ queryKey: qk.publicQuestions(token) }); setOpen(false); },
+    onSuccess: () => { toast.success(tr().publicFb.qaThanks); qc.invalidateQueries({ queryKey: qk.publicQuestions(token) }); setOpen(false); setF((s) => ({ ...s, answer: "" })); },
     onError: (e) => {
-      if (e instanceof ApiError && e.status === 409) { toast.error(tr().publicFb.qaTaken); qc.invalidateQueries({ queryKey: qk.publicQuestions(token) }); setOpen(false); }
+      if (e instanceof ApiError && e.status === 409) { toast.error(tr().publicFb.qaTaken); qc.invalidateQueries({ queryKey: qk.publicQuestions(token) }); }
       else toast.error(e);
     },
   });
   return (
     <li className="border-t border-line-row px-4 py-3">
       <p className="whitespace-pre-wrap break-words text-[13.5px] font-medium text-ink">{q.question}</p>
-      {q.answer ? (
-        <div className="mt-2 rounded-md border-l-2 border-accent bg-accent-soft px-3 py-2 text-[13px]">
-          <p className="whitespace-pre-wrap break-words text-ink-2">{q.answer}</p>
-          <p className="mt-1 text-[11.5px] text-ink-muted">{tr().publicFb.qaAnsweredBy([q.answeredByName, q.answeredByCompany].filter(Boolean).join(" · "), fmtDate(q.answeredAt))}</p>
-        </div>
-      ) : open ? (
+      {(q.answers ?? []).length > 0 ? (
+        <ul className="mt-2 flex flex-col gap-1.5">
+          {(q.answers ?? []).map((a) => (
+            <li key={a.id} className="rounded-md border-l-2 border-accent bg-accent-soft px-3 py-2 text-[13px]">
+              <p className="whitespace-pre-wrap break-words text-ink-2">{a.answer}</p>
+              <p className="mt-1 text-[11.5px] text-ink-muted">{tr().publicFb.qaAnsweredBy([a.answeredByName, a.answeredByCompany].filter(Boolean).join(" · "), fmtDate(a.answeredAt))}</p>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        !open && <div className="mt-2"><Badge tone="neutral">{tr().publicFb.qaWaiting}</Badge></div>
+      )}
+      {open ? (
         <form className="mt-2 flex flex-col gap-2.5" onSubmit={(e) => (e.preventDefault(), ok && send.mutate())}>
           <Textarea aria-label={tr().publicFb.qaAnswer} rows={3} autoFocus maxLength={4000} placeholder={tr().publicFb.qaAnswerPh} value={f.answer} onChange={(e) => setF((s) => ({ ...s, answer: e.target.value }))} />
           <div className="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
             <Field label={tr().publicFb.qaName} required>{(p) => <Input {...p} maxLength={150} value={f.answererName} onChange={(e) => setF((s) => ({ ...s, answererName: e.target.value }))} />}</Field>
             <Field label={tr().publicFb.qaCompany}>{(p) => <Input {...p} maxLength={150} value={f.answererCompany} onChange={(e) => setF((s) => ({ ...s, answererCompany: e.target.value }))} />}</Field>
           </div>
+          <p className="text-[11.5px] text-ink-muted">{tr().publicFb.qaOncePerPerson}</p>
           <div className="flex justify-end gap-2"><Button size="sm" onClick={() => setOpen(false)}>{tr().publicFb.qaCancel}</Button><Button size="sm" type="submit" variant="primary" loading={send.isPending} disabled={!ok}>{tr().publicFb.qaSubmit}</Button></div>
         </form>
       ) : (
-        <div className="mt-2 flex items-center gap-2">
-          <Badge tone="neutral">{tr().publicFb.qaWaiting}</Badge>
-          <Button size="sm" onClick={() => setOpen(true)}>{tr().publicFb.qaAnswer}</Button>
-        </div>
+        <div className="mt-2"><Button size="sm" onClick={() => setOpen(true)}>{tr().publicFb.qaAnswer}</Button></div>
       )}
     </li>
   );
@@ -243,7 +248,7 @@ function SubmitForm({ token, onClose }: { token: string; onClose: () => void }) 
   const [uploading, setUploading] = useState(false);
   const ref = useRef<HTMLInputElement>(null);
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((s) => ({ ...s, [k]: v }));
-  const ok = f.featureName.trim() && f.content.trim() && f.submitterName.trim();
+  const ok = f.featureName.trim() && f.content.trim() && f.submitterName.trim() && f.submitterCompany.trim();
 
   const send = useMutation({
     mutationFn: () => postPublicProjectFeedbacks(token, { ...f, featureName: f.featureName.trim(), content: f.content.trim(), submitterName: f.submitterName.trim(), submitterCompany: f.submitterCompany.trim(), images }),
@@ -272,7 +277,7 @@ function SubmitForm({ token, onClose }: { token: string; onClose: () => void }) 
         <Field label={tr().publicFb.type}>{(p) => <Select {...p} value={f.feedbackType} onChange={(e) => set("feedbackType", e.target.value)}>{FEEDBACK_TYPES.map((t) => <option key={t} value={t}>{FEEDBACK_TYPE_LABEL[t]}</option>)}</Select>}</Field>
         <Field label={tr().publicFb.importance}>{(p) => <Select {...p} value={f.priority} onChange={(e) => set("priority", Number(e.target.value))}>{PRIORITY_LEVELS.map((l) => <option key={l} value={PRIORITY_META[l].api}>{PRIORITY_META[l].label}</option>)}</Select>}</Field>
         <Field label={tr().publicFb.name} required>{(p) => <Input {...p} value={f.submitterName} onChange={(e) => set("submitterName", e.target.value)} />}</Field>
-        <Field label={tr().publicFb.company}>{(p) => <Input {...p} value={f.submitterCompany} onChange={(e) => set("submitterCompany", e.target.value)} />}</Field>
+        <Field label={tr().publicFb.company} required>{(p) => <Input {...p} value={f.submitterCompany} onChange={(e) => set("submitterCompany", e.target.value)} />}</Field>
       </div>
       <div>
         <input ref={ref} type="file" accept="image/*" multiple className="sr-only" aria-label={tr().publicFb.pickImages} onChange={(e) => addImages(e.target.files)} />

@@ -198,7 +198,7 @@ func (h *Handler) CountMyActiveTasks(w http.ResponseWriter, r *http.Request) {
 }
 
 // @Summary List Threads
-// @Description Tasks with unread comment activity for the authenticated user — assigned to them, or they were @mentioned — ordered by most recently active first. Powers the "Threads" nav destination.
+// @Description Tasks with comments that involve the authenticated user — assigned to them, or they were @mentioned — ordered by most recently active first, read or not (unreadCommentCount and mentioned let clients filter). Powers the "Threads" nav destination.
 // @Tags Tasks
 // @Produce json
 // @Security BearerAuth

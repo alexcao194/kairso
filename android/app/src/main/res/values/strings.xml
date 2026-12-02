@@ -117,7 +117,7 @@
     <string name="nav_threads">Threads</string>
     <string name="nav_calendar">Calendar</string>
     <string name="nav_projects">Projects</string>
-    <string name="nav_files">Files</string>
+    <string name="nav_files">Documents</string>
     <string name="nav_quotes">Quotes</string>
     <string name="nav_customers">Customers</string>
     <string name="nav_meetings">Meeting minutes</string>
@@ -331,7 +331,7 @@
     <string name="res_empty_notes">No notes.</string>
     <string name="res_empty_links">No links.</string>
     <string name="res_empty_files">No files.</string>
-    <string name="files_title">Files</string>
+    <string name="files_title">Documents</string>
     <string name="files_new_folder">New folder</string>
     <string name="files_upload">Upload file</string>
     <string name="files_empty">This folder is empty.</string>
@@ -342,7 +342,7 @@
     <string name="files_new_version">Upload new version</string>
     <string name="files_restore">Restore</string>
     <string name="files_locked">System folder</string>
-    <string name="files_root">All files</string>
+    <string name="files_root">All documents</string>
     <string name="files_max_size">Max file size (MB)</string>
     <string name="files_allowed_types">Allowed types</string>
     <string name="files_allowed_types_hint">Comma-separated, e.g. pdf,png,docx. Empty allows all.</string>
@@ -650,4 +650,39 @@
     <string name="due_next7">Next 7 days</string>
     <string name="due_later">Later</string>
     <string name="due_none">No due date</string>
+    <string name="cal_correction_err_future">Times can\'t be in the future</string>
+    <string name="cal_correction_err_order">Check-out must be after check-in</string>
+    <string name="feedback_type">Type</string>
+    <string name="feedback_images">Images</string>
+    <string name="feedback_attach_image">Attach image</string>
+    <string name="feedback_uploading">Uploading…</string>
+    <string name="cal_legend_event">Event / holiday</string>
+    <string name="cal_use_company_week">Company standard week</string>
+    <string name="stats_by_priority">By priority</string>
+    <string name="stats_est_by_member">Estimated hours by member</string>
+    <string name="stats_trend">Last 6 months</string>
+    <string name="stats_by_module">By module</string>
+    <string name="res_meetings">Meeting minutes</string>
+    <string name="res_empty_meetings">No meeting minutes for this project yet</string>
+    <string name="project_change_avatar">Change project picture</string>
+    <string name="project_member_role">Role in the project</string>
+    <string name="task_due_before_start">Due date can\'t be before the start date</string>
+    <string name="task_add_files">Add files</string>
+    <plurals name="files_count">
+        <item quantity="one">%1$d file</item>
+        <item quantity="other">%1$d files</item>
+    </plurals>
+    <string name="files_search">Search all documents</string>
+    <string name="files_kind_all">All types</string>
+    <string name="files_kind_image">Images</string>
+    <string name="files_kind_pdf">PDF</string>
+    <string name="files_kind_doc">Documents</string>
+    <string name="files_kind_sheet">Spreadsheets</string>
+    <string name="files_kind_slide">Slides</string>
+    <string name="files_kind_video">Videos</string>
+    <string name="files_kind_archive">Archives</string>
+    <string name="files_kind_other">Other</string>
+    <string name="meetings_export">Export minutes</string>
+    <string name="quote_no_modules">This project has no modules yet — pick another project</string>
+    <string name="stats_by_project">By project</string>
 </resources>

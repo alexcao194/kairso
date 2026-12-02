@@ -39,19 +39,25 @@ class PushRegistrar(private val context: Context, private val api: KairsoApi, pr
 
     val isAvailable get() = BuildConfig.HAS_FIREBASE_CONFIG && FirebaseApp.getApps(context).isNotEmpty()
 
+    /**
+     * Makes sure the server has this device's token. FCM creates the token at first launch, before
+     * sign-in, and only reports it again when it changes: waiting for onRegistered after signing in
+     * meant the server never got it, so nothing was pushed while the app was closed. Ask for the
+     * current token explicitly instead.
+     */
     fun register() {
         if (!isAvailable || !session.current.isSignedIn) return
         scope.launch {
-            runCatching {
-                // The token arrives in KairsoMessagingService.onRegistered.
-                FirebaseMessaging.getInstance().register().await()
-            }
+            runCatching { FirebaseMessaging.getInstance().register().await() }
+            val token = runCatching { FirebaseMessaging.getInstance().token.await() }.getOrNull() ?: lastToken
+            token?.let(::send)
         }
     }
 
     fun send(token: String) {
-        if (!session.current.isSignedIn) return
+        // Keep it even when signed out: register() sends it after sign-in.
         lastToken = token
+        if (!session.current.isSignedIn) return
         scope.launch {
             runCatching { api.registerDevice(RegisterDeviceRequest(token = token, platform = "android", locale = Locale.getDefault().language)) }
         }
@@ -74,6 +80,11 @@ class PushRegistrar(private val context: Context, private val api: KairsoApi, pr
 @android.annotation.SuppressLint("MissingFirebaseInstanceTokenRefresh")
 class KairsoMessagingService : FirebaseMessagingService() {
     override fun onRegistered(token: String) {
+        applicationContext.container.push.send(token)
+    }
+
+    @Deprecated("Superseded by onRegistered in FCM 26; still delivered on some paths.")
+    override fun onNewToken(token: String) {
         applicationContext.container.push.send(token)
     }
 

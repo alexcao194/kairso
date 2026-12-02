@@ -54,6 +54,13 @@ func (m *messenger) Send(ctx context.Context, msgs []PushMessage) ([]string, err
 			Token:        msg.Token,
 			Notification: &messaging.Notification{Title: msg.Title, Body: msg.Body},
 			Data:         msg.Data,
+			// High priority so Android shows it right away even in Doze; the channel matches the
+			// one the app creates (kairso_default). Sound on both platforms.
+			Android: &messaging.AndroidConfig{
+				Priority:     "high",
+				Notification: &messaging.AndroidNotification{ChannelID: "kairso_default", Sound: "default"},
+			},
+			APNS: &messaging.APNSConfig{Payload: &messaging.APNSPayload{Aps: &messaging.Aps{Sound: "default"}}},
 		})
 	}
 	resp, err := m.client.SendEach(ctx, fcm)

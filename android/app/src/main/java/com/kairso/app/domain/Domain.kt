@@ -226,9 +226,11 @@ fun fmtTime(t: LocalTime): String = t.format(hm)
 fun fmtDateTime(v: String?): String = parseZoned(v)?.let { "${it.format(hm)} ${it.format(dmy)}" } ?: "—"
 
 /** RFC 3339 at local midnight of [d] (what the API expects for date fields). */
-fun isoDate(d: LocalDate): String = d.atStartOfDay(zone).toOffsetDateTime().toString()
-fun isoDateTime(d: LocalDate, t: LocalTime): String = d.atTime(t).atZone(zone).toOffsetDateTime().toString()
-fun isoNow(): String = OffsetDateTime.now().toString()
+fun isoDate(d: LocalDate): String = d.atStartOfDay(zone).format(isoOffset)
+/** RFC 3339 with seconds always present: OffsetDateTime.toString() drops ":00" seconds, which Go rejects. */
+private val isoOffset = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ssXXX")
+fun isoDateTime(d: LocalDate, t: LocalTime): String = d.atTime(t).atZone(zone).format(isoOffset)
+fun isoNow(): String = OffsetDateTime.now().format(isoOffset)
 fun dayKey(d: LocalDate): String = d.toString()
 fun monthKey(d: LocalDate): String = "%04d-%02d".format(d.year, d.monthValue)
 

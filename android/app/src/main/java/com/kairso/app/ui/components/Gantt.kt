@@ -86,6 +86,10 @@ private fun buildHeader(origin: LocalDate, days: Long, zoom: GanttZoom, monthLab
                 GanttZoom.Day -> 1L to "${b.dayOfMonth}"
                 GanttZoom.Week -> minOf(tl - j, 7L - (b.dayOfWeek.value - 1)) to "${b.dayOfMonth}"
                 GanttZoom.Month -> minOf(tl - j, toNextMonth) to "T${b.monthValue}"
+                GanttZoom.Quarter -> {
+                    val q = (b.monthValue - 1) / 3
+                    minOf(tl - j, ChronoUnit.DAYS.between(b, LocalDate.of(b.year, q * 3 + 1, 1).plusMonths(3))) to "Q${q + 1}"
+                }
                 else -> minOf(tl - j, toNextMonth) to "${b.monthValue}"
             }
             val s = maxOf(1L, step)
@@ -110,12 +114,23 @@ fun Gantt(rows: List<GanttRow>, modifier: Modifier = Modifier, defaultZoom: Gant
     val today = LocalDate.now()
     val monthLabelTemplate = stringResource(R.string.gantt_month_label)
 
-    val (origin, days) = remember(rows) {
-        val all = rows.flatMap { r -> r.bars.flatMap { listOf(it.start, it.end) } } + today
-        val o = all.min().minusDays(7).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
-        o to maxOf(30L, ChronoUnit.DAYS.between(o, all.max().plusDays(21)))
-    }
     val px = zoom.dpPerDay
+    // Screen width in days, so the scale always fills the screen (the year view was a sliver).
+    val screenDays = (androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp / px).toLong() + 1
+    val (origin, days) = remember(rows, zoom, screenDays) {
+        val all = rows.flatMap { r -> r.bars.flatMap { listOf(it.start, it.end) } } + today
+        val min = all.min()
+        val max = all.max()
+        // Start on a whole month / quarter / year so the first header cell isn't a clipped sliver.
+        val (o, end) = when (zoom) {
+            GanttZoom.Day -> min.minusDays(7).withDayOfMonth(1) to max.plusDays(21)
+            GanttZoom.Week -> min.minusDays(7).withDayOfMonth(1) to max.plusDays(42)
+            GanttZoom.Month -> min.withDayOfMonth(1).minusMonths(1) to max.withDayOfMonth(1).plusMonths(4)
+            GanttZoom.Quarter -> LocalDate.of(min.year, (min.monthValue - 1) / 3 * 3 + 1, 1) to LocalDate.of(max.year, (max.monthValue - 1) / 3 * 3 + 1, 1).plusMonths(6)
+            GanttZoom.Year -> LocalDate.of(min.year, 1, 1) to LocalDate.of(max.year + 2, 1, 1)
+        }
+        o to maxOf(30L, ChronoUnit.DAYS.between(o, end), screenDays)
+    }
     val header = remember(origin, days, zoom, monthLabelTemplate) { buildHeader(origin, days, zoom) { m, y -> monthLabelTemplate.format(m, y) } }
     val width = (days * px).dp
     fun x(d: LocalDate): Dp = (ChronoUnit.DAYS.between(origin, d) * px).dp
@@ -138,13 +153,25 @@ fun Gantt(rows: List<GanttRow>, modifier: Modifier = Modifier, defaultZoom: Gant
 
     Column(modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            SingleChoiceSegmentedButtonRow(Modifier.weight(1f)) {
-                GanttZoom.entries.forEachIndexed { i, z ->
-                    SegmentedButton(
-                        selected = zoom == z, onClick = { zoom = z },
-                        shape = SegmentedButtonDefaults.itemShape(i, GanttZoom.entries.size),
-                        icon = {},
-                    ) { Text(stringResource(z.label), maxLines = 1, style = MaterialTheme.typography.labelMedium) }
+            // Compact segmented control: Material's SegmentedButton padding cut "Tháng" to "Thán".
+            Row(
+                Modifier.weight(1f).height(34.dp).clip(RoundedCornerShape(17.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(3.dp),
+            ) {
+                GanttZoom.entries.forEach { z ->
+                    val on = zoom == z
+                    Box(
+                        Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(14.dp))
+                            .background(if (on) MaterialTheme.colorScheme.surface else Color.Transparent)
+                            .clickable { zoom = z },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            stringResource(z.label), maxLines = 1, softWrap = false, fontSize = 12.sp,
+                            fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
+                            color = if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
             TextButton(onClick = { scrollToToday(true) }) { Text(stringResource(R.string.gantt_today)) }

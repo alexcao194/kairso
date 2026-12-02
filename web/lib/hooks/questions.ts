@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   deleteProjectQuestion,
   deleteProjectQuestionAnswer,
+  deleteProjectQuestionAnswer2,
   getWorkspaceProjectQuestions,
   patchProjectQuestion,
   postWorkspaceProjectQuestions,
@@ -20,6 +21,7 @@ export function useQuestionMutations(ws: string, projectId: string) {
     create: useMutation({ mutationFn: (question: string) => postWorkspaceProjectQuestions(ws, projectId, { question }), onSuccess: refresh }),
     update: useMutation({ mutationFn: (v: { id: string; question: string }) => patchProjectQuestion(v.id, { question: v.question }), onSuccess: refresh }),
     clearAnswer: useMutation({ mutationFn: (id: string) => deleteProjectQuestionAnswer(id), onSuccess: refresh }),
+    removeAnswer: useMutation({ mutationFn: (v: { questionId: string; answerId: string }) => deleteProjectQuestionAnswer2(v.questionId, v.answerId), onSuccess: refresh }),
     remove: useMutation({ mutationFn: (id: string) => deleteProjectQuestion(id), onSuccess: refresh }),
   };
 }

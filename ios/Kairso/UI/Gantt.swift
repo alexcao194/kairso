@@ -43,13 +43,37 @@ struct GanttView: View {
     private let cal = Calendar.current
     private var current: GanttZoom { zoom ?? defaultZoom }
 
+    @State private var viewWidth: CGFloat = 0
+
+    /// First day and end of the scale for a zoom: whole months / quarters / years, so the first header
+    /// cell isn't a clipped sliver, with room before and after the tasks.
+    private func range(_ minD: Date, _ maxD: Date) -> (Date, Date) {
+        func first(_ d: Date, monthsBack: Int = 0) -> Date {
+            let c = cal.dateComponents([.year, .month], from: d)
+            return cal.date(byAdding: .month, value: -monthsBack, to: cal.date(from: DateComponents(year: c.year, month: c.month, day: 1))!)!
+        }
+        func quarter(_ d: Date) -> Date {
+            let c = cal.dateComponents([.year, .month], from: d)
+            return cal.date(from: DateComponents(year: c.year, month: ((c.month! - 1) / 3) * 3 + 1, day: 1))!
+        }
+        func year(_ d: Date, plus: Int = 0) -> Date { cal.date(from: DateComponents(year: cal.component(.year, from: d) + plus, month: 1, day: 1))! }
+        switch current {
+        case .day: return (first(cal.date(byAdding: .day, value: -7, to: minD)!), cal.date(byAdding: .day, value: 21, to: maxD)!)
+        case .week: return (first(cal.date(byAdding: .day, value: -7, to: minD)!), cal.date(byAdding: .day, value: 42, to: maxD)!)
+        case .month: return (first(minD, monthsBack: 1), cal.date(byAdding: .month, value: 4, to: first(maxD))!)
+        case .quarter: return (quarter(minD), cal.date(byAdding: .month, value: 6, to: quarter(maxD))!)
+        case .year: return (year(minD), year(maxD, plus: 2))
+        }
+    }
+
     var body: some View {
         let today = cal.startOfDay(for: Date())
         let all = rows.flatMap { $0.bars.flatMap { [$0.start, $0.end] } } + [today]
         let minD = cal.startOfDay(for: all.min()!)
-        let origin = mondayOnOrBefore(cal.date(byAdding: .day, value: -7, to: minD)!)
-        let days = max(30, dayIndex(cal.date(byAdding: .day, value: 21, to: all.max()!)!, origin))
+        let (origin, end) = range(minD, cal.startOfDay(for: all.max()!))
         let px = current.pointsPerDay
+        // At least the visible width, so short ranges (the year view especially) fill the screen.
+        let days = max(30, dayIndex(end, origin), Int(viewWidth / px) + 1)
         let width = CGFloat(days) * px
         let todayX = CGFloat(dayIndex(today, origin)) * px + px / 2
         let header = buildHeader(origin: origin, days: days, zoom: current)
@@ -89,17 +113,15 @@ struct GanttView: View {
                             .overlay(alignment: .topLeading) {
                                 Rectangle().fill(Color.accentColor).frame(width: 1.5).offset(x: todayX).allowsHitTesting(false)
                             }
+                            // A 2D ScrollView centers content smaller than itself: pin it to the top left.
+                            .frame(maxHeight: .infinity, alignment: .top)
                         }
+                        .background(GeometryReader { g in Color.clear.onAppear { viewWidth = g.size.width }.onValueChange(of: g.size.width) { viewWidth = $0 } })
                         .task(id: current) { try? await Task.sleep(nanoseconds: 50_000_000); proxy.scrollTo("today", anchor: .leading) }
                     }
                 }
             }
         }
-    }
-
-    private func mondayOnOrBefore(_ d: Date) -> Date {
-        let weekday = cal.component(.weekday, from: d)  // 1 = Sunday
-        return cal.date(byAdding: .day, value: -((weekday + 5) % 7), to: cal.startOfDay(for: d))!
     }
 
     private func dayIndex(_ d: Date, _ origin: Date) -> Int {
@@ -129,7 +151,11 @@ struct GanttView: View {
                 case .day: break
                 case .week: step = min(tl - j, 7 - ((bc.weekday! + 5) % 7))
                 case .month: step = min(tl - j, toNextMonth); label = "T\(bc.month!)"
-                case .quarter, .year: step = min(tl - j, toNextMonth); label = "\(bc.month!)"
+                case .quarter:
+                    let qStart = cal.date(from: DateComponents(year: bc.year, month: ((bc.month! - 1) / 3) * 3 + 1, day: 1))!
+                    step = min(tl - j, dayIndex(cal.date(byAdding: .month, value: 3, to: qStart)!, origin) - dayIndex(b, origin))
+                    label = "Q\((bc.month! - 1) / 3 + 1)"
+                case .year: step = min(tl - j, toNextMonth); label = "\(bc.month!)"
                 }
                 step = max(1, step)
                 bottom.append(HeaderCell(label: label, days: step))
@@ -167,7 +193,7 @@ struct GanttView: View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {
                     if let dot = r.dot { Circle().fill(dot).frame(width: 8, height: 8) }
-                    if let code = r.code { Text(code).font(.caption.monospaced()).foregroundStyle(.secondary) }
+                    if let code = r.code { Text(code).font(.caption.monospaced()).foregroundStyle(.secondary).fixedSize() }
                     Text(r.title).font(.subheadline).foregroundStyle(.primary).lineLimit(1)
                 }
                 .frame(maxWidth: 300, alignment: .leading)

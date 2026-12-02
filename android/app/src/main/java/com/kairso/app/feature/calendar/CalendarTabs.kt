@@ -140,7 +140,8 @@ fun ScheduleTab() {
         coroutineScope {
             val days = async { app.api.listMyWorkSchedules(ws.id, from = dayKey(monday), to = dayKey(monday.plusDays(6)), limit = 50).items.orEmpty() }
             val def = async { runCatching { app.api.getMyWorkWeek(ws.id) }.getOrNull() }
-            days.await() to def.await()
+            val company = async { runCatching { app.api.getWorkWeek(ws.id) }.getOrNull() }
+            Triple(days.await(), def.await(), company.await())
         }
     }
     val edits = remember(mondayKey) { mutableStateMapOf<LocalDate, List<Shift>>() }
@@ -148,7 +149,7 @@ fun ScheduleTab() {
     var adding by remember { mutableStateOf<LocalDate?>(null) }
     var defaultWeekOpen by remember { mutableStateOf(false) }
     LaunchedEffect(data.data) {
-        val (days, _) = data.data ?: return@LaunchedEffect
+        val (days, _, _) = data.data ?: return@LaunchedEffect
         edits.clear()
         days.forEach { d ->
             val date = LocalDate.parse(d.date.orEmpty().take(10))
@@ -165,12 +166,18 @@ fun ScheduleTab() {
         item { WeekSwitcher(monday) { mondayKey = it.toString() } }
         item {
             Text(stringResource(R.string.cal_register_hint), style = MaterialTheme.typography.bodySmall, color = K.colors.inkFaint, modifier = Modifier.padding(horizontal = 16.dp))
-            Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // FlowRow: three chips side by side squeezed "Tuần mặc định của tôi" onto two lines.
+            FlowRow(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 AssistChip(onClick = {
-                    val def = data.data?.second
+                    // Own default week, or the company's when the member hasn't set one.
+                    val def = data.data?.second?.takeIf { w -> w.days.orEmpty().any { it.sessions.orEmpty().isNotEmpty() } } ?: data.data?.third
                     week.forEach { d -> edits[d] = shiftsFromWeek(def, apiDow(d.dayOfWeek)) }
-                }, label = { Text(stringResource(R.string.cal_use_default_week)) })
-                AssistChip(onClick = { defaultWeekOpen = true }, label = { Text(stringResource(R.string.cal_default_week)) }, leadingIcon = { Icon(Solar.CalendarAdd, null, Modifier.size(16.dp)) })
+                }, label = { Text(stringResource(R.string.cal_use_default_week), maxLines = 1) })
+                AssistChip(onClick = {
+                    val company = data.data?.third
+                    week.forEach { d -> edits[d] = shiftsFromWeek(company, apiDow(d.dayOfWeek)) }
+                }, label = { Text(stringResource(R.string.cal_use_company_week), maxLines = 1) }, leadingIcon = { Icon(Solar.Suitcase, null, Modifier.size(16.dp)) })
+                AssistChip(onClick = { defaultWeekOpen = true }, label = { Text(stringResource(R.string.cal_default_week), maxLines = 1) }, leadingIcon = { Icon(Solar.CalendarAdd, null, Modifier.size(16.dp)) })
             }
         }
         if (data.data == null) item { LoadingBox() }
@@ -331,6 +338,14 @@ fun RequestsTab() {
         var inTime by remember { mutableStateOf<LocalTime?>(LocalTime.of(8, 0)) }
         var outTime by remember { mutableStateOf<LocalTime?>(LocalTime.of(17, 30)) }
         var pick by remember { mutableStateOf<String?>(null) }
+        val now = java.time.LocalDateTime.now()
+        val d0 = date ?: LocalDate.now()
+        val problem = when {
+            inTime == null && outTime == null -> R.string.cal_correction_err_order
+            listOfNotNull(inTime, outTime).any { d0.atTime(it).isAfter(now) } -> R.string.cal_correction_err_future
+            inTime != null && outTime != null && !outTime!!.isAfter(inTime) -> R.string.cal_correction_err_order
+            else -> null
+        }
         FormDialog(
             stringResource(R.string.cal_correction_new),
             listOf(FormField("reason", stringResource(R.string.cal_correction_reason), multiline = true, required = true)),
@@ -339,7 +354,9 @@ fun RequestsTab() {
                 DateField(stringResource(R.string.common_date), date, { date = it }, clearable = false)
                 PropertyRow(stringResource(R.string.cal_correction_in), onClick = { pick = "in" }) { Mono(inTime?.let { fmtTime(it) } ?: "—", color = K.colors.ink, size = 14) }
                 PropertyRow(stringResource(R.string.cal_correction_out), onClick = { pick = "out" }) { Mono(outTime?.let { fmtTime(it) } ?: "—", color = K.colors.ink, size = 14) }
+                problem?.let { Text(stringResource(it), color = K.colors.danger, style = MaterialTheme.typography.bodySmall) }
             },
+            canConfirm = problem == null,
         ) { v ->
             val d = date ?: LocalDate.now()
             actions.run {
@@ -529,7 +546,8 @@ fun LateTab() {
         }
     }
     if (creating) {
-        var who by remember { mutableStateOf<Pair<String, String>?>(null) }
+        // Defaults to the caller: a null "who" made Save silently do nothing.
+        var who by remember { mutableStateOf(ws.me?.id?.let { it to ws.me?.name.orEmpty() }) }
         var pickWho by remember { mutableStateOf(false) }
         var date by remember { mutableStateOf<LocalDate?>(LocalDate.now()) }
         var time by remember { mutableStateOf<LocalTime?>(LocalTime.of(8, 30)) }
@@ -537,7 +555,7 @@ fun LateTab() {
         FormDialog(
             stringResource(R.string.cal_late_new),
             listOf(
-                FormField("content", stringResource(R.string.common_content), multiline = true),
+                FormField("content", stringResource(R.string.common_content), multiline = true, required = true),
                 FormField("estimate", stringResource(R.string.cal_late_estimate), keyboard = KeyboardType.Decimal),
             ),
             onDismiss = { creating = false },
@@ -552,7 +570,7 @@ fun LateTab() {
                 app.api.createLateLog(
                     ws.id,
                     CreateLateLogRequest(
-                        content = v["content"]?.ifBlank { null }, estimate = parseDecimal(v["estimate"].orEmpty()),
+                        content = v["content"].orEmpty().trim(), estimate = parseDecimal(v["estimate"].orEmpty()),
                         lateTime = isoDateTime(date ?: LocalDate.now(), time ?: LocalTime.of(8, 30)), lateUserId = target.first,
                     ),
                 )

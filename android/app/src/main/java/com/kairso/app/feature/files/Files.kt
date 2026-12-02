@@ -45,6 +45,9 @@ import com.kairso.app.data.api.generated.CreateVersionRequest
 import com.kairso.app.data.api.generated.FileResponse
 import com.kairso.app.data.api.generated.PresignUploadRequest
 import com.kairso.app.data.api.generated.TreeNode
+import com.kairso.app.ui.components.SearchField
+import com.kairso.app.ui.components.ChipRow
+import androidx.compose.runtime.saveable.rememberSaveable
 import com.kairso.app.data.api.generated.UpdateFileRequest
 import com.kairso.app.data.api.generated.UpdateFolderRequest
 import com.kairso.app.data.readPicked
@@ -82,6 +85,45 @@ private fun findNode(nodes: List<TreeNode>, id: String): TreeNode? {
     return null
 }
 
+private val EXT_KIND = mapOf(
+    "jpg" to "image", "jpeg" to "image", "png" to "image", "gif" to "image", "webp" to "image", "svg" to "image", "heic" to "image",
+    "mp4" to "video", "mov" to "video", "webm" to "video", "mkv" to "video",
+    "pdf" to "pdf",
+    "doc" to "doc", "docx" to "doc", "odt" to "doc", "rtf" to "doc", "txt" to "doc", "md" to "doc",
+    "xls" to "sheet", "xlsx" to "sheet", "ods" to "sheet", "csv" to "sheet",
+    "ppt" to "slide", "pptx" to "slide", "odp" to "slide", "key" to "slide",
+    "zip" to "archive", "rar" to "archive", "7z" to "archive", "tar" to "archive", "gz" to "archive",
+)
+private val FILE_KINDS = listOf("image", "pdf", "doc", "sheet", "slide", "video", "archive", "other")
+
+/** Same classification as web/lib/domain/files.ts. */
+private fun fileKind(f: FileResponse): String {
+    val ct = f.contentType.orEmpty().lowercase()
+    return when {
+        ct.startsWith("image/") -> "image"
+        ct.startsWith("video/") -> "video"
+        ct.contains("pdf") -> "pdf"
+        else -> EXT_KIND[f.name.orEmpty().substringAfterLast('.', "").lowercase()] ?: "other"
+    }
+}
+
+private fun kindRes(k: String) = when (k) {
+    "image" -> R.string.files_kind_image; "pdf" -> R.string.files_kind_pdf; "doc" -> R.string.files_kind_doc
+    "sheet" -> R.string.files_kind_sheet; "slide" -> R.string.files_kind_slide; "video" -> R.string.files_kind_video
+    "archive" -> R.string.files_kind_archive; "other" -> R.string.files_kind_other; else -> R.string.files_kind_all
+}
+
+/** Every file under [nodes], with the folder it sits in. */
+private fun allFiles(nodes: List<TreeNode>, root: List<FileResponse>): List<Pair<FileResponse, String?>> {
+    val out = root.map { it to null as String? }.toMutableList()
+    fun walk(n: TreeNode) {
+        n.files.orEmpty().forEach { out += it to n.name }
+        n.children.orEmpty().forEach(::walk)
+    }
+    nodes.forEach(::walk)
+    return out
+}
+
 @Composable
 fun FilesScreen() {
     val app = LocalApp.current
@@ -95,6 +137,8 @@ fun FilesScreen() {
     var fileMenu by remember { mutableStateOf<FileResponse?>(null) }
     var folderMenu by remember { mutableStateOf<TreeNode?>(null) }
     val currentFolderId = path.lastOrNull()
+    var query by rememberSaveable { mutableStateOf("") }
+    var kind by rememberSaveable { mutableStateOf("all") }
     val upload = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) actions.run {
             val f = readPicked(ctx, uri)
@@ -120,10 +164,25 @@ fun FilesScreen() {
         PullToRefreshBox(isRefreshing = tree.loading && tree.data != null, onRefresh = { tree.refresh() }, modifier = Modifier.padding(pad)) {
             QueryContent(tree) { t ->
                 val node = currentFolderId?.let { findNode(t.folders.orEmpty(), it) }
-                val folders = if (node == null) t.folders.orEmpty() else node.children.orEmpty()
-                val files = if (node == null) t.rootFiles.orEmpty() else node.files.orEmpty()
+                // Searching or filtering by type looks through every folder, like the web file manager.
+                val searching = query.isNotBlank() || kind != "all"
+                val q = query.trim().lowercase()
+                val folders = when {
+                    searching -> emptyList()
+                    node == null -> t.folders.orEmpty()
+                    else -> node.children.orEmpty()
+                }
+                val found = if (searching) allFiles(t.folders.orEmpty(), t.rootFiles.orEmpty()).filter { (f, _) ->
+                    (q.isEmpty() || f.name.orEmpty().lowercase().contains(q)) && (kind == "all" || fileKind(f) == kind)
+                } else emptyList()
+                val files = if (searching) found.map { it.first } else if (node == null) t.rootFiles.orEmpty() else node.files.orEmpty()
+                val folderOf = found.associate { it.first.id to it.second }
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp)) {
                     item {
+                        SearchField(query, { query = it }, stringResource(R.string.files_search), Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp))
+                        ChipRow(listOf("all") + FILE_KINDS, kind, label = { stringResource(kindRes(it)) }, onSelect = { kind = it })
+                    }
+                    if (!searching) item {
                         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                             TextButton(onClick = { path.clear() }) { Text(stringResource(R.string.files_root)) }
                             path.forEachIndexed { i, id ->
@@ -157,7 +216,7 @@ fun FilesScreen() {
                     items(files, key = { "f" + it.id }) { f ->
                         ListRow(
                             f.name.orEmpty(),
-                            subtitle = "${formatBytes(f.sizeBytes)} · ${fmtDate(f.updatedAt ?: f.createdAt)}",
+                            subtitle = listOfNotNull(folderOf[f.id], formatBytes(f.sizeBytes), fmtDate(f.updatedAt ?: f.createdAt)).joinToString(" · "),
                             leading = { Icon(Solar.File, null, tint = K.colors.accent) },
                             trailing = {
                                 Row {

@@ -1,5 +1,10 @@
 package com.kairso.app.feature.quotes
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.background
 import com.kairso.app.ui.icons.Solar
 import com.kairso.app.ui.components.KFab
 import androidx.compose.foundation.clickable
@@ -130,7 +135,7 @@ fun QuotesScreen() {
             }
         }
     }
-    if (creating) NewQuoteFlow(onDismiss = { creating = false }) { nav.quote(it) }
+    if (creating) NewQuoteFlow(onDismiss = { creating = false }) { creating = false; nav.quote(it) }
 }
 
 /** Pick project → module → customer, then create a draft from the module's tasks. */
@@ -144,7 +149,15 @@ private fun NewQuoteFlow(onDismiss: () -> Unit, onCreated: (String) -> Unit) {
     val projects = rememberQuery(ws.id) { app.api.allProjects(ws.id) }
     val modules = rememberQuery(projectId) { projectId?.let { app.api.allModules(it) }.orEmpty() }
     val customers = rememberQuery(ws.id, topics = setOf(Topic.QUOTES)) { app.api.listCustomers(ws.id) }
+    // The sheet closes itself right after a pick; closing this flow then cancelled the createQuote call
+    // still running in its scope, so nothing happened. Stay composed (with a spinner) until it's done.
+    var creating by remember { mutableStateOf(false) }
     when {
+        creating -> androidx.compose.ui.window.Dialog(onDismissRequest = {}) {
+            Box(Modifier.size(96.dp).clip(RoundedCornerShape(16.dp)).background(K.colors.surface), contentAlignment = Alignment.Center) {
+                androidx.compose.material3.CircularProgressIndicator()
+            }
+        }
         projectId == null -> OptionsSheet(
             stringResource(R.string.meeting_project),
             projects.data.orEmpty().map { SheetOption(it.id.orEmpty(), it.name.orEmpty()) },
@@ -152,15 +165,18 @@ private fun NewQuoteFlow(onDismiss: () -> Unit, onCreated: (String) -> Unit) {
         ) { projectId = it }
         moduleId == null -> OptionsSheet(
             stringResource(R.string.quote_module),
-            modules.data.orEmpty().map { SheetOption(it.id.orEmpty(), it.name.orEmpty()) },
-            onDismiss = { if (moduleId == null) onDismiss() },
-        ) { moduleId = it }
+            // A quote belongs to a module: say so instead of an empty sheet with nowhere to go.
+            if (modules.data != null && modules.data.orEmpty().isEmpty()) listOf(SheetOption("", stringResource(R.string.quote_no_modules)))
+            else modules.data.orEmpty().map { SheetOption(it.id.orEmpty(), it.name.orEmpty()) },
+            onDismiss = { if (moduleId == null && projectId != null) projectId = null },
+        ) { if (it.isEmpty()) projectId = null else moduleId = it }
         else -> OptionsSheet(
             stringResource(R.string.quote_customer),
             listOf(SheetOption<String?>(null, stringResource(R.string.common_none))) + customers.data.orEmpty().map { SheetOption<String?>(it.id, it.name.orEmpty()) },
-            onDismiss = onDismiss,
+            onDismiss = { if (!creating) moduleId = null },
         ) { customerId ->
-            actions.run {
+            creating = true
+            actions.run(onError = { creating = false }) {
                 val q = app.api.createQuote(ws.id, CreateQuoteRequest(customerId = customerId, moduleId = moduleId))
                 app.realtime.invalidate(Topic.QUOTES)
                 onCreated(q.id.orEmpty())
@@ -412,7 +428,7 @@ fun CustomersScreen() {
         containerColor = K.colors.surface,
     ) { pad ->
         QueryContent(list, Modifier.padding(pad)) { customers ->
-            LazyColumn(Modifier.padding(pad).fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
                 if (customers.isEmpty()) item { EmptyState(stringResource(R.string.customers_empty)) }
                 items(customers, key = { it.id.orEmpty() }) { c ->
                     ListRow(

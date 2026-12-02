@@ -36,14 +36,42 @@ export function Gantt({ rows, defaultZoom = "week", empty, scrollToToday = false
   const scroller = useRef<HTMLDivElement>(null);
   const px = PX[zoom];
 
+  // Visible width, so the chart always fills the pane (a short date range left a narrow strip whose
+  // month/year labels were cut off).
+  const [viewW, setViewW] = useState(0);
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setViewW(el.clientWidth));
+    ro.observe(el);
+    setViewW(el.clientWidth);
+    return () => ro.disconnect();
+  }, [rows.length]);
+
   const { origin, days } = useMemo(() => {
     const all = rows.flatMap((r) => r.bars.flatMap((b) => [b.start, b.end]));
     const today = new Date();
     const min = all.length ? new Date(Math.min(...all.map((d) => d.getTime()), today.getTime())) : today;
     const max = all.length ? new Date(Math.max(...all.map((d) => d.getTime()), today.getTime())) : today;
-    const o = startOfWeek(addDays(min, -7));
-    return { origin: o, days: Math.max(30, dayIndex(addDays(max, 21), o)) };
-  }, [rows]);
+    // Start on a whole header unit for the zoom (week / month / quarter / year) so the first cell isn't a sliver.
+    let o: Date;
+    let end: Date;
+    if (zoom === "day" || zoom === "week") {
+      o = startOfWeek(addDays(min, zoom === "day" ? -7 : -14));
+      end = addDays(max, zoom === "day" ? 21 : 42);
+    } else if (zoom === "month") {
+      o = new Date(min.getFullYear(), min.getMonth() - 1, 1);
+      end = new Date(max.getFullYear(), max.getMonth() + 4, 1);
+    } else if (zoom === "quarter") {
+      o = new Date(min.getFullYear(), Math.floor(min.getMonth() / 3) * 3, 1);
+      end = new Date(max.getFullYear(), Math.floor(max.getMonth() / 3) * 3 + 6, 1);
+    } else {
+      o = new Date(min.getFullYear(), 0, 1);
+      end = new Date(max.getFullYear() + 2, 0, 1);
+    }
+    const fill = viewW > LABEL_W ? Math.ceil((viewW - LABEL_W) / px) : 0;
+    return { origin: o, days: Math.max(30, dayIndex(end, o), fill) };
+  }, [rows, zoom, px, viewW]);
 
   const header = useMemo(() => {
     const top: Array<{ label: string; w: number }> = [];
@@ -71,7 +99,11 @@ export function Gantt({ rows, defaultZoom = "week", empty, scrollToToday = false
         } else if (zoom === "month") {
           step = Math.min(tl - j, dayIndex(bNextMonth, b));
           label = `T${b.getMonth() + 1}`;
-        } else if (zoom === "quarter" || zoom === "year") {
+        } else if (zoom === "quarter") {
+          const nextQuarter = new Date(b.getFullYear(), Math.floor(b.getMonth() / 3) * 3 + 3, 1);
+          step = Math.min(tl - j, dayIndex(nextQuarter, b));
+          label = `Q${Math.floor(b.getMonth() / 3) + 1}`;
+        } else if (zoom === "year") {
           step = Math.min(tl - j, dayIndex(bNextMonth, b));
           label = `${b.getMonth() + 1}`;
         }

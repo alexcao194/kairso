@@ -117,7 +117,7 @@
     <string name="nav_threads">Thảo luận</string>
     <string name="nav_calendar">Lịch</string>
     <string name="nav_projects">Dự án</string>
-    <string name="nav_files">File</string>
+    <string name="nav_files">Tài liệu</string>
     <string name="nav_quotes">Báo giá</string>
     <string name="nav_customers">Khách hàng</string>
     <string name="nav_meetings">Biên bản họp</string>
@@ -329,7 +329,7 @@
     <string name="res_empty_notes">Chưa có ghi chú.</string>
     <string name="res_empty_links">Chưa có link.</string>
     <string name="res_empty_files">Chưa có file.</string>
-    <string name="files_title">File</string>
+    <string name="files_title">Tài liệu</string>
     <string name="files_new_folder">Thư mục mới</string>
     <string name="files_upload">Tải file lên</string>
     <string name="files_empty">Thư mục trống.</string>
@@ -340,7 +340,7 @@
     <string name="files_new_version">Tải phiên bản mới</string>
     <string name="files_restore">Khôi phục</string>
     <string name="files_locked">Thư mục hệ thống</string>
-    <string name="files_root">Tất cả file</string>
+    <string name="files_root">Tất cả tài liệu</string>
     <string name="files_max_size">Dung lượng tối đa (MB)</string>
     <string name="files_allowed_types">Định dạng cho phép</string>
     <string name="files_allowed_types_hint">Cách nhau bằng dấu phẩy, ví dụ pdf,png,docx. Để trống là cho phép tất cả.</string>
@@ -643,4 +643,38 @@
     <string name="due_next7">7 ngày tới</string>
     <string name="due_later">Sau đó</string>
     <string name="due_none">Không có hạn</string>
+    <string name="cal_correction_err_future">Giờ không được ở tương lai</string>
+    <string name="cal_correction_err_order">Giờ ra phải sau giờ vào</string>
+    <string name="feedback_type">Loại</string>
+    <string name="feedback_images">Ảnh đính kèm</string>
+    <string name="feedback_attach_image">Đính kèm ảnh</string>
+    <string name="feedback_uploading">Đang tải lên…</string>
+    <string name="cal_legend_event">Sự kiện / ngày lễ</string>
+    <string name="cal_use_company_week">Lịch chuẩn công ty</string>
+    <string name="stats_by_priority">Theo độ ưu tiên</string>
+    <string name="stats_est_by_member">Giờ ước tính theo thành viên</string>
+    <string name="stats_trend">Xu hướng 6 tháng</string>
+    <string name="stats_by_module">Theo module</string>
+    <string name="res_meetings">Biên bản họp</string>
+    <string name="res_empty_meetings">Dự án chưa có biên bản họp</string>
+    <string name="project_change_avatar">Đổi ảnh đại diện</string>
+    <string name="project_member_role">Vai trò trong dự án</string>
+    <string name="task_due_before_start">Hạn không được trước ngày bắt đầu</string>
+    <string name="task_add_files">Thêm file</string>
+    <plurals name="files_count">
+        <item quantity="other">%1$d file</item>
+    </plurals>
+    <string name="files_search">Tìm trong mọi tài liệu</string>
+    <string name="files_kind_all">Mọi loại</string>
+    <string name="files_kind_image">Ảnh</string>
+    <string name="files_kind_pdf">PDF</string>
+    <string name="files_kind_doc">Văn bản</string>
+    <string name="files_kind_sheet">Bảng tính</string>
+    <string name="files_kind_slide">Trình chiếu</string>
+    <string name="files_kind_video">Video</string>
+    <string name="files_kind_archive">File nén</string>
+    <string name="files_kind_other">Khác</string>
+    <string name="meetings_export">Xuất biên bản</string>
+    <string name="quote_no_modules">Dự án chưa có module — chọn dự án khác</string>
+    <string name="stats_by_project">Theo dự án</string>
 </resources>

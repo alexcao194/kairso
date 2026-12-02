@@ -681,17 +681,22 @@ type ProjectNote struct {
 }
 
 type ProjectQuestion struct {
+	ID          pgtype.UUID        `json:"id"`
+	ProjectID   pgtype.UUID        `json:"project_id"`
+	Question    string             `json:"question"`
+	CreatedByID pgtype.UUID        `json:"created_by_id"`
+	CreatedAt   pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt   pgtype.Timestamptz `json:"updated_at"`
+	DeletedAt   pgtype.Timestamptz `json:"deleted_at"`
+}
+
+type ProjectQuestionAnswer struct {
 	ID                pgtype.UUID        `json:"id"`
-	ProjectID         pgtype.UUID        `json:"project_id"`
-	Question          string             `json:"question"`
-	CreatedByID       pgtype.UUID        `json:"created_by_id"`
-	Answer            pgtype.Text        `json:"answer"`
-	AnsweredByName    pgtype.Text        `json:"answered_by_name"`
-	AnsweredByCompany pgtype.Text        `json:"answered_by_company"`
-	AnsweredAt        pgtype.Timestamptz `json:"answered_at"`
+	QuestionID        pgtype.UUID        `json:"question_id"`
+	Answer            string             `json:"answer"`
+	AnsweredByName    string             `json:"answered_by_name"`
+	AnsweredByCompany string             `json:"answered_by_company"`
 	CreatedAt         pgtype.Timestamptz `json:"created_at"`
-	UpdatedAt         pgtype.Timestamptz `json:"updated_at"`
-	DeletedAt         pgtype.Timestamptz `json:"deleted_at"`
 }
 
 type ProjectUser struct {

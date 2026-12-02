@@ -288,7 +288,7 @@
         },
         "/public/projects/{token}/questions/{questionId}/answer": {
             "post": {
-                "description": "No authentication required — gated only by the unguessable token. Only unanswered questions can be answered.",
+                "description": "No authentication required — gated only by the unguessable token. Each person (name + company) answers a question once; a repeat gets 409.",
                 "consumes": [
                     "application/json"
                 ],
@@ -3086,19 +3086,72 @@
                         "BearerAuth": []
                     }
                 ],
-                "description": "Removes the answer so the question can be answered again from the public link.",
+                "description": "Removes every answer so the question can be answered again from the public link.",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "ProjectQuestion"
                 ],
-                "summary": "Clear Project Question Answer",
+                "summary": "Clear Project Question Answers",
                 "parameters": [
                     {
                         "type": "string",
                         "description": "Question ID",
                         "name": "questionId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/ProjectQuestionResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/project-questions/{questionId}/answers/{answerId}": {
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Removes one answer; that person can then answer again from the public link.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "ProjectQuestion"
+                ],
+                "summary": "Delete Project Question Answer",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Question ID",
+                        "name": "questionId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Answer ID",
+                        "name": "answerId",
                         "in": "path",
                         "required": true
                     }
@@ -11698,7 +11751,7 @@
                         "BearerAuth": []
                     }
                 ],
-                "description": "Tasks with unread comment activity for the authenticated user — assigned to them, or they were @mentioned — ordered by most recently active first. Powers the \"Threads\" nav destination.",
+                "description": "Tasks with comments that involve the authenticated user — assigned to them, or they were @mentioned — ordered by most recently active first, read or not (unreadCommentCount and mentioned let clients filter). Powers the \"Threads\" nav destination.",
                 "produces": [
                     "application/json"
                 ],
@@ -16390,6 +16443,27 @@
                 }
             }
         },
+        "ProjectQuestionAnswerResponse": {
+            "type": "object",
+            "properties": {
+                "answer": {
+                    "type": "string"
+                },
+                "answeredAt": {
+                    "type": "string",
+                    "format": "date-time"
+                },
+                "answeredByCompany": {
+                    "type": "string"
+                },
+                "answeredByName": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                }
+            }
+        },
         "ProjectQuestionResponse": {
             "type": "object",
             "properties": {
@@ -16405,6 +16479,12 @@
                 },
                 "answeredByName": {
                     "type": "string"
+                },
+                "answers": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ProjectQuestionAnswerResponse"
+                    }
                 },
                 "createdAt": {
                     "type": "string",

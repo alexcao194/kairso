@@ -314,15 +314,16 @@ export function FileManager() {
             {FILTER_KINDS.map((k) => <option key={k} value={k}>{t.kind[k]}</option>)}
           </Select>
           <div className="flex items-center gap-1">
-            <Select small aria-label={t.sort} value={sort} onChange={(e) => setParams({ sort: e.target.value === "name" ? null : e.target.value })} className="w-40">
-              <option value="name">{t.sortName}</option>
-              <option value="updated">{t.sortUpdated}</option>
-              <option value="size">{t.sortSize}</option>
-              <option value="type">{t.sortType}</option>
+            <Select small aria-label={t.sort} value={sort} onChange={(e) => setParams({ sort: e.target.value === "name" ? null : e.target.value })} className="w-48">
+              {/* "Sắp xếp: …" so the control says what it is (a bare "Tên" + chevron read as a filter). */}
+              <option value="name">{t.sort}: {t.sortName}</option>
+              <option value="updated">{t.sort}: {t.sortUpdated}</option>
+              <option value="size">{t.sort}: {t.sortSize}</option>
+              <option value="type">{t.sort}: {t.sortType}</option>
             </Select>
-            <IconButton label={dir === "asc" ? t.asc : t.desc} variant="ghost" size="sm" onClick={() => setParams({ dir: dir === "asc" ? "desc" : null })}>
-              {dir === "asc" ? <IconChevronUp size={14} /> : <IconChevronDown size={14} />}
-            </IconButton>
+            <Button size="sm" variant="ghost" aria-label={dir === "asc" ? t.asc : t.desc} onClick={() => setParams({ dir: dir === "asc" ? "desc" : null })}>
+              {dir === "asc" ? <IconChevronUp size={14} /> : <IconChevronDown size={14} />} {dir === "asc" ? t.asc : t.desc}
+            </Button>
           </div>
           <span className="flex-1" />
           <span className="text-[12px] text-ink-faint max-sm:hidden">

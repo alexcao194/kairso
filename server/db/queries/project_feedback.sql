@@ -166,3 +166,14 @@ SELECT COUNT(*)::int
 FROM project_feedbacks f
 WHERE f.project_id = sqlc.arg(project_id) AND f.deleted_at IS NULL
   AND f.status = 'pending';
+
+-- People told about a new feedback: the project's admins/holders and the workspace's.
+-- name: ListProjectFeedbackRecipients :many
+SELECT DISTINCT r.user_id, p.workspace_id, p.name AS project_name
+FROM projects p
+CROSS JOIN LATERAL (
+    SELECT pu.user_id FROM project_users pu WHERE pu.project_id = p.id AND pu.role IN ('admin', 'holder')
+    UNION
+    SELECT wu.user_id FROM workspace_users wu WHERE wu.workspace_id = p.workspace_id AND wu.role IN ('admin', 'holder')
+) r
+WHERE p.id = sqlc.arg(project_id) AND p.deleted_at IS NULL;

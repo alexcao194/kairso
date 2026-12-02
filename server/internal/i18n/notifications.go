@@ -42,6 +42,7 @@ var notifCatalog = map[string]map[string]notifTmpl{
 		"initiative_created":            {"Có sáng kiến mới", "Một sáng kiến mới vừa được gửi để xem xét"},
 		"late_log_created":              {"Có ghi nhận đi muộn mới", "Một ghi nhận đi muộn mới vừa được thêm"},
 		"customer_feedback_created":     {"Có feedback khách hàng mới", "Một feedback khách hàng mới vừa được thêm"},
+		"project_feedback_created":      {"Phản hồi mới", "{submitter} gửi phản hồi về \"{featureName}\" trong {projectName}"},
 		"workspace_performance_updated": {"Cập nhật hiệu suất workspace", "Một bản ghi hiệu suất workspace vừa được tạo"},
 	},
 	"en": {
@@ -78,6 +79,7 @@ var notifCatalog = map[string]map[string]notifTmpl{
 		"initiative_created":            {"New initiative", "A new initiative was submitted for review"},
 		"late_log_created":              {"New late arrival log", "A new late arrival log was added"},
 		"customer_feedback_created":     {"New customer feedback", "New customer feedback was added"},
+		"project_feedback_created":      {"New feedback", "{submitter} sent feedback on \"{featureName}\" in {projectName}"},
 		"workspace_performance_updated": {"Workspace performance updated", "A workspace performance record was created"},
 	},
 }

@@ -922,6 +922,21 @@ type taskListRow struct {
 	SequenceNo       int32
 }
 
+// taskStatusOf reads a status column that sqlc types as interface{} (string) in most list queries
+// but as the database enum in others (ListThreads): a bare string assertion panicked there.
+func taskStatusOf(v interface{}) TaskStatus {
+	switch s := v.(type) {
+	case string:
+		return TaskStatus(s)
+	case database.TaskStatus:
+		return TaskStatus(s)
+	case []byte:
+		return TaskStatus(s)
+	default:
+		return ""
+	}
+}
+
 func taskResponseFromListRow(row taskListRow) TaskResponse {
 	return TaskResponse{
 		SequenceNo:       int(row.SequenceNo),
@@ -934,7 +949,7 @@ func taskResponseFromListRow(row taskListRow) TaskResponse {
 		ParentID:         pgutil.UUIDToString(row.ParentID),
 		Title:            row.Title,
 		Description:      pgutil.Text(row.Description),
-		Status:           TaskStatus(row.Status.(string)),
+		Status:           taskStatusOf(row.Status),
 		Priority:         int(row.Priority),
 		StartDate:        pgutil.TimePtr(row.StartDate),
 		EndDate:          pgutil.TimePtr(row.EndDate),

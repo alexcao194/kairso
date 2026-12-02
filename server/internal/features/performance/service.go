@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/alexcao194/kairso/internal/features/access"
@@ -22,6 +23,7 @@ import (
 var (
 	ErrForbidden = errors.New("Bạn không có quyền thực hiện thao tác này")
 	ErrNotFound  = errors.New("Không tìm thấy dữ liệu")
+	ErrInvalid   = errors.New("Dữ liệu không hợp lệ")
 )
 
 type InitiativeService interface {
@@ -167,10 +169,10 @@ func (s *services) CreateInitiative(ctx context.Context, workspaceAlias, callerI
 		return nil, err
 	}
 	if req.Content == "" {
-		return nil, fmt.Errorf("Nội dung là bắt buộc")
+		return nil, fmt.Errorf("%w: Nội dung là bắt buộc", ErrInvalid)
 	}
 	if req.RefMemberID == "" {
-		return nil, fmt.Errorf("refMemberId là bắt buộc")
+		return nil, fmt.Errorf("%w: refMemberId là bắt buộc", ErrInvalid)
 	}
 	resp, err := s.repo.CreateInitiative(ctx, workspaceAlias, callerID, req.RefMemberID, req)
 	if err != nil {
@@ -203,7 +205,7 @@ func (s *services) UpdateInitiative(ctx context.Context, initiativeID, callerID 
 		}
 	}
 	if req.Status != nil && !req.Status.Valid() {
-		return nil, fmt.Errorf("Trạng thái không hợp lệ: %s", *req.Status)
+		return nil, fmt.Errorf("%w: Trạng thái không hợp lệ: %s", ErrInvalid, *req.Status)
 	}
 	setApprovedAt := req.Status != nil && *req.Status == InitiativeStatusAccepted
 
@@ -239,14 +241,15 @@ func (s *services) CreateLateLog(ctx context.Context, workspaceAlias, callerID s
 	if _, err := s.checkWorkspaceAccess(ctx, workspaceAlias, callerID); err != nil {
 		return nil, err
 	}
+	req.Content = strings.TrimSpace(req.Content)
 	if req.Content == "" {
-		return nil, fmt.Errorf("Nội dung là bắt buộc")
+		return nil, fmt.Errorf("%w: Nội dung là bắt buộc", ErrInvalid)
 	}
 	if req.LateUserID == "" {
-		return nil, fmt.Errorf("lateUserId là bắt buộc")
+		return nil, fmt.Errorf("%w: lateUserId là bắt buộc", ErrInvalid)
 	}
 	if req.LateTime.IsZero() {
-		return nil, fmt.Errorf("lateTime là bắt buộc")
+		return nil, fmt.Errorf("%w: lateTime là bắt buộc", ErrInvalid)
 	}
 	resp, err := s.repo.CreateLateLog(ctx, workspaceAlias, callerID, req, req.LateUserID)
 	if err != nil {
@@ -300,10 +303,10 @@ func (s *services) CreateFeedback(ctx context.Context, workspaceAlias, callerID 
 		return nil, err
 	}
 	if req.FeedbackText == "" {
-		return nil, fmt.Errorf("feedbackText là bắt buộc")
+		return nil, fmt.Errorf("%w: feedbackText là bắt buộc", ErrInvalid)
 	}
 	if req.Content == "" {
-		return nil, fmt.Errorf("Nội dung là bắt buộc")
+		return nil, fmt.Errorf("%w: Nội dung là bắt buộc", ErrInvalid)
 	}
 	resp, err := s.repo.CreateFeedback(ctx, workspaceAlias, callerID, req)
 	if err != nil {
@@ -565,10 +568,10 @@ func (s *services) SetAttitude(ctx context.Context, workspaceAlias, callerID str
 		return nil, fmt.Errorf("%w: bạn không có quyền chấm điểm thái độ", ErrForbidden)
 	}
 	if req.MemberID == "" {
-		return nil, fmt.Errorf("memberId là bắt buộc")
+		return nil, fmt.Errorf("%w: memberId là bắt buộc", ErrInvalid)
 	}
 	if req.Month == "" {
-		return nil, fmt.Errorf("month là bắt buộc (YYYY-MM)")
+		return nil, fmt.Errorf("%w: month là bắt buộc (YYYY-MM)", ErrInvalid)
 	}
 	resp, err := s.repo.SetAttitude(ctx, workspaceAlias, callerID, req)
 	if err != nil {
@@ -695,7 +698,7 @@ func resolveKPIPeriod(month string) (from, to time.Time, err error) {
 	}
 	t, parseErr := time.ParseInLocation("2006-01", month, loc)
 	if parseErr != nil {
-		err = fmt.Errorf("month phải theo định dạng YYYY-MM")
+		err = fmt.Errorf("%w: month phải theo định dạng YYYY-MM", ErrInvalid)
 		return
 	}
 	from = t

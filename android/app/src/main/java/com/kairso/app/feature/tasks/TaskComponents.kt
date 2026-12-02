@@ -74,6 +74,9 @@ import com.kairso.app.ui.components.SheetOption
 import com.kairso.app.ui.components.StatusChip
 import com.kairso.app.ui.components.StatusDot
 import com.kairso.app.ui.components.rememberActions
+import com.kairso.app.ui.components.rememberQuery
+import com.kairso.app.data.upload
+import androidx.compose.foundation.verticalScroll
 import com.kairso.app.ui.theme.K
 import java.time.LocalDate
 
@@ -167,72 +170,115 @@ fun CreateTaskSheet(
     onCreated: (TaskResponse) -> Unit = {},
 ) {
     val app = LocalApp.current
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     val actions = rememberActions()
     var title by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
     var status by remember { mutableStateOf(initialStatus) }
-    var priority by remember { mutableStateOf<Int?>(null) }
+    var priority by remember { mutableStateOf<Int?>(2) }
     var moduleId by remember { mutableStateOf(initialModuleId) }
     var start by remember { mutableStateOf<LocalDate?>(null) }
     var due by remember { mutableStateOf<LocalDate?>(null) }
     var estimate by remember { mutableStateOf("") }
     var pick by remember { mutableStateOf<String?>(null) }
+    // Same fields as the web dialog: people, fault holders, labels and files are applied right after the task exists.
+    val workers = remember { androidx.compose.runtime.mutableStateListOf<Pair<String, String>>() }
+    val faults = remember { androidx.compose.runtime.mutableStateListOf<Pair<String, String>>() }
+    var labelIds by remember { mutableStateOf(emptySet<String>()) }
+    val files = remember { androidx.compose.runtime.mutableStateListOf<android.net.Uri>() }
+    val labels = rememberQuery(projectId, topics = setOf(Topic.LABELS)) { app.api.listTaskLabels(workspaceId, projectId, limit = 200).items.orEmpty() }
+    val filePicker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.GetMultipleContents()) { files += it }
+    val datesInvalid = start != null && due != null && due!!.isBefore(start)
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))) {
-        Column(Modifier.navigationBarsPadding().imePadding().padding(bottom = 16.dp)) {
+        Column(Modifier.navigationBarsPadding().imePadding().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(bottom = 16.dp)) {
             Text(
                 stringResource(if (parentId != null) R.string.task_add_subtask else R.string.tasks_new),
                 style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
             )
             OutlinedTextField(
-                title, { title = it }, placeholder = { Text(stringResource(R.string.tasks_new_title_hint)) },
+                title, { title = it }, label = { Text(stringResource(R.string.common_title) + " *") },
+                placeholder = { Text(stringResource(R.string.tasks_new_title_hint)) }, singleLine = true,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
             )
             OutlinedTextField(
                 description, { description = it }, label = { Text(stringResource(R.string.task_description)) }, minLines = 2,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
             )
-            Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(true, onClick = { pick = "status" }, label = { Text(stringResource(statusLabelRes(status))) }, leadingIcon = { StatusDot(status) })
-                FilterChip(priority != null, onClick = { pick = "priority" }, label = { Text(stringResource(priorityLabelRes(priority))) })
-                if (modules.isNotEmpty()) {
-                    FilterChip(moduleId != null, onClick = { pick = "module" }, label = {
-                        Text(modules.firstOrNull { it.id == moduleId }?.name ?: stringResource(R.string.task_module), maxLines = 1)
-                    })
+            // Labelled rows, each showing its value in its own colors (status pill, priority tag).
+            PropertyRow(stringResource(R.string.common_status), onClick = { pick = "status" }) { StatusChip(status) }
+            PropertyRow(stringResource(R.string.task_priority), onClick = { pick = "priority" }) {
+                if (priority == null) Text(stringResource(R.string.priority_none), color = K.colors.inkFaint) else PriorityTag(priority, showLabel = true)
+            }
+            if (modules.isNotEmpty()) {
+                PropertyRow(stringResource(R.string.task_module), onClick = { pick = "module" }) {
+                    Text(modules.firstOrNull { it.id == moduleId }?.name ?: stringResource(R.string.tasks_no_module), color = if (moduleId == null) K.colors.inkFaint else K.colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
+            }
+            PropertyRow(stringResource(R.string.task_workers), onClick = { pick = "workers" }) {
+                Text(workers.joinToString { it.second }.ifEmpty { stringResource(R.string.task_unassigned) }, color = if (workers.isEmpty()) K.colors.inkFaint else K.colors.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+            PropertyRow(stringResource(R.string.task_fault_holders), onClick = { pick = "faults" }) {
+                Text(faults.joinToString { it.second }.ifEmpty { stringResource(R.string.common_not_set) }, color = if (faults.isEmpty()) K.colors.inkFaint else K.colors.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+            PropertyRow(stringResource(R.string.task_labels), onClick = { pick = "labels" }) {
+                val chosen = labels.data.orEmpty().filter { it.id in labelIds }
+                if (chosen.isEmpty()) Text(stringResource(R.string.common_not_set), color = K.colors.inkFaint)
+                else Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { chosen.take(3).forEach { com.kairso.app.ui.components.LabelChip(it.name, it.color) } }
             }
             DateField(stringResource(R.string.task_start), start, { start = it })
             DateField(stringResource(R.string.task_due), due, { due = it })
+            if (datesInvalid) Text(stringResource(R.string.task_due_before_start), color = K.colors.danger, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 16.dp))
             PropertyRow(stringResource(R.string.task_estimate_hours)) {
                 OutlinedTextField(estimate, { estimate = it.filter(Char::isDigit) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.width(120.dp))
             }
-            PrimaryButton(
-                stringResource(R.string.common_create),
-                enabled = title.isNotBlank(),
-                loading = actions.busy,
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-                onClick = {
-                    actions.run {
-                        val t = app.api.createTask(
-                            workspaceId, projectId,
-                            CreateTaskRequest(
-                                title = title.trim(),
-                                description = description.trim().ifEmpty { null },
-                                status = status,
-                                priority = priority?.let { priorityToApi(it) },
-                                moduleId = moduleId,
-                                parentId = parentId,
-                                startDate = start?.let { isoDate(it) },
-                                endDate = due?.let { isoDate(it) },
-                                estimation = estimate.toIntOrNull(),
-                            ),
-                        )
-                        app.realtime.invalidate(Topic.TASKS)
-                        onCreated(t)
-                        onDismiss()
-                    }
-                },
-            )
+            PropertyRow(stringResource(R.string.task_attachments), onClick = { filePicker.launch("*/*") }) {
+                Text(if (files.isEmpty()) stringResource(R.string.task_add_files) else pluralCount(files.size), color = if (files.isEmpty()) K.colors.accent else K.colors.ink)
+            }
+            files.forEachIndexed { i, u ->
+                Row(Modifier.padding(horizontal = 16.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(u.lastPathSegment.orEmpty().substringAfterLast('/'), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Icon(Icons.Default.Close, stringResource(R.string.common_delete), Modifier.size(20.dp).clickable { files.removeAt(i) }, tint = K.colors.inkFaint)
+                }
+            }
+            Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                com.kairso.app.ui.components.SecondaryButton(stringResource(R.string.common_cancel), onClick = onDismiss, modifier = Modifier.weight(1f))
+                PrimaryButton(
+                    stringResource(R.string.common_create),
+                    enabled = title.isNotBlank() && !datesInvalid,
+                    loading = actions.busy,
+                    modifier = Modifier.weight(1f),
+                    onClick = {
+                        actions.run {
+                            val t = app.api.createTask(
+                                workspaceId, projectId,
+                                CreateTaskRequest(
+                                    title = title.trim(),
+                                    description = description.trim().ifEmpty { null },
+                                    status = status,
+                                    priority = priority?.let { priorityToApi(it) },
+                                    moduleId = moduleId,
+                                    parentId = parentId,
+                                    startDate = start?.let { isoDate(it) },
+                                    endDate = due?.let { isoDate(it) },
+                                    estimation = estimate.toIntOrNull(),
+                                ),
+                            )
+                            val id = t.id.orEmpty()
+                            workers.forEach { app.api.assignWorkerToTask(id, it.first, com.kairso.app.data.api.generated.AssignTaskWorkerRequest()) }
+                            faults.forEach { app.api.assignFaultHolderToTask(id, it.first, com.kairso.app.data.api.generated.AssignTaskFaultHolderRequest()) }
+                            labelIds.forEach { app.api.attachLabelToTask(id, it) }
+                            files.forEach { u ->
+                                val f = app.upload(com.kairso.app.data.readPicked(ctx, u), "task_file", id)
+                                app.api.addTaskAttachment(id, com.kairso.app.data.api.generated.CreateTaskAttachmentRequest(f.contentType, f.fileName, f.fileUrl, f.sizeBytes))
+                            }
+                            app.realtime.invalidate(Topic.TASKS)
+                            onCreated(t)
+                            onDismiss()
+                        }
+                    },
+                )
+            }
         }
     }
     when (pick) {
@@ -243,8 +289,23 @@ fun CreateTaskSheet(
             listOf(SheetOption<String?>(null, stringResource(R.string.tasks_no_module))) + modules.map { SheetOption<String?>(it.id, it.name.orEmpty()) },
             selected = moduleId, onDismiss = { pick = null }, onSelect = { moduleId = it },
         )
+        "workers", "faults" -> {
+            val list = if (pick == "workers") workers else faults
+            com.kairso.app.ui.components.MemberPickerSheet(
+                stringResource(if (pick == "workers") R.string.task_add_worker else R.string.task_add_fault_holder),
+                excludeIds = list.map { it.first }.toSet(), onDismiss = { pick = null },
+            ) { uid, name -> list += uid to name }
+        }
+        "labels" -> com.kairso.app.ui.components.MultiSelectSheet(
+            stringResource(R.string.task_labels),
+            labels.data.orEmpty().map { SheetOption(it.id.orEmpty(), it.name.orEmpty(), leading = { com.kairso.app.ui.components.LabelChip(it.name, it.color) }) },
+            initial = labelIds, onDismiss = { pick = null },
+        ) { labelIds = it }
     }
 }
+
+@Composable
+private fun pluralCount(n: Int) = androidx.compose.ui.res.pluralStringResource(R.plurals.files_count, n, n)
 
 /** Quiet header above a group of rows: optional leading mark, title, count, trailing note. */
 @Composable

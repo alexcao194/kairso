@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -42,6 +43,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -214,7 +216,7 @@ fun ListRow(
     }
 }
 
-/** Label (108dp) + value row used in detail screens. */
+/** Label (108dp or wider) + value row used in detail screens. */
 @Composable
 fun PropertyRow(label: String, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable RowScope.() -> Unit) {
     Row(
@@ -225,7 +227,8 @@ fun PropertyRow(label: String, modifier: Modifier = Modifier, onClick: (() -> Un
             .padding(horizontal = 16.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = K.colors.inkFaint, modifier = Modifier.width(108.dp))
+        // At least 108dp so values line up; longer labels ("Thành viên liên quan") grow instead of wrapping.
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = K.colors.inkFaint, modifier = Modifier.widthIn(min = 108.dp, max = 170.dp).padding(end = 10.dp))
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp), content = content)
     }
 }
@@ -559,4 +562,26 @@ fun SearchField(value: String, onValueChange: (String) -> Unit, placeholder: Str
         ),
         modifier = modifier.fillMaxWidth(),
     )
+}
+
+/** A row of round color swatches (hex strings); the selected one gets a ring and a check. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+fun ColorSwatches(colors: List<String>, selected: String?, modifier: Modifier = Modifier, onSelect: (String) -> Unit) {
+    androidx.compose.foundation.layout.FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        colors.forEach { hex ->
+            val on = hex.equals(selected, ignoreCase = true)
+            Box(
+                Modifier.size(32.dp).clip(CircleShape)
+                    .border(if (on) 2.dp else 0.dp, if (on) K.colors.ink else Color.Transparent, CircleShape)
+                    .padding(if (on) 3.dp else 0.dp).clip(CircleShape)
+                    .background(parseColor(hex) ?: K.colors.inkFaint)
+                    .clickable { onSelect(hex) }
+                    .semantics { contentDescription = hex },
+                contentAlignment = Alignment.Center,
+            ) {
+                if (on) Icon(androidx.compose.material.icons.Icons.Default.Check, null, tint = Color.White, modifier = Modifier.size(16.dp))
+            }
+        }
+    }
 }

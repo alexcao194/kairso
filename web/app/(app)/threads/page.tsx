@@ -20,6 +20,7 @@ import { CommentComposer, CommentList } from "@/components/kairso/TaskComments";
 import { StatusChip } from "@/components/kairso/StatusChip";
 import { IconArrowLeft, IconChat, IconExternal } from "@/components/icons";
 import { IconButton } from "@/components/ui/Button";
+import { SegmentedControl } from "@/components/ui/form";
 import { tr } from "@/lib/i18n";
 
 const plain = (s: string) => markdownToPlain(parseMentionSegments(s).map((x) => x.text).join(""));
@@ -32,7 +33,9 @@ export default function ThreadsPage() {
     queryFn: () => fetchAll<ThreadResponse>((p) => getWorkspaceThreads(workspaceId, p)),
     enabled: !!workspaceId,
   });
-  const threads = q.data ?? [];
+  const [filter, setFilter] = useUrlState("filter", "all");
+  const all = q.data ?? [];
+  const threads = all.filter((t) => (filter === "unread" ? !!t.unreadCommentCount : filter === "mentions" ? !!t.mentioned : true));
 
   return (
     <>
@@ -43,6 +46,19 @@ export default function ThreadsPage() {
       </TopBar>
       <div className="flex min-h-0 flex-1">
         <div className={`flex w-[400px] shrink-0 flex-col border-r border-line bg-surface max-lg:w-full ${id ? "max-lg:hidden" : ""}`}>
+          <div className="border-b border-line px-4 py-2">
+            <SegmentedControl
+              size="sm"
+              label={tr().threads.filter}
+              value={(filter || "all") as "all" | "unread" | "mentions"}
+              onChange={(v) => setFilter(v === "all" ? null : v)}
+              options={[
+                { value: "all", label: tr().threads.filterAll },
+                { value: "unread", label: tr().threads.filterUnread },
+                { value: "mentions", label: tr().threads.filterMentions },
+              ]}
+            />
+          </div>
           {q.isLoading ? (
             <SkeletonRows rows={7} height={72} />
           ) : q.isError ? (

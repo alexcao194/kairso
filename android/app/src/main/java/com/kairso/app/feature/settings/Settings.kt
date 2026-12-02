@@ -10,6 +10,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -100,6 +101,7 @@ import com.kairso.app.ui.components.Pill
 import com.kairso.app.ui.components.PrimaryButton
 import com.kairso.app.ui.components.QueryContent
 import com.kairso.app.ui.components.SectionHeader
+import com.kairso.app.data.allProjects
 import com.kairso.app.ui.components.SheetOption
 import com.kairso.app.ui.components.SwitchRow
 import com.kairso.app.ui.components.copyText
@@ -302,12 +304,14 @@ private fun ApiKeysSection() {
     var creating by remember { mutableStateOf(false) }
     var created by remember { mutableStateOf<String?>(null) }
     var revoking by remember { mutableStateOf<String?>(null) }
+    // Nested in the section screen's Scaffold: no window insets again (that left a big gap on top).
     Scaffold(
+        contentWindowInsets = WindowInsets(0),
         floatingActionButton = { KFab(stringResource(R.string.apikey_new)) { creating = true } },
         containerColor = K.colors.bg,
     ) { pad ->
         QueryContent(keys, Modifier.padding(pad)) { list ->
-            LazyColumn(Modifier.padding(pad).fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
                 created?.let { key ->
                     item {
                         KCard(Modifier.padding(16.dp)) {
@@ -377,7 +381,8 @@ private fun WorkspaceSection() {
             }
             OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.settings_workspace_name)) }, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp))
             Text(stringResource(R.string.settings_brand_color), style = MaterialTheme.typography.labelMedium, color = K.colors.inkFaint)
-            com.kairso.app.ui.components.ChipRow(BRAND_COLORS, color ?: "", label = { "" }, onSelect = { color = it })
+            // Real swatches: label-less chips showed as empty boxes and only the hex code was visible.
+            com.kairso.app.ui.components.ColorSwatches(BRAND_COLORS + listOfNotNull(color?.takeIf { c -> BRAND_COLORS.none { it.equals(c, true) } }), color, Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) { color = it }
             LabelChip(color ?: "—", color)
             PrimaryButton(stringResource(R.string.common_save), loading = actions.busy, modifier = Modifier.fillMaxWidth().padding(top = 16.dp), onClick = {
                 actions.run(successMessage = res.getString(R.string.common_saved)) {
@@ -406,14 +411,16 @@ private fun MembersSection() {
     var target by remember { mutableStateOf<com.kairso.app.data.api.generated.WorkspaceMemberResponse?>(null) }
     var removing by remember { mutableStateOf<com.kairso.app.data.api.generated.WorkspaceMemberResponse?>(null) }
     val canManage = ws.isAdmin || ws.can("members.manage")
+    // Nested in the section screen's Scaffold: no window insets again (that left a big gap on top).
     Scaffold(
+        contentWindowInsets = WindowInsets(0),
         floatingActionButton = {
             if (canManage) KFab(stringResource(R.string.settings_invite)) { inviting = true }
         },
         containerColor = K.colors.surface,
     ) { pad ->
         QueryContent(members, Modifier.padding(pad)) { list ->
-            LazyColumn(Modifier.padding(pad).fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
                 items(list, key = { it.userId ?: it.invitationId.orEmpty() }) { m ->
                     val pending = m.status?.value == "pending"
                     ListRow(
@@ -535,11 +542,23 @@ private fun WorkspaceResources() {
 private fun LabelsSection() {
     val app = LocalApp.current
     val ws = LocalWorkspace.current
-    val labels = rememberQuery(ws.id, topics = setOf(Topic.LABELS)) { app.api.listTaskLabelsAcrossProjects(ws.id).items.orEmpty() }
+    // The endpoint needs the project ids (as on the web); called without them it returned nothing.
+    val labels = rememberQuery(ws.id, topics = setOf(Topic.LABELS, Topic.PROJECTS)) {
+        val projects = app.api.allProjects(ws.id)
+        if (projects.isEmpty()) emptyList<Pair<String, com.kairso.app.data.api.generated.TaskLabelResponse>>()
+        else {
+            val names = projects.associate { it.id to it.name.orEmpty() }
+            app.api.listTaskLabelsAcrossProjects(ws.id, projectIds = projects.mapNotNull { it.id }.joinToString(",")).items.orEmpty()
+                .map { names[it.projectId].orEmpty() to it }
+        }
+    }
     QueryContent(labels) { list ->
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 8.dp)) {
             if (list.isEmpty()) item { EmptyState(stringResource(R.string.labels_empty)) }
-            items(list, key = { it.id.orEmpty() }) { l -> Row(Modifier.padding(vertical = 4.dp)) { LabelChip(l.name, l.color) } }
+            list.groupBy { it.first }.forEach { (project, rows) ->
+                item(key = "h$project") { SectionHeader(project, count = rows.size) }
+                items(rows, key = { it.second.id.orEmpty() }) { (_, l) -> Row(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) { LabelChip(l.name, l.color) } }
+            }
         }
     }
 }
@@ -719,12 +738,14 @@ private fun WebhooksSection() {
     val hooks = rememberQuery(ws.id) { app.api.listWebhooks(ws.id) }
     var editing by remember { mutableStateOf<WebhookResponse?>(null) }
     var creating by remember { mutableStateOf(false) }
+    // Nested in the section screen's Scaffold: no window insets again (that left a big gap on top).
     Scaffold(
+        contentWindowInsets = WindowInsets(0),
         floatingActionButton = { KFab(stringResource(R.string.webhook_new)) { creating = true } },
         containerColor = K.colors.surface,
     ) { pad ->
         QueryContent(hooks, Modifier.padding(pad)) { list ->
-            LazyColumn(Modifier.padding(pad).fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
                 if (list.isEmpty()) item { EmptyState(stringResource(R.string.webhook_empty)) }
                 items(list, key = { it.id.orEmpty() }) { h ->
                     ListRow(
@@ -814,7 +835,7 @@ fun WhatsNewScreen() {
     val list = rememberQuery { app.api.listWhatsNew(limit = 30).items.orEmpty() }
     Scaffold(topBar = { KTopBar(stringResource(R.string.nav_whats_new), onBack = { nav.back() }) }, containerColor = K.colors.bg) { pad ->
         QueryContent(list, Modifier.padding(pad)) { releases ->
-            LazyColumn(Modifier.padding(pad).fillMaxSize(), contentPadding = PaddingValues(16.dp)) {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp)) {
                 if (releases.isEmpty()) item { EmptyState(stringResource(R.string.whats_new_empty)) }
                 items(releases, key = { it.id.orEmpty() }) { r ->
                     KCard(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {

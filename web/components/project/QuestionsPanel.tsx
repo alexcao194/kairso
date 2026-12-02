@@ -68,16 +68,20 @@ export function QuestionsPanel({ workspaceId, projectId }: { workspaceId: string
                   ><IconTrash size={14} /></IconButton>
                 </div>
               )}
-              {q.answer ? (
-                <div className="mt-2 rounded-md border-l-2 border-accent bg-accent-soft px-3 py-2 text-[13px]">
-                  <p className="whitespace-pre-wrap break-words text-ink-2">{q.answer}</p>
-                  <p className="mt-1 flex items-center gap-2 text-[11.5px] text-ink-muted">
-                    <span className="min-w-0 flex-1">{tr().fbPage.qaAnsweredBy([q.answeredByName, q.answeredByCompany].filter(Boolean).join(" · "), fmtDate(q.answeredAt))}</span>
-                    <Button size="sm" variant="ghost" onClick={async () => {
-                      if (await confirm({ title: tr().fbPage.qaClearTitle, message: tr().fbPage.qaClearDesc, confirmLabel: tr().fbPage.qaClear, danger: true })) m.clearAnswer.mutate(q.id, fail);
-                    }}>{tr().fbPage.qaClear}</Button>
-                  </p>
-                </div>
+              {(q.answers ?? []).length > 0 ? (
+                <ul className="mt-2 flex flex-col gap-1.5">
+                  {(q.answers ?? []).map((a) => (
+                    <li key={a.id} className="rounded-md border-l-2 border-accent bg-accent-soft px-3 py-2 text-[13px]">
+                      <p className="whitespace-pre-wrap break-words text-ink-2">{a.answer}</p>
+                      <p className="mt-1 flex items-center gap-2 text-[11.5px] text-ink-muted">
+                        <span className="min-w-0 flex-1">{tr().fbPage.qaAnsweredBy([a.answeredByName, a.answeredByCompany].filter(Boolean).join(" · "), fmtDate(a.answeredAt))}</span>
+                        <Button size="sm" variant="ghost" onClick={async () => {
+                          if (await confirm({ title: tr().fbPage.qaClearTitle, message: tr().fbPage.qaClearDesc, confirmLabel: tr().fbPage.qaClear, danger: true })) m.removeAnswer.mutate({ questionId: q.id, answerId: a.id }, fail);
+                        }}>{tr().fbPage.qaClear}</Button>
+                      </p>
+                    </li>
+                  ))}
+                </ul>
               ) : (
                 <div className="mt-1.5"><Badge tone="neutral">{tr().fbPage.qaWaiting}</Badge></div>
               )}

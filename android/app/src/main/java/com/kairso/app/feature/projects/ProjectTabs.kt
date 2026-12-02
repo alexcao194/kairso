@@ -1,5 +1,6 @@
 package com.kairso.app.feature.projects
 
+import androidx.compose.foundation.layout.WindowInsets
 import com.kairso.app.ui.icons.Solar
 import com.kairso.app.ui.components.KFab
 import androidx.compose.ui.res.pluralStringResource
@@ -54,6 +55,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.kairso.app.R
 import com.kairso.app.data.allModules
+import com.kairso.app.data.allProjects
 import com.kairso.app.data.api.generated.CreateModuleAttachmentRequest
 import com.kairso.app.data.api.generated.CreateModuleRequest
 import com.kairso.app.data.api.generated.CreateModuleSprintRequest
@@ -76,6 +78,8 @@ import com.kairso.app.domain.TASK_STATUSES
 import com.kairso.app.domain.feedbackStatusHue
 import com.kairso.app.domain.feedbackStatusRes
 import com.kairso.app.domain.feedbackTypeRes
+import com.kairso.app.domain.priorityLabelRes
+import com.kairso.app.domain.priorityToApi
 import com.kairso.app.domain.fmtDate
 import com.kairso.app.domain.fmtDayMonth
 import com.kairso.app.domain.fmtHours
@@ -83,6 +87,13 @@ import com.kairso.app.domain.fmtNumber
 import com.kairso.app.domain.formatBytes
 import com.kairso.app.domain.isoDate
 import com.kairso.app.domain.monthKey
+import com.kairso.app.domain.PRIORITY_LEVELS
+import com.kairso.app.domain.priorityHue
+import kotlinx.coroutines.async
+import com.kairso.app.ui.components.LoadingBox
+import androidx.compose.foundation.layout.fillMaxHeight
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import com.kairso.app.domain.moduleStatusHue
 import com.kairso.app.domain.moduleStatusRes
 import com.kairso.app.domain.parseDate
@@ -134,11 +145,12 @@ fun ModulesTab(projectId: String) {
     val expanded = remember { mutableStateMapOf<String, Boolean>() }
     var view by rememberSaveable { mutableStateOf("list") }
     Scaffold(
+        contentWindowInsets = WindowInsets(0),
         floatingActionButton = { KFab(stringResource(R.string.modules_new)) { creating = true } },
         containerColor = K.colors.bg,
     ) { pad ->
         QueryContent(modules, Modifier.padding(pad)) { list ->
-          Column(Modifier.padding(pad)) {
+          Column {
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
                 listOf("list" to R.string.view_list, "timeline" to R.string.view_timeline).forEachIndexed { i, (k, l) ->
                     SegmentedButton(view == k, onClick = { view = k }, shape = SegmentedButtonDefaults.itemShape(i, 2)) { Text(stringResource(l)) }
@@ -341,6 +353,7 @@ fun FeedbackTab(projectId: String) {
         app.api.listProjectFeedbacks(ws.id, projectId, status = status, limit = 30, page = page).let { Page(it.items.orEmpty(), it.hasMore == true) }
     }
     Scaffold(
+        contentWindowInsets = WindowInsets(0),
         floatingActionButton = { KFab(stringResource(R.string.feedback_new)) { creating = true } },
         containerColor = K.colors.bg,
     ) { pad ->
@@ -369,25 +382,74 @@ fun FeedbackTab(projectId: String) {
         }
     }
     open?.let { f -> FeedbackSheet(f, onDismiss = { open = null }) { list.refresh() } }
-    if (creating) FormDialog(
+    if (creating) CreateFeedbackDialog(projectId, onDismiss = { creating = false }) { list.refresh() }
+}
+
+/** Same fields as the web form; the server requires feature, content, submitter, company and priority. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun CreateFeedbackDialog(projectId: String, onDismiss: () -> Unit, onCreated: () -> Unit) {
+    val app = LocalApp.current
+    val ws = LocalWorkspace.current
+    val ctx = LocalContext.current
+    val actions = rememberActions()
+    var type by remember { mutableStateOf(FeedbackType.Feature) }
+    var priority by remember { mutableStateOf(2) }
+    val images = remember { androidx.compose.runtime.mutableStateListOf<String>() }
+    var uploading by remember { mutableStateOf(false) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) {
+            uploading = true
+            actions.run(onError = { uploading = false }) {
+                images += app.upload(readPicked(ctx, uri), "project", projectId).fileUrl
+                uploading = false
+            }
+        }
+    }
+    FormDialog(
         stringResource(R.string.feedback_new),
         listOf(
+            FormField("feature", stringResource(R.string.feedback_feature_name), required = true),
             FormField("content", stringResource(R.string.common_content), multiline = true, required = true),
-            FormField("feature", stringResource(R.string.feedback_feature_name)),
-            FormField("name", stringResource(R.string.feedback_submitter)),
-            FormField("company", stringResource(R.string.feedback_company)),
+            FormField("name", stringResource(R.string.feedback_submitter), initial = ws.me?.name.orEmpty(), required = true),
+            FormField("company", stringResource(R.string.feedback_company), required = true),
         ),
-        onDismiss = { creating = false },
+        onDismiss = onDismiss,
+        canConfirm = !uploading,
+        extra = {
+            Text(stringResource(R.string.feedback_type), style = MaterialTheme.typography.labelLarge)
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(FeedbackType.Feature, FeedbackType.Improvement, FeedbackType.Bug).forEach { t ->
+                    androidx.compose.material3.FilterChip(selected = type == t, onClick = { type = t }, label = { Text(stringResource(feedbackTypeRes(t))) })
+                }
+            }
+            Text(stringResource(R.string.task_priority) + " *", style = MaterialTheme.typography.labelLarge)
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(0, 1, 2, 3).forEach { l ->
+                    androidx.compose.material3.FilterChip(selected = priority == l, onClick = { priority = l }, label = { Text(stringResource(priorityLabelRes(l))) })
+                }
+            }
+            Text(stringResource(R.string.feedback_images), style = MaterialTheme.typography.labelLarge)
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                images.forEachIndexed { i, u ->
+                    Box {
+                        coil3.compose.AsyncImage(model = u, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.size(48.dp).clip(RoundedCornerShape(6.dp)))
+                        Icon(Solar.Close, stringResource(R.string.common_delete), tint = K.colors.danger, modifier = Modifier.align(Alignment.TopEnd).size(18.dp).clickable { images.removeAt(i) })
+                    }
+                }
+                TextButton(onClick = { picker.launch("image/*") }, enabled = !uploading) { Text(stringResource(if (uploading) R.string.feedback_uploading else R.string.feedback_attach_image)) }
+            }
+        },
     ) { v ->
         actions.run {
             app.api.createProjectFeedback(
                 ws.id, projectId,
                 CreateProjectFeedbackRequest(
-                    content = v["content"], featureName = v["feature"]?.ifBlank { null }, submitterName = v["name"]?.ifBlank { null },
-                    submitterCompany = v["company"]?.ifBlank { null }, feedbackType = FeedbackType.Feature.value,
+                    content = v["content"], featureName = v["feature"], submitterName = v["name"], submitterCompany = v["company"],
+                    feedbackType = type.value, priority = priorityToApi(priority), images = images.toList().ifEmpty { null },
                 ),
             )
-            list.refresh()
+            onCreated()
         }
     }
 }
@@ -489,6 +551,7 @@ fun StatsTab(projectId: String) {
                         }
                         Spacer(Modifier.height(8.dp))
                     }
+                    TaskStatsSections(projectId, t, s.members.orEmpty())
                     SectionHeader(stringResource(R.string.stats_by_member))
                     KCard(Modifier.padding(horizontal = 16.dp)) {
                         val members = s.members.orEmpty().sortedByDescending { it.totalTasks ?: 0 }
@@ -504,6 +567,130 @@ fun StatsTab(projectId: String) {
                     }
                 }
             }
+        }
+    }
+}
+
+/**
+ * Same sections as the web stats page: priority, estimated hours per member, six-month trend, and
+ * modules (for a project) or projects (workspace-wide, [projectId] null).
+ */
+@Composable
+fun TaskStatsSections(projectId: String?, t: com.kairso.app.data.api.generated.TaskStatsTotalsResponse?, members: List<com.kairso.app.data.api.generated.TaskStatsMemberResponse>) {
+    SectionHeader(stringResource(R.string.stats_by_priority))
+    KCard(Modifier.padding(horizontal = 16.dp)) {
+        val byLevel = listOf(t?.priority4, t?.priority3, t?.priority2, t?.priority1).map { it ?: 0 }
+        val max = byLevel.max().coerceAtLeast(1)
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            PRIORITY_LEVELS.forEach { l -> StatBar(stringResource(priorityLabelRes(l)), byLevel[l].toDouble(), max.toDouble(), priorityHue(K.colors, l).vivid, byLevel[l].toString()) }
+        }
+    }
+    if (members.isNotEmpty()) {
+        SectionHeader(stringResource(R.string.stats_est_by_member))
+        KCard(Modifier.padding(horizontal = 16.dp)) {
+            val rows = members.map { it.memberName.orEmpty() to (it.totalEstimation ?: 0.0) }.sortedByDescending { it.second }.take(8)
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                val max = rows.maxOf { it.second }.coerceAtLeast(1.0)
+                rows.forEach { (name, h) -> StatBar(name, h, max, K.colors.chart2, fmtHours(h)) }
+            }
+        }
+    }
+    SectionHeader(stringResource(R.string.stats_trend))
+    KCard(Modifier.padding(horizontal = 16.dp)) { ProjectTrend(projectId) }
+    if (projectId != null) ModuleBreakdown(projectId) else ProjectBreakdown()
+}
+
+/** One labelled horizontal bar, value text on the right. */
+@Composable
+private fun StatBar(label: String, value: Double, max: Double, color: androidx.compose.ui.graphics.Color, valueText: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(label, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Mono(valueText, color = K.colors.ink)
+        }
+        Box(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).background(K.colors.border)) {
+            if (value > 0) Box(Modifier.fillMaxWidth((value / max).toFloat().coerceIn(0.02f, 1f)).height(8.dp).clip(RoundedCornerShape(4.dp)).background(color))
+        }
+    }
+}
+
+/** Tasks created vs done over the last six months, as paired columns. */
+@Composable
+private fun ProjectTrend(projectId: String?) {
+    val app = LocalApp.current
+    val ws = LocalWorkspace.current
+    val months = remember { (5 downTo 0).map { LocalDate.now().withDayOfMonth(1).minusMonths(it.toLong()) } }
+    val data = rememberQuery(projectId ?: ws.id, "trend", topics = setOf(Topic.TASKS)) {
+        coroutineScope {
+            months.map { m -> async { app.api.getTaskStatistics(ws.id, projectId = projectId, month = monthKey(m)).totals } }.awaitAll()
+        }
+    }
+    val totals = data.data
+    if (totals == null) { LoadingBox(); return }
+    val max = totals.maxOf { maxOf(it?.totalTasks ?: 0L, (it?.done ?: 0).toLong()) }.coerceAtLeast(1L).toFloat()
+    Column(Modifier.padding(14.dp)) {
+        Row(Modifier.fillMaxWidth().height(120.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Bottom) {
+            totals.forEach { t ->
+                Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.Bottom) {
+                    Box(Modifier.width(10.dp).fillMaxHeight(((t?.totalTasks ?: 0L) / max).coerceAtLeast(0.02f)).clip(RoundedCornerShape(topStart = 3.dp, topEnd = 3.dp)).background(K.colors.chart1))
+                    Box(Modifier.width(10.dp).fillMaxHeight(((t?.done ?: 0) / max).coerceAtLeast(0.02f)).clip(RoundedCornerShape(topStart = 3.dp, topEnd = 3.dp)).background(K.colors.chart2))
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+            months.forEach { m -> Text("T${m.monthValue}", style = MaterialTheme.typography.labelSmall, color = K.colors.inkFaint) }
+        }
+        Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            listOf(stringResource(R.string.stats_total_tasks) to K.colors.chart1, stringResource(R.string.stats_done) to K.colors.chart2).forEach { (l, c) ->
+                Box(Modifier.size(8.dp).clip(RoundedCornerShape(2.dp)).background(c))
+                Text(l, style = MaterialTheme.typography.labelSmall, color = K.colors.inkMuted)
+            }
+        }
+    }
+}
+
+/** Task count per project, for the workspace-wide view. */
+@Composable
+private fun ProjectBreakdown() {
+    val app = LocalApp.current
+    val ws = LocalWorkspace.current
+    val data = rememberQuery(ws.id, "projects-stats", topics = setOf(Topic.TASKS, Topic.PROJECTS)) {
+        coroutineScope {
+            app.api.allProjects(ws.id).take(30).map { p ->
+                async { p.name.orEmpty() to (app.api.getTaskStatistics(ws.id, projectId = p.id).totals?.totalTasks ?: 0L) }
+            }.awaitAll().filter { it.second > 0 }.sortedByDescending { it.second }
+        }
+    }
+    val rows = data.data ?: return
+    if (rows.isEmpty()) return
+    SectionHeader(stringResource(R.string.stats_by_project))
+    KCard(Modifier.padding(horizontal = 16.dp)) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            val max = rows.maxOf { it.second }.toDouble()
+            rows.forEach { (name, n) -> StatBar(name, n.toDouble(), max, K.colors.chart1, n.toString()) }
+        }
+    }
+}
+
+/** Task count per module (shown when the project has modules with tasks). */
+@Composable
+private fun ModuleBreakdown(projectId: String) {
+    val app = LocalApp.current
+    val ws = LocalWorkspace.current
+    val data = rememberQuery(projectId, "modules-stats", topics = setOf(Topic.TASKS, Topic.MODULES)) {
+        coroutineScope {
+            app.api.allModules(projectId).map { m ->
+                async { m.name.orEmpty() to (app.api.getTaskStatistics(ws.id, projectId = projectId, moduleId = m.id).totals?.totalTasks ?: 0L) }
+            }.awaitAll().filter { it.second > 0 }.sortedByDescending { it.second }
+        }
+    }
+    val rows = data.data ?: return
+    if (rows.isEmpty()) return
+    SectionHeader(stringResource(R.string.stats_by_module))
+    KCard(Modifier.padding(horizontal = 16.dp)) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            val max = rows.maxOf { it.second }.toDouble()
+            rows.forEach { (name, n) -> StatBar(name, n.toDouble(), max, K.colors.chart1, n.toString()) }
         }
     }
 }

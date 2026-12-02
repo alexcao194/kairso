@@ -47,7 +47,7 @@ import {
   IconClose,
   IconCopy,
   IconEdit,
-  IconMaximize,
+  IconMaximize, IconMinimize,
   IconMore,
   IconPaperclip,
   IconPlus,
@@ -162,7 +162,8 @@ function Loaded({
   );
   const asMap = (l: Array<{ user: { id: string }; weight: number }> | undefined) => Object.fromEntries((l ?? []).map((x) => [x.user.id, x.weight]));
 
-  const patch = (p: TaskPatch) => update.mutate({ id: task.id, patch: p }, { onError: (e) => toast.error(e) });
+  // Fields save as soon as they change; say so, since only the description has its own Save button.
+  const patch = (p: TaskPatch) => update.mutate({ id: task.id, patch: p }, { onSuccess: () => toast.success(tr().taskDetail.saved), onError: (e) => toast.error(e) });
   const fail = { onError: (e: unknown) => toast.error(e) };
 
   const link = typeof window === "undefined" ? "" : `${window.location.origin}/projects/${task.projectId}/tasks?task=${task.id}`;
@@ -192,9 +193,13 @@ function Loaded({
         >
           <IconCopy size={14} />
         </IconButton>
-        {variant === "panel" && (
+        {variant === "panel" ? (
           <IconButton label={tr().taskDetail.openFull} variant="ghost" size="sm" onClick={() => router.push(`/projects/${task.projectId}/tasks/${task.id}`)}>
             <IconMaximize size={14} />
+          </IconButton>
+        ) : (
+          <IconButton label={tr().taskDetail.openPanel} variant="ghost" size="sm" onClick={() => router.push(`/projects/${task.projectId}/tasks?task=${task.id}`)}>
+            <IconMinimize size={14} />
           </IconButton>
         )}
         <Menu

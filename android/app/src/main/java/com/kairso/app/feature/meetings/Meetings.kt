@@ -153,6 +153,7 @@ fun MeetingDetailScreen(meetingId: String) {
     val items = remember { mutableStateListOf<MeetingItem>() }
     var loaded by remember { mutableStateOf(isNew) }
     var menu by remember { mutableStateOf(false) }
+    var exportMenu by remember { mutableStateOf(false) }
     var dialog by remember { mutableStateOf<String?>(null) }
     var editingItem by remember { mutableStateOf<Int?>(null) }
 
@@ -174,16 +175,20 @@ fun MeetingDetailScreen(meetingId: String) {
                 onBack = { nav.back() },
                 actions = {
                     if (!isNew) {
+                        // Export gets its own visible button (it used to hide in the "⋯" menu).
+                        IconButton(onClick = { exportMenu = true }) { Icon(Solar.Download, stringResource(R.string.meetings_export)) }
+                        DropdownMenu(exportMenu, { exportMenu = false }) {
+                            DropdownMenuItem(text = { Text(stringResource(R.string.common_export_pdf)) }, onClick = {
+                                exportMenu = false; actions.run { shareBytes(ctx, app.api.exportMeetingPdf(meetingId), "${title.ifBlank { "meeting" }}.pdf", "application/pdf") }
+                            })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.common_export_excel)) }, onClick = {
+                                exportMenu = false
+                                actions.run { shareBytes(ctx, app.api.exportMeeting(meetingId), "${title.ifBlank { "meeting" }}.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") }
+                            })
+                        }
                         IconButton(onClick = { menu = true }) { Icon(Solar.MenuDots, stringResource(R.string.common_more)) }
                         DropdownMenu(menu, { menu = false }) {
                             val m = meeting.data
-                            DropdownMenuItem(text = { Text(stringResource(R.string.common_export_pdf)) }, onClick = {
-                                menu = false; actions.run { shareBytes(ctx, app.api.exportMeetingPdf(meetingId), "${title.ifBlank { "meeting" }}.pdf", "application/pdf") }
-                            })
-                            DropdownMenuItem(text = { Text(stringResource(R.string.common_export_excel)) }, onClick = {
-                                menu = false
-                                actions.run { shareBytes(ctx, app.api.exportMeeting(meetingId), "${title.ifBlank { "meeting" }}.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") }
-                            })
                             listOf("preparer" to R.string.sign_preparer, "controller" to R.string.sign_controller).forEach { (role, label) ->
                                 val signed = m?.signatures.orEmpty().any { it.role == role && it.userId == ws.me?.id }
                                 DropdownMenuItem(text = { Text(stringResource(if (signed) R.string.sign_remove else label)) }, onClick = {
@@ -198,9 +203,11 @@ fun MeetingDetailScreen(meetingId: String) {
             )
         },
         bottomBar = {
+            Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            com.kairso.app.ui.components.SecondaryButton(stringResource(R.string.common_cancel), onClick = { nav.back() }, modifier = Modifier.weight(1f))
             PrimaryButton(
                 stringResource(if (isNew) R.string.common_create else R.string.common_save), enabled = title.isNotBlank() && loaded, loading = actions.busy,
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                modifier = Modifier.weight(1f),
                 onClick = {
                     actions.run(successMessage = res.getString(R.string.common_saved)) {
                         val d = date?.toString()
@@ -228,6 +235,7 @@ fun MeetingDetailScreen(meetingId: String) {
                     }
                 },
             )
+            }
         },
         containerColor = K.colors.bg,
     ) { pad ->

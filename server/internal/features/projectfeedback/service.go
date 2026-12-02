@@ -39,21 +39,25 @@ type Service interface {
 	CreateQuestion(ctx context.Context, projectID, callerID, question string) (*ProjectQuestionResponse, error)
 	UpdateQuestion(ctx context.Context, questionID, callerID, question string) (*ProjectQuestionResponse, error)
 	ClearQuestionAnswer(ctx context.Context, questionID, callerID string) (*ProjectQuestionResponse, error)
+	DeleteQuestionAnswer(ctx context.Context, questionID, answerID, callerID string) (*ProjectQuestionResponse, error)
 	DeleteQuestion(ctx context.Context, questionID, callerID string) error
 	ListPublicQuestions(ctx context.Context, token string) ([]ProjectQuestionResponse, error)
 	AnswerPublicQuestion(ctx context.Context, token, questionID string, req AnswerProjectQuestionRequest) (*ProjectQuestionResponse, error)
 }
 
 type service struct {
-	repo Repository
+	repo     Repository
+	notifier Notifier
 }
 
 func NewService(repo Repository) *service {
 	return &service{repo: repo}
 }
 
+// GetFeedbackSettings is readable by every project member (they share the public link and see
+// whether it is on); changing it stays with project managers.
 func (s *service) GetFeedbackSettings(ctx context.Context, projectID, callerID string) (*FeedbackSettingsResponse, error) {
-	allowed, err := s.repo.CheckProjectManageAuth(ctx, projectID, callerID)
+	allowed, err := s.repo.CheckProjectMembership(ctx, projectID, callerID)
 	if err != nil {
 		return nil, err
 	}
@@ -156,7 +160,12 @@ func (s *service) CreateFeedback(ctx context.Context, projectID, callerID string
 	if err := normalizeCreateFeedbackRequest(&req); err != nil {
 		return nil, err
 	}
-	return s.repo.CreateFeedback(ctx, projectID, req)
+	created, err := s.repo.CreateFeedback(ctx, projectID, req)
+	if err != nil {
+		return nil, err
+	}
+	s.notifyCreated(ctx, created, callerID)
+	return created, nil
 }
 
 func (s *service) UpdateFeedback(ctx context.Context, feedbackID, callerID string, req UpdateProjectFeedbackRequest) (*ProjectFeedbackResponse, error) {
@@ -262,7 +271,12 @@ func (s *service) SubmitPublicFeedback(ctx context.Context, token string, req Cr
 	if err := normalizeCreateFeedbackRequest(&req); err != nil {
 		return nil, err
 	}
-	return s.repo.CreateFeedback(ctx, projectID, req)
+	created, err := s.repo.CreateFeedback(ctx, projectID, req)
+	if err != nil {
+		return nil, err
+	}
+	s.notifyCreated(ctx, created, "")
+	return created, nil
 }
 
 func (s *service) ListPublicModules(ctx context.Context, token string) ([]PublicModuleResponse, error) {

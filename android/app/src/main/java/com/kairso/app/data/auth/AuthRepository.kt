@@ -59,13 +59,28 @@ class AuthRepository(
         if (a == null) rest.sendPasswordReset(email.trim()) else a.sendPasswordResetEmail(email.trim()).await()
     }
 
-    /** Google through Credential Manager, then into Firebase with the Google ID token. */
+    /**
+     * Google through Credential Manager, then into Firebase with the Google ID token.
+     * The account bottom sheet (GetGoogleIdOption) comes first: it can be swiped or tapped away.
+     * The full-screen "Sign in with Google" chooser had no close button and on some phones Back
+     * didn't leave it, so it is only the fallback when the device has no Google account to list.
+     */
     suspend fun signInWithGoogle(activity: Activity) {
-        val option = GetSignInWithGoogleOption.Builder(BuildConfig.GOOGLE_WEB_CLIENT_ID).build()
+        val manager = CredentialManager.create(activity)
+        val sheet = com.google.android.libraries.identity.googleid.GetGoogleIdOption.Builder()
+            .setServerClientId(BuildConfig.GOOGLE_WEB_CLIENT_ID)
+            .setFilterByAuthorizedAccounts(false)
+            .setAutoSelectEnabled(false)
+            .build()
         val result = try {
-            CredentialManager.create(activity).getCredential(activity, GetCredentialRequest(listOf(option)))
+            manager.getCredential(activity, GetCredentialRequest(listOf(sheet)))
         } catch (e: NoCredentialException) {
-            throw SignInException(SignInException.Reason.NoGoogleAccount, e)
+            try {
+                val chooser = GetSignInWithGoogleOption.Builder(BuildConfig.GOOGLE_WEB_CLIENT_ID).build()
+                manager.getCredential(activity, GetCredentialRequest(listOf(chooser)))
+            } catch (e2: NoCredentialException) {
+                throw SignInException(SignInException.Reason.NoGoogleAccount, e2)
+            }
         }
         val c = result.credential
         if (c !is CustomCredential || c.type != GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {

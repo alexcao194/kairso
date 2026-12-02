@@ -522,6 +522,44 @@ func (q *Queries) ListProjectFeedbackImagesByFeedbackID(ctx context.Context, fee
 	return items, nil
 }
 
+const listProjectFeedbackRecipients = `-- name: ListProjectFeedbackRecipients :many
+SELECT DISTINCT r.user_id, p.workspace_id, p.name AS project_name
+FROM projects p
+CROSS JOIN LATERAL (
+    SELECT pu.user_id FROM project_users pu WHERE pu.project_id = p.id AND pu.role IN ('admin', 'holder')
+    UNION
+    SELECT wu.user_id FROM workspace_users wu WHERE wu.workspace_id = p.workspace_id AND wu.role IN ('admin', 'holder')
+) r
+WHERE p.id = $1 AND p.deleted_at IS NULL
+`
+
+type ListProjectFeedbackRecipientsRow struct {
+	UserID      pgtype.UUID `json:"user_id"`
+	WorkspaceID pgtype.UUID `json:"workspace_id"`
+	ProjectName string      `json:"project_name"`
+}
+
+// People told about a new feedback: the project's admins/holders and the workspace's.
+func (q *Queries) ListProjectFeedbackRecipients(ctx context.Context, projectID pgtype.UUID) ([]ListProjectFeedbackRecipientsRow, error) {
+	rows, err := q.db.Query(ctx, listProjectFeedbackRecipients, projectID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListProjectFeedbackRecipientsRow{}
+	for rows.Next() {
+		var i ListProjectFeedbackRecipientsRow
+		if err := rows.Scan(&i.UserID, &i.WorkspaceID, &i.ProjectName); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const regenerateProjectFeedbackToken = `-- name: RegenerateProjectFeedbackToken :one
 UPDATE project_feedback_settings
 SET token = $1
