@@ -427,6 +427,57 @@ export interface ClientResponse {
   redirectHost: string;
 }
 
+export interface ConnectionRequest {
+  baseUrl?: string;
+  enabled?: boolean;
+  /** MergeBranch is the target branch for the "merged → done" rule; empty means the default branch. */
+  mergeBranch: string;
+  provider?: "gitlab" | "github";
+  repoPath?: string;
+  repoUrl?: string;
+  ruleMrClosedInProgress?: boolean;
+  ruleMrMergedDone?: boolean;
+  ruleMrOpenedReview?: boolean;
+  rulePipelineFailedNotify?: boolean;
+  rulePushInProgress?: boolean;
+}
+
+export interface ConnectionResponse {
+  baseUrl?: string;
+  canManage: boolean;
+  connected: boolean;
+  enabled: boolean;
+  id?: string;
+  lastError?: string;
+  lastEventAt?: string;
+  mergeBranch: string;
+  projectId: string;
+  provider?: "gitlab" | "github";
+  repoPath?: string;
+  repoUrl?: string;
+  ruleMrClosedInProgress: boolean;
+  ruleMrMergedDone: boolean;
+  ruleMrOpenedReview: boolean;
+  rulePipelineFailedNotify: boolean;
+  rulePushInProgress: boolean;
+  secret?: string;
+  taskCodePrefix: string;
+}
+
+export interface ConnectionSummary {
+  baseUrl: string;
+  createdAt: string;
+  enabled: boolean;
+  id: string;
+  lastError?: string;
+  lastEventAt?: string;
+  projectId: string;
+  projectName: string;
+  provider: "gitlab" | "github";
+  repoPath: string;
+  repoUrl: string;
+}
+
 export interface CreateAPIKeyRequest {
   /** ExpiresInDays limits the key's lifetime; omit or 0 for a key that never expires. */
   expiresInDays?: number;
@@ -675,6 +726,15 @@ export interface DailyReportResponse {
   workspaceId: string;
 }
 
+export interface DeliveryResponse {
+  createdAt: string;
+  eventType: string;
+  id: string;
+  message?: string;
+  statusCode: number;
+  success: boolean;
+}
+
 export interface ErrorResponse {
   error?: string;
 }
@@ -768,6 +828,31 @@ export interface FolderResponse {
   name: string;
   parentId?: string;
   projectId?: string;
+}
+
+export interface GitEventResponse {
+  action: string;
+  authorAvatar?: string;
+  authorName?: string;
+  authorUsername?: string;
+  commitCount: number;
+  createdAt: string;
+  externalId?: string;
+  id: string;
+  kind: string;
+  ref?: string;
+  sha?: string;
+  taskIds: string[];
+  title?: string;
+  url?: string;
+}
+
+export interface GitEventSummaryResponse {
+  authors: string[];
+  failingPipelines: number;
+  mergedThisWeek: number;
+  openMergeRequests: number;
+  refs: string[];
 }
 
 export interface HistoryChangedBy {
@@ -1586,6 +1671,22 @@ export interface TaskFaultHolderResponse {
   weight: number;
 }
 
+export interface TaskGitLinkResponse {
+  authorName?: string;
+  authorUsername?: string;
+  createdAt: string;
+  externalId: string;
+  id: string;
+  kind: string;
+  pipelineStatus?: string;
+  ref?: string;
+  sha?: string;
+  state?: string;
+  title?: string;
+  updatedAt: string;
+  url?: string;
+}
+
 export interface TaskHistoryResponse {
   changedBy: HistoryChangedBy;
   createdAt: string;
@@ -2076,6 +2177,10 @@ export interface WebhookResponse {
   token: string;
   updatedAt: string;
   url: string;
+}
+
+export interface WebhookResult {
+  message: string;
 }
 
 export interface WhatsNewNoteResponse {

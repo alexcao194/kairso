@@ -16,6 +16,7 @@ import { useFeedbackSettings } from "@/lib/hooks/feedback";
 import { useToast } from "@/lib/toast/ToastProvider";
 import { Avatar } from "@/components/ui/Avatar";
 import { BrandColorCard } from "@/components/settings/BrandColor";
+import { GitIntegrationsCard } from "@/components/git/GitIntegrationsCard";
 import { Alert, Badge, Skeleton } from "@/components/ui/feedback";
 import { Button } from "@/components/ui/Button";
 import { Checkbox, Field, Input } from "@/components/ui/form";
@@ -264,6 +265,7 @@ export function IntegrationsSection() {
           {projects.length === 0 && <li className="py-3 text-[13px] text-ink-muted">{tr().ops.noProjects}</li>}
         </ul>
       </Card>
+      <GitIntegrationsCard />
     </div>
   );
 }

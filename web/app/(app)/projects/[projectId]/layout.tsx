@@ -30,6 +30,12 @@ export default function ProjectLayout({ children, params }: { children: React.Re
   const base = `/projects/${projectId}`;
   const onFullTaskPage = /\/tasks\/[^/]+$/.test(pathname);
   const taskId = onFullTaskPage ? null : sp.get("task");
+  const viewTabs = [
+    { href: `${base}/tasks`, label: tr().sidebar.tabs.tasks },
+    { href: `${base}/board`, label: "Board" },
+    { href: `${base}/timeline`, label: "Timeline" },
+    { href: `${base}/code`, label: tr().sidebar.tabs.code },
+  ];
 
   const others = workspaces.filter((w) => w.id !== workspaceId);
   const probes = useQueries({
@@ -77,11 +83,7 @@ export default function ProjectLayout({ children, params }: { children: React.Re
         <TopBarDivider />
         <div className="max-sm:hidden">
           <ViewTabs
-            tabs={[
-              { href: `${base}/tasks`, label: tr().sidebar.tabs.tasks },
-              { href: `${base}/board`, label: "Board" },
-              { href: `${base}/timeline`, label: "Timeline" },
-            ]}
+            tabs={viewTabs}
           />
         </div>
         <TopBarSpacer />
@@ -92,14 +94,10 @@ export default function ProjectLayout({ children, params }: { children: React.Re
           <IconPlus size={14} /> {tr().projLayout.newTask}
         </Button>
       </TopBar>
-      {/* Mobile: tab Task/Board/Timeline nằm dưới thanh trên. */}
+      {/* Mobile: tab Task/Board/Timeline/Code nằm dưới thanh trên. */}
       <div className="border-b border-line bg-surface px-3 py-1.5 sm:hidden">
         <ViewTabs
-          tabs={[
-            { href: `${base}/tasks`, label: tr().sidebar.tabs.tasks },
-            { href: `${base}/board`, label: "Board" },
-            { href: `${base}/timeline`, label: "Timeline" },
-          ]}
+          tabs={viewTabs}
         />
       </div>
       <div className="flex min-h-0 flex-1">

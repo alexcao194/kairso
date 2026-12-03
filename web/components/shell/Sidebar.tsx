@@ -39,7 +39,7 @@ import { NAV_HUE } from "@/lib/domain/hue";
 import { useDialogs } from "@/components/dialogs/DialogProvider";
 import { useT } from "@/lib/i18n";
 
-const PROJECT_TABS = [{ slug: "tasks" }, { slug: "board" }, { slug: "timeline" }, { slug: "modules" }, { slug: "resources" }, { slug: "feedback" }, { slug: "stats" }] as const;
+const PROJECT_TABS = [{ slug: "tasks" }, { slug: "board" }, { slug: "timeline" }, { slug: "modules" }, { slug: "resources" }, { slug: "feedback" }, { slug: "code" }, { slug: "stats" }] as const;
 
 const SectionLabel = ({ children, action, hidden }: { children: string; action?: React.ReactNode; hidden?: boolean }) =>
   hidden ? (

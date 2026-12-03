@@ -35,6 +35,7 @@ const (
 	NotificationTypeTaskFaultHolderUnassigned = "task_fault_holder_unassigned"
 	NotificationTypeTaskDeadlineReminder      = "task_deadline_reminder"
 	NotificationTypeTaskCommentAdded          = "task_comment_added"
+	NotificationTypeTaskPipelineFailed        = "task_pipeline_failed"
 )
 
 func (s TaskStatus) Valid() bool {
@@ -138,6 +139,8 @@ type TaskNotificationEvent struct {
 	Comment       string
 	HasAttachment bool
 	Mentioned     bool
+	// Ref is the branch of a failed pipeline (task_pipeline_failed).
+	Ref string
 }
 
 type TaskDeadlineReminder struct {
@@ -420,6 +423,8 @@ func (event TaskNotificationEvent) ToNotificationEvent() notification.Notificati
 	case NotificationTypeTaskDeadlineReminder:
 		data["dueAt"] = event.DueAt.Format(time.RFC3339)
 		params["dueAt"] = event.DueAt.Format("15:04 02/01/2006")
+	case NotificationTypeTaskPipelineFailed:
+		params["ref"] = event.Ref
 	case NotificationTypeTaskCommentAdded:
 		snippet := plainTextPreview(event.Comment)
 		if len(snippet) > 120 {
@@ -498,6 +503,11 @@ func taskCodePrefix(projectName string) string {
 		return "PRJ"
 	}
 	return prefix
+}
+
+// CodePrefix is the part of a task code between "#" and "-": the project name folded to A-Z0-9.
+func CodePrefix(projectName string) string {
+	return taskCodePrefix(projectName)
 }
 
 func Code(projectName string, sequenceNo int) string {

@@ -443,6 +443,56 @@ type FileVersion struct {
 	CreatedBy   pgtype.UUID        `json:"created_by"`
 }
 
+type GitConnection struct {
+	ID                       pgtype.UUID        `json:"id"`
+	WorkspaceID              pgtype.UUID        `json:"workspace_id"`
+	ProjectID                pgtype.UUID        `json:"project_id"`
+	Provider                 string             `json:"provider"`
+	BaseUrl                  string             `json:"base_url"`
+	RepoPath                 string             `json:"repo_path"`
+	Secret                   string             `json:"secret"`
+	Enabled                  bool               `json:"enabled"`
+	MergeBranch              string             `json:"merge_branch"`
+	RuleMrOpenedReview       bool               `json:"rule_mr_opened_review"`
+	RuleMrMergedDone         bool               `json:"rule_mr_merged_done"`
+	RulePipelineFailedNotify bool               `json:"rule_pipeline_failed_notify"`
+	LastEventAt              pgtype.Timestamptz `json:"last_event_at"`
+	LastError                string             `json:"last_error"`
+	CreatedBy                pgtype.UUID        `json:"created_by"`
+	CreatedAt                pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt                pgtype.Timestamptz `json:"updated_at"`
+	RulePushInProgress       bool               `json:"rule_push_in_progress"`
+	RuleMrClosedInProgress   bool               `json:"rule_mr_closed_in_progress"`
+}
+
+type GitDelivery struct {
+	ID           pgtype.UUID        `json:"id"`
+	ConnectionID pgtype.UUID        `json:"connection_id"`
+	EventType    string             `json:"event_type"`
+	Success      bool               `json:"success"`
+	StatusCode   int32              `json:"status_code"`
+	Message      string             `json:"message"`
+	CreatedAt    pgtype.Timestamptz `json:"created_at"`
+}
+
+type GitEvent struct {
+	ID             pgtype.UUID        `json:"id"`
+	ProjectID      pgtype.UUID        `json:"project_id"`
+	Kind           string             `json:"kind"`
+	Action         string             `json:"action"`
+	Ref            string             `json:"ref"`
+	ExternalID     string             `json:"external_id"`
+	Sha            string             `json:"sha"`
+	Title          string             `json:"title"`
+	Url            string             `json:"url"`
+	CommitCount    int32              `json:"commit_count"`
+	AuthorName     string             `json:"author_name"`
+	AuthorUsername string             `json:"author_username"`
+	AuthorAvatar   string             `json:"author_avatar"`
+	TaskIds        []pgtype.UUID      `json:"task_ids"`
+	CreatedAt      pgtype.Timestamptz `json:"created_at"`
+}
+
 type Holiday struct {
 	ID              pgtype.UUID        `json:"id"`
 	Name            string             `json:"name"`
@@ -842,6 +892,24 @@ type TaskFaultHolder struct {
 	UserID pgtype.UUID `json:"user_id"`
 	TaskID pgtype.UUID `json:"task_id"`
 	Weight int32       `json:"weight"`
+}
+
+type TaskGitLink struct {
+	ID             pgtype.UUID        `json:"id"`
+	TaskID         pgtype.UUID        `json:"task_id"`
+	ProjectID      pgtype.UUID        `json:"project_id"`
+	Kind           string             `json:"kind"`
+	ExternalID     string             `json:"external_id"`
+	Title          string             `json:"title"`
+	Url            string             `json:"url"`
+	Ref            string             `json:"ref"`
+	Sha            string             `json:"sha"`
+	State          string             `json:"state"`
+	PipelineStatus string             `json:"pipeline_status"`
+	AuthorName     string             `json:"author_name"`
+	AuthorUsername string             `json:"author_username"`
+	CreatedAt      pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt      pgtype.Timestamptz `json:"updated_at"`
 }
 
 type TaskLabel struct {
