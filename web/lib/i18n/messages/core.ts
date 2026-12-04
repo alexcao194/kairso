@@ -56,7 +56,7 @@ export const core = defineMessages({
       search: "Tìm nhanh (Ctrl+K)",
       collapse: "Thu gọn thanh bên",
       expand: "Mở rộng thanh bên",
-      tabs: { tasks: "Task", board: "Board", timeline: "Timeline", modules: "Module", resources: "Tài nguyên", feedback: "Phản hồi", stats: "Thống kê" },
+      tabs: { tasks: "Task", board: "Board", timeline: "Timeline", modules: "Module", resources: "Tài nguyên", feedback: "Phản hồi", stats: "Thống kê", code: "Code" },
     },
     settings: {
       title: "Cài đặt",
@@ -156,7 +156,7 @@ export const core = defineMessages({
       search: "Quick find (Ctrl+K)",
       collapse: "Collapse sidebar",
       expand: "Expand sidebar",
-      tabs: { tasks: "Tasks", board: "Board", timeline: "Timeline", modules: "Modules", resources: "Resources", feedback: "Feedback", stats: "Stats" },
+      tabs: { tasks: "Tasks", board: "Board", timeline: "Timeline", modules: "Modules", resources: "Resources", feedback: "Feedback", stats: "Stats", code: "Code" },
     },
     settings: {
       title: "Settings",

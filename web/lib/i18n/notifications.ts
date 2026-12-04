@@ -49,6 +49,7 @@ const CATALOG: Record<Lang, Record<string, Tmpl>> = {
     task_deadline_reminder: { title: "Task sắp đến hạn", body: "Task \"{taskTitle}\" đến hạn vào {dueAt}" },
     task_comment_added: { title: "Bình luận mới", body: "{caller} đã bình luận trong \"{taskTitle}\": {snippet}" },
     task_mentioned: { title: "Bạn được nhắc đến", body: "{caller} đã nhắc đến bạn trong \"{taskTitle}\": {snippet}" },
+    task_pipeline_failed: { title: "Pipeline bị lỗi", body: "Pipeline trên nhánh {ref} của task \"{taskTitle}\" bị lỗi" },
     task_updated: { title: "Task có cập nhật", body: "Task \"{taskTitle}\" đã được cập nhật" },
 
     initiative_created: { title: "Có sáng kiến mới", body: "Một sáng kiến mới vừa được gửi để xem xét" },
@@ -86,6 +87,7 @@ const CATALOG: Record<Lang, Record<string, Tmpl>> = {
     task_deadline_reminder: { title: "Task due soon", body: "Task \"{taskTitle}\" is due at {dueAt}" },
     task_comment_added: { title: "New comment", body: "{caller} commented on \"{taskTitle}\": {snippet}" },
     task_mentioned: { title: "You were mentioned", body: "{caller} mentioned you in \"{taskTitle}\": {snippet}" },
+    task_pipeline_failed: { title: "Pipeline failed", body: "The pipeline on branch {ref} for \"{taskTitle}\" failed" },
     task_updated: { title: "Task updated", body: "Task \"{taskTitle}\" was updated" },
 
     initiative_created: { title: "New initiative", body: "A new initiative was submitted for review" },

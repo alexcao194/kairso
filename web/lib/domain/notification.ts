@@ -25,6 +25,7 @@ export function notificationHref(n: Pick<NotificationResponse, "data" | "workspa
     case "task_fault_holder_unassigned":
     case "task_deadline_reminder":
     case "task_comment_added":
+    case "task_pipeline_failed":
       if (projectId && target) return withWs(`/projects/${projectId}/tasks?task=${target}`);
       return projectId ? withWs(`/projects/${projectId}/tasks`) : withWs("/");
     case "project_member_added":

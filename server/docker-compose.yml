@@ -34,40 +34,26 @@ services:
 
   minio:
     container_name: kairso-dev-minio
-    image: minio/minio:latest
+    # minio/minio is no longer pullable from Docker Hub; same image as prod.
+    image: bitnamilegacy/minio:latest
     restart: unless-stopped
-    command: server /data --console-address ":9001"
     environment:
       MINIO_ROOT_USER: ${MINIO_ACCESS_KEY}
       MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY}
+      # Created with public-read (download) policy on first start.
+      MINIO_DEFAULT_BUCKETS: ${MINIO_BUCKET:-kairso}:download
       MINIO_API_CORS_ALLOW_ORIGIN: "*"
     ports:
       - "${MINIO_API_PORT:-9000}:9000"
       - "${MINIO_CONSOLE_PORT:-9001}:9001"
     volumes:
-      - ./data/minio:/data
+      - ./data/minio:/bitnami/minio/data
     healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
+      test: ["CMD", "curl", "-fs", "http://localhost:9000/minio/health/live"]
       interval: 5s
       timeout: 5s
-      retries: 5
-
-  minio-init:
-    image: minio/minio:latest
-    restart: "no"
-    entrypoint: ["/bin/sh", "-c"]
-    environment:
-      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY}
-      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY}
-      MINIO_BUCKET: ${MINIO_BUCKET:-kairso}
-    command:
-      - |
-        mc alias set local http://minio:9000 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD"
-        mc mb --ignore-existing "local/$$MINIO_BUCKET"
-        mc anonymous set download "local/$$MINIO_BUCKET"
-    depends_on:
-      minio:
-        condition: service_healthy
+      retries: 10
+      start_period: 15s
 
   app:
     container_name: kairso-dev-app
@@ -104,8 +90,6 @@ services:
         condition: service_healthy
       minio:
         condition: service_healthy
-      minio-init:
-        condition: service_completed_successfully
 
   nginx:
     container_name: kairso-dev-nginx

@@ -43,6 +43,13 @@ export const qk = {
   quoteSettings: (ws: string) => ["quote-settings", ws] as const,
   currencies: () => ["currencies"] as const,
   webhooks: (ws: string) => ["webhooks", ws] as const,
+  // Git (GitLab/GitHub): realtime "git.*" events refresh the "git-connections", "git-events" and "git-links" roots.
+  gitConnections: (ws: string) => ["git-connections", ws, "all"] as const,
+  gitConnection: (ws: string, p: string) => ["git-connections", ws, p] as const,
+  gitDeliveries: (ws: string, p: string) => ["git-connections", ws, p, "deliveries"] as const,
+  gitEvents: (ws: string, p: string, params?: object) => ["git-events", ws, p, params ?? {}] as const,
+  gitSummary: (ws: string, p: string) => ["git-events", ws, p, "summary"] as const,
+  gitLinks: (taskId: string) => ["git-links", taskId] as const,
   meeting: (id: string) => ["meetings", "detail", id] as const,
   history: (ws: string, p?: string) => ["history", ws, p ?? "workspace"] as const,
   stats: (ws: string, scope: string, params?: object) => ["stats", ws, scope, params ?? {}] as const,

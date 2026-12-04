@@ -6,6 +6,12 @@ import type { Paged } from "./schema";
 
 const enc = encodeURIComponent;
 
+/** POST /public/git/{connectionId}/{provider}
+ * Git webhook
+ * Endpoint the git host calls. provider=gitlab: Push, Merge request and Pipeline events, authenticated by the connection secret in X-Gitlab-Token. provider=github: push, pull_request, workflow_run and ping events, authenticated by X-Hub-Signature-256 (HMAC-SHA256 of the body with the secret). */
+export const postPublicGit = (connectionId: string, provider: string, opts?: RequestOptions): Promise<S.WebhookResult> =>
+  request<S.WebhookResult>("POST", `/public/git/${enc(connectionId)}/${enc(provider)}`, { ...opts });
+
 /** GET /public/projects/{token}
  * Get Public Project Info
  * No authentication required — gated only by the unguessable token. */
@@ -508,6 +514,12 @@ export const deleteTaskFaultHolder = (taskId: string, userId: string, opts?: Req
 export const getTaskFeedbacks = (taskId: string, opts?: RequestOptions): Promise<S.ProjectFeedbackResponse[]> =>
   request<S.ProjectFeedbackResponse[]>("GET", `/v1/tasks/${enc(taskId)}/feedbacks`, { ...opts });
 
+/** GET /v1/tasks/{taskId}/git-links
+ * Commits and merge/pull requests of a task
+ * Merge/pull requests first, then commits, that mention the task's code */
+export const getTaskGitLinks = (taskId: string, opts?: RequestOptions): Promise<S.TaskGitLinkResponse[]> =>
+  request<S.TaskGitLinkResponse[]>("GET", `/v1/tasks/${enc(taskId)}/git-links`, { ...opts });
+
 export interface GetTaskHistoryQuery {
   limit?: number;
   page?: number;
@@ -920,6 +932,12 @@ export const postWorkspaceFiles = (workspaceId: string, body: S.CreateWorkspaceF
 export const deleteWorkspaceFile = (workspaceId: string, fileId: string, opts?: RequestOptions): Promise<void> =>
   request<void>("DELETE", `/v1/workspaces/${enc(workspaceId)}/files/${enc(fileId)}`, { ...opts });
 
+/** GET /v1/workspaces/{workspaceId}/git
+ * List Git connections
+ * Projects of the workspace connected to a GitLab or GitHub repository */
+export const getWorkspaceGit = (workspaceId: string, opts?: RequestOptions): Promise<S.ConnectionSummary[]> =>
+  request<S.ConnectionSummary[]>("GET", `/v1/workspaces/${enc(workspaceId)}/git`, { ...opts });
+
 export interface GetWorkspaceHistoryQuery {
   limit?: number;
   page?: number;
@@ -1297,6 +1315,58 @@ export const postWorkspaceProjectFiles = (workspaceId: string, projectId: string
  * Delete Project File */
 export const deleteWorkspaceProjectFile = (workspaceId: string, projectId: string, fileId: string, opts?: RequestOptions): Promise<void> =>
   request<void>("DELETE", `/v1/workspaces/${enc(workspaceId)}/projects/${enc(projectId)}/files/${enc(fileId)}`, { ...opts });
+
+/** GET /v1/workspaces/{workspaceId}/projects/{projectId}/git
+ * Get a project's Git connection
+ * connected=false when the project has no repository. The secret is only returned to project managers. */
+export const getWorkspaceProjectGit = (workspaceId: string, projectId: string, opts?: RequestOptions): Promise<S.ConnectionResponse> =>
+  request<S.ConnectionResponse>("GET", `/v1/workspaces/${enc(workspaceId)}/projects/${enc(projectId)}/git`, { ...opts });
+
+/** PUT /v1/workspaces/{workspaceId}/projects/{projectId}/git
+ * Connect or update a project's Git repository
+ * Give repoUrl (HTTPS or SSH clone URL) or baseUrl + repoPath; provider (gitlab | github) is guessed from the host when omitted. A secret is generated on first connect. Project managers only. */
+export const putWorkspaceProjectGit = (workspaceId: string, projectId: string, body: S.ConnectionRequest, opts?: RequestOptions): Promise<S.ConnectionResponse> =>
+  request<S.ConnectionResponse>("PUT", `/v1/workspaces/${enc(workspaceId)}/projects/${enc(projectId)}/git`, { body, ...opts });
+
+/** DELETE /v1/workspaces/{workspaceId}/projects/{projectId}/git
+ * Disconnect a project's Git repository
+ * Code activity and task links already received are kept. Project managers only. */
+export const deleteWorkspaceProjectGit = (workspaceId: string, projectId: string, opts?: RequestOptions): Promise<void> =>
+  request<void>("DELETE", `/v1/workspaces/${enc(workspaceId)}/projects/${enc(projectId)}/git`, { ...opts });
+
+export interface GetWorkspaceProjectGitEventsQuery {
+  /** push | merge_request | pipeline */
+  kind?: string;
+  /** Git username */
+  author?: string;
+  /** Branch */
+  ref?: string;
+  limit?: number;
+  page?: number;
+}
+/** GET /v1/workspaces/{workspaceId}/projects/{projectId}/git-events
+ * Project code activity
+ * Pushes, merge/pull requests and finished pipelines/workflow runs, newest first */
+export const getWorkspaceProjectGitEvents = (workspaceId: string, projectId: string, query?: GetWorkspaceProjectGitEventsQuery, opts?: RequestOptions): Promise<Paged<S.GitEventResponse>> =>
+  request<Paged<S.GitEventResponse>>("GET", `/v1/workspaces/${enc(workspaceId)}/projects/${enc(projectId)}/git-events`, { query, ...opts });
+
+/** GET /v1/workspaces/{workspaceId}/projects/{projectId}/git-events/summary
+ * Project code activity summary
+ * Open merge/pull requests, merges in the last 7 days, branches whose latest pipeline failed, and filter values */
+export const getWorkspaceProjectGitEventsSummary = (workspaceId: string, projectId: string, opts?: RequestOptions): Promise<S.GitEventSummaryResponse> =>
+  request<S.GitEventSummaryResponse>("GET", `/v1/workspaces/${enc(workspaceId)}/projects/${enc(projectId)}/git-events/summary`, { ...opts });
+
+/** GET /v1/workspaces/{workspaceId}/projects/{projectId}/git/deliveries
+ * Recent webhook deliveries
+ * The latest 30 calls the git host made (kept for 7 days). Project managers only. */
+export const getWorkspaceProjectGitDeliveries = (workspaceId: string, projectId: string, opts?: RequestOptions): Promise<S.DeliveryResponse[]> =>
+  request<S.DeliveryResponse[]>("GET", `/v1/workspaces/${enc(workspaceId)}/projects/${enc(projectId)}/git/deliveries`, { ...opts });
+
+/** POST /v1/workspaces/{workspaceId}/projects/{projectId}/git/regenerate-secret
+ * Regenerate the webhook secret
+ * The old secret stops working at once; update it on the git host. Project managers only. */
+export const postWorkspaceProjectGitRegenerateSecret = (workspaceId: string, projectId: string, opts?: RequestOptions): Promise<S.ConnectionResponse> =>
+  request<S.ConnectionResponse>("POST", `/v1/workspaces/${enc(workspaceId)}/projects/${enc(projectId)}/git/regenerate-secret`, { ...opts });
 
 export interface GetWorkspaceProjectHistoryQuery {
   limit?: number;
