@@ -20,6 +20,7 @@ import (
 	"github.com/alexcao194/kairso/internal/features/docpdf"
 	"github.com/alexcao194/kairso/internal/features/event"
 	"github.com/alexcao194/kairso/internal/features/files"
+	"github.com/alexcao194/kairso/internal/features/gitint"
 	"github.com/alexcao194/kairso/internal/features/mcp"
 	"github.com/alexcao194/kairso/internal/features/meeting"
 	"github.com/alexcao194/kairso/internal/features/module"
@@ -64,6 +65,7 @@ type Server struct {
 	device           *device.Handler
 	quote            *quote.Handler
 	webhook          *webhook.Handler
+	git              *gitint.Handler
 	notificationSvc  notification.Service
 	notification     *notification.Handler
 	whatsNewHandler  *whatsnew.Handler
@@ -162,6 +164,9 @@ func NewServer(cfg config.Config, db *pgxpool.Pool) *Server {
 	taskSvc := task.NewService(taskRepo, task.NewNotificationPublisher(notificationSvc))
 	taskSvc.SetRealtime(events)
 
+	gitSvc := gitint.NewService(gitint.NewRepository(db), taskSvc, task.NewNotificationPublisher(notificationSvc))
+	gitSvc.SetRealtime(events)
+
 	attendanceRepo := attendance.NewRepository(db)
 	attendancePublisher := attendance.NewNotificationPublisher(notificationSvc)
 	attendanceCoreSvc, attendanceSettingsSvc, attendanceSvc, workScheduleSvc, attendanceStatsSvc, taskStatsSvc, workWeekSvc, checkRequestSvc, dailyReportSvc := attendance.NewServices(attendanceRepo, attendancePublisher)
@@ -224,6 +229,7 @@ func NewServer(cfg config.Config, db *pgxpool.Pool) *Server {
 		device:           device.NewHandler(deviceSvc),
 		quote:            quote.NewHandler(quoteSvc),
 		webhook:          webhook.NewHandler(webhookSvc),
+		git:              gitint.NewHandler(gitSvc),
 		notificationSvc:  notificationSvc,
 		notification:     notification.NewHandler(notificationSvc, &workspaceResolver{svc: workspaceSvc}),
 		whatsNewHandler:  whatsnew.NewHandler(whatsNewSvc),
@@ -270,6 +276,7 @@ func (s *Server) setupRoutes(mux *http.ServeMux) {
 	s.publicFeedback.RegisterRoutes(publicMux)
 	s.files.RegisterPublicRoutes(publicMux)
 	s.telemetry.RegisterPublicRoutes(publicMux)
+	s.git.RegisterPublicRoutes(publicMux)
 	mux.Handle("/public/", s.corsMid.Handle(publicMux))
 
 	apiMux := http.NewServeMux()
@@ -278,6 +285,7 @@ func (s *Server) setupRoutes(mux *http.ServeMux) {
 	s.device.RegisterRoutes(apiMux, s.authMid)
 	s.quote.RegisterRoutes(apiMux, s.authMid)
 	s.webhook.RegisterRoutes(apiMux, s.authMid)
+	s.git.RegisterRoutes(apiMux, s.authMid)
 	s.workspaceHandler.RegisterRoutes(apiMux, s.authMid)
 	s.projectHandler.RegisterRoutes(apiMux, s.authMid)
 	s.moduleHandler.RegisterRoutes(apiMux, s.authMid)

@@ -798,6 +798,111 @@ definitions:
       redirectHost:
         type: string
     type: object
+  ConnectionRequest:
+    properties:
+      baseUrl:
+        type: string
+      enabled:
+        type: boolean
+      mergeBranch:
+        description: MergeBranch is the target branch for the "merged → done" rule;
+          empty means the default branch.
+        type: string
+      provider:
+        enum:
+        - gitlab
+        - github
+        type: string
+      repoPath:
+        type: string
+      repoUrl:
+        type: string
+      ruleMrClosedInProgress:
+        type: boolean
+      ruleMrMergedDone:
+        type: boolean
+      ruleMrOpenedReview:
+        type: boolean
+      rulePipelineFailedNotify:
+        type: boolean
+      rulePushInProgress:
+        type: boolean
+    type: object
+  ConnectionResponse:
+    properties:
+      baseUrl:
+        type: string
+      canManage:
+        type: boolean
+      connected:
+        type: boolean
+      enabled:
+        type: boolean
+      id:
+        type: string
+      lastError:
+        type: string
+      lastEventAt:
+        format: date-time
+        type: string
+      mergeBranch:
+        type: string
+      projectId:
+        type: string
+      provider:
+        enum:
+        - gitlab
+        - github
+        type: string
+      repoPath:
+        type: string
+      repoUrl:
+        type: string
+      ruleMrClosedInProgress:
+        type: boolean
+      ruleMrMergedDone:
+        type: boolean
+      ruleMrOpenedReview:
+        type: boolean
+      rulePipelineFailedNotify:
+        type: boolean
+      rulePushInProgress:
+        type: boolean
+      secret:
+        type: string
+      taskCodePrefix:
+        type: string
+    type: object
+  ConnectionSummary:
+    properties:
+      baseUrl:
+        type: string
+      createdAt:
+        format: date-time
+        type: string
+      enabled:
+        type: boolean
+      id:
+        type: string
+      lastError:
+        type: string
+      lastEventAt:
+        format: date-time
+        type: string
+      projectId:
+        type: string
+      projectName:
+        type: string
+      provider:
+        enum:
+        - gitlab
+        - github
+        type: string
+      repoPath:
+        type: string
+      repoUrl:
+        type: string
+    type: object
   CreateAPIKeyRequest:
     properties:
       expiresInDays:
@@ -1224,6 +1329,22 @@ definitions:
       workspaceId:
         type: string
     type: object
+  DeliveryResponse:
+    properties:
+      createdAt:
+        format: date-time
+        type: string
+      eventType:
+        type: string
+      id:
+        type: string
+      message:
+        type: string
+      statusCode:
+        type: integer
+      success:
+        type: boolean
+    type: object
   ErrorResponse:
     properties:
       error:
@@ -1410,6 +1531,57 @@ definitions:
         type: string
       projectId:
         type: string
+    type: object
+  GitEventResponse:
+    properties:
+      action:
+        type: string
+      authorAvatar:
+        type: string
+      authorName:
+        type: string
+      authorUsername:
+        type: string
+      commitCount:
+        type: integer
+      createdAt:
+        format: date-time
+        type: string
+      externalId:
+        type: string
+      id:
+        type: string
+      kind:
+        type: string
+      ref:
+        type: string
+      sha:
+        type: string
+      taskIds:
+        items:
+          type: string
+        type: array
+      title:
+        type: string
+      url:
+        type: string
+    type: object
+  GitEventSummaryResponse:
+    properties:
+      authors:
+        items:
+          type: string
+        type: array
+      failingPipelines:
+        type: integer
+      mergedThisWeek:
+        type: integer
+      openMergeRequests:
+        type: integer
+      refs:
+        items:
+          type: string
+        type: array
     type: object
   HistoryChangedBy:
     properties:
@@ -3138,6 +3310,19 @@ definitions:
       page:
         type: integer
     type: object
+  Response-internal_features_gitint_GitEventResponse:
+    properties:
+      hasMore:
+        type: boolean
+      items:
+        items:
+          $ref: '#/definitions/GitEventResponse'
+        type: array
+      limit:
+        type: integer
+      page:
+        type: integer
+    type: object
   Response-internal_features_meeting_MeetingMinutesResponse:
     properties:
       hasMore:
@@ -3451,6 +3636,37 @@ definitions:
         $ref: '#/definitions/UserSummary'
       weight:
         type: integer
+    type: object
+  TaskGitLinkResponse:
+    properties:
+      authorName:
+        type: string
+      authorUsername:
+        type: string
+      createdAt:
+        format: date-time
+        type: string
+      externalId:
+        type: string
+      id:
+        type: string
+      kind:
+        type: string
+      pipelineStatus:
+        type: string
+      ref:
+        type: string
+      sha:
+        type: string
+      state:
+        type: string
+      title:
+        type: string
+      updatedAt:
+        format: date-time
+        type: string
+      url:
+        type: string
     type: object
   TaskHistoryResponse:
     properties:
@@ -4371,6 +4587,11 @@ definitions:
       url:
         type: string
     type: object
+  WebhookResult:
+    properties:
+      message:
+        type: string
+    type: object
   WhatsNewNoteResponse:
     properties:
       content:
@@ -4716,6 +4937,59 @@ info:
   title: Kairso API
   version: "1.0"
 paths:
+  /public/git/{connectionId}/{provider}:
+    post:
+      consumes:
+      - application/json
+      description: 'Endpoint the git host calls. provider=gitlab: Push, Merge request
+        and Pipeline events, authenticated by the connection secret in X-Gitlab-Token.
+        provider=github: push, pull_request, workflow_run and ping events, authenticated
+        by X-Hub-Signature-256 (HMAC-SHA256 of the body with the secret).'
+      parameters:
+      - description: Connection ID
+        in: path
+        name: connectionId
+        required: true
+        type: string
+      - description: gitlab | github
+        in: path
+        name: provider
+        required: true
+        type: string
+      - description: 'GitLab: connection secret'
+        in: header
+        name: X-Gitlab-Token
+        type: string
+      - description: 'GitHub: sha256=<hex HMAC of the body>'
+        in: header
+        name: X-Hub-Signature-256
+        type: string
+      - description: 'GitHub: event name'
+        in: header
+        name: X-GitHub-Event
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/WebhookResult'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/WebhookResult'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/WebhookResult'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/WebhookResult'
+      summary: Git webhook
+      tags:
+      - Git
   /public/projects/{token}:
     get:
       description: No authentication required — gated only by the unguessable token.
@@ -7158,6 +7432,34 @@ paths:
       summary: List Feedback Linked To A Task
       tags:
       - ProjectFeedback
+  /v1/tasks/{taskId}/git-links:
+    get:
+      description: Merge/pull requests first, then commits, that mention the task's
+        code
+      parameters:
+      - description: Task ID
+        in: path
+        name: taskId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/TaskGitLinkResponse'
+            type: array
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Commits and merge/pull requests of a task
+      tags:
+      - Git
   /v1/tasks/{taskId}/history:
     get:
       parameters:
@@ -9047,6 +9349,33 @@ paths:
       summary: Delete Workspace File
       tags:
       - Workspaces
+  /v1/workspaces/{workspaceId}/git:
+    get:
+      description: Projects of the workspace connected to a GitLab or GitHub repository
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/ConnectionSummary'
+            type: array
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: List Git connections
+      tags:
+      - Git
   /v1/workspaces/{workspaceId}/history:
     get:
       parameters:
@@ -10723,6 +11052,250 @@ paths:
       summary: Delete Project File
       tags:
       - Projects
+  /v1/workspaces/{workspaceId}/projects/{projectId}/git:
+    delete:
+      description: Code activity and task links already received are kept. Project
+        managers only.
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Disconnect a project's Git repository
+      tags:
+      - Git
+    get:
+      description: connected=false when the project has no repository. The secret
+        is only returned to project managers.
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ConnectionResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get a project's Git connection
+      tags:
+      - Git
+    put:
+      consumes:
+      - application/json
+      description: Give repoUrl (HTTPS or SSH clone URL) or baseUrl + repoPath; provider
+        (gitlab | github) is guessed from the host when omitted. A secret is generated
+        on first connect. Project managers only.
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: Connection
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/ConnectionRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ConnectionResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Connect or update a project's Git repository
+      tags:
+      - Git
+  /v1/workspaces/{workspaceId}/projects/{projectId}/git-events:
+    get:
+      description: Pushes, merge/pull requests and finished pipelines/workflow runs,
+        newest first
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: push | merge_request | pipeline
+        in: query
+        name: kind
+        type: string
+      - description: Git username
+        in: query
+        name: author
+        type: string
+      - description: Branch
+        in: query
+        name: ref
+        type: string
+      - in: query
+        name: limit
+        type: integer
+      - in: query
+        name: page
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/Response-internal_features_gitint_GitEventResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Project code activity
+      tags:
+      - Git
+  /v1/workspaces/{workspaceId}/projects/{projectId}/git-events/summary:
+    get:
+      description: Open merge/pull requests, merges in the last 7 days, branches whose
+        latest pipeline failed, and filter values
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/GitEventSummaryResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Project code activity summary
+      tags:
+      - Git
+  /v1/workspaces/{workspaceId}/projects/{projectId}/git/deliveries:
+    get:
+      description: The latest 30 calls the git host made (kept for 7 days). Project
+        managers only.
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/DeliveryResponse'
+            type: array
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Recent webhook deliveries
+      tags:
+      - Git
+  /v1/workspaces/{workspaceId}/projects/{projectId}/git/regenerate-secret:
+    post:
+      description: The old secret stops working at once; update it on the git host.
+        Project managers only.
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ConnectionResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Regenerate the webhook secret
+      tags:
+      - Git
   /v1/workspaces/{workspaceId}/projects/{projectId}/history:
     get:
       parameters:

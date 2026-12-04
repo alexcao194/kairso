@@ -37,6 +37,7 @@ var notifCatalog = map[string]map[string]notifTmpl{
 		"task_deadline_reminder":       {"Task sắp đến hạn", "Task \"{taskTitle}\" đến hạn vào {dueAt}"},
 		"task_comment_added":           {"Bình luận mới", "{caller} đã bình luận trong \"{taskTitle}\": {snippet}"},
 		"task_mentioned":               {"Bạn được nhắc đến", "{caller} đã nhắc đến bạn trong \"{taskTitle}\": {snippet}"},
+		"task_pipeline_failed":         {"Pipeline bị lỗi", "Pipeline trên nhánh {ref} của task \"{taskTitle}\" bị lỗi"},
 		"task_updated":                 {"Task có cập nhật", "Task \"{taskTitle}\" đã được cập nhật"},
 
 		"initiative_created":            {"Có sáng kiến mới", "Một sáng kiến mới vừa được gửi để xem xét"},
@@ -74,6 +75,7 @@ var notifCatalog = map[string]map[string]notifTmpl{
 		"task_deadline_reminder":       {"Task due soon", "Task \"{taskTitle}\" is due at {dueAt}"},
 		"task_comment_added":           {"New comment", "{caller} commented on \"{taskTitle}\": {snippet}"},
 		"task_mentioned":               {"You were mentioned", "{caller} mentioned you in \"{taskTitle}\": {snippet}"},
+		"task_pipeline_failed":         {"Pipeline failed", "The pipeline on branch {ref} for \"{taskTitle}\" failed"},
 		"task_updated":                 {"Task updated", "Task \"{taskTitle}\" was updated"},
 
 		"initiative_created":            {"New initiative", "A new initiative was submitted for review"},

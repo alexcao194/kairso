@@ -39,6 +39,7 @@ import { PriorityTag } from "./PriorityTag";
 import { DateField, LabelPicker, ModulePicker, PeoplePicker, PriorityPicker, StatusPicker } from "./pickers";
 import { AttachmentLink, CommentComposer, CommentList } from "./TaskComments";
 import { useDialogs } from "@/components/dialogs/DialogProvider";
+import { TaskCodeButtons, TaskCodeLinks } from "@/components/git/TaskCodeLinks";
 import {
   IconAlert,
   IconArchive,
@@ -172,7 +173,7 @@ function Loaded({
   return (
     <Shell variant={variant}>
       <header className="flex h-topbar shrink-0 items-center gap-1 border-b border-line px-3">
-        <span className="font-mono text-[12px] text-ink-faint">{task.code}</span>
+        <TaskCodeButtons task={task} />
         {project && <span className="truncate text-[12px] text-ink-faint">· {project.name}</span>}
         <span className="flex-1" />
         {onPrev && (
@@ -319,6 +320,7 @@ function Loaded({
 
           <Description task={task} onSave={(d) => patch({ description: d })} />
           <Attachments taskId={task.id} />
+          <TaskCodeLinks task={task} workspaceId={workspaceId} />
           <LinkedFeedback task={task} />
         </div>
 

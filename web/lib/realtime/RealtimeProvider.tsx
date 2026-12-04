@@ -30,6 +30,7 @@ const EVENT_ROOTS: Array<[prefix: string, roots: string[]]> = [
   ["work_schedule.", ["schedules", "calendar", "att-stats"]],
   ["work_week.", ["work-week", "schedules"]],
   ["notification.", ["notifications", "notifications-unread"]],
+  ["git.", ["git-connections", "git-events", "git-links"]],
 ];
 
 const RETRY_MS = [1000, 2000, 5000, 10000, 30000];

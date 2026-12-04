@@ -387,3 +387,42 @@ export const IconImage = (p: Props) => (
     <path d="m20.5 16-4.6-4.6a1 1 0 0 0-1.4 0L6 19.5" />
   </Svg>
 );
+export const IconGitlab = (p: Props) => (
+  <Svg {...p}>
+    <path d="m12 21-8.6-6.3a1 1 0 0 1-.36-1.1L5.6 4.4a.5.5 0 0 1 .95 0L8.4 10h7.2l1.85-5.6a.5.5 0 0 1 .95 0l2.56 9.2a1 1 0 0 1-.36 1.1z" />
+  </Svg>
+);
+export const IconGithub = (p: Props) => (
+  <Svg {...p}>
+    <path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" />
+  </Svg>
+);
+export const IconGitBranch = (p: Props) => (
+  <Svg {...p}>
+    <circle cx="6" cy="5.5" r="2.2" />
+    <circle cx="6" cy="18.5" r="2.2" />
+    <circle cx="18" cy="7.5" r="2.2" />
+    <path d="M6 7.7v8.6" />
+    <path d="M18 9.7c0 4.3-6 3.3-11.2 7" />
+  </Svg>
+);
+export const IconGitMerge = (p: Props) => (
+  <Svg {...p}>
+    <circle cx="6" cy="5.5" r="2.2" />
+    <circle cx="6" cy="18.5" r="2.2" />
+    <circle cx="18" cy="15" r="2.2" />
+    <path d="M6 7.7v8.6" />
+    <path d="M6 7.7c0 4.5 4 7.3 9.8 7.3" />
+  </Svg>
+);
+export const IconGitCommit = (p: Props) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="3.2" />
+    <path d="M3 12h5.8M15.2 12H21" />
+  </Svg>
+);
+export const IconCode = (p: Props) => (
+  <Svg {...p}>
+    <path d="m8.5 7-5 5 5 5M15.5 7l5 5-5 5" />
+  </Svg>
+);

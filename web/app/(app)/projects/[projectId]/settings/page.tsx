@@ -27,6 +27,7 @@ import { Field, Input, Select } from "@/components/ui/form";
 import { Alert, ErrorState, Skeleton } from "@/components/ui/feedback";
 import { Modal } from "@/components/ui/Modal";
 import { IconTrash } from "@/components/icons";
+import { GitProjectSection } from "@/components/git/GitProjectSection";
 import { tr } from "@/lib/i18n";
 
 const ROLES: ProjectRole[] = ["holder", "admin", "member"];
@@ -126,6 +127,8 @@ export default function ProjectSettingsPage({ params }: { params: Promise<{ proj
             </div>
           </div>
         </section>
+
+        <GitProjectSection workspaceId={workspaceId} projectId={projectId} />
 
         <section aria-labelledby="ps-members" className="rounded-lg border border-line bg-surface">
           <h2 id="ps-members" className="border-b border-line px-4 py-3 text-[14px] font-semibold">{members.data ? tr().projSettings.membersTitle(members.data.items?.length ?? 0) : tr().projSettings.membersHeading}</h2>
