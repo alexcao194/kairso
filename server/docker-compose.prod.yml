@@ -61,7 +61,7 @@ services:
     environment:
       GOOSE_DRIVER: postgres
       GOOSE_DBSTRING: host=postgres port=5432 user=${DB_USER:-kairso} password=${DB_PASSWORD} dbname=${DB_NAME:-kairso} sslmode=disable
-    command: ["goose", "-dir", "/app/db/migrations", "up"]
+    command: ["goose", "-dir", "/app/db/migrations", "-allow-missing", "up"]
     depends_on:
       postgres:
         condition: service_healthy

@@ -69,7 +69,7 @@ export DB_HOST DB_PORT DB_USER DB_PASSWORD DB_NAME DB_SSLMODE REDIS_HOST REDIS_P
 # ---- migrations -------------------------------------------------------------------
 DSN="host=$DB_HOST port=$DB_PORT user=$DB_USER password=$DB_PASSWORD dbname=$DB_NAME sslmode=$DB_SSLMODE"
 i=0
-until goose -dir /opt/kairso/server/db/migrations postgres "$DSN" up; do
+until goose -dir /opt/kairso/server/db/migrations -allow-missing postgres "$DSN" up; do
   i=$((i + 1))
   [ "$i" -lt 30 ] || die "database migrations failed"
   log "database not ready, retrying in 2s ($i/30)"
