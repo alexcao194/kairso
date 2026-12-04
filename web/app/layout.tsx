@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Kairso",
-  description: "Quản lý công việc cho nhóm nhỏ",
+  description: "Lựa chọn thay thế Jira mã nguồn mở cho team nhỏ: dự án, sprint, task, biên bản họp, báo giá, chấm công và KPI.",
   icons: {
     icon: [
       { url: "/icon.png", sizes: "32x32", type: "image/png" },

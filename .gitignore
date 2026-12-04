@@ -1,3 +1,6 @@
 .DS_Store
 .idea/
 .vscode/
+
+# Promo assets (videos, store screenshots, banners, blog drafts): local only
+promo/
