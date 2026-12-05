@@ -51,6 +51,9 @@ export const qk = {
   gitSummary: (ws: string, p: string) => ["git-events", ws, p, "summary"] as const,
   gitLinks: (taskId: string) => ["git-links", taskId] as const,
   meeting: (id: string) => ["meetings", "detail", id] as const,
+  // Jira imports are polled while they run; kept under the "project" root.
+  jiraImports: (ws: string, p: string) => ["project", ws, p, "jira-imports"] as const,
+  jiraImport: (ws: string, p: string, id: string) => ["project", ws, p, "jira-imports", id] as const,
   history: (ws: string, p?: string) => ["history", ws, p ?? "workspace"] as const,
   stats: (ws: string, scope: string, params?: object) => ["stats", ws, scope, params ?? {}] as const,
   attSettings: (ws: string) => ["att-settings", ws] as const,

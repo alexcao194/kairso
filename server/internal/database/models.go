@@ -539,6 +539,32 @@ type InstanceSetting struct {
 	TelemetrySentAt      pgtype.Timestamptz `json:"telemetry_sent_at"`
 }
 
+type JiraImport struct {
+	ID        pgtype.UUID        `json:"id"`
+	ProjectID pgtype.UUID        `json:"project_id"`
+	CreatedBy pgtype.UUID        `json:"created_by"`
+	Source    string             `json:"source"`
+	Status    string             `json:"status"`
+	BaseUrl   string             `json:"base_url"`
+	Query     string             `json:"query"`
+	FileName  string             `json:"file_name"`
+	Issues    []byte             `json:"issues"`
+	Summary   []byte             `json:"summary"`
+	Result    []byte             `json:"result"`
+	Progress  int32              `json:"progress"`
+	Total     int32              `json:"total"`
+	Error     string             `json:"error"`
+	CreatedAt pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt pgtype.Timestamptz `json:"updated_at"`
+}
+
+type JiraIssueLink struct {
+	ProjectID pgtype.UUID        `json:"project_id"`
+	IssueKey  string             `json:"issue_key"`
+	TaskID    pgtype.UUID        `json:"task_id"`
+	CreatedAt pgtype.Timestamptz `json:"created_at"`
+}
+
 type LateLog struct {
 	ID          pgtype.UUID        `json:"id"`
 	CreatedAt   pgtype.Timestamptz `json:"created_at"`

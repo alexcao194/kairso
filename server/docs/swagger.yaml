@@ -960,6 +960,25 @@ definitions:
       refMemberId:
         type: string
     type: object
+  CreateJiraAPIImportRequest:
+    properties:
+      apiToken:
+        type: string
+      baseUrl:
+        type: string
+      email:
+        type: string
+      query:
+        description: A project key (e.g. "SHOP") or a JQL query.
+        type: string
+    type: object
+  CreateJiraCSVImportRequest:
+    properties:
+      content:
+        type: string
+      fileName:
+        type: string
+    type: object
   CreateLateLogRequest:
     properties:
       content:
@@ -1671,6 +1690,201 @@ definitions:
       role:
         $ref: '#/definitions/WorkspaceRole'
       userAlias:
+        type: string
+    type: object
+  JiraImportListResponse:
+    properties:
+      canImport:
+        type: boolean
+      items:
+        items:
+          $ref: '#/definitions/JiraImportResponse'
+        type: array
+      members:
+        items:
+          $ref: '#/definitions/JiraMemberOption'
+        type: array
+    type: object
+  JiraImportResponse:
+    properties:
+      baseUrl:
+        type: string
+      createdAt:
+        format: date-time
+        type: string
+      error:
+        type: string
+      fileName:
+        type: string
+      id:
+        type: string
+      progress:
+        type: integer
+      projectId:
+        type: string
+      query:
+        type: string
+      result:
+        $ref: '#/definitions/JiraImportResult'
+      source:
+        enum:
+        - csv
+        - api
+        type: string
+      status:
+        enum:
+        - fetching
+        - ready
+        - importing
+        - done
+        - failed
+        type: string
+      summary:
+        $ref: '#/definitions/JiraImportSummary'
+      total:
+        type: integer
+      updatedAt:
+        format: date-time
+        type: string
+    type: object
+  JiraImportResult:
+    properties:
+      attachments:
+        type: integer
+      comments:
+        type: integer
+      created:
+        type: integer
+      firstCode:
+        description: 'e.g. #SHOP-12'
+        type: string
+      labels:
+        type: integer
+      lastCode:
+        type: string
+      modules:
+        type: integer
+      skipped:
+        type: integer
+      sprints:
+        type: integer
+      warnings:
+        items:
+          type: string
+        type: array
+    type: object
+  JiraImportSummary:
+    properties:
+      account:
+        type: string
+      attachments:
+        type: integer
+      comments:
+        type: integer
+      components:
+        type: integer
+      epics:
+        type: integer
+      issues:
+        type: integer
+      labels:
+        type: integer
+      linked:
+        type: integer
+      moduleBy:
+        type: string
+      people:
+        items:
+          $ref: '#/definitions/JiraPersonCount'
+        type: array
+      priorities:
+        items:
+          $ref: '#/definitions/JiraPriorityCount'
+        type: array
+      sample:
+        items:
+          $ref: '#/definitions/JiraSampleIssue'
+        type: array
+      sprints:
+        type: integer
+      statuses:
+        items:
+          $ref: '#/definitions/JiraStatusCount'
+        type: array
+      subtasks:
+        type: integer
+      types:
+        items:
+          $ref: '#/definitions/JiraNameCount'
+        type: array
+      versions:
+        type: integer
+    type: object
+  JiraMemberOption:
+    properties:
+      email:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  JiraNameCount:
+    properties:
+      count:
+        type: integer
+      name:
+        type: string
+    type: object
+  JiraPersonCount:
+    properties:
+      email:
+        type: string
+      issues:
+        type: integer
+      key:
+        type: string
+      name:
+        type: string
+      suggested:
+        type: string
+    type: object
+  JiraPriorityCount:
+    properties:
+      count:
+        type: integer
+      name:
+        type: string
+      suggested:
+        type: integer
+    type: object
+  JiraSampleIssue:
+    properties:
+      key:
+        type: string
+      status:
+        type: string
+      summary:
+        type: string
+      type:
+        type: string
+    type: object
+  JiraStatusCount:
+    properties:
+      category:
+        type: string
+      count:
+        type: integer
+      name:
+        type: string
+      suggested:
+        enum:
+        - backlog
+        - todo
+        - in_progress
+        - review
+        - done
+        - canceled
         type: string
     type: object
   KPIMemberResponse:
@@ -3495,6 +3709,45 @@ definitions:
           type: array
         description: Roles maps "admin" and "member" to their permissions. The holder
           always has all of them.
+        type: object
+    type: object
+  RunJiraImportRequest:
+    properties:
+      apiToken:
+        type: string
+      attachments:
+        type: boolean
+      comments:
+        type: boolean
+      componentsAsLabels:
+        type: boolean
+      email:
+        description: 'The API token again, for the API source when Attachments is
+          set: it is not stored.'
+        type: string
+      moduleBy:
+        enum:
+        - epic
+        - sprint
+        - version
+        - none
+        type: string
+      people:
+        additionalProperties:
+          type: string
+        description: Jira person key → user ID; "" for nobody
+        type: object
+      priorities:
+        additionalProperties:
+          type: integer
+        type: object
+      skipExisting:
+        description: Issues imported into this project before are skipped. When false
+          they are imported again.
+        type: boolean
+      statuses:
+        additionalProperties:
+          type: string
         type: object
     type: object
   SetAttitudeRequest:
@@ -11327,6 +11580,295 @@ paths:
       summary: List Project Update History
       tags:
       - Projects
+  /v1/workspaces/{workspaceId}/projects/{projectId}/jira/export:
+    get:
+      description: 'The project''s tasks as a CSV file Jira''s CSV importer reads:
+        modules as epics, sub-tasks under their parent, assignees and reporters by
+        email, labels, comments and attachment links.'
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - text/csv
+      responses:
+        "200":
+          description: Jira CSV
+          schema:
+            type: file
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Export the project for Jira
+      tags:
+      - Jira
+  /v1/workspaces/{workspaceId}/projects/{projectId}/jira/imports:
+    get:
+      description: The project's recent Jira imports and the members their people
+        can be matched to. Items and members are empty unless the caller manages the
+        project (canImport).
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/JiraImportListResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: List Jira imports
+      tags:
+      - Jira
+  /v1/workspaces/{workspaceId}/projects/{projectId}/jira/imports/{importId}:
+    delete:
+      description: Deletes the import (stopping it if it is still reading from Jira).
+        Tasks already created stay.
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: Import ID
+        in: path
+        name: importId
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Discard a Jira import
+      tags:
+      - Jira
+    get:
+      description: Status, progress, the summary of the issues read and, once done,
+        what was created.
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: Import ID
+        in: path
+        name: importId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/JiraImportResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get a Jira import
+      tags:
+      - Jira
+  /v1/workspaces/{workspaceId}/projects/{projectId}/jira/imports/{importId}/run:
+    post:
+      consumes:
+      - application/json
+      description: Creates the tasks (with modules, sprints, labels, assignees, comments
+        and attachments) from a ready import, in the background (status importing,
+        then done; on failure it goes back to ready with the error and nothing created).
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: Import ID
+        in: path
+        name: importId
+        required: true
+        type: string
+      - description: Mapping and options
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/RunJiraImportRequest'
+      produces:
+      - application/json
+      responses:
+        "202":
+          description: Accepted
+          schema:
+            $ref: '#/definitions/JiraImportResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Run a Jira import
+      tags:
+      - Jira
+  /v1/workspaces/{workspaceId}/projects/{projectId}/jira/imports/api:
+    post:
+      consumes:
+      - application/json
+      description: Signs in to Jira with the given credentials, then reads the issues
+        of a project key or JQL query in the background (status fetching, then ready
+        or failed). Poll the import for progress. The token is not stored. Project
+        managers only.
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: Jira site, credentials and query
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/CreateJiraAPIImportRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/JiraImportResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Read issues from Jira
+      tags:
+      - Jira
+  /v1/workspaces/{workspaceId}/projects/{projectId}/jira/imports/csv:
+    post:
+      consumes:
+      - application/json
+      description: Reads the issues of a Jira CSV export (Filters → Export → CSV)
+        and returns them summarized, ready for mapping (status ready). Project managers
+        only.
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: The CSV file as text
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/CreateJiraCSVImportRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/JiraImportResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Read a Jira CSV export
+      tags:
+      - Jira
   /v1/workspaces/{workspaceId}/projects/{projectId}/labels:
     get:
       parameters:

@@ -1377,6 +1377,48 @@ export interface GetWorkspaceProjectHistoryQuery {
 export const getWorkspaceProjectHistory = (workspaceId: string, projectId: string, query?: GetWorkspaceProjectHistoryQuery, opts?: RequestOptions): Promise<Paged<S.ProjectHistoryResponse>> =>
   request<Paged<S.ProjectHistoryResponse>>("GET", `/v1/workspaces/${enc(workspaceId)}/projects/${enc(projectId)}/history`, { query, ...opts });
 
+/** GET /v1/workspaces/{workspaceId}/projects/{projectId}/jira/export
+ * Export the project for Jira
+ * The project's tasks as a CSV file Jira's CSV importer reads: modules as epics, sub-tasks under their parent, assignees and reporters by email, labels, comments and attachment links. */
+export const getWorkspaceProjectJiraExport = (workspaceId: string, projectId: string, opts?: RequestOptions): Promise<unknown> =>
+  request<unknown>("GET", `/v1/workspaces/${enc(workspaceId)}/projects/${enc(projectId)}/jira/export`, { ...opts });
+
+/** GET /v1/workspaces/{workspaceId}/projects/{projectId}/jira/imports
+ * List Jira imports
+ * The project's recent Jira imports and the members their people can be matched to. Items and members are empty unless the caller manages the project (canImport). */
+export const getWorkspaceProjectJiraImports = (workspaceId: string, projectId: string, opts?: RequestOptions): Promise<S.JiraImportListResponse> =>
+  request<S.JiraImportListResponse>("GET", `/v1/workspaces/${enc(workspaceId)}/projects/${enc(projectId)}/jira/imports`, { ...opts });
+
+/** POST /v1/workspaces/{workspaceId}/projects/{projectId}/jira/imports/api
+ * Read issues from Jira
+ * Signs in to Jira with the given credentials, then reads the issues of a project key or JQL query in the background (status fetching, then ready or failed). Poll the import for progress. The token is not stored. Project managers only. */
+export const postWorkspaceProjectJiraImportsApi = (workspaceId: string, projectId: string, body: S.CreateJiraAPIImportRequest, opts?: RequestOptions): Promise<S.JiraImportResponse> =>
+  request<S.JiraImportResponse>("POST", `/v1/workspaces/${enc(workspaceId)}/projects/${enc(projectId)}/jira/imports/api`, { body, ...opts });
+
+/** POST /v1/workspaces/{workspaceId}/projects/{projectId}/jira/imports/csv
+ * Read a Jira CSV export
+ * Reads the issues of a Jira CSV export (Filters → Export → CSV) and returns them summarized, ready for mapping (status ready). Project managers only. */
+export const postWorkspaceProjectJiraImportsCsv = (workspaceId: string, projectId: string, body: S.CreateJiraCSVImportRequest, opts?: RequestOptions): Promise<S.JiraImportResponse> =>
+  request<S.JiraImportResponse>("POST", `/v1/workspaces/${enc(workspaceId)}/projects/${enc(projectId)}/jira/imports/csv`, { body, ...opts });
+
+/** GET /v1/workspaces/{workspaceId}/projects/{projectId}/jira/imports/{importId}
+ * Get a Jira import
+ * Status, progress, the summary of the issues read and, once done, what was created. */
+export const getWorkspaceProjectJiraImport = (workspaceId: string, projectId: string, importId: string, opts?: RequestOptions): Promise<S.JiraImportResponse> =>
+  request<S.JiraImportResponse>("GET", `/v1/workspaces/${enc(workspaceId)}/projects/${enc(projectId)}/jira/imports/${enc(importId)}`, { ...opts });
+
+/** DELETE /v1/workspaces/{workspaceId}/projects/{projectId}/jira/imports/{importId}
+ * Discard a Jira import
+ * Deletes the import (stopping it if it is still reading from Jira). Tasks already created stay. */
+export const deleteWorkspaceProjectJiraImport = (workspaceId: string, projectId: string, importId: string, opts?: RequestOptions): Promise<void> =>
+  request<void>("DELETE", `/v1/workspaces/${enc(workspaceId)}/projects/${enc(projectId)}/jira/imports/${enc(importId)}`, { ...opts });
+
+/** POST /v1/workspaces/{workspaceId}/projects/{projectId}/jira/imports/{importId}/run
+ * Run a Jira import
+ * Creates the tasks (with modules, sprints, labels, assignees, comments and attachments) from a ready import, in the background (status importing, then done; on failure it goes back to ready with the error and nothing created). */
+export const postWorkspaceProjectJiraImportRun = (workspaceId: string, projectId: string, importId: string, body: S.RunJiraImportRequest, opts?: RequestOptions): Promise<S.JiraImportResponse> =>
+  request<S.JiraImportResponse>("POST", `/v1/workspaces/${enc(workspaceId)}/projects/${enc(projectId)}/jira/imports/${enc(importId)}/run`, { body, ...opts });
+
 export interface GetWorkspaceProjectLabelsQuery {
   limit?: number;
   page?: number;

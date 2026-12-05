@@ -513,6 +513,19 @@ export interface CreateInitiativeRequest {
   refMemberId: string;
 }
 
+export interface CreateJiraAPIImportRequest {
+  apiToken: string;
+  baseUrl: string;
+  email?: string;
+  /** A project key (e.g. "SHOP") or a JQL query. */
+  query: string;
+}
+
+export interface CreateJiraCSVImportRequest {
+  content: string;
+  fileName: string;
+}
+
 export interface CreateLateLogRequest {
   content: string;
   estimate: number;
@@ -898,6 +911,102 @@ export interface InstanceInfoResponse {
 export interface InviteMemberRequest {
   role: WorkspaceRole;
   userAlias: string;
+}
+
+export interface JiraImportListResponse {
+  canImport: boolean;
+  items: JiraImportResponse[];
+  members: JiraMemberOption[];
+}
+
+export interface JiraImportResponse {
+  baseUrl?: string;
+  createdAt: string;
+  error?: string;
+  fileName?: string;
+  id: string;
+  progress: number;
+  projectId: string;
+  query?: string;
+  result?: JiraImportResult;
+  source: "csv" | "api";
+  status: "fetching" | "ready" | "importing" | "done" | "failed";
+  summary?: JiraImportSummary;
+  total: number;
+  updatedAt: string;
+}
+
+export interface JiraImportResult {
+  attachments: number;
+  comments: number;
+  created: number;
+  /** e.g. #SHOP-12 */
+  firstCode?: string;
+  labels: number;
+  lastCode?: string;
+  modules: number;
+  skipped: number;
+  sprints: number;
+  warnings?: string[];
+}
+
+export interface JiraImportSummary {
+  account?: string;
+  attachments: number;
+  comments: number;
+  components: number;
+  epics: number;
+  issues: number;
+  labels: number;
+  linked: number;
+  moduleBy: string;
+  people: JiraPersonCount[];
+  priorities: JiraPriorityCount[];
+  sample: JiraSampleIssue[];
+  sprints: number;
+  statuses: JiraStatusCount[];
+  subtasks: number;
+  types: JiraNameCount[];
+  versions: number;
+}
+
+export interface JiraMemberOption {
+  email?: string;
+  id: string;
+  name: string;
+}
+
+export interface JiraNameCount {
+  count: number;
+  name: string;
+}
+
+export interface JiraPersonCount {
+  email?: string;
+  issues: number;
+  key: string;
+  name: string;
+  suggested?: string;
+}
+
+export interface JiraPriorityCount {
+  count: number;
+  name: string;
+  suggested: number;
+}
+
+export interface JiraSampleIssue {
+  key: string;
+  status: string;
+  summary: string;
+  type: string;
+}
+
+export interface JiraStatusCount {
+  category?: string;
+  count: number;
+  name: string;
+  suggested: "backlog" | "todo" | "in_progress" | "review" | "done" | "canceled";
 }
 
 export interface KPIMemberResponse {
@@ -1597,6 +1706,22 @@ export interface RolePermissionsResponse {
   role: string;
   /** Roles maps "admin" and "member" to their permissions. The holder always has all of them. */
   roles: Record<string, string[]>;
+}
+
+export interface RunJiraImportRequest {
+  apiToken?: string;
+  attachments: boolean;
+  comments: boolean;
+  componentsAsLabels: boolean;
+  /** The API token again, for the API source when Attachments is set: it is not stored. */
+  email?: string;
+  moduleBy: "epic" | "sprint" | "version" | "none";
+  /** Jira person key → user ID; "" for nobody */
+  people?: Record<string, string>;
+  priorities?: Record<string, number>;
+  /** Issues imported into this project before are skipped. When false they are imported again. */
+  skipExisting: boolean;
+  statuses?: Record<string, string>;
 }
 
 export interface SetAttitudeRequest {

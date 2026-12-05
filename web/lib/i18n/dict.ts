@@ -30,8 +30,9 @@ import { apiKeys } from "./messages/apiKeys";
 import { festive } from "./messages/festive";
 import { instanceAdmin } from "./messages/instanceAdmin";
 import { git } from "./messages/git";
+import { jira } from "./messages/jira";
 
-const modules = [core, home, ui, domain, authPages, dialogs, calendar1, calendar2, project1, project2, tasks, meetings, settings, pages, stats, files, analytics, analytics2, quotes, webhooks, filesUi, signatures, adminDoc, apiKeys, festive, instanceAdmin, git] as const;
+const modules = [core, home, ui, domain, authPages, dialogs, calendar1, calendar2, project1, project2, tasks, meetings, settings, pages, stats, files, analytics, analytics2, quotes, webhooks, filesUi, signatures, adminDoc, apiKeys, festive, instanceAdmin, git, jira] as const;
 
 type Merge<M extends readonly { vi: object }[]> = M extends readonly [infer H extends { vi: object }, ...infer R extends readonly { vi: object }[]]
   ? H["vi"] & Merge<R>

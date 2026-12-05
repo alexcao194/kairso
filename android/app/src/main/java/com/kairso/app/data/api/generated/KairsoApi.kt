@@ -8,6 +8,10 @@ import com.kairso.app.data.api.ApiClient
 
 /** Every REST operation of the Kairso API, one suspend function each. */
 class KairsoApi(private val http: ApiClient) {
+    /** Git webhook — `POST /public/git/{connectionId}/{provider}` */
+    suspend fun gitWebhook(connectionId: String, provider: String): WebhookResult =
+        http.send<WebhookResult>("POST", "/public/git/${http.seg(connectionId)}/${http.seg(provider)}", listOf(), null)
+
     /** Get Public Project Info — `GET /public/projects/{token}` */
     suspend fun getPublicProjectInfo(token: String): PublicProjectResponse =
         http.send<PublicProjectResponse>("GET", "/public/projects/${http.seg(token)}", listOf(), null)
@@ -336,6 +340,10 @@ class KairsoApi(private val http: ApiClient) {
     suspend fun listTaskFeedbacks(taskId: String): List<ProjectFeedbackResponse> =
         http.send<List<ProjectFeedbackResponse>>("GET", "/v1/tasks/${http.seg(taskId)}/feedbacks", listOf(), null)
 
+    /** Commits and merge/pull requests of a task — `GET /v1/tasks/{taskId}/git-links` */
+    suspend fun commitsAndMergePullRequestsOfATask(taskId: String): List<TaskGitLinkResponse> =
+        http.send<List<TaskGitLinkResponse>>("GET", "/v1/tasks/${http.seg(taskId)}/git-links", listOf(), null)
+
     /** List Task Update History — `GET /v1/tasks/{taskId}/history` */
     suspend fun listTaskUpdateHistory(taskId: String, limit: Int? = null, page: Int? = null): TaskHistoryPage =
         http.send<TaskHistoryPage>("GET", "/v1/tasks/${http.seg(taskId)}/history", listOf("limit" to limit, "page" to page), null)
@@ -572,6 +580,10 @@ class KairsoApi(private val http: ApiClient) {
     suspend fun deleteWorkspaceFile(workspaceId: String, fileId: String): Unit =
         http.sendUnit("DELETE", "/v1/workspaces/${http.seg(workspaceId)}/files/${http.seg(fileId)}", listOf(), null)
 
+    /** List Git connections — `GET /v1/workspaces/{workspaceId}/git` */
+    suspend fun listGitConnections(workspaceId: String): List<ConnectionSummary> =
+        http.send<List<ConnectionSummary>>("GET", "/v1/workspaces/${http.seg(workspaceId)}/git", listOf(), null)
+
     /** List Workspace Update History — `GET /v1/workspaces/{workspaceId}/history` */
     suspend fun listWorkspaceUpdateHistory(workspaceId: String, limit: Int? = null, page: Int? = null): WorkspaceHistoryPage =
         http.send<WorkspaceHistoryPage>("GET", "/v1/workspaces/${http.seg(workspaceId)}/history", listOf("limit" to limit, "page" to page), null)
@@ -772,9 +784,65 @@ class KairsoApi(private val http: ApiClient) {
     suspend fun deleteProjectFile(workspaceId: String, projectId: String, fileId: String): Unit =
         http.sendUnit("DELETE", "/v1/workspaces/${http.seg(workspaceId)}/projects/${http.seg(projectId)}/files/${http.seg(fileId)}", listOf(), null)
 
+    /** Get a project's Git connection — `GET /v1/workspaces/{workspaceId}/projects/{projectId}/git` */
+    suspend fun getAProjectsGitConnection(workspaceId: String, projectId: String): ConnectionResponse =
+        http.send<ConnectionResponse>("GET", "/v1/workspaces/${http.seg(workspaceId)}/projects/${http.seg(projectId)}/git", listOf(), null)
+
+    /** Connect or update a project's Git repository — `PUT /v1/workspaces/{workspaceId}/projects/{projectId}/git` */
+    suspend fun connectOrUpdateAProjectsGitRepository(workspaceId: String, projectId: String, body: ConnectionRequest): ConnectionResponse =
+        http.send<ConnectionResponse>("PUT", "/v1/workspaces/${http.seg(workspaceId)}/projects/${http.seg(projectId)}/git", listOf(), http.encode(body))
+
+    /** Disconnect a project's Git repository — `DELETE /v1/workspaces/{workspaceId}/projects/{projectId}/git` */
+    suspend fun disconnectAProjectsGitRepository(workspaceId: String, projectId: String): Unit =
+        http.sendUnit("DELETE", "/v1/workspaces/${http.seg(workspaceId)}/projects/${http.seg(projectId)}/git", listOf(), null)
+
+    /** Project code activity — `GET /v1/workspaces/{workspaceId}/projects/{projectId}/git-events` */
+    suspend fun projectCodeActivity(workspaceId: String, projectId: String, kind: String? = null, author: String? = null, ref: String? = null, limit: Int? = null, page: Int? = null): GitEventPage =
+        http.send<GitEventPage>("GET", "/v1/workspaces/${http.seg(workspaceId)}/projects/${http.seg(projectId)}/git-events", listOf("kind" to kind, "author" to author, "ref" to ref, "limit" to limit, "page" to page), null)
+
+    /** Project code activity summary — `GET /v1/workspaces/{workspaceId}/projects/{projectId}/git-events/summary` */
+    suspend fun projectCodeActivitySummary(workspaceId: String, projectId: String): GitEventSummaryResponse =
+        http.send<GitEventSummaryResponse>("GET", "/v1/workspaces/${http.seg(workspaceId)}/projects/${http.seg(projectId)}/git-events/summary", listOf(), null)
+
+    /** Recent webhook deliveries — `GET /v1/workspaces/{workspaceId}/projects/{projectId}/git/deliveries` */
+    suspend fun recentWebhookDeliveries(workspaceId: String, projectId: String): List<DeliveryResponse> =
+        http.send<List<DeliveryResponse>>("GET", "/v1/workspaces/${http.seg(workspaceId)}/projects/${http.seg(projectId)}/git/deliveries", listOf(), null)
+
+    /** Regenerate the webhook secret — `POST /v1/workspaces/{workspaceId}/projects/{projectId}/git/regenerate-secret` */
+    suspend fun regenerateTheWebhookSecret(workspaceId: String, projectId: String): ConnectionResponse =
+        http.send<ConnectionResponse>("POST", "/v1/workspaces/${http.seg(workspaceId)}/projects/${http.seg(projectId)}/git/regenerate-secret", listOf(), null)
+
     /** List Project Update History — `GET /v1/workspaces/{workspaceId}/projects/{projectId}/history` */
     suspend fun listProjectUpdateHistory(workspaceId: String, projectId: String, limit: Int? = null, page: Int? = null): ProjectHistoryPage =
         http.send<ProjectHistoryPage>("GET", "/v1/workspaces/${http.seg(workspaceId)}/projects/${http.seg(projectId)}/history", listOf("limit" to limit, "page" to page), null)
+
+    /** Export the project for Jira — `GET /v1/workspaces/{workspaceId}/projects/{projectId}/jira/export` */
+    suspend fun exportTheProjectForJira(workspaceId: String, projectId: String): ByteArray =
+        http.sendBytes("GET", "/v1/workspaces/${http.seg(workspaceId)}/projects/${http.seg(projectId)}/jira/export", listOf(), null)
+
+    /** List Jira imports — `GET /v1/workspaces/{workspaceId}/projects/{projectId}/jira/imports` */
+    suspend fun listJiraImports(workspaceId: String, projectId: String): JiraImportListResponse =
+        http.send<JiraImportListResponse>("GET", "/v1/workspaces/${http.seg(workspaceId)}/projects/${http.seg(projectId)}/jira/imports", listOf(), null)
+
+    /** Read issues from Jira — `POST /v1/workspaces/{workspaceId}/projects/{projectId}/jira/imports/api` */
+    suspend fun readIssuesFromJira(workspaceId: String, projectId: String, body: CreateJiraAPIImportRequest): JiraImportResponse =
+        http.send<JiraImportResponse>("POST", "/v1/workspaces/${http.seg(workspaceId)}/projects/${http.seg(projectId)}/jira/imports/api", listOf(), http.encode(body))
+
+    /** Read a Jira CSV export — `POST /v1/workspaces/{workspaceId}/projects/{projectId}/jira/imports/csv` */
+    suspend fun readAJiraCSVExport(workspaceId: String, projectId: String, body: CreateJiraCSVImportRequest): JiraImportResponse =
+        http.send<JiraImportResponse>("POST", "/v1/workspaces/${http.seg(workspaceId)}/projects/${http.seg(projectId)}/jira/imports/csv", listOf(), http.encode(body))
+
+    /** Get a Jira import — `GET /v1/workspaces/{workspaceId}/projects/{projectId}/jira/imports/{importId}` */
+    suspend fun getAJiraImport(workspaceId: String, projectId: String, importId: String): JiraImportResponse =
+        http.send<JiraImportResponse>("GET", "/v1/workspaces/${http.seg(workspaceId)}/projects/${http.seg(projectId)}/jira/imports/${http.seg(importId)}", listOf(), null)
+
+    /** Discard a Jira import — `DELETE /v1/workspaces/{workspaceId}/projects/{projectId}/jira/imports/{importId}` */
+    suspend fun discardAJiraImport(workspaceId: String, projectId: String, importId: String): Unit =
+        http.sendUnit("DELETE", "/v1/workspaces/${http.seg(workspaceId)}/projects/${http.seg(projectId)}/jira/imports/${http.seg(importId)}", listOf(), null)
+
+    /** Run a Jira import — `POST /v1/workspaces/{workspaceId}/projects/{projectId}/jira/imports/{importId}/run` */
+    suspend fun runAJiraImport(workspaceId: String, projectId: String, importId: String, body: RunJiraImportRequest): JiraImportResponse =
+        http.send<JiraImportResponse>("POST", "/v1/workspaces/${http.seg(workspaceId)}/projects/${http.seg(projectId)}/jira/imports/${http.seg(importId)}/run", listOf(), http.encode(body))
 
     /** List Task Labels — `GET /v1/workspaces/{workspaceId}/projects/{projectId}/labels` */
     suspend fun listTaskLabels(workspaceId: String, projectId: String, limit: Int? = null, page: Int? = null): TaskLabelPage =

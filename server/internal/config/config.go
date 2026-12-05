@@ -56,8 +56,8 @@ type AppConfig struct {
 	RefreshTokenDuration    time.Duration
 	FirebaseCredentialsPath string
 	AppTokenSecret          string
-	// WebhookAllowPrivateHosts lets outgoing webhooks target loopback/private
-	// addresses (off by default to prevent SSRF on shared deployments).
+	// WebhookAllowPrivateHosts lets outgoing webhooks, and Jira imports read from the Jira API,
+	// target loopback/private addresses (off by default to prevent SSRF on shared deployments).
 	WebhookAllowPrivateHosts bool
 	// AdminEmails (ADMIN_EMAILS, comma separated) become instance admins when they sign in.
 	// Without it, the first account to sign in on an install with no admin becomes one.

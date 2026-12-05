@@ -706,6 +706,60 @@ data class ClientResponse(
 )
 
 @Serializable
+data class ConnectionRequest(
+    val baseUrl: String? = null,
+    val enabled: Boolean? = null,
+    /** MergeBranch is the target branch for the "merged → done" rule; empty means the default branch. */
+    val mergeBranch: String? = null,
+    val provider: String? = null,
+    val repoPath: String? = null,
+    val repoUrl: String? = null,
+    val ruleMrClosedInProgress: Boolean? = null,
+    val ruleMrMergedDone: Boolean? = null,
+    val ruleMrOpenedReview: Boolean? = null,
+    val rulePipelineFailedNotify: Boolean? = null,
+    val rulePushInProgress: Boolean? = null,
+)
+
+@Serializable
+data class ConnectionResponse(
+    val baseUrl: String? = null,
+    val canManage: Boolean? = null,
+    val connected: Boolean? = null,
+    val enabled: Boolean? = null,
+    val id: String? = null,
+    val lastError: String? = null,
+    val lastEventAt: String? = null,
+    val mergeBranch: String? = null,
+    val projectId: String? = null,
+    val provider: String? = null,
+    val repoPath: String? = null,
+    val repoUrl: String? = null,
+    val ruleMrClosedInProgress: Boolean? = null,
+    val ruleMrMergedDone: Boolean? = null,
+    val ruleMrOpenedReview: Boolean? = null,
+    val rulePipelineFailedNotify: Boolean? = null,
+    val rulePushInProgress: Boolean? = null,
+    val secret: String? = null,
+    val taskCodePrefix: String? = null,
+)
+
+@Serializable
+data class ConnectionSummary(
+    val baseUrl: String? = null,
+    val createdAt: String? = null,
+    val enabled: Boolean? = null,
+    val id: String? = null,
+    val lastError: String? = null,
+    val lastEventAt: String? = null,
+    val projectId: String? = null,
+    val projectName: String? = null,
+    val provider: String? = null,
+    val repoPath: String? = null,
+    val repoUrl: String? = null,
+)
+
+@Serializable
 data class CreateAPIKeyRequest(
     /** ExpiresInDays limits the key's lifetime; omit or 0 for a key that never expires. */
     val expiresInDays: Int? = null,
@@ -743,6 +797,21 @@ data class CreateInitiativeRequest(
     val earliestApprovalDate: String? = null,
     val estimate: Double? = null,
     val refMemberId: String? = null,
+)
+
+@Serializable
+data class CreateJiraAPIImportRequest(
+    val apiToken: String? = null,
+    val baseUrl: String? = null,
+    val email: String? = null,
+    /** A project key (e.g. "SHOP") or a JQL query. */
+    val query: String? = null,
+)
+
+@Serializable
+data class CreateJiraCSVImportRequest(
+    val content: String? = null,
+    val fileName: String? = null,
 )
 
 @Serializable
@@ -996,6 +1065,16 @@ data class DailyReportResponse(
 )
 
 @Serializable
+data class DeliveryResponse(
+    val createdAt: String? = null,
+    val eventType: String? = null,
+    val id: String? = null,
+    val message: String? = null,
+    val statusCode: Int? = null,
+    val success: Boolean? = null,
+)
+
+@Serializable
 data class ErrorResponse(
     val error: String? = null,
 )
@@ -1107,6 +1186,41 @@ data class FolderResponse(
 )
 
 @Serializable
+data class GitEventPage(
+    val hasMore: Boolean? = null,
+    val items: List<GitEventResponse>? = null,
+    val limit: Int? = null,
+    val page: Int? = null,
+)
+
+@Serializable
+data class GitEventResponse(
+    val action: String? = null,
+    val authorAvatar: String? = null,
+    val authorName: String? = null,
+    val authorUsername: String? = null,
+    val commitCount: Int? = null,
+    val createdAt: String? = null,
+    val externalId: String? = null,
+    val id: String? = null,
+    val kind: String? = null,
+    val ref: String? = null,
+    val sha: String? = null,
+    val taskIds: List<String>? = null,
+    val title: String? = null,
+    val url: String? = null,
+)
+
+@Serializable
+data class GitEventSummaryResponse(
+    val authors: List<String>? = null,
+    val failingPipelines: Int? = null,
+    val mergedThisWeek: Int? = null,
+    val openMergeRequests: Int? = null,
+    val refs: List<String>? = null,
+)
+
+@Serializable
 data class HistoryChangedBy(
     val alias: String? = null,
     val avatar: String? = null,
@@ -1160,6 +1274,112 @@ data class InstanceInfoResponse(
 data class InviteMemberRequest(
     val role: WorkspaceRole? = null,
     val userAlias: String? = null,
+)
+
+@Serializable
+data class JiraImportListResponse(
+    val canImport: Boolean? = null,
+    val items: List<JiraImportResponse>? = null,
+    val members: List<JiraMemberOption>? = null,
+)
+
+@Serializable
+data class JiraImportResponse(
+    val baseUrl: String? = null,
+    val createdAt: String? = null,
+    val error: String? = null,
+    val fileName: String? = null,
+    val id: String? = null,
+    val progress: Int? = null,
+    val projectId: String? = null,
+    val query: String? = null,
+    val result: JiraImportResult? = null,
+    val source: String? = null,
+    val status: String? = null,
+    val summary: JiraImportSummary? = null,
+    val total: Long? = null,
+    val updatedAt: String? = null,
+)
+
+@Serializable
+data class JiraImportResult(
+    val attachments: Int? = null,
+    val comments: Int? = null,
+    val created: Int? = null,
+    /** e.g. #SHOP-12 */
+    val firstCode: String? = null,
+    val labels: Int? = null,
+    val lastCode: String? = null,
+    val modules: Int? = null,
+    val skipped: Int? = null,
+    val sprints: Int? = null,
+    val warnings: List<String>? = null,
+)
+
+@Serializable
+data class JiraImportSummary(
+    val account: String? = null,
+    val attachments: Int? = null,
+    val comments: Int? = null,
+    val components: Int? = null,
+    val epics: Int? = null,
+    val issues: Int? = null,
+    val labels: Int? = null,
+    val linked: Int? = null,
+    val moduleBy: String? = null,
+    val people: List<JiraPersonCount>? = null,
+    val priorities: List<JiraPriorityCount>? = null,
+    val sample: List<JiraSampleIssue>? = null,
+    val sprints: Int? = null,
+    val statuses: List<JiraStatusCount>? = null,
+    val subtasks: Int? = null,
+    val types: List<JiraNameCount>? = null,
+    val versions: Int? = null,
+)
+
+@Serializable
+data class JiraMemberOption(
+    val email: String? = null,
+    val id: String? = null,
+    val name: String? = null,
+)
+
+@Serializable
+data class JiraNameCount(
+    val count: Int? = null,
+    val name: String? = null,
+)
+
+@Serializable
+data class JiraPersonCount(
+    val email: String? = null,
+    val issues: Int? = null,
+    val key: String? = null,
+    val name: String? = null,
+    val suggested: String? = null,
+)
+
+@Serializable
+data class JiraPriorityCount(
+    val count: Int? = null,
+    val name: String? = null,
+    val suggested: Int? = null,
+)
+
+@Serializable
+data class JiraSampleIssue(
+    val key: String? = null,
+    val status: String? = null,
+    val summary: String? = null,
+    val type: String? = null,
+)
+
+@Serializable
+data class JiraStatusCount(
+    val category: String? = null,
+    val count: Int? = null,
+    val name: String? = null,
+    val suggested: String? = null,
 )
 
 @Serializable
@@ -2015,6 +2235,23 @@ data class RolePermissionsResponse(
 )
 
 @Serializable
+data class RunJiraImportRequest(
+    val apiToken: String? = null,
+    val attachments: Boolean? = null,
+    val comments: Boolean? = null,
+    val componentsAsLabels: Boolean? = null,
+    /** The API token again, for the API source when Attachments is set: it is not stored. */
+    val email: String? = null,
+    val moduleBy: String? = null,
+    /** Jira person key → user ID; "" for nobody */
+    val people: Map<String, String>? = null,
+    val priorities: Map<String, Int>? = null,
+    /** Issues imported into this project before are skipped. When false they are imported again. */
+    val skipExisting: Boolean? = null,
+    val statuses: Map<String, String>? = null,
+)
+
+@Serializable
 data class SetAttitudeRequest(
     val comment: String? = null,
     val memberId: String? = null,
@@ -2090,6 +2327,23 @@ data class TaskFaultHolderResponse(
     val taskId: String? = null,
     val user: UserSummary? = null,
     val weight: Int? = null,
+)
+
+@Serializable
+data class TaskGitLinkResponse(
+    val authorName: String? = null,
+    val authorUsername: String? = null,
+    val createdAt: String? = null,
+    val externalId: String? = null,
+    val id: String? = null,
+    val kind: String? = null,
+    val pipelineStatus: String? = null,
+    val ref: String? = null,
+    val sha: String? = null,
+    val state: String? = null,
+    val title: String? = null,
+    val updatedAt: String? = null,
+    val url: String? = null,
 )
 
 @Serializable
@@ -2662,6 +2916,11 @@ data class WebhookResponse(
     val token: String? = null,
     val updatedAt: String? = null,
     val url: String? = null,
+)
+
+@Serializable
+data class WebhookResult(
+    val message: String? = null,
 )
 
 @Serializable

@@ -21,6 +21,7 @@ import (
 	"github.com/alexcao194/kairso/internal/features/event"
 	"github.com/alexcao194/kairso/internal/features/files"
 	"github.com/alexcao194/kairso/internal/features/gitint"
+	"github.com/alexcao194/kairso/internal/features/jira"
 	"github.com/alexcao194/kairso/internal/features/mcp"
 	"github.com/alexcao194/kairso/internal/features/meeting"
 	"github.com/alexcao194/kairso/internal/features/module"
@@ -66,6 +67,7 @@ type Server struct {
 	quote            *quote.Handler
 	webhook          *webhook.Handler
 	git              *gitint.Handler
+	jira             *jira.Handler
 	notificationSvc  notification.Service
 	notification     *notification.Handler
 	whatsNewHandler  *whatsnew.Handler
@@ -167,12 +169,24 @@ func NewServer(cfg config.Config, db *pgxpool.Pool) *Server {
 	gitSvc := gitint.NewService(gitint.NewRepository(db), taskSvc, task.NewNotificationPublisher(notificationSvc))
 	gitSvc.SetRealtime(events)
 
+	// Jira import/export. Reading from a Jira on a private network follows the same switch as
+	// outgoing webhooks.
+	var jiraStorage jira.Storage
+	if minIOClient != nil {
+		jiraStorage = minIOClient
+	}
+	jiraSvc := jira.NewService(jira.NewRepository(db), jiraStorage, cfg.App.WebhookAllowPrivateHosts)
+	jiraSvc.SetRealtime(events)
+
 	attendanceRepo := attendance.NewRepository(db)
 	attendancePublisher := attendance.NewNotificationPublisher(notificationSvc)
 	attendanceCoreSvc, attendanceSettingsSvc, attendanceSvc, workScheduleSvc, attendanceStatsSvc, taskStatsSvc, workWeekSvc, checkRequestSvc, dailyReportSvc := attendance.NewServices(attendanceRepo, attendancePublisher)
 	attendanceCoreSvc.SetRealtime(events)
 	backgroundCtx, backgroundCancel := context.WithCancel(context.Background())
 	webhookSvc.Start(backgroundCtx)
+	if db != nil {
+		jiraSvc.Start(backgroundCtx)
+	}
 	if db != nil {
 		attendance.NewAttendanceReminderService(attendanceRepo, attendancePublisher).Start(backgroundCtx)
 		task.NewDeadlineReminderService(taskRepo, task.NewNotificationPublisher(notificationSvc)).Start(backgroundCtx)
@@ -230,6 +244,7 @@ func NewServer(cfg config.Config, db *pgxpool.Pool) *Server {
 		quote:            quote.NewHandler(quoteSvc),
 		webhook:          webhook.NewHandler(webhookSvc),
 		git:              gitint.NewHandler(gitSvc),
+		jira:             jira.NewHandler(jiraSvc),
 		notificationSvc:  notificationSvc,
 		notification:     notification.NewHandler(notificationSvc, &workspaceResolver{svc: workspaceSvc}),
 		whatsNewHandler:  whatsnew.NewHandler(whatsNewSvc),
@@ -286,6 +301,7 @@ func (s *Server) setupRoutes(mux *http.ServeMux) {
 	s.quote.RegisterRoutes(apiMux, s.authMid)
 	s.webhook.RegisterRoutes(apiMux, s.authMid)
 	s.git.RegisterRoutes(apiMux, s.authMid)
+	s.jira.RegisterRoutes(apiMux, s.authMid)
 	s.workspaceHandler.RegisterRoutes(apiMux, s.authMid)
 	s.projectHandler.RegisterRoutes(apiMux, s.authMid)
 	s.moduleHandler.RegisterRoutes(apiMux, s.authMid)

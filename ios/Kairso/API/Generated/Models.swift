@@ -1081,6 +1081,107 @@ struct ClientResponse: Codable, Hashable, Sendable {
     }
 }
 
+struct ConnectionRequest: Codable, Hashable, Sendable {
+    var baseUrl: String?
+    var enabled: Bool?
+    /// MergeBranch is the target branch for the "merged → done" rule; empty means the default branch.
+    var mergeBranch: String?
+    var provider: String?
+    var repoPath: String?
+    var repoUrl: String?
+    var ruleMrClosedInProgress: Bool?
+    var ruleMrMergedDone: Bool?
+    var ruleMrOpenedReview: Bool?
+    var rulePipelineFailedNotify: Bool?
+    var rulePushInProgress: Bool?
+
+    init(baseUrl: String? = nil, enabled: Bool? = nil, mergeBranch: String? = nil, provider: String? = nil, repoPath: String? = nil, repoUrl: String? = nil, ruleMrClosedInProgress: Bool? = nil, ruleMrMergedDone: Bool? = nil, ruleMrOpenedReview: Bool? = nil, rulePipelineFailedNotify: Bool? = nil, rulePushInProgress: Bool? = nil) {
+        self.baseUrl = baseUrl
+        self.enabled = enabled
+        self.mergeBranch = mergeBranch
+        self.provider = provider
+        self.repoPath = repoPath
+        self.repoUrl = repoUrl
+        self.ruleMrClosedInProgress = ruleMrClosedInProgress
+        self.ruleMrMergedDone = ruleMrMergedDone
+        self.ruleMrOpenedReview = ruleMrOpenedReview
+        self.rulePipelineFailedNotify = rulePipelineFailedNotify
+        self.rulePushInProgress = rulePushInProgress
+    }
+}
+
+struct ConnectionResponse: Codable, Hashable, Sendable {
+    var baseUrl: String?
+    var canManage: Bool?
+    var connected: Bool?
+    var enabled: Bool?
+    var id: String?
+    var lastError: String?
+    var lastEventAt: String?
+    var mergeBranch: String?
+    var projectId: String?
+    var provider: String?
+    var repoPath: String?
+    var repoUrl: String?
+    var ruleMrClosedInProgress: Bool?
+    var ruleMrMergedDone: Bool?
+    var ruleMrOpenedReview: Bool?
+    var rulePipelineFailedNotify: Bool?
+    var rulePushInProgress: Bool?
+    var secret: String?
+    var taskCodePrefix: String?
+
+    init(baseUrl: String? = nil, canManage: Bool? = nil, connected: Bool? = nil, enabled: Bool? = nil, id: String? = nil, lastError: String? = nil, lastEventAt: String? = nil, mergeBranch: String? = nil, projectId: String? = nil, provider: String? = nil, repoPath: String? = nil, repoUrl: String? = nil, ruleMrClosedInProgress: Bool? = nil, ruleMrMergedDone: Bool? = nil, ruleMrOpenedReview: Bool? = nil, rulePipelineFailedNotify: Bool? = nil, rulePushInProgress: Bool? = nil, secret: String? = nil, taskCodePrefix: String? = nil) {
+        self.baseUrl = baseUrl
+        self.canManage = canManage
+        self.connected = connected
+        self.enabled = enabled
+        self.id = id
+        self.lastError = lastError
+        self.lastEventAt = lastEventAt
+        self.mergeBranch = mergeBranch
+        self.projectId = projectId
+        self.provider = provider
+        self.repoPath = repoPath
+        self.repoUrl = repoUrl
+        self.ruleMrClosedInProgress = ruleMrClosedInProgress
+        self.ruleMrMergedDone = ruleMrMergedDone
+        self.ruleMrOpenedReview = ruleMrOpenedReview
+        self.rulePipelineFailedNotify = rulePipelineFailedNotify
+        self.rulePushInProgress = rulePushInProgress
+        self.secret = secret
+        self.taskCodePrefix = taskCodePrefix
+    }
+}
+
+struct ConnectionSummary: Codable, Hashable, Sendable {
+    var baseUrl: String?
+    var createdAt: String?
+    var enabled: Bool?
+    var id: String?
+    var lastError: String?
+    var lastEventAt: String?
+    var projectId: String?
+    var projectName: String?
+    var provider: String?
+    var repoPath: String?
+    var repoUrl: String?
+
+    init(baseUrl: String? = nil, createdAt: String? = nil, enabled: Bool? = nil, id: String? = nil, lastError: String? = nil, lastEventAt: String? = nil, projectId: String? = nil, projectName: String? = nil, provider: String? = nil, repoPath: String? = nil, repoUrl: String? = nil) {
+        self.baseUrl = baseUrl
+        self.createdAt = createdAt
+        self.enabled = enabled
+        self.id = id
+        self.lastError = lastError
+        self.lastEventAt = lastEventAt
+        self.projectId = projectId
+        self.projectName = projectName
+        self.provider = provider
+        self.repoPath = repoPath
+        self.repoUrl = repoUrl
+    }
+}
+
 struct CreateAPIKeyRequest: Codable, Hashable, Sendable {
     /// ExpiresInDays limits the key's lifetime; omit or 0 for a key that never expires.
     var expiresInDays: Int?
@@ -1147,6 +1248,31 @@ struct CreateInitiativeRequest: Codable, Hashable, Sendable {
         self.earliestApprovalDate = earliestApprovalDate
         self.estimate = estimate
         self.refMemberId = refMemberId
+    }
+}
+
+struct CreateJiraAPIImportRequest: Codable, Hashable, Sendable {
+    var apiToken: String?
+    var baseUrl: String?
+    var email: String?
+    /// A project key (e.g. "SHOP") or a JQL query.
+    var query: String?
+
+    init(apiToken: String? = nil, baseUrl: String? = nil, email: String? = nil, query: String? = nil) {
+        self.apiToken = apiToken
+        self.baseUrl = baseUrl
+        self.email = email
+        self.query = query
+    }
+}
+
+struct CreateJiraCSVImportRequest: Codable, Hashable, Sendable {
+    var content: String?
+    var fileName: String?
+
+    init(content: String? = nil, fileName: String? = nil) {
+        self.content = content
+        self.fileName = fileName
     }
 }
 
@@ -1590,6 +1716,24 @@ struct DailyReportResponse: Codable, Hashable, Sendable {
     }
 }
 
+struct DeliveryResponse: Codable, Hashable, Sendable {
+    var createdAt: String?
+    var eventType: String?
+    var id: String?
+    var message: String?
+    var statusCode: Int?
+    var success: Bool?
+
+    init(createdAt: String? = nil, eventType: String? = nil, id: String? = nil, message: String? = nil, statusCode: Int? = nil, success: Bool? = nil) {
+        self.createdAt = createdAt
+        self.eventType = eventType
+        self.id = id
+        self.message = message
+        self.statusCode = statusCode
+        self.success = success
+    }
+}
+
 struct ErrorResponse: Codable, Hashable, Sendable {
     var error: String?
 
@@ -1783,6 +1927,70 @@ struct FolderResponse: Codable, Hashable, Sendable {
     }
 }
 
+struct GitEventPage: Codable, Hashable, Sendable {
+    var hasMore: Bool?
+    var items: [GitEventResponse]?
+    var limit: Int?
+    var page: Int?
+
+    init(hasMore: Bool? = nil, items: [GitEventResponse]? = nil, limit: Int? = nil, page: Int? = nil) {
+        self.hasMore = hasMore
+        self.items = items
+        self.limit = limit
+        self.page = page
+    }
+}
+
+struct GitEventResponse: Codable, Hashable, Sendable {
+    var action: String?
+    var authorAvatar: String?
+    var authorName: String?
+    var authorUsername: String?
+    var commitCount: Int?
+    var createdAt: String?
+    var externalId: String?
+    var id: String?
+    var kind: String?
+    var ref: String?
+    var sha: String?
+    var taskIds: [String]?
+    var title: String?
+    var url: String?
+
+    init(action: String? = nil, authorAvatar: String? = nil, authorName: String? = nil, authorUsername: String? = nil, commitCount: Int? = nil, createdAt: String? = nil, externalId: String? = nil, id: String? = nil, kind: String? = nil, ref: String? = nil, sha: String? = nil, taskIds: [String]? = nil, title: String? = nil, url: String? = nil) {
+        self.action = action
+        self.authorAvatar = authorAvatar
+        self.authorName = authorName
+        self.authorUsername = authorUsername
+        self.commitCount = commitCount
+        self.createdAt = createdAt
+        self.externalId = externalId
+        self.id = id
+        self.kind = kind
+        self.ref = ref
+        self.sha = sha
+        self.taskIds = taskIds
+        self.title = title
+        self.url = url
+    }
+}
+
+struct GitEventSummaryResponse: Codable, Hashable, Sendable {
+    var authors: [String]?
+    var failingPipelines: Int?
+    var mergedThisWeek: Int?
+    var openMergeRequests: Int?
+    var refs: [String]?
+
+    init(authors: [String]? = nil, failingPipelines: Int? = nil, mergedThisWeek: Int? = nil, openMergeRequests: Int? = nil, refs: [String]? = nil) {
+        self.authors = authors
+        self.failingPipelines = failingPipelines
+        self.mergedThisWeek = mergedThisWeek
+        self.openMergeRequests = openMergeRequests
+        self.refs = refs
+    }
+}
+
 struct HistoryChangedBy: Codable, Hashable, Sendable {
     var alias: String?
     var avatar: String?
@@ -1879,6 +2087,197 @@ struct InviteMemberRequest: Codable, Hashable, Sendable {
     init(role: WorkspaceRole? = nil, userAlias: String? = nil) {
         self.role = role
         self.userAlias = userAlias
+    }
+}
+
+struct JiraImportListResponse: Codable, Hashable, Sendable {
+    var canImport: Bool?
+    var items: [JiraImportResponse]?
+    var members: [JiraMemberOption]?
+
+    init(canImport: Bool? = nil, items: [JiraImportResponse]? = nil, members: [JiraMemberOption]? = nil) {
+        self.canImport = canImport
+        self.items = items
+        self.members = members
+    }
+}
+
+struct JiraImportResponse: Codable, Hashable, Sendable {
+    var baseUrl: String?
+    var createdAt: String?
+    var error: String?
+    var fileName: String?
+    var id: String?
+    var progress: Int?
+    var projectId: String?
+    var query: String?
+    var result: JiraImportResult?
+    var source: String?
+    var status: String?
+    var summary: JiraImportSummary?
+    var total: Int?
+    var updatedAt: String?
+
+    init(baseUrl: String? = nil, createdAt: String? = nil, error: String? = nil, fileName: String? = nil, id: String? = nil, progress: Int? = nil, projectId: String? = nil, query: String? = nil, result: JiraImportResult? = nil, source: String? = nil, status: String? = nil, summary: JiraImportSummary? = nil, total: Int? = nil, updatedAt: String? = nil) {
+        self.baseUrl = baseUrl
+        self.createdAt = createdAt
+        self.error = error
+        self.fileName = fileName
+        self.id = id
+        self.progress = progress
+        self.projectId = projectId
+        self.query = query
+        self.result = result
+        self.source = source
+        self.status = status
+        self.summary = summary
+        self.total = total
+        self.updatedAt = updatedAt
+    }
+}
+
+struct JiraImportResult: Codable, Hashable, Sendable {
+    var attachments: Int?
+    var comments: Int?
+    var created: Int?
+    /// e.g. #SHOP-12
+    var firstCode: String?
+    var labels: Int?
+    var lastCode: String?
+    var modules: Int?
+    var skipped: Int?
+    var sprints: Int?
+    var warnings: [String]?
+
+    init(attachments: Int? = nil, comments: Int? = nil, created: Int? = nil, firstCode: String? = nil, labels: Int? = nil, lastCode: String? = nil, modules: Int? = nil, skipped: Int? = nil, sprints: Int? = nil, warnings: [String]? = nil) {
+        self.attachments = attachments
+        self.comments = comments
+        self.created = created
+        self.firstCode = firstCode
+        self.labels = labels
+        self.lastCode = lastCode
+        self.modules = modules
+        self.skipped = skipped
+        self.sprints = sprints
+        self.warnings = warnings
+    }
+}
+
+struct JiraImportSummary: Codable, Hashable, Sendable {
+    var account: String?
+    var attachments: Int?
+    var comments: Int?
+    var components: Int?
+    var epics: Int?
+    var issues: Int?
+    var labels: Int?
+    var linked: Int?
+    var moduleBy: String?
+    var people: [JiraPersonCount]?
+    var priorities: [JiraPriorityCount]?
+    var sample: [JiraSampleIssue]?
+    var sprints: Int?
+    var statuses: [JiraStatusCount]?
+    var subtasks: Int?
+    var types: [JiraNameCount]?
+    var versions: Int?
+
+    init(account: String? = nil, attachments: Int? = nil, comments: Int? = nil, components: Int? = nil, epics: Int? = nil, issues: Int? = nil, labels: Int? = nil, linked: Int? = nil, moduleBy: String? = nil, people: [JiraPersonCount]? = nil, priorities: [JiraPriorityCount]? = nil, sample: [JiraSampleIssue]? = nil, sprints: Int? = nil, statuses: [JiraStatusCount]? = nil, subtasks: Int? = nil, types: [JiraNameCount]? = nil, versions: Int? = nil) {
+        self.account = account
+        self.attachments = attachments
+        self.comments = comments
+        self.components = components
+        self.epics = epics
+        self.issues = issues
+        self.labels = labels
+        self.linked = linked
+        self.moduleBy = moduleBy
+        self.people = people
+        self.priorities = priorities
+        self.sample = sample
+        self.sprints = sprints
+        self.statuses = statuses
+        self.subtasks = subtasks
+        self.types = types
+        self.versions = versions
+    }
+}
+
+struct JiraMemberOption: Codable, Hashable, Sendable {
+    var email: String?
+    var id: String?
+    var name: String?
+
+    init(email: String? = nil, id: String? = nil, name: String? = nil) {
+        self.email = email
+        self.id = id
+        self.name = name
+    }
+}
+
+struct JiraNameCount: Codable, Hashable, Sendable {
+    var count: Int?
+    var name: String?
+
+    init(count: Int? = nil, name: String? = nil) {
+        self.count = count
+        self.name = name
+    }
+}
+
+struct JiraPersonCount: Codable, Hashable, Sendable {
+    var email: String?
+    var issues: Int?
+    var key: String?
+    var name: String?
+    var suggested: String?
+
+    init(email: String? = nil, issues: Int? = nil, key: String? = nil, name: String? = nil, suggested: String? = nil) {
+        self.email = email
+        self.issues = issues
+        self.key = key
+        self.name = name
+        self.suggested = suggested
+    }
+}
+
+struct JiraPriorityCount: Codable, Hashable, Sendable {
+    var count: Int?
+    var name: String?
+    var suggested: Int?
+
+    init(count: Int? = nil, name: String? = nil, suggested: Int? = nil) {
+        self.count = count
+        self.name = name
+        self.suggested = suggested
+    }
+}
+
+struct JiraSampleIssue: Codable, Hashable, Sendable {
+    var key: String?
+    var status: String?
+    var summary: String?
+    var type: String?
+
+    init(key: String? = nil, status: String? = nil, summary: String? = nil, type: String? = nil) {
+        self.key = key
+        self.status = status
+        self.summary = summary
+        self.type = type
+    }
+}
+
+struct JiraStatusCount: Codable, Hashable, Sendable {
+    var category: String?
+    var count: Int?
+    var name: String?
+    var suggested: String?
+
+    init(category: String? = nil, count: Int? = nil, name: String? = nil, suggested: String? = nil) {
+        self.category = category
+        self.count = count
+        self.name = name
+        self.suggested = suggested
     }
 }
 
@@ -3424,6 +3823,35 @@ struct RolePermissionsResponse: Codable, Hashable, Sendable {
     }
 }
 
+struct RunJiraImportRequest: Codable, Hashable, Sendable {
+    var apiToken: String?
+    var attachments: Bool?
+    var comments: Bool?
+    var componentsAsLabels: Bool?
+    /// The API token again, for the API source when Attachments is set: it is not stored.
+    var email: String?
+    var moduleBy: String?
+    /// Jira person key → user ID; "" for nobody
+    var people: [String: String]?
+    var priorities: [String: Int]?
+    /// Issues imported into this project before are skipped. When false they are imported again.
+    var skipExisting: Bool?
+    var statuses: [String: String]?
+
+    init(apiToken: String? = nil, attachments: Bool? = nil, comments: Bool? = nil, componentsAsLabels: Bool? = nil, email: String? = nil, moduleBy: String? = nil, people: [String: String]? = nil, priorities: [String: Int]? = nil, skipExisting: Bool? = nil, statuses: [String: String]? = nil) {
+        self.apiToken = apiToken
+        self.attachments = attachments
+        self.comments = comments
+        self.componentsAsLabels = componentsAsLabels
+        self.email = email
+        self.moduleBy = moduleBy
+        self.people = people
+        self.priorities = priorities
+        self.skipExisting = skipExisting
+        self.statuses = statuses
+    }
+}
+
 struct SetAttitudeRequest: Codable, Hashable, Sendable {
     var comment: String?
     var memberId: String?
@@ -3561,6 +3989,38 @@ struct TaskFaultHolderResponse: Codable, Hashable, Sendable {
         self.taskId = taskId
         self.user = user
         self.weight = weight
+    }
+}
+
+struct TaskGitLinkResponse: Codable, Hashable, Sendable {
+    var authorName: String?
+    var authorUsername: String?
+    var createdAt: String?
+    var externalId: String?
+    var id: String?
+    var kind: String?
+    var pipelineStatus: String?
+    var ref: String?
+    var sha: String?
+    var state: String?
+    var title: String?
+    var updatedAt: String?
+    var url: String?
+
+    init(authorName: String? = nil, authorUsername: String? = nil, createdAt: String? = nil, externalId: String? = nil, id: String? = nil, kind: String? = nil, pipelineStatus: String? = nil, ref: String? = nil, sha: String? = nil, state: String? = nil, title: String? = nil, updatedAt: String? = nil, url: String? = nil) {
+        self.authorName = authorName
+        self.authorUsername = authorUsername
+        self.createdAt = createdAt
+        self.externalId = externalId
+        self.id = id
+        self.kind = kind
+        self.pipelineStatus = pipelineStatus
+        self.ref = ref
+        self.sha = sha
+        self.state = state
+        self.title = title
+        self.updatedAt = updatedAt
+        self.url = url
     }
 }
 
@@ -4581,6 +5041,14 @@ struct WebhookResponse: Codable, Hashable, Sendable {
         self.token = token
         self.updatedAt = updatedAt
         self.url = url
+    }
+}
+
+struct WebhookResult: Codable, Hashable, Sendable {
+    var message: String?
+
+    init(message: String? = nil) {
+        self.message = message
     }
 }
 

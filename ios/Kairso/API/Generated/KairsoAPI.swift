@@ -7,6 +7,12 @@ final class KairsoAPI: Sendable {
     let client: APIClient
     init(client: APIClient) { self.client = client }
 
+    /// Git webhook — `POST /public/git/{connectionId}/{provider}`
+    @discardableResult
+    func gitWebhook(connectionId: String, provider: String) async throws -> WebhookResult {
+        return try await client.send("POST", "/public/git/\(seg(connectionId))/\(seg(provider))", query: [], body: nil as Empty?)
+    }
+
     /// Get Public Project Info — `GET /public/projects/{token}`
     @discardableResult
     func getPublicProjectInfo(token: String) async throws -> PublicProjectResponse {
@@ -475,6 +481,12 @@ final class KairsoAPI: Sendable {
         return try await client.send("GET", "/v1/tasks/\(seg(taskId))/feedbacks", query: [], body: nil as Empty?)
     }
 
+    /// Commits and merge/pull requests of a task — `GET /v1/tasks/{taskId}/git-links`
+    @discardableResult
+    func commitsAndMergePullRequestsOfATask(taskId: String) async throws -> [TaskGitLinkResponse] {
+        return try await client.send("GET", "/v1/tasks/\(seg(taskId))/git-links", query: [], body: nil as Empty?)
+    }
+
     /// List Task Update History — `GET /v1/tasks/{taskId}/history`
     @discardableResult
     func listTaskUpdateHistory(taskId: String, limit: Int? = nil, page: Int? = nil) async throws -> TaskHistoryPage {
@@ -819,6 +831,12 @@ final class KairsoAPI: Sendable {
         try await client.sendVoid("DELETE", "/v1/workspaces/\(seg(workspaceId))/files/\(seg(fileId))", query: [], body: nil as Empty?)
     }
 
+    /// List Git connections — `GET /v1/workspaces/{workspaceId}/git`
+    @discardableResult
+    func listGitConnections(workspaceId: String) async throws -> [ConnectionSummary] {
+        return try await client.send("GET", "/v1/workspaces/\(seg(workspaceId))/git", query: [], body: nil as Empty?)
+    }
+
     /// List Workspace Update History — `GET /v1/workspaces/{workspaceId}/history`
     @discardableResult
     func listWorkspaceUpdateHistory(workspaceId: String, limit: Int? = nil, page: Int? = nil) async throws -> WorkspaceHistoryPage {
@@ -1109,10 +1127,91 @@ final class KairsoAPI: Sendable {
         try await client.sendVoid("DELETE", "/v1/workspaces/\(seg(workspaceId))/projects/\(seg(projectId))/files/\(seg(fileId))", query: [], body: nil as Empty?)
     }
 
+    /// Get a project's Git connection — `GET /v1/workspaces/{workspaceId}/projects/{projectId}/git`
+    @discardableResult
+    func getAProjectsGitConnection(workspaceId: String, projectId: String) async throws -> ConnectionResponse {
+        return try await client.send("GET", "/v1/workspaces/\(seg(workspaceId))/projects/\(seg(projectId))/git", query: [], body: nil as Empty?)
+    }
+
+    /// Connect or update a project's Git repository — `PUT /v1/workspaces/{workspaceId}/projects/{projectId}/git`
+    @discardableResult
+    func connectOrUpdateAProjectsGitRepository(workspaceId: String, projectId: String, body: ConnectionRequest) async throws -> ConnectionResponse {
+        return try await client.send("PUT", "/v1/workspaces/\(seg(workspaceId))/projects/\(seg(projectId))/git", query: [], body: body)
+    }
+
+    /// Disconnect a project's Git repository — `DELETE /v1/workspaces/{workspaceId}/projects/{projectId}/git`
+    func disconnectAProjectsGitRepository(workspaceId: String, projectId: String) async throws {
+        try await client.sendVoid("DELETE", "/v1/workspaces/\(seg(workspaceId))/projects/\(seg(projectId))/git", query: [], body: nil as Empty?)
+    }
+
+    /// Project code activity — `GET /v1/workspaces/{workspaceId}/projects/{projectId}/git-events`
+    @discardableResult
+    func projectCodeActivity(workspaceId: String, projectId: String, kind: String? = nil, author: String? = nil, ref: String? = nil, limit: Int? = nil, page: Int? = nil) async throws -> GitEventPage {
+        return try await client.send("GET", "/v1/workspaces/\(seg(workspaceId))/projects/\(seg(projectId))/git-events", query: [("kind", qv(kind)), ("author", qv(author)), ("ref", qv(ref)), ("limit", qv(limit)), ("page", qv(page))], body: nil as Empty?)
+    }
+
+    /// Project code activity summary — `GET /v1/workspaces/{workspaceId}/projects/{projectId}/git-events/summary`
+    @discardableResult
+    func projectCodeActivitySummary(workspaceId: String, projectId: String) async throws -> GitEventSummaryResponse {
+        return try await client.send("GET", "/v1/workspaces/\(seg(workspaceId))/projects/\(seg(projectId))/git-events/summary", query: [], body: nil as Empty?)
+    }
+
+    /// Recent webhook deliveries — `GET /v1/workspaces/{workspaceId}/projects/{projectId}/git/deliveries`
+    @discardableResult
+    func recentWebhookDeliveries(workspaceId: String, projectId: String) async throws -> [DeliveryResponse] {
+        return try await client.send("GET", "/v1/workspaces/\(seg(workspaceId))/projects/\(seg(projectId))/git/deliveries", query: [], body: nil as Empty?)
+    }
+
+    /// Regenerate the webhook secret — `POST /v1/workspaces/{workspaceId}/projects/{projectId}/git/regenerate-secret`
+    @discardableResult
+    func regenerateTheWebhookSecret(workspaceId: String, projectId: String) async throws -> ConnectionResponse {
+        return try await client.send("POST", "/v1/workspaces/\(seg(workspaceId))/projects/\(seg(projectId))/git/regenerate-secret", query: [], body: nil as Empty?)
+    }
+
     /// List Project Update History — `GET /v1/workspaces/{workspaceId}/projects/{projectId}/history`
     @discardableResult
     func listProjectUpdateHistory(workspaceId: String, projectId: String, limit: Int? = nil, page: Int? = nil) async throws -> ProjectHistoryPage {
         return try await client.send("GET", "/v1/workspaces/\(seg(workspaceId))/projects/\(seg(projectId))/history", query: [("limit", qv(limit)), ("page", qv(page))], body: nil as Empty?)
+    }
+
+    /// Export the project for Jira — `GET /v1/workspaces/{workspaceId}/projects/{projectId}/jira/export`
+    func exportTheProjectForJira(workspaceId: String, projectId: String) async throws -> Data {
+        return try await client.sendData("GET", "/v1/workspaces/\(seg(workspaceId))/projects/\(seg(projectId))/jira/export", query: [], body: nil as Empty?)
+    }
+
+    /// List Jira imports — `GET /v1/workspaces/{workspaceId}/projects/{projectId}/jira/imports`
+    @discardableResult
+    func listJiraImports(workspaceId: String, projectId: String) async throws -> JiraImportListResponse {
+        return try await client.send("GET", "/v1/workspaces/\(seg(workspaceId))/projects/\(seg(projectId))/jira/imports", query: [], body: nil as Empty?)
+    }
+
+    /// Read issues from Jira — `POST /v1/workspaces/{workspaceId}/projects/{projectId}/jira/imports/api`
+    @discardableResult
+    func readIssuesFromJira(workspaceId: String, projectId: String, body: CreateJiraAPIImportRequest) async throws -> JiraImportResponse {
+        return try await client.send("POST", "/v1/workspaces/\(seg(workspaceId))/projects/\(seg(projectId))/jira/imports/api", query: [], body: body)
+    }
+
+    /// Read a Jira CSV export — `POST /v1/workspaces/{workspaceId}/projects/{projectId}/jira/imports/csv`
+    @discardableResult
+    func readAJiraCSVExport(workspaceId: String, projectId: String, body: CreateJiraCSVImportRequest) async throws -> JiraImportResponse {
+        return try await client.send("POST", "/v1/workspaces/\(seg(workspaceId))/projects/\(seg(projectId))/jira/imports/csv", query: [], body: body)
+    }
+
+    /// Get a Jira import — `GET /v1/workspaces/{workspaceId}/projects/{projectId}/jira/imports/{importId}`
+    @discardableResult
+    func getAJiraImport(workspaceId: String, projectId: String, importId: String) async throws -> JiraImportResponse {
+        return try await client.send("GET", "/v1/workspaces/\(seg(workspaceId))/projects/\(seg(projectId))/jira/imports/\(seg(importId))", query: [], body: nil as Empty?)
+    }
+
+    /// Discard a Jira import — `DELETE /v1/workspaces/{workspaceId}/projects/{projectId}/jira/imports/{importId}`
+    func discardAJiraImport(workspaceId: String, projectId: String, importId: String) async throws {
+        try await client.sendVoid("DELETE", "/v1/workspaces/\(seg(workspaceId))/projects/\(seg(projectId))/jira/imports/\(seg(importId))", query: [], body: nil as Empty?)
+    }
+
+    /// Run a Jira import — `POST /v1/workspaces/{workspaceId}/projects/{projectId}/jira/imports/{importId}/run`
+    @discardableResult
+    func runAJiraImport(workspaceId: String, projectId: String, importId: String, body: RunJiraImportRequest) async throws -> JiraImportResponse {
+        return try await client.send("POST", "/v1/workspaces/\(seg(workspaceId))/projects/\(seg(projectId))/jira/imports/\(seg(importId))/run", query: [], body: body)
     }
 
     /// List Task Labels — `GET /v1/workspaces/{workspaceId}/projects/{projectId}/labels`

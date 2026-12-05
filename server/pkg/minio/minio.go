@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/url"
 	"path"
 	"path/filepath"
@@ -114,6 +115,23 @@ func (c *Client) PresignPutObject(ctx context.Context, input PresignPutInput) (P
 		ObjectName: input.ObjectName,
 		ExpiresAt:  time.Now().Add(input.Expires).UTC(),
 	}, nil
+}
+
+// PutObject uploads from the server itself (files copied from elsewhere, such as Jira
+// attachments) and returns the object's public URL. size may be -1 when unknown.
+func (c *Client) PutObject(ctx context.Context, objectName string, r io.Reader, size int64, contentType string) (string, error) {
+	if !c.bucketReady.Load() {
+		if err := c.EnsureBucketReady(ctx); err != nil {
+			return "", err
+		}
+	}
+	if contentType == "" {
+		contentType = "application/octet-stream"
+	}
+	if _, err := c.client.PutObject(ctx, c.bucket, objectName, r, size, miniogo.PutObjectOptions{ContentType: contentType}); err != nil {
+		return "", err
+	}
+	return c.ObjectURL(objectName), nil
 }
 
 func (c *Client) EnsureBucketReady(ctx context.Context) error {
