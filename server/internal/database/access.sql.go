@@ -12,7 +12,14 @@ import (
 )
 
 const getWorkspaceAccess = `-- name: GetWorkspaceAccess :one
-SELECT wu.role, w.role_permissions
+SELECT wu.role, w.role_permissions,
+    COALESCE((
+        SELECT array_agg(DISTINCT p.perm)::text[]
+        FROM workspace_member_roles mr
+        JOIN custom_roles r ON r.id = mr.role_id
+        CROSS JOIN LATERAL unnest(r.permissions) AS p(perm)
+        WHERE mr.workspace_id = wu.workspace_id AND mr.user_id = wu.user_id
+    ), '{}'::text[])::text[] AS extra_permissions
 FROM workspace_users wu
 JOIN workspaces w ON w.id = wu.workspace_id
 WHERE wu.workspace_id = $1 AND wu.user_id = $2 AND w.deleted_at IS NULL AND w.disabled_at IS NULL
@@ -25,15 +32,17 @@ type GetWorkspaceAccessParams struct {
 }
 
 type GetWorkspaceAccessRow struct {
-	Role            WorkspaceRole `json:"role"`
-	RolePermissions []byte        `json:"role_permissions"`
+	Role             WorkspaceRole `json:"role"`
+	RolePermissions  []byte        `json:"role_permissions"`
+	ExtraPermissions []string      `json:"extra_permissions"`
 }
 
-// The caller's role in a workspace together with the workspace's permission matrix.
+// The caller's role in a workspace together with the workspace's permission matrix and the
+// permissions of the custom roles the caller holds.
 func (q *Queries) GetWorkspaceAccess(ctx context.Context, arg GetWorkspaceAccessParams) (GetWorkspaceAccessRow, error) {
 	row := q.db.QueryRow(ctx, getWorkspaceAccess, arg.WorkspaceID, arg.UserID)
 	var i GetWorkspaceAccessRow
-	err := row.Scan(&i.Role, &i.RolePermissions)
+	err := row.Scan(&i.Role, &i.RolePermissions, &i.ExtraPermissions)
 	return i, err
 }
 
@@ -49,12 +58,21 @@ func (q *Queries) GetWorkspaceRolePermissions(ctx context.Context, id pgtype.UUI
 }
 
 const listWorkspaceMemberRoles = `-- name: ListWorkspaceMemberRoles :many
-SELECT wu.user_id, wu.role FROM workspace_users wu WHERE wu.workspace_id = $1
+SELECT wu.user_id, wu.role,
+    COALESCE((
+        SELECT array_agg(DISTINCT p.perm)::text[]
+        FROM workspace_member_roles mr
+        JOIN custom_roles r ON r.id = mr.role_id
+        CROSS JOIN LATERAL unnest(r.permissions) AS p(perm)
+        WHERE mr.workspace_id = wu.workspace_id AND mr.user_id = wu.user_id
+    ), '{}'::text[])::text[] AS extra_permissions
+FROM workspace_users wu WHERE wu.workspace_id = $1
 `
 
 type ListWorkspaceMemberRolesRow struct {
-	UserID pgtype.UUID   `json:"user_id"`
-	Role   WorkspaceRole `json:"role"`
+	UserID           pgtype.UUID   `json:"user_id"`
+	Role             WorkspaceRole `json:"role"`
+	ExtraPermissions []string      `json:"extra_permissions"`
 }
 
 func (q *Queries) ListWorkspaceMemberRoles(ctx context.Context, workspaceID pgtype.UUID) ([]ListWorkspaceMemberRolesRow, error) {
@@ -66,7 +84,7 @@ func (q *Queries) ListWorkspaceMemberRoles(ctx context.Context, workspaceID pgty
 	items := []ListWorkspaceMemberRolesRow{}
 	for rows.Next() {
 		var i ListWorkspaceMemberRolesRow
-		if err := rows.Scan(&i.UserID, &i.Role); err != nil {
+		if err := rows.Scan(&i.UserID, &i.Role, &i.ExtraPermissions); err != nil {
 			return nil, err
 		}
 		items = append(items, i)

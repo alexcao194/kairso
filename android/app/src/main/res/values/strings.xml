@@ -590,6 +590,7 @@
     <string name="perm_webhooks_manage">Manage webhooks</string>
     <string name="perm_performance_manage">Manage initiatives &amp; feedback</string>
     <string name="perm_kpi_settings">KPI settings</string>
+    <string name="perm_org_manage">Manage organization &amp; office</string>
     <string name="apikey_new">New API key</string>
     <string name="apikey_expires_days">Expires in (days, empty = never)</string>
     <string name="apikey_created">Copy your key now — it won\'t be shown again.</string>
@@ -685,4 +686,45 @@
     <string name="meetings_export">Export minutes</string>
     <string name="quote_no_modules">This project has no modules yet — pick another project</string>
     <string name="stats_by_project">By project</string>
+    <string name="nav_org">Organization</string>
+    <string name="org_tab_chart">Org chart</string>
+    <string name="org_tab_office">Office map</string>
+    <string name="org_empty_chart">No org chart yet. People with “Manage organization &amp; office” can create it on the web.</string>
+    <plurals name="org_reports">
+        <item quantity="one">%1$d report</item>
+        <item quantity="other">%1$d reports</item>
+    </plurals>
+    <plurals name="org_people">
+        <item quantity="one">%1$d person</item>
+        <item quantity="other">%1$d people</item>
+    </plurals>
+    <string name="org_search">Find a person</string>
+    <string name="org_expand">Expand</string>
+    <string name="org_collapse">Collapse</string>
+    <string name="org_unit">Unit</string>
+    <string name="org_edit_on_web">The org chart and floor layouts are edited on the web.</string>
+    <string name="org_custom_roles">Custom roles</string>
+    <string name="org_assign_roles">Assign roles</string>
+    <string name="org_roles_of">Custom roles of %1$s</string>
+    <string name="org_no_custom_roles">No custom roles yet — create them on the web under Roles &amp; permissions.</string>
+    <string name="org_roles_saved">Roles updated</string>
+    <string name="org_role_forbidden">You can\'t assign or remove “%1$s”: it grants permissions you don\'t have.</string>
+    <string name="org_change_role">Change built-in role</string>
+    <string name="org_buildings">Buildings</string>
+    <string name="org_floors">Floors</string>
+    <string name="org_empty_office">No office map yet. People with “Manage organization &amp; office” can create it on the web.</string>
+    <string name="org_empty_building">This building has no floors yet.</string>
+    <string name="org_free_chair">Free chair</string>
+    <string name="org_your_seat">Your seat</string>
+    <string name="org_sit_here">Sit here</string>
+    <string name="org_move_here">Move my seat here</string>
+    <string name="org_unseat">Remove my seat</string>
+    <string name="org_seat_taken">That chair is taken</string>
+    <string name="org_seat_saved">Seat saved</string>
+    <string name="org_seat_removed">Seat removed</string>
+    <string name="org_find_me">My seat</string>
+    <string name="org_no_seat">You have no seat yet. Tap a free chair to take it.</string>
+    <string name="org_seated_elsewhere">You sit on %1$s</string>
+    <string name="org_seated_here">On this floor</string>
+    <string name="org_seat_of">%1$s\'s seat</string>
 </resources>

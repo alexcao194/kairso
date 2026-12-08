@@ -65,6 +65,7 @@ import com.kairso.app.feature.home.HomeScreen
 import com.kairso.app.feature.inbox.InboxScreen
 import com.kairso.app.feature.meetings.MeetingDetailScreen
 import com.kairso.app.feature.meetings.MeetingsScreen
+import com.kairso.app.feature.org.OrgScreen
 import com.kairso.app.feature.performance.PerformanceScreen
 import com.kairso.app.feature.projects.ProjectScreen
 import com.kairso.app.feature.projects.ProjectsScreen
@@ -285,6 +286,9 @@ fun MainShell(workspaceId: String, pushData: Map<String, String>?, onPushHandled
                     PerformanceScreen(it.arguments?.getString("tab") ?: "initiatives")
                 }
                 composable("analytics") { AnalyticsScreen() }
+                composable("org?tab={tab}", arguments = listOf(navArgument("tab") { type = NavType.StringType; defaultValue = "chart" })) {
+                    OrgScreen(it.arguments?.getString("tab") ?: "chart")
+                }
                 composable("member/{memberId}") { MemberBreakdownScreen(it.arguments?.getString("memberId").orEmpty()) }
                 composable("settings") { SettingsScreen() }
                 composable("settings/{section}") { SettingsSectionScreen(it.arguments?.getString("section").orEmpty()) }
@@ -320,6 +324,7 @@ private fun WorkspaceMenuSheet(onDismiss: () -> Unit) {
     val workspace = listOf(
         MenuItem("performance", R.string.nav_initiatives, Solar.Lightbulb) { it.pink },
         MenuItem("analytics", R.string.nav_analytics, Solar.GraphUp) { it.violet },
+        MenuItem("org", R.string.nav_org, Solar.Routing) { it.teal },
         MenuItem("settings/members", R.string.nav_members, Solar.UsersGroup) { it.orange },
         MenuItem("settings", R.string.nav_settings, Solar.Settings) { it.blue },
         MenuItem("whats-new", R.string.nav_whats_new, Solar.Stars) { it.rose },

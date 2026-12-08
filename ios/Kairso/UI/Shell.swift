@@ -27,6 +27,7 @@ enum Route: Hashable {
     case member(String)
     case settingsSection(String)
     case calendar(String)
+    case org(String)
 }
 
 enum Tab: String, CaseIterable {
@@ -110,6 +111,7 @@ func destination(_ r: Route) -> some View {
     case .whatsNew: WhatsNewView()
     case .workspaces: WorkspacePickerView(embedded: true)
     case .calendar(let t): CalendarView(initialTab: t)
+    case .org(let t): OrgView(initialTab: t)
     }
 }
 
@@ -268,6 +270,7 @@ struct WorkspaceMenu: View {
                 section(L("nav_section_workspace"), [
                     Item(route: .performance("initiatives"), label: L("nav_initiatives"), icon: "lightbulb", hue: K.pink),
                     Item(route: .analytics, label: L("nav_analytics"), icon: "chart.bar", hue: K.violet),
+                    Item(route: .org("chart"), label: L("nav_org"), icon: "building.2", hue: K.teal),
                     Item(route: .settingsSection("members"), label: L("nav_members"), icon: "person.3", hue: K.orange),
                     Item(route: .settings, label: L("nav_settings"), icon: "gearshape", hue: K.blue),
                     Item(route: .whatsNew, label: L("nav_whats_new"), icon: "sparkles", hue: K.rose),

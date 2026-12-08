@@ -297,6 +297,18 @@ type AttendanceReminder struct {
 	ReminderType string             `json:"reminder_type"`
 }
 
+type CustomRole struct {
+	ID          pgtype.UUID        `json:"id"`
+	WorkspaceID pgtype.UUID        `json:"workspace_id"`
+	Name        string             `json:"name"`
+	Description string             `json:"description"`
+	Color       string             `json:"color"`
+	Permissions []string           `json:"permissions"`
+	Position    int32              `json:"position"`
+	CreatedAt   pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt   pgtype.Timestamptz `json:"updated_at"`
+}
+
 type Customer struct {
 	ID          pgtype.UUID        `json:"id"`
 	WorkspaceID pgtype.UUID        `json:"workspace_id"`
@@ -667,6 +679,52 @@ type OauthCode struct {
 	Scope         string             `json:"scope"`
 	ExpiresAt     pgtype.Timestamptz `json:"expires_at"`
 	CreatedAt     pgtype.Timestamptz `json:"created_at"`
+}
+
+type OfficeBuilding struct {
+	ID          pgtype.UUID        `json:"id"`
+	WorkspaceID pgtype.UUID        `json:"workspace_id"`
+	Name        string             `json:"name"`
+	Position    int32              `json:"position"`
+	CreatedAt   pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt   pgtype.Timestamptz `json:"updated_at"`
+}
+
+type OfficeFloor struct {
+	ID          pgtype.UUID        `json:"id"`
+	WorkspaceID pgtype.UUID        `json:"workspace_id"`
+	BuildingID  pgtype.UUID        `json:"building_id"`
+	Name        string             `json:"name"`
+	Position    int32              `json:"position"`
+	Width       int32              `json:"width"`
+	Height      int32              `json:"height"`
+	Layout      []byte             `json:"layout"`
+	CreatedAt   pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt   pgtype.Timestamptz `json:"updated_at"`
+}
+
+type OfficeSeat struct {
+	WorkspaceID pgtype.UUID        `json:"workspace_id"`
+	UserID      pgtype.UUID        `json:"user_id"`
+	FloorID     pgtype.UUID        `json:"floor_id"`
+	X           float64            `json:"x"`
+	Y           float64            `json:"y"`
+	ItemID      pgtype.Text        `json:"item_id"`
+	UpdatedAt   pgtype.Timestamptz `json:"updated_at"`
+}
+
+type OrgNode struct {
+	ID          pgtype.UUID        `json:"id"`
+	WorkspaceID pgtype.UUID        `json:"workspace_id"`
+	ParentID    pgtype.UUID        `json:"parent_id"`
+	Kind        string             `json:"kind"`
+	Name        string             `json:"name"`
+	Title       string             `json:"title"`
+	UserID      pgtype.UUID        `json:"user_id"`
+	Color       string             `json:"color"`
+	Position    int32              `json:"position"`
+	CreatedAt   pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt   pgtype.Timestamptz `json:"updated_at"`
 }
 
 type Project struct {
@@ -1146,6 +1204,13 @@ type WorkspaceLink struct {
 	Title       string             `json:"title"`
 	Url         string             `json:"url"`
 	CreatedByID pgtype.UUID        `json:"created_by_id"`
+}
+
+type WorkspaceMemberRole struct {
+	RoleID      pgtype.UUID        `json:"role_id"`
+	WorkspaceID pgtype.UUID        `json:"workspace_id"`
+	UserID      pgtype.UUID        `json:"user_id"`
+	CreatedAt   pgtype.Timestamptz `json:"created_at"`
 }
 
 type WorkspaceNote struct {

@@ -2328,6 +2328,10 @@
     "KPI settings",
     "Cài đặt KPI"
   ],
+  "perm_org_manage": [
+    "Manage organization & office",
+    "Quản lý tổ chức & văn phòng"
+  ],
   "apikey_new": [
     "New API key",
     "Tạo API key"
@@ -2662,5 +2666,151 @@
   "stats_by_project": [
     "By project",
     "Theo dự án"
+  ],
+  "nav_org": [
+    "Organization",
+    "Tổ chức"
+  ],
+  "org_tab_chart": [
+    "Org chart",
+    "Sơ đồ tổ chức"
+  ],
+  "org_tab_office": [
+    "Office map",
+    "Sơ đồ văn phòng"
+  ],
+  "org_empty_chart": [
+    "No org chart yet. People with “Manage organization & office” can create it on the web.",
+    "Chưa có sơ đồ tổ chức. Người có quyền “Quản lý tổ chức & văn phòng” có thể tạo trên bản web."
+  ],
+  "org_reports": [
+    {
+      "one": "%d report",
+      "other": "%d reports"
+    },
+    "%d cấp dưới"
+  ],
+  "org_people": [
+    {
+      "one": "%d person",
+      "other": "%d people"
+    },
+    "%d người"
+  ],
+  "org_search": [
+    "Find a person",
+    "Tìm người"
+  ],
+  "org_expand": [
+    "Expand",
+    "Mở rộng"
+  ],
+  "org_collapse": [
+    "Collapse",
+    "Thu gọn"
+  ],
+  "org_unit": [
+    "Unit",
+    "Phòng ban"
+  ],
+  "org_edit_on_web": [
+    "The org chart and floor layouts are edited on the web.",
+    "Sơ đồ tổ chức và mặt bằng văn phòng được chỉnh sửa trên bản web."
+  ],
+  "org_custom_roles": [
+    "Custom roles",
+    "Vai trò tuỳ chỉnh"
+  ],
+  "org_assign_roles": [
+    "Assign roles",
+    "Gán vai trò"
+  ],
+  "org_roles_of": [
+    "Custom roles of %s",
+    "Vai trò tuỳ chỉnh của %s"
+  ],
+  "org_no_custom_roles": [
+    "No custom roles yet — create them on the web under Roles & permissions.",
+    "Chưa có vai trò tuỳ chỉnh — tạo trên bản web ở mục Vai trò & quyền."
+  ],
+  "org_roles_saved": [
+    "Roles updated",
+    "Đã cập nhật vai trò"
+  ],
+  "org_role_forbidden": [
+    "You can't assign or remove “%s”: it grants permissions you don't have.",
+    "Bạn không thể gán hoặc gỡ vai trò “%s” vì nó có quyền mà bạn không có."
+  ],
+  "org_change_role": [
+    "Change built-in role",
+    "Đổi vai trò hệ thống"
+  ],
+  "org_buildings": [
+    "Buildings",
+    "Toà nhà"
+  ],
+  "org_floors": [
+    "Floors",
+    "Tầng"
+  ],
+  "org_empty_office": [
+    "No office map yet. People with “Manage organization & office” can create it on the web.",
+    "Chưa có sơ đồ văn phòng. Người có quyền “Quản lý tổ chức & văn phòng” có thể tạo trên bản web."
+  ],
+  "org_empty_building": [
+    "This building has no floors yet.",
+    "Toà nhà chưa có tầng nào."
+  ],
+  "org_free_chair": [
+    "Free chair",
+    "Ghế trống"
+  ],
+  "org_your_seat": [
+    "Your seat",
+    "Chỗ của bạn"
+  ],
+  "org_sit_here": [
+    "Sit here",
+    "Ngồi chỗ này"
+  ],
+  "org_move_here": [
+    "Move my seat here",
+    "Chuyển chỗ của tôi tới đây"
+  ],
+  "org_unseat": [
+    "Remove my seat",
+    "Bỏ chỗ ngồi"
+  ],
+  "org_seat_taken": [
+    "That chair is taken",
+    "Ghế này đã có người"
+  ],
+  "org_seat_saved": [
+    "Seat saved",
+    "Đã chọn chỗ ngồi"
+  ],
+  "org_seat_removed": [
+    "Seat removed",
+    "Đã bỏ chỗ ngồi"
+  ],
+  "org_find_me": [
+    "My seat",
+    "Chỗ của tôi"
+  ],
+  "org_no_seat": [
+    "You have no seat yet. Tap a free chair to take it.",
+    "Bạn chưa có chỗ ngồi. Chạm vào một ghế trống để chọn."
+  ],
+  "org_seated_elsewhere": [
+    "You sit on %s",
+    "Bạn đang ngồi ở %s"
+  ],
+  "org_seated_here": [
+    "On this floor",
+    "Ở tầng này"
+  ],
+  "org_seat_of": [
+    "%s's seat",
+    "Chỗ của %s"
   ]
 }

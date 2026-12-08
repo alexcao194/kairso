@@ -50,6 +50,15 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.kairso.app.BuildConfig
 import com.kairso.app.R
+import com.kairso.app.data.api.ApiException
+import com.kairso.app.data.api.generated.SetMemberRolesRequest
+import com.kairso.app.feature.org.RoleChips
+import com.kairso.app.feature.org.hueNamed
+import com.kairso.app.feature.org.rolesByMember
+import com.kairso.app.ui.components.MultiSelectSheet
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.draw.clip
 import com.kairso.app.data.allMembers
 import com.kairso.app.data.api.generated.CreateAPIKeyRequest
 import com.kairso.app.data.api.generated.CreateWorkspaceLinkRequest
@@ -406,11 +415,21 @@ private fun MembersSection() {
     val app = LocalApp.current
     val ws = LocalWorkspace.current
     val actions = rememberActions()
+    val res = LocalResources.current
     val members = rememberQuery(ws.id, topics = setOf(Topic.MEMBERS)) { app.api.allMembers(ws.id) }
+    val customRoles = rememberQuery(ws.id, topics = setOf(Topic.ROLES, Topic.MEMBERS)) { app.api.listCustomRoles(ws.id) }
+    val held = rolesByMember(customRoles.data)
     var inviting by remember { mutableStateOf(false) }
     var target by remember { mutableStateOf<com.kairso.app.data.api.generated.WorkspaceMemberResponse?>(null) }
     var removing by remember { mutableStateOf<com.kairso.app.data.api.generated.WorkspaceMemberResponse?>(null) }
+    var assigning by remember { mutableStateOf<com.kairso.app.data.api.generated.WorkspaceMemberResponse?>(null) }
     val canManage = ws.isAdmin || ws.can("members.manage")
+    // Built-in role and removal: not yourself, nobody above you. Custom roles (as on the web): anyone
+    // but the holder, unless you are the holder; the server refuses roles with permissions you lack.
+    fun canEditBuiltin(m: com.kairso.app.data.api.generated.WorkspaceMemberResponse) =
+        canManage && m.userId != ws.me?.id && roleRank(ws.role) >= roleRank(m.role?.value)
+    fun canAssignCustom(m: com.kairso.app.data.api.generated.WorkspaceMemberResponse) =
+        canManage && m.status?.value != "pending" && !m.userId.isNullOrEmpty() && (m.role?.value != "holder" || ws.isHolder) && customRoles.data.orEmpty().isNotEmpty()
     // Nested in the section screen's Scaffold: no window insets again (that left a big gap on top).
     Scaffold(
         contentWindowInsets = WindowInsets(0),
@@ -423,12 +442,14 @@ private fun MembersSection() {
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
                 items(list, key = { it.userId ?: it.invitationId.orEmpty() }) { m ->
                     val pending = m.status?.value == "pending"
+                    val roles = held[m.userId].orEmpty()
                     ListRow(
                         m.userName ?: m.userAlias.orEmpty(),
                         subtitle = listOfNotNull(m.userAlias?.let { "@$it" }, if (pending) stringResource(R.string.settings_invite_pending) else null).joinToString(" · "),
                         leading = { Avatar(m.userName, url = m.userAvatar, size = 36.dp) },
                         trailing = { Pill(stringResource(roleRes(m.role?.value)), if (m.role?.value == "holder") K.colors.violet else if (m.role?.value == "admin") K.colors.blue else K.colors.green) },
-                        onClick = if (canManage && m.userId != ws.me?.id && roleRank(ws.role) >= roleRank(m.role?.value)) ({ target = m }) else null,
+                        below = if (roles.isNotEmpty()) ({ RoleChips(roles, max = 3) }) else null,
+                        onClick = if (canEditBuiltin(m) || canAssignCustom(m)) ({ target = m }) else null,
                     )
                     KDivider(start = 64.dp)
                 }
@@ -450,15 +471,43 @@ private fun MembersSection() {
     }
     target?.let { m ->
         val pending = m.status?.value == "pending"
-        OptionsSheet(
-            m.userName ?: m.userAlias.orEmpty(),
-            (if (pending) emptyList() else listOf(WorkspaceRole.Member, WorkspaceRole.Admin).map { SheetOption<WorkspaceRole?>(it, stringResource(roleRes(it.value))) }) +
-                SheetOption<WorkspaceRole?>(null, stringResource(if (pending) R.string.common_cancel else R.string.settings_remove_member)),
-            selected = m.role, onDismiss = { target = null },
-        ) { role ->
-            if (role == null) {
-                if (pending) actions.run { app.api.cancelWorkspaceInvitation(ws.id, m.invitationId.orEmpty()); members.refresh() } else removing = m
-            } else actions.run { app.api.updateMemberRoleInWorkspace(ws.id, m.userId.orEmpty(), UpdateMemberRoleRequest(role = role)); members.refresh() }
+        val builtin = canEditBuiltin(m)
+        val options = buildList {
+            if (canAssignCustom(m)) add(SheetOption("custom", stringResource(R.string.org_assign_roles), subtitle = held[m.userId].orEmpty().joinToString(", ") { it.name.orEmpty() }.ifEmpty { null }))
+            if (builtin && !pending) listOf(WorkspaceRole.Member, WorkspaceRole.Admin).forEach { add(SheetOption("role:${it.value}", stringResource(roleRes(it.value)))) }
+            if (builtin) add(SheetOption("remove", stringResource(if (pending) R.string.common_cancel else R.string.settings_remove_member)))
+        }
+        OptionsSheet(m.userName ?: m.userAlias.orEmpty(), options, selected = m.role?.value?.let { "role:$it" }, onDismiss = { target = null }) { choice ->
+            when {
+                choice == "custom" -> assigning = m
+                choice == "remove" -> if (pending) actions.run { app.api.cancelWorkspaceInvitation(ws.id, m.invitationId.orEmpty()); members.refresh() } else removing = m
+                else -> actions.run { app.api.updateMemberRoleInWorkspace(ws.id, m.userId.orEmpty(), UpdateMemberRoleRequest(role = WorkspaceRole(choice.removePrefix("role:")))); members.refresh() }
+            }
+        }
+    }
+    assigning?.let { m ->
+        val all = customRoles.data.orEmpty().sortedBy { it.position ?: 0 }
+        val before = held[m.userId].orEmpty().mapNotNull { it.id }.toSet()
+        MultiSelectSheet(
+            stringResource(R.string.org_roles_of, m.userName ?: m.userAlias.orEmpty()),
+            all.map { r -> SheetOption(r.id.orEmpty(), r.name.orEmpty(), leading = { RoleChipDot(r.color) }, subtitle = r.description?.takeIf { it.isNotBlank() }) },
+            initial = before,
+            onDismiss = { assigning = null },
+        ) { chosen ->
+            if (chosen == before) return@MultiSelectSheet
+            // Anti-escalation (403 ForbiddenRole): name the first changed role with a permission the caller lacks.
+            val forbidden = { e: Throwable ->
+                if (e is ApiException && e.status == 403) {
+                    val changed = all.filter { it.id in (chosen - before) + (before - chosen) }
+                    val culprit = changed.firstOrNull { r -> !ws.isHolder && r.permissions.orEmpty().any { it !in ws.permissions } }
+                    culprit?.let { res.getString(R.string.org_role_forbidden, it.name.orEmpty()) } ?: e.message
+                } else null
+            }
+            actions.run(successMessage = res.getString(R.string.org_roles_saved), errorMessage = forbidden) {
+                app.api.setAMembersCustomRoles(ws.id, m.userId.orEmpty(), SetMemberRolesRequest(roleIds = all.mapNotNull { it.id }.filter { it in chosen }))
+                customRoles.refresh()
+                app.realtime.invalidate(Topic.ROLES)
+            }
         }
     }
     removing?.let { m ->
@@ -468,12 +517,21 @@ private fun MembersSection() {
     }
 }
 
+@Composable
+private fun RoleChipDot(color: String?) {
+    val hue = hueNamed(K.colors, color)
+    androidx.compose.foundation.layout.Box(
+        Modifier.padding(start = 4.dp).size(12.dp).clip(androidx.compose.foundation.shape.CircleShape).background(hue?.vivid ?: K.colors.accent),
+    )
+}
+
 private val PERMISSIONS = listOf(
     "workspace.settings" to R.string.perm_workspace_settings, "members.manage" to R.string.perm_members_manage,
     "attendance.manage" to R.string.perm_attendance_manage, "attendance.view_all" to R.string.perm_attendance_view_all,
     "quotes.manage" to R.string.perm_quotes_manage, "meetings.manage" to R.string.perm_meetings_manage,
     "files.manage" to R.string.perm_files_manage, "webhooks.manage" to R.string.perm_webhooks_manage,
     "performance.manage" to R.string.perm_performance_manage, "kpi.settings" to R.string.perm_kpi_settings,
+    "org.manage" to R.string.perm_org_manage,
 )
 
 /** The role × permission matrix (`roles` maps a role to its permission list). */

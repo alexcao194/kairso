@@ -27,6 +27,7 @@ import (
 	"github.com/alexcao194/kairso/internal/features/module"
 	"github.com/alexcao194/kairso/internal/features/notification"
 	"github.com/alexcao194/kairso/internal/features/oauth"
+	"github.com/alexcao194/kairso/internal/features/org"
 	"github.com/alexcao194/kairso/internal/features/performance"
 	"github.com/alexcao194/kairso/internal/features/project"
 	"github.com/alexcao194/kairso/internal/features/projectfeedback"
@@ -80,6 +81,7 @@ type Server struct {
 	apiKeySvc        apikey.Service
 	apiKey           *apikey.Handler
 	oauth            *oauth.Handler
+	org              *org.Handler
 	admin            *admin.Handler
 	authMid          *middleware.AuthMiddleware
 	appTokenMid      *middleware.AppTokenMiddleware
@@ -219,6 +221,10 @@ func NewServer(cfg config.Config, db *pgxpool.Pool) *Server {
 	quoteSvc := quote.NewService(quote.NewRepository(db))
 	quoteSvc.SetRealtime(events)
 
+	// Custom roles, org chart and office map.
+	orgSvc := org.NewService(org.NewRepository(db))
+	orgSvc.SetRealtime(events)
+
 	apiKeySvc := apikey.NewService(apikey.NewRepository(db))
 	authMid := middleware.NewAuthMiddleware(jwtSvc)
 	authMid.SetAPIKeyResolver(apiKeySvc)
@@ -259,6 +265,7 @@ func NewServer(cfg config.Config, db *pgxpool.Pool) *Server {
 		apiKeySvc:        apiKeySvc,
 		apiKey:           apikey.NewHandler(apiKeySvc),
 		oauth:            oauth.NewHandler(oauth.NewService(oauth.NewRepository(db))),
+		org:              org.NewHandler(orgSvc),
 		authMid:          authMid,
 		appTokenMid:      appTokenMid,
 		errorLogMid:      middleware.NewErrorLogMiddleware(),
@@ -303,6 +310,7 @@ func (s *Server) setupRoutes(mux *http.ServeMux) {
 	s.git.RegisterRoutes(apiMux, s.authMid)
 	s.jira.RegisterRoutes(apiMux, s.authMid)
 	s.workspaceHandler.RegisterRoutes(apiMux, s.authMid)
+	s.org.RegisterRoutes(apiMux, s.authMid)
 	s.projectHandler.RegisterRoutes(apiMux, s.authMid)
 	s.moduleHandler.RegisterRoutes(apiMux, s.authMid)
 	s.projectFeedback.RegisterRoutes(apiMux, s.authMid)

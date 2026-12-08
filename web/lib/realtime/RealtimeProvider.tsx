@@ -31,6 +31,10 @@ const EVENT_ROOTS: Array<[prefix: string, roots: string[]]> = [
   ["work_week.", ["work-week", "schedules"]],
   ["notification.", ["notifications", "notifications-unread"]],
   ["git.", ["git-connections", "git-events", "git-links"]],
+  // Custom roles change permissions, which live under the "members" root.
+  ["org.role", ["members"]],
+  ["org.chart", ["org-chart"]],
+  ["office.", ["office"]],
 ];
 
 const RETRY_MS = [1000, 2000, 5000, 10000, 30000];

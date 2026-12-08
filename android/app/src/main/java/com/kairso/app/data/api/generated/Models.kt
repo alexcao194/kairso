@@ -636,6 +636,13 @@ data class BeneficiaryResponse(
 )
 
 @Serializable
+data class BuildingResponse(
+    val id: String? = null,
+    val name: String? = null,
+    val position: Int? = null,
+)
+
+@Serializable
 data class CalendarDayResponse(
     val date: String? = null,
     val events: List<CalendarEventResponse>? = null,
@@ -767,6 +774,11 @@ data class CreateAPIKeyRequest(
 )
 
 @Serializable
+data class CreateBuildingRequest(
+    val name: String? = null,
+)
+
+@Serializable
 data class CreateFeedbackRequest(
     val beneficiaries: List<BeneficiaryRequest>? = null,
     val content: String? = null,
@@ -782,6 +794,15 @@ data class CreateFileRequest(
     val name: String? = null,
     val objectName: String? = null,
     val sizeBytes: Long? = null,
+)
+
+@Serializable
+data class CreateFloorRequest(
+    val buildingId: String? = null,
+    val copyFromId: String? = null,
+    val height: Int? = null,
+    val name: String? = null,
+    val width: Int? = null,
 )
 
 @Serializable
@@ -859,6 +880,17 @@ data class CreateModuleSprintRequest(
 )
 
 @Serializable
+data class CreateOrgNodeRequest(
+    val color: String? = null,
+    val kind: String? = null,
+    val name: String? = null,
+    val parentId: String? = null,
+    val position: Int? = null,
+    val title: String? = null,
+    val userId: String? = null,
+)
+
+@Serializable
 data class CreatePresignedUploadURLRequest(
     val contentType: String? = null,
     val filename: String? = null,
@@ -912,6 +944,14 @@ data class CreateProjectRequest(
 data class CreateQuoteRequest(
     val customerId: String? = null,
     val moduleId: String? = null,
+)
+
+@Serializable
+data class CreateRoleRequest(
+    val color: String? = null,
+    val description: String? = null,
+    val name: String? = null,
+    val permissions: List<String>? = null,
 )
 
 @Serializable
@@ -1170,6 +1210,31 @@ data class FleetResponse(
     /** Active in 30 days and pinged on at least two different days (leaves out one-off and fake registrations). */
     val verified30d: Int? = null,
     val versions: List<FleetCount>? = null,
+)
+
+@Serializable
+data class FloorDetailResponse(
+    val buildingId: String? = null,
+    val height: Int? = null,
+    val id: String? = null,
+    val layout: List<LayoutItem>? = null,
+    val name: String? = null,
+    val position: Int? = null,
+    val seats: List<SeatResponse>? = null,
+    val updatedAt: String? = null,
+    val width: Int? = null,
+)
+
+@Serializable
+data class FloorResponse(
+    val buildingId: String? = null,
+    val height: Int? = null,
+    val id: String? = null,
+    val name: String? = null,
+    val position: Int? = null,
+    val updatedAt: String? = null,
+    /** Width and Height of the floor canvas, in layout units (1 unit ≈ 1 cm at 100%). */
+    val width: Int? = null,
 )
 
 @Serializable
@@ -1441,6 +1506,25 @@ data class LateUserResponse(
 )
 
 @Serializable
+data class LayoutItem(
+    val color: String? = null,
+    val h: Double? = null,
+    val id: String? = null,
+    val label: String? = null,
+    /** Locked items cannot be moved by dragging. */
+    val locked: Boolean? = null,
+    val rotation: Double? = null,
+    /** Type is one of LayoutTypes. */
+    val type: String? = null,
+    val w: Double? = null,
+    /** X, Y is the centre of the item; W, H its size; Rotation in degrees, clockwise. */
+    val x: Double? = null,
+    val y: Double? = null,
+    /** Z orders items that overlap (higher is drawn on top). */
+    val z: Int? = null,
+)
+
+@Serializable
 data class LinkedTaskSummary(
     val code: String? = null,
     val status: String? = null,
@@ -1544,6 +1628,12 @@ data class MemberCalendarResponse(
     val memberAvatar: String? = null,
     val memberId: String? = null,
     val memberName: String? = null,
+)
+
+@Serializable
+data class MemberRolesResponse(
+    val roleIds: List<String>? = null,
+    val userId: String? = null,
 )
 
 @Serializable
@@ -1727,6 +1817,35 @@ data class NotificationResponse(
     val updatedAt: String? = null,
     val userId: String? = null,
     val workspaceId: String? = null,
+)
+
+@Serializable
+data class OfficeResponse(
+    val buildings: List<BuildingResponse>? = null,
+    val floors: List<FloorResponse>? = null,
+    val seats: List<SeatResponse>? = null,
+)
+
+@Serializable
+data class OrgChartResponse(
+    val nodes: List<OrgNodeResponse>? = null,
+)
+
+@Serializable
+data class OrgNodeResponse(
+    val color: String? = null,
+    val id: String? = null,
+    /** Kind is "unit" or "person". */
+    val kind: String? = null,
+    /** Name of a unit (empty for a person: the UI shows the member's name). */
+    val name: String? = null,
+    /** ParentID is null for a root card. */
+    val parentId: String? = null,
+    val position: Int? = null,
+    /** Title is the job title of a person or a subtitle of a unit. */
+    val title: String? = null,
+    /** UserID is set for a person. */
+    val userId: String? = null,
 )
 
 @Serializable
@@ -2235,6 +2354,21 @@ data class RolePermissionsResponse(
 )
 
 @Serializable
+data class RoleResponse(
+    /** Color is one of the UI hues (blue, violet, pink, rose, orange, amber, green, teal, cyan). */
+    val color: String? = null,
+    val createdAt: String? = null,
+    val description: String? = null,
+    val id: String? = null,
+    val memberIds: List<String>? = null,
+    val name: String? = null,
+    /** Permissions the role adds to its members' built-in role. */
+    val permissions: List<String>? = null,
+    val position: Int? = null,
+    val updatedAt: String? = null,
+)
+
+@Serializable
 data class RunJiraImportRequest(
     val apiToken: String? = null,
     val attachments: Boolean? = null,
@@ -2252,6 +2386,17 @@ data class RunJiraImportRequest(
 )
 
 @Serializable
+data class SeatResponse(
+    val floorId: String? = null,
+    /** ItemID is the chair the member sits on, or null for a free spot. */
+    val itemId: String? = null,
+    val updatedAt: String? = null,
+    val userId: String? = null,
+    val x: Double? = null,
+    val y: Double? = null,
+)
+
+@Serializable
 data class SetAttitudeRequest(
     val comment: String? = null,
     val memberId: String? = null,
@@ -2260,8 +2405,21 @@ data class SetAttitudeRequest(
 )
 
 @Serializable
+data class SetMemberRolesRequest(
+    val roleIds: List<String>? = null,
+)
+
+@Serializable
 data class SetQuoteStatusRequest(
     val status: String? = null,
+)
+
+@Serializable
+data class SetSeatRequest(
+    val floorId: String? = null,
+    val itemId: String? = null,
+    val x: Double? = null,
+    val y: Double? = null,
 )
 
 @Serializable
@@ -2587,6 +2745,12 @@ data class UnregisterDeviceRequest(
 )
 
 @Serializable
+data class UpdateBuildingRequest(
+    val name: String? = null,
+    val position: Int? = null,
+)
+
+@Serializable
 data class UpdateFeedbackRequest(
     val beneficiaries: List<BeneficiaryRequest>? = null,
     val content: String? = null,
@@ -2615,6 +2779,15 @@ data class UpdateFileRequest(
     val folderId: String? = null,
     val isPublic: Boolean? = null,
     val name: String? = null,
+)
+
+@Serializable
+data class UpdateFloorRequest(
+    val height: Int? = null,
+    val layout: List<LayoutItem>? = null,
+    val name: String? = null,
+    val position: Int? = null,
+    val width: Int? = null,
 )
 
 @Serializable
@@ -2690,6 +2863,15 @@ data class UpdateModuleSprintRequest(
 )
 
 @Serializable
+data class UpdateOrgNodeRequest(
+    val color: String? = null,
+    val name: String? = null,
+    val parentId: String? = null,
+    val position: Int? = null,
+    val title: String? = null,
+)
+
+@Serializable
 data class UpdateProjectFeedbackRequest(
     val content: String? = null,
     val featureName: String? = null,
@@ -2743,6 +2925,15 @@ data class UpdateQuoteRequest(
 @Serializable
 data class UpdateRolePermissionsRequest(
     val roles: Map<String, List<String>>? = null,
+)
+
+@Serializable
+data class UpdateRoleRequest(
+    val color: String? = null,
+    val description: String? = null,
+    val name: String? = null,
+    val permissions: List<String>? = null,
+    val position: Int? = null,
 )
 
 @Serializable

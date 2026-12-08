@@ -981,6 +981,12 @@ final class KairsoAPI: Sendable {
         return try await client.send("PATCH", "/v1/workspaces/\(seg(workspaceId))/members/\(seg(userId))", query: [], body: body)
     }
 
+    /// Set a member's custom roles — `PUT /v1/workspaces/{workspaceId}/members/{userId}/roles`
+    @discardableResult
+    func setAMembersCustomRoles(workspaceId: String, userId: String, body: SetMemberRolesRequest) async throws -> MemberRolesResponse {
+        return try await client.send("PUT", "/v1/workspaces/\(seg(workspaceId))/members/\(seg(userId))/roles", query: [], body: body)
+    }
+
     /// List My Tasks — `GET /v1/workspaces/{workspaceId}/my-tasks`
     @discardableResult
     func listMyTasks(workspaceId: String, status: String? = nil, archived: Bool? = nil, priority: Int? = nil, projectId: String? = nil, startDateFrom: String? = nil, startDateTo: String? = nil, endDateFrom: String? = nil, endDateTo: String? = nil, q: String? = nil, sort: String? = nil, limit: Int? = nil, page: Int? = nil) async throws -> TaskListResponse {
@@ -1031,6 +1037,87 @@ final class KairsoAPI: Sendable {
     @discardableResult
     func getUnreadNotificationCount(workspaceId: String) async throws -> UnreadCountResponse {
         return try await client.send("GET", "/v1/workspaces/\(seg(workspaceId))/notifications/unread-count", query: [], body: nil as Empty?)
+    }
+
+    /// Get the office map — `GET /v1/workspaces/{workspaceId}/office`
+    @discardableResult
+    func getTheOfficeMap(workspaceId: String) async throws -> OfficeResponse {
+        return try await client.send("GET", "/v1/workspaces/\(seg(workspaceId))/office", query: [], body: nil as Empty?)
+    }
+
+    /// Add a building — `POST /v1/workspaces/{workspaceId}/office/buildings`
+    @discardableResult
+    func addABuilding(workspaceId: String, body: CreateBuildingRequest) async throws -> BuildingResponse {
+        return try await client.send("POST", "/v1/workspaces/\(seg(workspaceId))/office/buildings", query: [], body: body)
+    }
+
+    /// Delete a building — `DELETE /v1/workspaces/{workspaceId}/office/buildings/{buildingId}`
+    func deleteABuilding(workspaceId: String, buildingId: String) async throws {
+        try await client.sendVoid("DELETE", "/v1/workspaces/\(seg(workspaceId))/office/buildings/\(seg(buildingId))", query: [], body: nil as Empty?)
+    }
+
+    /// Update a building — `PATCH /v1/workspaces/{workspaceId}/office/buildings/{buildingId}`
+    @discardableResult
+    func updateABuilding(workspaceId: String, buildingId: String, body: UpdateBuildingRequest) async throws -> BuildingResponse {
+        return try await client.send("PATCH", "/v1/workspaces/\(seg(workspaceId))/office/buildings/\(seg(buildingId))", query: [], body: body)
+    }
+
+    /// Add a floor — `POST /v1/workspaces/{workspaceId}/office/floors`
+    @discardableResult
+    func addAFloor(workspaceId: String, body: CreateFloorRequest) async throws -> FloorDetailResponse {
+        return try await client.send("POST", "/v1/workspaces/\(seg(workspaceId))/office/floors", query: [], body: body)
+    }
+
+    /// Get a floor — `GET /v1/workspaces/{workspaceId}/office/floors/{floorId}`
+    @discardableResult
+    func getAFloor(workspaceId: String, floorId: String) async throws -> FloorDetailResponse {
+        return try await client.send("GET", "/v1/workspaces/\(seg(workspaceId))/office/floors/\(seg(floorId))", query: [], body: nil as Empty?)
+    }
+
+    /// Delete a floor — `DELETE /v1/workspaces/{workspaceId}/office/floors/{floorId}`
+    func deleteAFloor(workspaceId: String, floorId: String) async throws {
+        try await client.sendVoid("DELETE", "/v1/workspaces/\(seg(workspaceId))/office/floors/\(seg(floorId))", query: [], body: nil as Empty?)
+    }
+
+    /// Update a floor — `PATCH /v1/workspaces/{workspaceId}/office/floors/{floorId}`
+    @discardableResult
+    func updateAFloor(workspaceId: String, floorId: String, body: UpdateFloorRequest) async throws -> FloorDetailResponse {
+        return try await client.send("PATCH", "/v1/workspaces/\(seg(workspaceId))/office/floors/\(seg(floorId))", query: [], body: body)
+    }
+
+    /// Seat a member — `PUT /v1/workspaces/{workspaceId}/office/seats/{userId}`
+    @discardableResult
+    func seatAMember(workspaceId: String, userId: String, body: SetSeatRequest) async throws -> SeatResponse {
+        return try await client.send("PUT", "/v1/workspaces/\(seg(workspaceId))/office/seats/\(seg(userId))", query: [], body: body)
+    }
+
+    /// Unseat a member — `DELETE /v1/workspaces/{workspaceId}/office/seats/{userId}`
+    func unseatAMember(workspaceId: String, userId: String) async throws {
+        try await client.sendVoid("DELETE", "/v1/workspaces/\(seg(workspaceId))/office/seats/\(seg(userId))", query: [], body: nil as Empty?)
+    }
+
+    /// Get the org chart — `GET /v1/workspaces/{workspaceId}/org-chart`
+    @discardableResult
+    func getTheOrgChart(workspaceId: String) async throws -> OrgChartResponse {
+        return try await client.send("GET", "/v1/workspaces/\(seg(workspaceId))/org-chart", query: [], body: nil as Empty?)
+    }
+
+    /// Add an org chart card — `POST /v1/workspaces/{workspaceId}/org-chart/nodes`
+    @discardableResult
+    func addAnOrgChartCard(workspaceId: String, body: CreateOrgNodeRequest) async throws -> OrgChartResponse {
+        return try await client.send("POST", "/v1/workspaces/\(seg(workspaceId))/org-chart/nodes", query: [], body: body)
+    }
+
+    /// Delete an org chart card — `DELETE /v1/workspaces/{workspaceId}/org-chart/nodes/{nodeId}`
+    @discardableResult
+    func deleteAnOrgChartCard(workspaceId: String, nodeId: String) async throws -> OrgChartResponse {
+        return try await client.send("DELETE", "/v1/workspaces/\(seg(workspaceId))/org-chart/nodes/\(seg(nodeId))", query: [], body: nil as Empty?)
+    }
+
+    /// Edit or move an org chart card — `PATCH /v1/workspaces/{workspaceId}/org-chart/nodes/{nodeId}`
+    @discardableResult
+    func editOrMoveAnOrgChartCard(workspaceId: String, nodeId: String, body: UpdateOrgNodeRequest) async throws -> OrgChartResponse {
+        return try await client.send("PATCH", "/v1/workspaces/\(seg(workspaceId))/org-chart/nodes/\(seg(nodeId))", query: [], body: body)
     }
 
     /// Get the workspace's role permissions — `GET /v1/workspaces/{workspaceId}/permissions`
@@ -1416,6 +1503,29 @@ final class KairsoAPI: Sendable {
     @discardableResult
     func setQuoteStatus(workspaceId: String, quoteId: String, body: SetQuoteStatusRequest) async throws -> QuoteResponse {
         return try await client.send("POST", "/v1/workspaces/\(seg(workspaceId))/quotes/\(seg(quoteId))/status", query: [], body: body)
+    }
+
+    /// List custom roles — `GET /v1/workspaces/{workspaceId}/roles`
+    @discardableResult
+    func listCustomRoles(workspaceId: String) async throws -> [RoleResponse] {
+        return try await client.send("GET", "/v1/workspaces/\(seg(workspaceId))/roles", query: [], body: nil as Empty?)
+    }
+
+    /// Create a custom role — `POST /v1/workspaces/{workspaceId}/roles`
+    @discardableResult
+    func createACustomRole(workspaceId: String, body: CreateRoleRequest) async throws -> RoleResponse {
+        return try await client.send("POST", "/v1/workspaces/\(seg(workspaceId))/roles", query: [], body: body)
+    }
+
+    /// Delete a custom role — `DELETE /v1/workspaces/{workspaceId}/roles/{roleId}`
+    func deleteACustomRole(workspaceId: String, roleId: String) async throws {
+        try await client.sendVoid("DELETE", "/v1/workspaces/\(seg(workspaceId))/roles/\(seg(roleId))", query: [], body: nil as Empty?)
+    }
+
+    /// Update a custom role — `PATCH /v1/workspaces/{workspaceId}/roles/{roleId}`
+    @discardableResult
+    func updateACustomRole(workspaceId: String, roleId: String, body: UpdateRoleRequest) async throws -> RoleResponse {
+        return try await client.send("PATCH", "/v1/workspaces/\(seg(workspaceId))/roles/\(seg(roleId))", query: [], body: body)
     }
 
     /// Get task statistics by project/module with optional time period — `GET /v1/workspaces/{workspaceId}/task/statistics`

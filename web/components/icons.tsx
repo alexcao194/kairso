@@ -426,3 +426,58 @@ export const IconCode = (p: Props) => (
     <path d="m8.5 7-5 5 5 5M15.5 7l5 5-5 5" />
   </Svg>
 );
+export const IconOrgChart = (p: Props) => (
+  <Svg {...p}>
+    <rect x="9" y="3" width="6" height="5" rx="1.2" />
+    <rect x="3" y="16" width="6" height="5" rx="1.2" />
+    <rect x="15" y="16" width="6" height="5" rx="1.2" />
+    <path d="M12 8v4M6 16v-2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2" />
+  </Svg>
+);
+export const IconBuilding = (p: Props) => (
+  <Svg {...p}>
+    <path d="M4.5 21V5a1.5 1.5 0 0 1 1.5-1.5h8A1.5 1.5 0 0 1 15.5 5v16M15.5 10H18a1.5 1.5 0 0 1 1.5 1.5V21M3 21h18" />
+    <path d="M8 7.5h1M11 7.5h1M8 11h1M11 11h1M8 14.5h1M11 14.5h1M9.5 21v-3h1v3" />
+  </Svg>
+);
+export const IconChair = (p: Props) => (
+  <Svg {...p}>
+    <path d="M7 11V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v6" />
+    <path d="M5.5 11h13l-1 4h-11zM7.5 15l-1 6M16.5 15l1 6" />
+  </Svg>
+);
+export const IconMinus = (p: Props) => (
+  <Svg {...p}>
+    <path d="M5 12h14" />
+  </Svg>
+);
+export const IconUndo = (p: Props) => (
+  <Svg {...p}>
+    <path d="M9 14 4 9l5-5" />
+    <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+  </Svg>
+);
+export const IconRedo = (p: Props) => (
+  <Svg {...p}>
+    <path d="m15 14 5-5-5-5" />
+    <path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" />
+  </Svg>
+);
+export const IconLock = (p: Props) => (
+  <Svg {...p}>
+    <rect x="5" y="11" width="14" height="10" rx="2" />
+    <path d="M8 11V7.5a4 4 0 0 1 8 0V11" />
+  </Svg>
+);
+export const IconRotate = (p: Props) => (
+  <Svg {...p}>
+    <path d="M20 11a8 8 0 1 0-2.3 5.7" />
+    <path d="M20 4v7h-7" />
+  </Svg>
+);
+export const IconCrosshair = (p: Props) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="7.5" />
+    <path d="M12 2v4M12 18v4M2 12h4M18 12h4" />
+  </Svg>
+);

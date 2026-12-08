@@ -6,6 +6,7 @@ import Foundation
 enum Topic: String {
     case tasks, comments, projects, modules, meetings, members, workspaces, resources, me
     case performance, attendance, schedules, notifications, labels, files, quotes, feedback, settings
+    case roles, orgChart, office
 }
 
 private let eventTopics: [(String, Set<Topic>)] = [
@@ -30,6 +31,10 @@ private let eventTopics: [(String, Set<Topic>)] = [
     ("work_schedule.", [.schedules, .attendance]),
     ("work_week.", [.schedules]),
     ("notification.", [.notifications]),
+    // Custom roles add permissions, so they also refresh what the user may do (me) and member lists.
+    ("org.role", [.roles, .members, .me]),
+    ("org.chart", [.orgChart]),
+    ("office.", [.office]),
 ]
 
 func topics(forEvent type: String) -> Set<Topic> {

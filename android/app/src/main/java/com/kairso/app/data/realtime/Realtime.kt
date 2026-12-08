@@ -43,6 +43,9 @@ object Topic {
     const val QUOTES = "quotes"
     const val FEEDBACK = "feedback"
     const val SETTINGS = "settings"
+    const val ROLES = "roles"
+    const val ORG_CHART = "org-chart"
+    const val OFFICE = "office"
 }
 
 private val EVENT_TOPICS: List<Pair<String, Set<String>>> = listOf(
@@ -67,6 +70,10 @@ private val EVENT_TOPICS: List<Pair<String, Set<String>>> = listOf(
     "work_schedule." to setOf(Topic.SCHEDULES, Topic.ATTENDANCE),
     "work_week." to setOf(Topic.SCHEDULES),
     "notification." to setOf(Topic.NOTIFICATIONS),
+    // Custom roles add permissions, so they also refresh what the user may do (ME) and member lists.
+    "org.role" to setOf(Topic.ROLES, Topic.MEMBERS, Topic.ME),
+    "org.chart" to setOf(Topic.ORG_CHART),
+    "office." to setOf(Topic.OFFICE),
 )
 
 fun topicsForEvent(type: String): Set<String> = EVENT_TOPICS.firstOrNull { type.startsWith(it.first) }?.second.orEmpty()

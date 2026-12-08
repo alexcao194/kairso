@@ -682,6 +682,15 @@ definitions:
       weight:
         type: number
     type: object
+  BuildingResponse:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+      position:
+        type: integer
+    type: object
   CalendarDayResponse:
     properties:
       date:
@@ -912,6 +921,11 @@ definitions:
       name:
         type: string
     type: object
+  CreateBuildingRequest:
+    properties:
+      name:
+        type: string
+    type: object
   CreateFeedbackRequest:
     properties:
       beneficiaries:
@@ -938,6 +952,19 @@ definitions:
       objectName:
         type: string
       sizeBytes:
+        type: integer
+    type: object
+  CreateFloorRequest:
+    properties:
+      buildingId:
+        type: string
+      copyFromId:
+        type: string
+      height:
+        type: integer
+      name:
+        type: string
+      width:
         type: integer
     type: object
   CreateFolderRequest:
@@ -1056,6 +1083,23 @@ definitions:
         format: date
         type: string
     type: object
+  CreateOrgNodeRequest:
+    properties:
+      color:
+        type: string
+      kind:
+        type: string
+      name:
+        type: string
+      parentId:
+        type: string
+      position:
+        type: integer
+      title:
+        type: string
+      userId:
+        type: string
+    type: object
   CreatePresignedUploadURLRequest:
     properties:
       contentType:
@@ -1129,6 +1173,19 @@ definitions:
         type: string
       moduleId:
         type: string
+    type: object
+  CreateRoleRequest:
+    properties:
+      color:
+        type: string
+      description:
+        type: string
+      name:
+        type: string
+      permissions:
+        items:
+          type: string
+        type: array
     type: object
   CreateTaskAttachmentRequest:
     properties:
@@ -1528,6 +1585,52 @@ definitions:
         items:
           $ref: '#/definitions/FleetCount'
         type: array
+    type: object
+  FloorDetailResponse:
+    properties:
+      buildingId:
+        type: string
+      height:
+        type: integer
+      id:
+        type: string
+      layout:
+        items:
+          $ref: '#/definitions/LayoutItem'
+        type: array
+      name:
+        type: string
+      position:
+        type: integer
+      seats:
+        items:
+          $ref: '#/definitions/SeatResponse'
+        type: array
+      updatedAt:
+        format: date-time
+        type: string
+      width:
+        type: integer
+    type: object
+  FloorResponse:
+    properties:
+      buildingId:
+        type: string
+      height:
+        type: integer
+      id:
+        type: string
+      name:
+        type: string
+      position:
+        type: integer
+      updatedAt:
+        format: date-time
+        type: string
+      width:
+        description: Width and Height of the floor canvas, in layout units (1 unit
+          ≈ 1 cm at 100%).
+        type: integer
     type: object
   FolderResponse:
     properties:
@@ -1971,6 +2074,36 @@ definitions:
       name:
         type: string
     type: object
+  LayoutItem:
+    properties:
+      color:
+        type: string
+      h:
+        type: number
+      id:
+        type: string
+      label:
+        type: string
+      locked:
+        description: Locked items cannot be moved by dragging.
+        type: boolean
+      rotation:
+        type: number
+      type:
+        description: Type is one of LayoutTypes.
+        type: string
+      w:
+        type: number
+      x:
+        description: X, Y is the centre of the item; W, H its size; Rotation in degrees,
+          clockwise.
+        type: number
+      "y":
+        type: number
+      z:
+        description: Z orders items that overlap (higher is drawn on top).
+        type: integer
+    type: object
   LinkedTaskSummary:
     properties:
       code:
@@ -2153,6 +2286,15 @@ definitions:
       memberId:
         type: string
       memberName:
+        type: string
+    type: object
+  MemberRolesResponse:
+    properties:
+      roleIds:
+        items:
+          type: string
+        type: array
+      userId:
         type: string
     type: object
   MemberTaskBreakdownResponse:
@@ -2468,6 +2610,53 @@ definitions:
       userId:
         type: string
       workspaceId:
+        type: string
+    type: object
+  OfficeResponse:
+    properties:
+      buildings:
+        items:
+          $ref: '#/definitions/BuildingResponse'
+        type: array
+      floors:
+        items:
+          $ref: '#/definitions/FloorResponse'
+        type: array
+      seats:
+        items:
+          $ref: '#/definitions/SeatResponse'
+        type: array
+    type: object
+  OrgChartResponse:
+    properties:
+      nodes:
+        items:
+          $ref: '#/definitions/OrgNodeResponse'
+        type: array
+    type: object
+  OrgNodeResponse:
+    properties:
+      color:
+        type: string
+      id:
+        type: string
+      kind:
+        description: Kind is "unit" or "person".
+        type: string
+      name:
+        description: 'Name of a unit (empty for a person: the UI shows the member''s
+          name).'
+        type: string
+      parentId:
+        description: ParentID is null for a root card.
+        type: string
+      position:
+        type: integer
+      title:
+        description: Title is the job title of a person or a subtitle of a unit.
+        type: string
+      userId:
+        description: UserID is set for a person.
         type: string
     type: object
   ParticipantKind:
@@ -3711,6 +3900,36 @@ definitions:
           always has all of them.
         type: object
     type: object
+  RoleResponse:
+    properties:
+      color:
+        description: Color is one of the UI hues (blue, violet, pink, rose, orange,
+          amber, green, teal, cyan).
+        type: string
+      createdAt:
+        format: date-time
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      memberIds:
+        items:
+          type: string
+        type: array
+      name:
+        type: string
+      permissions:
+        description: Permissions the role adds to its members' built-in role.
+        items:
+          type: string
+        type: array
+      position:
+        type: integer
+      updatedAt:
+        format: date-time
+        type: string
+    type: object
   RunJiraImportRequest:
     properties:
       apiToken:
@@ -3750,6 +3969,23 @@ definitions:
           type: string
         type: object
     type: object
+  SeatResponse:
+    properties:
+      floorId:
+        type: string
+      itemId:
+        description: ItemID is the chair the member sits on, or null for a free spot.
+        type: string
+      updatedAt:
+        format: date-time
+        type: string
+      userId:
+        type: string
+      x:
+        type: number
+      "y":
+        type: number
+    type: object
   SetAttitudeRequest:
     properties:
       comment:
@@ -3761,10 +3997,28 @@ definitions:
       score:
         type: number
     type: object
+  SetMemberRolesRequest:
+    properties:
+      roleIds:
+        items:
+          type: string
+        type: array
+    type: object
   SetQuoteStatusRequest:
     properties:
       status:
         type: string
+    type: object
+  SetSeatRequest:
+    properties:
+      floorId:
+        type: string
+      itemId:
+        type: string
+      x:
+        type: number
+      "y":
+        type: number
     type: object
   Signature:
     properties:
@@ -4320,6 +4574,13 @@ definitions:
       token:
         type: string
     type: object
+  UpdateBuildingRequest:
+    properties:
+      name:
+        type: string
+      position:
+        type: integer
+    type: object
   UpdateFeedbackRequest:
     properties:
       beneficiaries:
@@ -4359,6 +4620,21 @@ definitions:
         type: boolean
       name:
         type: string
+    type: object
+  UpdateFloorRequest:
+    properties:
+      height:
+        type: integer
+      layout:
+        items:
+          $ref: '#/definitions/LayoutItem'
+        type: array
+      name:
+        type: string
+      position:
+        type: integer
+      width:
+        type: integer
     type: object
   UpdateFolderRequest:
     properties:
@@ -4489,6 +4765,19 @@ definitions:
         - active
         - completed
     type: object
+  UpdateOrgNodeRequest:
+    properties:
+      color:
+        type: string
+      name:
+        type: string
+      parentId:
+        type: string
+      position:
+        type: integer
+      title:
+        type: string
+    type: object
   UpdateProjectFeedbackRequest:
     properties:
       content:
@@ -4575,6 +4864,21 @@ definitions:
             type: string
           type: array
         type: object
+    type: object
+  UpdateRoleRequest:
+    properties:
+      color:
+        type: string
+      description:
+        type: string
+      name:
+        type: string
+      permissions:
+        items:
+          type: string
+        type: array
+      position:
+        type: integer
     type: object
   UpdateTaskCommentRequest:
     properties:
@@ -10502,6 +10806,57 @@ paths:
       summary: Update Member Role in Workspace
       tags:
       - Workspaces
+  /v1/workspaces/{workspaceId}/members/{userId}/roles:
+    put:
+      consumes:
+      - application/json
+      description: Needs members.manage, and (unless holder) every permission of each
+        role added or removed.
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: User ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: Body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/SetMemberRolesRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/MemberRolesResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Set a member's custom roles
+      tags:
+      - Org
   /v1/workspaces/{workspaceId}/my-tasks:
     get:
       description: List tasks assigned to the authenticated user within a workspace
@@ -10836,6 +11191,583 @@ paths:
       summary: Get Unread Notification Count
       tags:
       - Notifications
+  /v1/workspaces/{workspaceId}/office:
+    get:
+      description: Buildings, floors (without layouts) and every seat.
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/OfficeResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get the office map
+      tags:
+      - Org
+  /v1/workspaces/{workspaceId}/office/buildings:
+    post:
+      consumes:
+      - application/json
+      description: Needs org.manage.
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/CreateBuildingRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/BuildingResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Add a building
+      tags:
+      - Org
+  /v1/workspaces/{workspaceId}/office/buildings/{buildingId}:
+    delete:
+      description: Needs org.manage. Removes its floors and unseats people there.
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Building ID
+        in: path
+        name: buildingId
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete a building
+      tags:
+      - Org
+    patch:
+      consumes:
+      - application/json
+      description: Needs org.manage.
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Building ID
+        in: path
+        name: buildingId
+        required: true
+        type: string
+      - description: Body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/UpdateBuildingRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/BuildingResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Update a building
+      tags:
+      - Org
+  /v1/workspaces/{workspaceId}/office/floors:
+    post:
+      consumes:
+      - application/json
+      description: Needs org.manage. copyFromId copies another floor's size and layout.
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/CreateFloorRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/FloorDetailResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Add a floor
+      tags:
+      - Org
+  /v1/workspaces/{workspaceId}/office/floors/{floorId}:
+    delete:
+      description: Needs org.manage. Unseats people there.
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Floor ID
+        in: path
+        name: floorId
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete a floor
+      tags:
+      - Org
+    get:
+      description: The floor with its layout and seats.
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Floor ID
+        in: path
+        name: floorId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/FloorDetailResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get a floor
+      tags:
+      - Org
+    patch:
+      consumes:
+      - application/json
+      description: Needs org.manage. layout replaces the whole layout.
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Floor ID
+        in: path
+        name: floorId
+        required: true
+        type: string
+      - description: Body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/UpdateFloorRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/FloorDetailResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Update a floor
+      tags:
+      - Org
+  /v1/workspaces/{workspaceId}/office/seats/{userId}:
+    delete:
+      description: Anyone may unseat themselves; org.manage unseats anyone.
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: User ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Unseat a member
+      tags:
+      - Org
+    put:
+      consumes:
+      - application/json
+      description: Anyone may move themselves; org.manage seats anyone. With itemId
+        the member sits on that chair.
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: User ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: Body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/SetSeatRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/SeatResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Seat a member
+      tags:
+      - Org
+  /v1/workspaces/{workspaceId}/org-chart:
+    get:
+      description: The whole tree as a flat list of units and people.
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/OrgChartResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get the org chart
+      tags:
+      - Org
+  /v1/workspaces/{workspaceId}/org-chart/nodes:
+    post:
+      consumes:
+      - application/json
+      description: Needs org.manage. Returns the whole chart.
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/CreateOrgNodeRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/OrgChartResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Add an org chart card
+      tags:
+      - Org
+  /v1/workspaces/{workspaceId}/org-chart/nodes/{nodeId}:
+    delete:
+      description: Needs org.manage. Its children move up to its parent. Returns the
+        whole chart.
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Node ID
+        in: path
+        name: nodeId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/OrgChartResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete an org chart card
+      tags:
+      - Org
+    patch:
+      consumes:
+      - application/json
+      description: Needs org.manage. parentId "" moves the card to the root. Returns
+        the whole chart.
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Node ID
+        in: path
+        name: nodeId
+        required: true
+        type: string
+      - description: Body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/UpdateOrgNodeRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/OrgChartResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Edit or move an org chart card
+      tags:
+      - Org
   /v1/workspaces/{workspaceId}/permissions:
     get:
       description: The permission matrix for admins and members (the holder has every
@@ -13255,6 +14187,169 @@ paths:
       summary: Set quote status
       tags:
       - Quotes
+  /v1/workspaces/{workspaceId}/roles:
+    get:
+      description: Custom roles of the workspace with their permissions and members.
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/RoleResponse'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: List custom roles
+      tags:
+      - Org
+    post:
+      consumes:
+      - application/json
+      description: Holder only. Its permissions are added to its members' built-in
+        role.
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/CreateRoleRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/RoleResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Create a custom role
+      tags:
+      - Org
+  /v1/workspaces/{workspaceId}/roles/{roleId}:
+    delete:
+      description: Holder only.
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Role ID
+        in: path
+        name: roleId
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete a custom role
+      tags:
+      - Org
+    patch:
+      consumes:
+      - application/json
+      description: Holder only. Fields left out keep their value.
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Role ID
+        in: path
+        name: roleId
+        required: true
+        type: string
+      - description: Body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/UpdateRoleRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/RoleResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Update a custom role
+      tags:
+      - Org
   /v1/workspaces/{workspaceId}/task/statistics:
     get:
       parameters:

@@ -267,25 +267,41 @@ private struct MembersSection: View {
     @EnvironmentObject private var app: AppModel
     @EnvironmentObject private var ws: WorkspaceContext
     @StateObject private var members = Query<[WorkspaceMemberResponse]>()
+    @StateObject private var customRoles = Query<[RoleResponse]>()
     @State private var inviting = false
     @State private var target: WorkspaceMemberResponse?
     @State private var removing: WorkspaceMemberResponse?
+    @State private var assigning: WorkspaceMemberResponse?
     /// Picked in the action sheet; the confirmation opens once that sheet has finished closing —
     /// presenting it while the sheet was still dismissing was silently dropped.
     @State private var removeAfterSheet: WorkspaceMemberResponse?
+    @State private var assignAfterSheet: WorkspaceMemberResponse?
+
+    private var canManage: Bool { ws.isAdmin || ws.can("members.manage") }
+    /// Built-in role and removal: not yourself, nobody above you.
+    private func canEditBuiltin(_ m: WorkspaceMemberResponse) -> Bool {
+        canManage && m.userId != ws.me?.id && roleRank(ws.role) >= roleRank(m.role?.rawValue)
+    }
+    /// Custom roles (as on the web): anyone but the holder, unless you are the holder; the server
+    /// refuses roles with permissions you lack.
+    private func canAssignCustom(_ m: WorkspaceMemberResponse) -> Bool {
+        canManage && m.status?.rawValue != "pending" && !(m.userId ?? "").isEmpty && (m.role?.rawValue != "holder" || ws.isHolder) && !(customRoles.data ?? []).isEmpty
+    }
 
     var body: some View {
-        let canManage = ws.isAdmin || ws.can("members.manage")
+        let held = rolesByMember(customRoles.data)
         List {
             if let list = members.data {
                 ForEach(list) { m in
                     let pending = m.status?.rawValue == "pending"
-                    Button { if canManage, m.userId != ws.me?.id, roleRank(ws.role) >= roleRank(m.role?.rawValue) { target = m } } label: {
+                    let roles = held[m.userId ?? ""] ?? []
+                    Button { if canEditBuiltin(m) || canAssignCustom(m) { target = m } } label: {
                         HStack(spacing: 10) {
                             AvatarView(name: m.userName, url: m.userAvatar, size: 36)
-                            VStack(alignment: .leading) {
+                            VStack(alignment: .leading, spacing: 3) {
                                 Text(m.userName ?? m.userAlias ?? "").foregroundStyle(K.ink)
                                 Text([m.userAlias.map { "@\($0)" }, pending ? L("settings_invite_pending") : nil].compactMap { $0 }.joined(separator: " · ")).font(.caption).foregroundStyle(K.inkFaint)
+                                if !roles.isEmpty { RoleChips(held: roles) }
                             }
                             Spacer()
                             Pill(text: roleLabel(m.role?.rawValue), hue: m.role?.rawValue == "holder" ? K.violet : m.role?.rawValue == "admin" ? K.blue : K.green)
@@ -296,19 +312,55 @@ private struct MembersSection: View {
         }
         .toolbar { if canManage { ToolbarItem(placement: .primaryAction) { Button { inviting = true } label: { Image(systemName: "person.badge.plus") }.accessibilityLabel(L("settings_invite")) } } }
         .query(members, id: ws.id, topics: [.members]) { try await app.api.allMembers(ws.id) }
+        .query(customRoles, id: ws.id, topics: [.roles, .members]) { try await app.api.listCustomRoles(workspaceId: ws.id) }
         .sheet(isPresented: $inviting) { InviteSheet { Task { await members.reload() } } }
         .sheet(item: $target, onDismiss: {
             if let m = removeAfterSheet { removeAfterSheet = nil; removing = m }
+            if let m = assignAfterSheet { assignAfterSheet = nil; assigning = m }
         }) { m in
             let pending = m.status?.rawValue == "pending"
-            PickerSheet(title: m.userName ?? "", options: (pending ? [] : ["member", "admin"].map { Option(value: $0, label: roleLabel($0)) }) + [Option(value: "", label: L(pending ? "common_cancel" : "settings_remove_member"))], selected: m.role?.rawValue) { r in
-                if r.isEmpty {
+            let builtin = canEditBuiltin(m)
+            let mine = (held[m.userId ?? ""] ?? []).compactMap(\.name).joined(separator: ", ")
+            let options: [Option<String>] =
+                (canAssignCustom(m) ? [Option(value: "custom", label: L("org_assign_roles"), subtitle: mine.isEmpty ? nil : mine)] : [])
+                + (builtin && !pending ? ["member", "admin"].map { Option(value: "role:" + $0, label: roleLabel($0)) } : [])
+                + (builtin ? [Option(value: "remove", label: L(pending ? "common_cancel" : "settings_remove_member"))] : [])
+            PickerSheet(title: m.userName ?? "", options: options, selected: m.role.map { "role:" + $0.rawValue }) { r in
+                switch r {
+                case "custom": assignAfterSheet = m
+                case "remove":
                     if pending { Task { await app.run { try await app.api.cancelWorkspaceInvitation(workspaceId: ws.id, invitationId: m.invitationId ?? ""); await members.reload() } } }
                     else { removeAfterSheet = m }
-                } else {
-                    Task { await app.run { _ = try await app.api.updateMemberRoleInWorkspace(workspaceId: ws.id, userId: m.userId ?? "", body: UpdateMemberRoleRequest(role: WorkspaceRole(rawValue: r))); await members.reload() } }
+                default:
+                    let role = String(r.dropFirst("role:".count))
+                    Task { await app.run { _ = try await app.api.updateMemberRoleInWorkspace(workspaceId: ws.id, userId: m.userId ?? "", body: UpdateMemberRoleRequest(role: WorkspaceRole(rawValue: role))); await members.reload() } }
                 }
             }
+        }
+        .sheet(item: $assigning) { m in
+            let all = (customRoles.data ?? []).sorted { ($0.position ?? 0) < ($1.position ?? 0) }
+            let before = Set((held[m.userId ?? ""] ?? []).compactMap(\.id))
+            MultiPickerSheet(
+                title: L("org_roles_of", m.userName ?? m.userAlias ?? ""),
+                options: all.map { Option(value: $0.id ?? "", label: $0.name ?? "", subtitle: ($0.description ?? "").isEmpty ? nil : $0.description) },
+                onDone: { chosen in
+                    guard chosen != before else { return }
+                    // Anti-escalation (403 ForbiddenRole): name the first changed role with a permission the caller lacks.
+                    let changed = all.filter { r in chosen.symmetricDifference(before).contains(r.id ?? "") }
+                    let culprit = ws.isHolder ? nil : changed.first { r in (r.permissions ?? []).contains { !ws.permissions.contains($0) } }
+                    Task {
+                        await app.run(success: L("org_roles_saved"), errorMessage: { e in
+                            guard let e = e as? APIError, e.status == 403 else { return nil }
+                            return culprit.map { L("org_role_forbidden", $0.name ?? "") } ?? e.message
+                        }) {
+                            _ = try await app.api.setAMembersCustomRoles(workspaceId: ws.id, userId: m.userId ?? "", body: SetMemberRolesRequest(roleIds: all.compactMap(\.id).filter { chosen.contains($0) }))
+                            await customRoles.reload()
+                            app.realtime.invalidate(.roles)
+                        }
+                    }
+                },
+                chosen: before
+            )
         }
         .confirmationDialog(L("settings_remove_member_confirm", removing?.userName ?? ""), isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), titleVisibility: .visible) {
             Button(L("settings_remove_member"), role: .destructive) {
@@ -355,6 +407,7 @@ private let permissionKeys: [(String, String)] = [
     ("workspace.settings", "perm_workspace_settings"), ("members.manage", "perm_members_manage"), ("attendance.manage", "perm_attendance_manage"),
     ("attendance.view_all", "perm_attendance_view_all"), ("quotes.manage", "perm_quotes_manage"), ("meetings.manage", "perm_meetings_manage"),
     ("files.manage", "perm_files_manage"), ("webhooks.manage", "perm_webhooks_manage"), ("performance.manage", "perm_performance_manage"), ("kpi.settings", "perm_kpi_settings"),
+    ("org.manage", "perm_org_manage"),
 ]
 
 /// The role × permission matrix.

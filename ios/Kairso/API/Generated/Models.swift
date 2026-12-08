@@ -957,6 +957,18 @@ struct BeneficiaryResponse: Codable, Hashable, Sendable {
     }
 }
 
+struct BuildingResponse: Codable, Hashable, Sendable {
+    var id: String?
+    var name: String?
+    var position: Int?
+
+    init(id: String? = nil, name: String? = nil, position: Int? = nil) {
+        self.id = id
+        self.name = name
+        self.position = position
+    }
+}
+
 struct CalendarDayResponse: Codable, Hashable, Sendable {
     var date: String?
     var events: [CalendarEventResponse]?
@@ -1193,6 +1205,14 @@ struct CreateAPIKeyRequest: Codable, Hashable, Sendable {
     }
 }
 
+struct CreateBuildingRequest: Codable, Hashable, Sendable {
+    var name: String?
+
+    init(name: String? = nil) {
+        self.name = name
+    }
+}
+
 struct CreateFeedbackRequest: Codable, Hashable, Sendable {
     var beneficiaries: [BeneficiaryRequest]?
     var content: String?
@@ -1222,6 +1242,22 @@ struct CreateFileRequest: Codable, Hashable, Sendable {
         self.name = name
         self.objectName = objectName
         self.sizeBytes = sizeBytes
+    }
+}
+
+struct CreateFloorRequest: Codable, Hashable, Sendable {
+    var buildingId: String?
+    var copyFromId: String?
+    var height: Int?
+    var name: String?
+    var width: Int?
+
+    init(buildingId: String? = nil, copyFromId: String? = nil, height: Int? = nil, name: String? = nil, width: Int? = nil) {
+        self.buildingId = buildingId
+        self.copyFromId = copyFromId
+        self.height = height
+        self.name = name
+        self.width = width
     }
 }
 
@@ -1354,6 +1390,26 @@ struct CreateModuleSprintRequest: Codable, Hashable, Sendable {
     }
 }
 
+struct CreateOrgNodeRequest: Codable, Hashable, Sendable {
+    var color: String?
+    var kind: String?
+    var name: String?
+    var parentId: String?
+    var position: Int?
+    var title: String?
+    var userId: String?
+
+    init(color: String? = nil, kind: String? = nil, name: String? = nil, parentId: String? = nil, position: Int? = nil, title: String? = nil, userId: String? = nil) {
+        self.color = color
+        self.kind = kind
+        self.name = name
+        self.parentId = parentId
+        self.position = position
+        self.title = title
+        self.userId = userId
+    }
+}
+
 struct CreatePresignedUploadURLRequest: Codable, Hashable, Sendable {
     var contentType: String?
     var filename: String?
@@ -1447,6 +1503,20 @@ struct CreateQuoteRequest: Codable, Hashable, Sendable {
     init(customerId: String? = nil, moduleId: String? = nil) {
         self.customerId = customerId
         self.moduleId = moduleId
+    }
+}
+
+struct CreateRoleRequest: Codable, Hashable, Sendable {
+    var color: String?
+    var description: String?
+    var name: String?
+    var permissions: [String]?
+
+    init(color: String? = nil, description: String? = nil, name: String? = nil, permissions: [String]? = nil) {
+        self.color = color
+        self.description = description
+        self.name = name
+        self.permissions = permissions
     }
 }
 
@@ -1900,6 +1970,51 @@ struct FleetResponse: Codable, Hashable, Sendable {
         self.sizes = sizes
         self.verified30d = verified30d
         self.versions = versions
+    }
+}
+
+struct FloorDetailResponse: Codable, Hashable, Sendable {
+    var buildingId: String?
+    var height: Int?
+    var id: String?
+    var layout: [LayoutItem]?
+    var name: String?
+    var position: Int?
+    var seats: [SeatResponse]?
+    var updatedAt: String?
+    var width: Int?
+
+    init(buildingId: String? = nil, height: Int? = nil, id: String? = nil, layout: [LayoutItem]? = nil, name: String? = nil, position: Int? = nil, seats: [SeatResponse]? = nil, updatedAt: String? = nil, width: Int? = nil) {
+        self.buildingId = buildingId
+        self.height = height
+        self.id = id
+        self.layout = layout
+        self.name = name
+        self.position = position
+        self.seats = seats
+        self.updatedAt = updatedAt
+        self.width = width
+    }
+}
+
+struct FloorResponse: Codable, Hashable, Sendable {
+    var buildingId: String?
+    var height: Int?
+    var id: String?
+    var name: String?
+    var position: Int?
+    var updatedAt: String?
+    /// Width and Height of the floor canvas, in layout units (1 unit ≈ 1 cm at 100%).
+    var width: Int?
+
+    init(buildingId: String? = nil, height: Int? = nil, id: String? = nil, name: String? = nil, position: Int? = nil, updatedAt: String? = nil, width: Int? = nil) {
+        self.buildingId = buildingId
+        self.height = height
+        self.id = id
+        self.name = name
+        self.position = position
+        self.updatedAt = updatedAt
+        self.width = width
     }
 }
 
@@ -2387,6 +2502,38 @@ struct LateUserResponse: Codable, Hashable, Sendable {
     }
 }
 
+struct LayoutItem: Codable, Hashable, Sendable {
+    var color: String?
+    var h: Double?
+    var id: String?
+    var label: String?
+    /// Locked items cannot be moved by dragging.
+    var locked: Bool?
+    var rotation: Double?
+    /// Type is one of LayoutTypes.
+    var type: String?
+    var w: Double?
+    /// X, Y is the centre of the item; W, H its size; Rotation in degrees, clockwise.
+    var x: Double?
+    var y: Double?
+    /// Z orders items that overlap (higher is drawn on top).
+    var z: Int?
+
+    init(color: String? = nil, h: Double? = nil, id: String? = nil, label: String? = nil, locked: Bool? = nil, rotation: Double? = nil, type: String? = nil, w: Double? = nil, x: Double? = nil, y: Double? = nil, z: Int? = nil) {
+        self.color = color
+        self.h = h
+        self.id = id
+        self.label = label
+        self.locked = locked
+        self.rotation = rotation
+        self.type = type
+        self.w = w
+        self.x = x
+        self.y = y
+        self.z = z
+    }
+}
+
 struct LinkedTaskSummary: Codable, Hashable, Sendable {
     var code: String?
     var status: String?
@@ -2572,6 +2719,16 @@ struct MemberCalendarResponse: Codable, Hashable, Sendable {
         self.memberAvatar = memberAvatar
         self.memberId = memberId
         self.memberName = memberName
+    }
+}
+
+struct MemberRolesResponse: Codable, Hashable, Sendable {
+    var roleIds: [String]?
+    var userId: String?
+
+    init(roleIds: [String]? = nil, userId: String? = nil) {
+        self.roleIds = roleIds
+        self.userId = userId
     }
 }
 
@@ -2910,6 +3067,53 @@ struct NotificationResponse: Codable, Hashable, Sendable {
         self.updatedAt = updatedAt
         self.userId = userId
         self.workspaceId = workspaceId
+    }
+}
+
+struct OfficeResponse: Codable, Hashable, Sendable {
+    var buildings: [BuildingResponse]?
+    var floors: [FloorResponse]?
+    var seats: [SeatResponse]?
+
+    init(buildings: [BuildingResponse]? = nil, floors: [FloorResponse]? = nil, seats: [SeatResponse]? = nil) {
+        self.buildings = buildings
+        self.floors = floors
+        self.seats = seats
+    }
+}
+
+struct OrgChartResponse: Codable, Hashable, Sendable {
+    var nodes: [OrgNodeResponse]?
+
+    init(nodes: [OrgNodeResponse]? = nil) {
+        self.nodes = nodes
+    }
+}
+
+struct OrgNodeResponse: Codable, Hashable, Sendable {
+    var color: String?
+    var id: String?
+    /// Kind is "unit" or "person".
+    var kind: String?
+    /// Name of a unit (empty for a person: the UI shows the member's name).
+    var name: String?
+    /// ParentID is null for a root card.
+    var parentId: String?
+    var position: Int?
+    /// Title is the job title of a person or a subtitle of a unit.
+    var title: String?
+    /// UserID is set for a person.
+    var userId: String?
+
+    init(color: String? = nil, id: String? = nil, kind: String? = nil, name: String? = nil, parentId: String? = nil, position: Int? = nil, title: String? = nil, userId: String? = nil) {
+        self.color = color
+        self.id = id
+        self.kind = kind
+        self.name = name
+        self.parentId = parentId
+        self.position = position
+        self.title = title
+        self.userId = userId
     }
 }
 
@@ -3823,6 +4027,32 @@ struct RolePermissionsResponse: Codable, Hashable, Sendable {
     }
 }
 
+struct RoleResponse: Codable, Hashable, Sendable {
+    /// Color is one of the UI hues (blue, violet, pink, rose, orange, amber, green, teal, cyan).
+    var color: String?
+    var createdAt: String?
+    var description: String?
+    var id: String?
+    var memberIds: [String]?
+    var name: String?
+    /// Permissions the role adds to its members' built-in role.
+    var permissions: [String]?
+    var position: Int?
+    var updatedAt: String?
+
+    init(color: String? = nil, createdAt: String? = nil, description: String? = nil, id: String? = nil, memberIds: [String]? = nil, name: String? = nil, permissions: [String]? = nil, position: Int? = nil, updatedAt: String? = nil) {
+        self.color = color
+        self.createdAt = createdAt
+        self.description = description
+        self.id = id
+        self.memberIds = memberIds
+        self.name = name
+        self.permissions = permissions
+        self.position = position
+        self.updatedAt = updatedAt
+    }
+}
+
 struct RunJiraImportRequest: Codable, Hashable, Sendable {
     var apiToken: String?
     var attachments: Bool?
@@ -3852,6 +4082,25 @@ struct RunJiraImportRequest: Codable, Hashable, Sendable {
     }
 }
 
+struct SeatResponse: Codable, Hashable, Sendable {
+    var floorId: String?
+    /// ItemID is the chair the member sits on, or null for a free spot.
+    var itemId: String?
+    var updatedAt: String?
+    var userId: String?
+    var x: Double?
+    var y: Double?
+
+    init(floorId: String? = nil, itemId: String? = nil, updatedAt: String? = nil, userId: String? = nil, x: Double? = nil, y: Double? = nil) {
+        self.floorId = floorId
+        self.itemId = itemId
+        self.updatedAt = updatedAt
+        self.userId = userId
+        self.x = x
+        self.y = y
+    }
+}
+
 struct SetAttitudeRequest: Codable, Hashable, Sendable {
     var comment: String?
     var memberId: String?
@@ -3866,11 +4115,33 @@ struct SetAttitudeRequest: Codable, Hashable, Sendable {
     }
 }
 
+struct SetMemberRolesRequest: Codable, Hashable, Sendable {
+    var roleIds: [String]?
+
+    init(roleIds: [String]? = nil) {
+        self.roleIds = roleIds
+    }
+}
+
 struct SetQuoteStatusRequest: Codable, Hashable, Sendable {
     var status: String?
 
     init(status: String? = nil) {
         self.status = status
+    }
+}
+
+struct SetSeatRequest: Codable, Hashable, Sendable {
+    var floorId: String?
+    var itemId: String?
+    var x: Double?
+    var y: Double?
+
+    init(floorId: String? = nil, itemId: String? = nil, x: Double? = nil, y: Double? = nil) {
+        self.floorId = floorId
+        self.itemId = itemId
+        self.x = x
+        self.y = y
     }
 }
 
@@ -4462,6 +4733,16 @@ struct UnregisterDeviceRequest: Codable, Hashable, Sendable {
     }
 }
 
+struct UpdateBuildingRequest: Codable, Hashable, Sendable {
+    var name: String?
+    var position: Int?
+
+    init(name: String? = nil, position: Int? = nil) {
+        self.name = name
+        self.position = position
+    }
+}
+
 struct UpdateFeedbackRequest: Codable, Hashable, Sendable {
     var beneficiaries: [BeneficiaryRequest]?
     var content: String?
@@ -4511,6 +4792,22 @@ struct UpdateFileRequest: Codable, Hashable, Sendable {
         self.folderId = folderId
         self.isPublic = isPublic
         self.name = name
+    }
+}
+
+struct UpdateFloorRequest: Codable, Hashable, Sendable {
+    var height: Int?
+    var layout: [LayoutItem]?
+    var name: String?
+    var position: Int?
+    var width: Int?
+
+    init(height: Int? = nil, layout: [LayoutItem]? = nil, name: String? = nil, position: Int? = nil, width: Int? = nil) {
+        self.height = height
+        self.layout = layout
+        self.name = name
+        self.position = position
+        self.width = width
     }
 }
 
@@ -4642,6 +4939,22 @@ struct UpdateModuleSprintRequest: Codable, Hashable, Sendable {
     }
 }
 
+struct UpdateOrgNodeRequest: Codable, Hashable, Sendable {
+    var color: String?
+    var name: String?
+    var parentId: String?
+    var position: Int?
+    var title: String?
+
+    init(color: String? = nil, name: String? = nil, parentId: String? = nil, position: Int? = nil, title: String? = nil) {
+        self.color = color
+        self.name = name
+        self.parentId = parentId
+        self.position = position
+        self.title = title
+    }
+}
+
 struct UpdateProjectFeedbackRequest: Codable, Hashable, Sendable {
     var content: String?
     var featureName: String?
@@ -4737,6 +5050,22 @@ struct UpdateRolePermissionsRequest: Codable, Hashable, Sendable {
 
     init(roles: [String: [String]]? = nil) {
         self.roles = roles
+    }
+}
+
+struct UpdateRoleRequest: Codable, Hashable, Sendable {
+    var color: String?
+    var description: String?
+    var name: String?
+    var permissions: [String]?
+    var position: Int?
+
+    init(color: String? = nil, description: String? = nil, name: String? = nil, permissions: [String]? = nil, position: Int? = nil) {
+        self.color = color
+        self.description = description
+        self.name = name
+        self.permissions = permissions
+        self.position = position
     }
 }
 

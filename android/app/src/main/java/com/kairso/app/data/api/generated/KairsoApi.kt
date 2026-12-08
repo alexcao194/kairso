@@ -684,6 +684,10 @@ class KairsoApi(private val http: ApiClient) {
     suspend fun updateMemberRoleInWorkspace(workspaceId: String, userId: String, body: UpdateMemberRoleRequest): WorkspaceMemberResponse =
         http.send<WorkspaceMemberResponse>("PATCH", "/v1/workspaces/${http.seg(workspaceId)}/members/${http.seg(userId)}", listOf(), http.encode(body))
 
+    /** Set a member's custom roles — `PUT /v1/workspaces/{workspaceId}/members/{userId}/roles` */
+    suspend fun setAMembersCustomRoles(workspaceId: String, userId: String, body: SetMemberRolesRequest): MemberRolesResponse =
+        http.send<MemberRolesResponse>("PUT", "/v1/workspaces/${http.seg(workspaceId)}/members/${http.seg(userId)}/roles", listOf(), http.encode(body))
+
     /** List My Tasks — `GET /v1/workspaces/{workspaceId}/my-tasks` */
     suspend fun listMyTasks(workspaceId: String, status: String? = null, archived: Boolean? = null, priority: Int? = null, projectId: String? = null, startDateFrom: String? = null, startDateTo: String? = null, endDateFrom: String? = null, endDateTo: String? = null, q: String? = null, sort: String? = null, limit: Int? = null, page: Int? = null): TaskListResponse =
         http.send<TaskListResponse>("GET", "/v1/workspaces/${http.seg(workspaceId)}/my-tasks", listOf("status" to status, "archived" to archived, "priority" to priority, "projectId" to projectId, "startDateFrom" to startDateFrom, "startDateTo" to startDateTo, "endDateFrom" to endDateFrom, "endDateTo" to endDateTo, "q" to q, "sort" to sort, "limit" to limit, "page" to page), null)
@@ -719,6 +723,62 @@ class KairsoApi(private val http: ApiClient) {
     /** Get Unread Notification Count — `GET /v1/workspaces/{workspaceId}/notifications/unread-count` */
     suspend fun getUnreadNotificationCount(workspaceId: String): UnreadCountResponse =
         http.send<UnreadCountResponse>("GET", "/v1/workspaces/${http.seg(workspaceId)}/notifications/unread-count", listOf(), null)
+
+    /** Get the office map — `GET /v1/workspaces/{workspaceId}/office` */
+    suspend fun getTheOfficeMap(workspaceId: String): OfficeResponse =
+        http.send<OfficeResponse>("GET", "/v1/workspaces/${http.seg(workspaceId)}/office", listOf(), null)
+
+    /** Add a building — `POST /v1/workspaces/{workspaceId}/office/buildings` */
+    suspend fun addABuilding(workspaceId: String, body: CreateBuildingRequest): BuildingResponse =
+        http.send<BuildingResponse>("POST", "/v1/workspaces/${http.seg(workspaceId)}/office/buildings", listOf(), http.encode(body))
+
+    /** Delete a building — `DELETE /v1/workspaces/{workspaceId}/office/buildings/{buildingId}` */
+    suspend fun deleteABuilding(workspaceId: String, buildingId: String): Unit =
+        http.sendUnit("DELETE", "/v1/workspaces/${http.seg(workspaceId)}/office/buildings/${http.seg(buildingId)}", listOf(), null)
+
+    /** Update a building — `PATCH /v1/workspaces/{workspaceId}/office/buildings/{buildingId}` */
+    suspend fun updateABuilding(workspaceId: String, buildingId: String, body: UpdateBuildingRequest): BuildingResponse =
+        http.send<BuildingResponse>("PATCH", "/v1/workspaces/${http.seg(workspaceId)}/office/buildings/${http.seg(buildingId)}", listOf(), http.encode(body))
+
+    /** Add a floor — `POST /v1/workspaces/{workspaceId}/office/floors` */
+    suspend fun addAFloor(workspaceId: String, body: CreateFloorRequest): FloorDetailResponse =
+        http.send<FloorDetailResponse>("POST", "/v1/workspaces/${http.seg(workspaceId)}/office/floors", listOf(), http.encode(body))
+
+    /** Get a floor — `GET /v1/workspaces/{workspaceId}/office/floors/{floorId}` */
+    suspend fun getAFloor(workspaceId: String, floorId: String): FloorDetailResponse =
+        http.send<FloorDetailResponse>("GET", "/v1/workspaces/${http.seg(workspaceId)}/office/floors/${http.seg(floorId)}", listOf(), null)
+
+    /** Delete a floor — `DELETE /v1/workspaces/{workspaceId}/office/floors/{floorId}` */
+    suspend fun deleteAFloor(workspaceId: String, floorId: String): Unit =
+        http.sendUnit("DELETE", "/v1/workspaces/${http.seg(workspaceId)}/office/floors/${http.seg(floorId)}", listOf(), null)
+
+    /** Update a floor — `PATCH /v1/workspaces/{workspaceId}/office/floors/{floorId}` */
+    suspend fun updateAFloor(workspaceId: String, floorId: String, body: UpdateFloorRequest): FloorDetailResponse =
+        http.send<FloorDetailResponse>("PATCH", "/v1/workspaces/${http.seg(workspaceId)}/office/floors/${http.seg(floorId)}", listOf(), http.encode(body))
+
+    /** Seat a member — `PUT /v1/workspaces/{workspaceId}/office/seats/{userId}` */
+    suspend fun seatAMember(workspaceId: String, userId: String, body: SetSeatRequest): SeatResponse =
+        http.send<SeatResponse>("PUT", "/v1/workspaces/${http.seg(workspaceId)}/office/seats/${http.seg(userId)}", listOf(), http.encode(body))
+
+    /** Unseat a member — `DELETE /v1/workspaces/{workspaceId}/office/seats/{userId}` */
+    suspend fun unseatAMember(workspaceId: String, userId: String): Unit =
+        http.sendUnit("DELETE", "/v1/workspaces/${http.seg(workspaceId)}/office/seats/${http.seg(userId)}", listOf(), null)
+
+    /** Get the org chart — `GET /v1/workspaces/{workspaceId}/org-chart` */
+    suspend fun getTheOrgChart(workspaceId: String): OrgChartResponse =
+        http.send<OrgChartResponse>("GET", "/v1/workspaces/${http.seg(workspaceId)}/org-chart", listOf(), null)
+
+    /** Add an org chart card — `POST /v1/workspaces/{workspaceId}/org-chart/nodes` */
+    suspend fun addAnOrgChartCard(workspaceId: String, body: CreateOrgNodeRequest): OrgChartResponse =
+        http.send<OrgChartResponse>("POST", "/v1/workspaces/${http.seg(workspaceId)}/org-chart/nodes", listOf(), http.encode(body))
+
+    /** Delete an org chart card — `DELETE /v1/workspaces/{workspaceId}/org-chart/nodes/{nodeId}` */
+    suspend fun deleteAnOrgChartCard(workspaceId: String, nodeId: String): OrgChartResponse =
+        http.send<OrgChartResponse>("DELETE", "/v1/workspaces/${http.seg(workspaceId)}/org-chart/nodes/${http.seg(nodeId)}", listOf(), null)
+
+    /** Edit or move an org chart card — `PATCH /v1/workspaces/{workspaceId}/org-chart/nodes/{nodeId}` */
+    suspend fun editOrMoveAnOrgChartCard(workspaceId: String, nodeId: String, body: UpdateOrgNodeRequest): OrgChartResponse =
+        http.send<OrgChartResponse>("PATCH", "/v1/workspaces/${http.seg(workspaceId)}/org-chart/nodes/${http.seg(nodeId)}", listOf(), http.encode(body))
 
     /** Get the workspace's role permissions — `GET /v1/workspaces/{workspaceId}/permissions` */
     suspend fun getPermissions(workspaceId: String): RolePermissionsResponse =
@@ -983,6 +1043,22 @@ class KairsoApi(private val http: ApiClient) {
     /** Set quote status — `POST /v1/workspaces/{workspaceId}/quotes/{quoteId}/status` */
     suspend fun setQuoteStatus(workspaceId: String, quoteId: String, body: SetQuoteStatusRequest): QuoteResponse =
         http.send<QuoteResponse>("POST", "/v1/workspaces/${http.seg(workspaceId)}/quotes/${http.seg(quoteId)}/status", listOf(), http.encode(body))
+
+    /** List custom roles — `GET /v1/workspaces/{workspaceId}/roles` */
+    suspend fun listCustomRoles(workspaceId: String): List<RoleResponse> =
+        http.send<List<RoleResponse>>("GET", "/v1/workspaces/${http.seg(workspaceId)}/roles", listOf(), null)
+
+    /** Create a custom role — `POST /v1/workspaces/{workspaceId}/roles` */
+    suspend fun createACustomRole(workspaceId: String, body: CreateRoleRequest): RoleResponse =
+        http.send<RoleResponse>("POST", "/v1/workspaces/${http.seg(workspaceId)}/roles", listOf(), http.encode(body))
+
+    /** Delete a custom role — `DELETE /v1/workspaces/{workspaceId}/roles/{roleId}` */
+    suspend fun deleteACustomRole(workspaceId: String, roleId: String): Unit =
+        http.sendUnit("DELETE", "/v1/workspaces/${http.seg(workspaceId)}/roles/${http.seg(roleId)}", listOf(), null)
+
+    /** Update a custom role — `PATCH /v1/workspaces/{workspaceId}/roles/{roleId}` */
+    suspend fun updateACustomRole(workspaceId: String, roleId: String, body: UpdateRoleRequest): RoleResponse =
+        http.send<RoleResponse>("PATCH", "/v1/workspaces/${http.seg(workspaceId)}/roles/${http.seg(roleId)}", listOf(), http.encode(body))
 
     /** Get task statistics by project/module with optional time period — `GET /v1/workspaces/{workspaceId}/task/statistics` */
     suspend fun getTaskStatistics(workspaceId: String, memberId: String? = null, projectId: String? = null, moduleId: String? = null, month: String? = null, week: String? = null, year: String? = null): TaskStatisticsSummaryResponse =

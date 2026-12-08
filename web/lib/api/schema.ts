@@ -365,6 +365,12 @@ export interface BeneficiaryResponse {
   weight: number;
 }
 
+export interface BuildingResponse {
+  id: string;
+  name: string;
+  position: number;
+}
+
 export interface CalendarDayResponse {
   date: string;
   events: CalendarEventResponse[];
@@ -484,6 +490,10 @@ export interface CreateAPIKeyRequest {
   name: string;
 }
 
+export interface CreateBuildingRequest {
+  name: string;
+}
+
 export interface CreateFeedbackRequest {
   beneficiaries: BeneficiaryRequest[];
   content: string;
@@ -498,6 +508,14 @@ export interface CreateFileRequest {
   name: string;
   objectName: string;
   sizeBytes: number;
+}
+
+export interface CreateFloorRequest {
+  buildingId: string;
+  copyFromId?: string;
+  height: number;
+  name: string;
+  width: number;
 }
 
 export interface CreateFolderRequest {
@@ -565,6 +583,16 @@ export interface CreateModuleSprintRequest {
   startDate?: string;
 }
 
+export interface CreateOrgNodeRequest {
+  color: string;
+  kind: string;
+  name: string;
+  parentId?: string;
+  position?: number;
+  title: string;
+  userId?: string;
+}
+
 export interface CreatePresignedUploadURLRequest {
   contentType: string;
   filename: string;
@@ -611,6 +639,13 @@ export interface CreateProjectRequest {
 export interface CreateQuoteRequest {
   customerId?: string;
   moduleId: string;
+}
+
+export interface CreateRoleRequest {
+  color: string;
+  description: string;
+  name: string;
+  permissions: string[];
 }
 
 export interface CreateTaskAttachmentRequest {
@@ -829,6 +864,29 @@ export interface FleetResponse {
   /** Active in 30 days and pinged on at least two different days (leaves out one-off and fake registrations). */
   verified30d: number;
   versions: FleetCount[];
+}
+
+export interface FloorDetailResponse {
+  buildingId: string;
+  height: number;
+  id: string;
+  layout: LayoutItem[];
+  name: string;
+  position: number;
+  seats: SeatResponse[];
+  updatedAt: string;
+  width: number;
+}
+
+export interface FloorResponse {
+  buildingId: string;
+  height: number;
+  id: string;
+  name: string;
+  position: number;
+  updatedAt: string;
+  /** Width and Height of the floor canvas, in layout units (1 unit ≈ 1 cm at 100%). */
+  width: number;
 }
 
 export interface FolderResponse {
@@ -1055,6 +1113,24 @@ export interface LateUserResponse {
   name: string;
 }
 
+export interface LayoutItem {
+  color?: string;
+  h: number;
+  id: string;
+  label?: string;
+  /** Locked items cannot be moved by dragging. */
+  locked?: boolean;
+  rotation: number;
+  /** Type is one of LayoutTypes. */
+  type: string;
+  w: number;
+  /** X, Y is the centre of the item; W, H its size; Rotation in degrees, clockwise. */
+  x: number;
+  y: number;
+  /** Z orders items that overlap (higher is drawn on top). */
+  z?: number;
+}
+
 export interface LinkedTaskSummary {
   code: string;
   status: string;
@@ -1137,6 +1213,11 @@ export interface MemberCalendarResponse {
   memberAvatar?: string;
   memberId: string;
   memberName: string;
+}
+
+export interface MemberRolesResponse {
+  roleIds: string[];
+  userId: string;
 }
 
 export interface MemberTaskBreakdownResponse {
@@ -1287,6 +1368,32 @@ export interface NotificationResponse {
   updatedAt: string;
   userId: string;
   workspaceId: string;
+}
+
+export interface OfficeResponse {
+  buildings: BuildingResponse[];
+  floors: FloorResponse[];
+  seats: SeatResponse[];
+}
+
+export interface OrgChartResponse {
+  nodes: OrgNodeResponse[];
+}
+
+export interface OrgNodeResponse {
+  color: string;
+  id: string;
+  /** Kind is "unit" or "person". */
+  kind: string;
+  /** Name of a unit (empty for a person: the UI shows the member's name). */
+  name: string;
+  /** ParentID is null for a root card. */
+  parentId?: string;
+  position: number;
+  /** Title is the job title of a person or a subtitle of a unit. */
+  title: string;
+  /** UserID is set for a person. */
+  userId?: string;
 }
 
 export type ParticipantKind = "user" | "group";
@@ -1708,6 +1815,20 @@ export interface RolePermissionsResponse {
   roles: Record<string, string[]>;
 }
 
+export interface RoleResponse {
+  /** Color is one of the UI hues (blue, violet, pink, rose, orange, amber, green, teal, cyan). */
+  color: string;
+  createdAt: string;
+  description: string;
+  id: string;
+  memberIds: string[];
+  name: string;
+  /** Permissions the role adds to its members' built-in role. */
+  permissions: string[];
+  position: number;
+  updatedAt: string;
+}
+
 export interface RunJiraImportRequest {
   apiToken?: string;
   attachments: boolean;
@@ -1724,6 +1845,16 @@ export interface RunJiraImportRequest {
   statuses?: Record<string, string>;
 }
 
+export interface SeatResponse {
+  floorId: string;
+  /** ItemID is the chair the member sits on, or null for a free spot. */
+  itemId?: string;
+  updatedAt: string;
+  userId: string;
+  x: number;
+  y: number;
+}
+
 export interface SetAttitudeRequest {
   comment?: string;
   memberId: string;
@@ -1731,8 +1862,19 @@ export interface SetAttitudeRequest {
   score: number;
 }
 
+export interface SetMemberRolesRequest {
+  roleIds: string[];
+}
+
 export interface SetQuoteStatusRequest {
   status: string;
+}
+
+export interface SetSeatRequest {
+  floorId: string;
+  itemId?: string;
+  x: number;
+  y: number;
 }
 
 export interface Signature {
@@ -2012,6 +2154,11 @@ export interface UnregisterDeviceRequest {
   token: string;
 }
 
+export interface UpdateBuildingRequest {
+  name?: string;
+  position?: number;
+}
+
 export interface UpdateFeedbackRequest {
   beneficiaries?: BeneficiaryRequest[];
   content?: string;
@@ -2036,6 +2183,14 @@ export interface UpdateFileRequest {
   folderId?: string;
   isPublic?: boolean;
   name?: string;
+}
+
+export interface UpdateFloorRequest {
+  height?: number;
+  layout?: LayoutItem[];
+  name?: string;
+  position?: number;
+  width?: number;
 }
 
 export interface UpdateFolderRequest {
@@ -2102,6 +2257,14 @@ export interface UpdateModuleSprintRequest {
   status?: "planned" | "active" | "completed";
 }
 
+export interface UpdateOrgNodeRequest {
+  color?: string;
+  name?: string;
+  parentId?: string;
+  position?: number;
+  title?: string;
+}
+
 export interface UpdateProjectFeedbackRequest {
   content: string;
   featureName: string;
@@ -2149,6 +2312,14 @@ export interface UpdateQuoteRequest {
 
 export interface UpdateRolePermissionsRequest {
   roles: Record<string, string[]>;
+}
+
+export interface UpdateRoleRequest {
+  color?: string;
+  description?: string;
+  name?: string;
+  permissions?: string[];
+  position?: number;
 }
 
 export interface UpdateTaskCommentRequest {

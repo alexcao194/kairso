@@ -204,9 +204,14 @@ fun ListRow(
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
     titleMaxLines: Int = 1,
+    /** Extra content under the subtitle (chips, badges). */
+    below: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null,
 ) {
-    val supporting: (@Composable () -> Unit)? = if (!subtitle.isNullOrBlank()) ({ Text(subtitle, maxLines = 3, overflow = TextOverflow.Ellipsis) }) else null
+    val text: (@Composable () -> Unit)? = if (!subtitle.isNullOrBlank()) ({ Text(subtitle, maxLines = 3, overflow = TextOverflow.Ellipsis) }) else null
+    val supporting: (@Composable () -> Unit)? = if (below == null) text else ({
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) { text?.invoke(); below() }
+    })
     val colors = ListItemDefaults.colors(containerColor = Color.Transparent)
     val headline: @Composable () -> Unit = { Text(title, maxLines = titleMaxLines, overflow = TextOverflow.Ellipsis) }
     if (onClick != null) {

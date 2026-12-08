@@ -49,9 +49,9 @@ final class AppModel: ObservableObject {
 
     var colorScheme: ColorScheme? { themeMode == "dark" ? .dark : themeMode == "light" ? .light : nil }
 
-    /// Run a mutation; failures become a toast. Returns whether it succeeded.
+    /// Run a mutation; failures become a toast ([errorMessage] may replace its text). Returns whether it succeeded.
     @discardableResult
-    func run(success: String? = nil, _ block: @escaping () async throws -> Void) async -> Bool {
+    func run(success: String? = nil, errorMessage: ((Error) -> String?)? = nil, _ block: @escaping () async throws -> Void) async -> Bool {
         do {
             try await block()
             if let success { toast = success }
@@ -59,7 +59,7 @@ final class AppModel: ObservableObject {
         } catch is CancellationError {
             return false
         } catch {
-            toast = describe(error)
+            toast = errorMessage?(error) ?? describe(error)
             return false
         }
     }

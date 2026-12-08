@@ -18,5 +18,6 @@ export const NAV_HUE = {
   analytics: "pink",
   files: "blue",
   quotes: "teal",
+  org: "violet",
   settings: "green",
 } as const satisfies Record<string, Hue>;

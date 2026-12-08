@@ -587,6 +587,7 @@
     <string name="perm_webhooks_manage">Quản lý webhook</string>
     <string name="perm_performance_manage">Quản lý sáng kiến &amp; feedback</string>
     <string name="perm_kpi_settings">Cài đặt KPI</string>
+    <string name="perm_org_manage">Quản lý tổ chức &amp; văn phòng</string>
     <string name="apikey_new">Tạo API key</string>
     <string name="apikey_expires_days">Hết hạn sau (ngày, để trống = không hết hạn)</string>
     <string name="apikey_created">Hãy sao chép key ngay — key sẽ không hiển thị lại.</string>
@@ -677,4 +678,43 @@
     <string name="meetings_export">Xuất biên bản</string>
     <string name="quote_no_modules">Dự án chưa có module — chọn dự án khác</string>
     <string name="stats_by_project">Theo dự án</string>
+    <string name="nav_org">Tổ chức</string>
+    <string name="org_tab_chart">Sơ đồ tổ chức</string>
+    <string name="org_tab_office">Sơ đồ văn phòng</string>
+    <string name="org_empty_chart">Chưa có sơ đồ tổ chức. Người có quyền “Quản lý tổ chức &amp; văn phòng” có thể tạo trên bản web.</string>
+    <plurals name="org_reports">
+        <item quantity="other">%1$d cấp dưới</item>
+    </plurals>
+    <plurals name="org_people">
+        <item quantity="other">%1$d người</item>
+    </plurals>
+    <string name="org_search">Tìm người</string>
+    <string name="org_expand">Mở rộng</string>
+    <string name="org_collapse">Thu gọn</string>
+    <string name="org_unit">Phòng ban</string>
+    <string name="org_edit_on_web">Sơ đồ tổ chức và mặt bằng văn phòng được chỉnh sửa trên bản web.</string>
+    <string name="org_custom_roles">Vai trò tuỳ chỉnh</string>
+    <string name="org_assign_roles">Gán vai trò</string>
+    <string name="org_roles_of">Vai trò tuỳ chỉnh của %1$s</string>
+    <string name="org_no_custom_roles">Chưa có vai trò tuỳ chỉnh — tạo trên bản web ở mục Vai trò &amp; quyền.</string>
+    <string name="org_roles_saved">Đã cập nhật vai trò</string>
+    <string name="org_role_forbidden">Bạn không thể gán hoặc gỡ vai trò “%1$s” vì nó có quyền mà bạn không có.</string>
+    <string name="org_change_role">Đổi vai trò hệ thống</string>
+    <string name="org_buildings">Toà nhà</string>
+    <string name="org_floors">Tầng</string>
+    <string name="org_empty_office">Chưa có sơ đồ văn phòng. Người có quyền “Quản lý tổ chức &amp; văn phòng” có thể tạo trên bản web.</string>
+    <string name="org_empty_building">Toà nhà chưa có tầng nào.</string>
+    <string name="org_free_chair">Ghế trống</string>
+    <string name="org_your_seat">Chỗ của bạn</string>
+    <string name="org_sit_here">Ngồi chỗ này</string>
+    <string name="org_move_here">Chuyển chỗ của tôi tới đây</string>
+    <string name="org_unseat">Bỏ chỗ ngồi</string>
+    <string name="org_seat_taken">Ghế này đã có người</string>
+    <string name="org_seat_saved">Đã chọn chỗ ngồi</string>
+    <string name="org_seat_removed">Đã bỏ chỗ ngồi</string>
+    <string name="org_find_me">Chỗ của tôi</string>
+    <string name="org_no_seat">Bạn chưa có chỗ ngồi. Chạm vào một ghế trống để chọn.</string>
+    <string name="org_seated_elsewhere">Bạn đang ngồi ở %1$s</string>
+    <string name="org_seated_here">Ở tầng này</string>
+    <string name="org_seat_of">Chỗ của %1$s</string>
 </resources>

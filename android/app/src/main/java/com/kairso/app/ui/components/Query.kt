@@ -155,7 +155,8 @@ class Actions(
     var busy by mutableStateOf(false)
         private set
 
-    fun run(successMessage: String? = null, onError: ((Throwable) -> Unit)? = null, block: suspend () -> Unit) {
+    /** [errorMessage] may replace the default text for an error (null keeps it). */
+    fun run(successMessage: String? = null, onError: ((Throwable) -> Unit)? = null, errorMessage: ((Throwable) -> String?)? = null, block: suspend () -> Unit) {
         if (busy) return
         scope.launch {
             busy = true
@@ -168,7 +169,7 @@ class Actions(
             } catch (e: Throwable) {
                 busy = false
                 onError?.invoke(e)
-                showError(describe(e))
+                showError(errorMessage?.invoke(e) ?: describe(e))
             } finally {
                 busy = false
             }

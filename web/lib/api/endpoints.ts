@@ -1137,6 +1137,12 @@ export const deleteWorkspaceMember = (workspaceId: string, userId: string, opts?
 export const patchWorkspaceMember = (workspaceId: string, userId: string, body: S.UpdateMemberRoleRequest, opts?: RequestOptions): Promise<S.WorkspaceMemberResponse> =>
   request<S.WorkspaceMemberResponse>("PATCH", `/v1/workspaces/${enc(workspaceId)}/members/${enc(userId)}`, { body, ...opts });
 
+/** PUT /v1/workspaces/{workspaceId}/members/{userId}/roles
+ * Set a member's custom roles
+ * Needs members.manage, and (unless holder) every permission of each role added or removed. */
+export const putWorkspaceMemberRoles = (workspaceId: string, userId: string, body: S.SetMemberRolesRequest, opts?: RequestOptions): Promise<S.MemberRolesResponse> =>
+  request<S.MemberRolesResponse>("PUT", `/v1/workspaces/${enc(workspaceId)}/members/${enc(userId)}/roles`, { body, ...opts });
+
 export interface GetWorkspaceMyTasksQuery {
   /** Task status */
   status?: string;
@@ -1218,6 +1224,90 @@ export const patchWorkspaceNotificationsRead = (workspaceId: string, body: S.Rea
  * Get the number of unread notifications for the authenticated user */
 export const getWorkspaceNotificationsUnreadCount = (workspaceId: string, opts?: RequestOptions): Promise<S.UnreadCountResponse> =>
   request<S.UnreadCountResponse>("GET", `/v1/workspaces/${enc(workspaceId)}/notifications/unread-count`, { ...opts });
+
+/** GET /v1/workspaces/{workspaceId}/office
+ * Get the office map
+ * Buildings, floors (without layouts) and every seat. */
+export const getWorkspaceOffice = (workspaceId: string, opts?: RequestOptions): Promise<S.OfficeResponse> =>
+  request<S.OfficeResponse>("GET", `/v1/workspaces/${enc(workspaceId)}/office`, { ...opts });
+
+/** POST /v1/workspaces/{workspaceId}/office/buildings
+ * Add a building
+ * Needs org.manage. */
+export const postWorkspaceOfficeBuildings = (workspaceId: string, body: S.CreateBuildingRequest, opts?: RequestOptions): Promise<S.BuildingResponse> =>
+  request<S.BuildingResponse>("POST", `/v1/workspaces/${enc(workspaceId)}/office/buildings`, { body, ...opts });
+
+/** DELETE /v1/workspaces/{workspaceId}/office/buildings/{buildingId}
+ * Delete a building
+ * Needs org.manage. Removes its floors and unseats people there. */
+export const deleteWorkspaceOfficeBuilding = (workspaceId: string, buildingId: string, opts?: RequestOptions): Promise<void> =>
+  request<void>("DELETE", `/v1/workspaces/${enc(workspaceId)}/office/buildings/${enc(buildingId)}`, { ...opts });
+
+/** PATCH /v1/workspaces/{workspaceId}/office/buildings/{buildingId}
+ * Update a building
+ * Needs org.manage. */
+export const patchWorkspaceOfficeBuilding = (workspaceId: string, buildingId: string, body: S.UpdateBuildingRequest, opts?: RequestOptions): Promise<S.BuildingResponse> =>
+  request<S.BuildingResponse>("PATCH", `/v1/workspaces/${enc(workspaceId)}/office/buildings/${enc(buildingId)}`, { body, ...opts });
+
+/** POST /v1/workspaces/{workspaceId}/office/floors
+ * Add a floor
+ * Needs org.manage. copyFromId copies another floor's size and layout. */
+export const postWorkspaceOfficeFloors = (workspaceId: string, body: S.CreateFloorRequest, opts?: RequestOptions): Promise<S.FloorDetailResponse> =>
+  request<S.FloorDetailResponse>("POST", `/v1/workspaces/${enc(workspaceId)}/office/floors`, { body, ...opts });
+
+/** GET /v1/workspaces/{workspaceId}/office/floors/{floorId}
+ * Get a floor
+ * The floor with its layout and seats. */
+export const getWorkspaceOfficeFloor = (workspaceId: string, floorId: string, opts?: RequestOptions): Promise<S.FloorDetailResponse> =>
+  request<S.FloorDetailResponse>("GET", `/v1/workspaces/${enc(workspaceId)}/office/floors/${enc(floorId)}`, { ...opts });
+
+/** DELETE /v1/workspaces/{workspaceId}/office/floors/{floorId}
+ * Delete a floor
+ * Needs org.manage. Unseats people there. */
+export const deleteWorkspaceOfficeFloor = (workspaceId: string, floorId: string, opts?: RequestOptions): Promise<void> =>
+  request<void>("DELETE", `/v1/workspaces/${enc(workspaceId)}/office/floors/${enc(floorId)}`, { ...opts });
+
+/** PATCH /v1/workspaces/{workspaceId}/office/floors/{floorId}
+ * Update a floor
+ * Needs org.manage. layout replaces the whole layout. */
+export const patchWorkspaceOfficeFloor = (workspaceId: string, floorId: string, body: S.UpdateFloorRequest, opts?: RequestOptions): Promise<S.FloorDetailResponse> =>
+  request<S.FloorDetailResponse>("PATCH", `/v1/workspaces/${enc(workspaceId)}/office/floors/${enc(floorId)}`, { body, ...opts });
+
+/** PUT /v1/workspaces/{workspaceId}/office/seats/{userId}
+ * Seat a member
+ * Anyone may move themselves; org.manage seats anyone. With itemId the member sits on that chair. */
+export const putWorkspaceOfficeSeat = (workspaceId: string, userId: string, body: S.SetSeatRequest, opts?: RequestOptions): Promise<S.SeatResponse> =>
+  request<S.SeatResponse>("PUT", `/v1/workspaces/${enc(workspaceId)}/office/seats/${enc(userId)}`, { body, ...opts });
+
+/** DELETE /v1/workspaces/{workspaceId}/office/seats/{userId}
+ * Unseat a member
+ * Anyone may unseat themselves; org.manage unseats anyone. */
+export const deleteWorkspaceOfficeSeat = (workspaceId: string, userId: string, opts?: RequestOptions): Promise<void> =>
+  request<void>("DELETE", `/v1/workspaces/${enc(workspaceId)}/office/seats/${enc(userId)}`, { ...opts });
+
+/** GET /v1/workspaces/{workspaceId}/org-chart
+ * Get the org chart
+ * The whole tree as a flat list of units and people. */
+export const getWorkspaceOrgChart = (workspaceId: string, opts?: RequestOptions): Promise<S.OrgChartResponse> =>
+  request<S.OrgChartResponse>("GET", `/v1/workspaces/${enc(workspaceId)}/org-chart`, { ...opts });
+
+/** POST /v1/workspaces/{workspaceId}/org-chart/nodes
+ * Add an org chart card
+ * Needs org.manage. Returns the whole chart. */
+export const postWorkspaceOrgChartNodes = (workspaceId: string, body: S.CreateOrgNodeRequest, opts?: RequestOptions): Promise<S.OrgChartResponse> =>
+  request<S.OrgChartResponse>("POST", `/v1/workspaces/${enc(workspaceId)}/org-chart/nodes`, { body, ...opts });
+
+/** DELETE /v1/workspaces/{workspaceId}/org-chart/nodes/{nodeId}
+ * Delete an org chart card
+ * Needs org.manage. Its children move up to its parent. Returns the whole chart. */
+export const deleteWorkspaceOrgChartNode = (workspaceId: string, nodeId: string, opts?: RequestOptions): Promise<S.OrgChartResponse> =>
+  request<S.OrgChartResponse>("DELETE", `/v1/workspaces/${enc(workspaceId)}/org-chart/nodes/${enc(nodeId)}`, { ...opts });
+
+/** PATCH /v1/workspaces/{workspaceId}/org-chart/nodes/{nodeId}
+ * Edit or move an org chart card
+ * Needs org.manage. parentId "" moves the card to the root. Returns the whole chart. */
+export const patchWorkspaceOrgChartNode = (workspaceId: string, nodeId: string, body: S.UpdateOrgNodeRequest, opts?: RequestOptions): Promise<S.OrgChartResponse> =>
+  request<S.OrgChartResponse>("PATCH", `/v1/workspaces/${enc(workspaceId)}/org-chart/nodes/${enc(nodeId)}`, { body, ...opts });
 
 /** GET /v1/workspaces/{workspaceId}/permissions
  * Get the workspace's role permissions
@@ -1705,6 +1795,30 @@ export const deleteWorkspaceQuoteSignature = (workspaceId: string, quoteId: stri
  * accepted/rejected (from sent) or cancelled (from draft/sent) */
 export const postWorkspaceQuoteStatus = (workspaceId: string, quoteId: string, body: S.SetQuoteStatusRequest, opts?: RequestOptions): Promise<S.QuoteResponse> =>
   request<S.QuoteResponse>("POST", `/v1/workspaces/${enc(workspaceId)}/quotes/${enc(quoteId)}/status`, { body, ...opts });
+
+/** GET /v1/workspaces/{workspaceId}/roles
+ * List custom roles
+ * Custom roles of the workspace with their permissions and members. */
+export const getWorkspaceRoles = (workspaceId: string, opts?: RequestOptions): Promise<S.RoleResponse[]> =>
+  request<S.RoleResponse[]>("GET", `/v1/workspaces/${enc(workspaceId)}/roles`, { ...opts });
+
+/** POST /v1/workspaces/{workspaceId}/roles
+ * Create a custom role
+ * Holder only. Its permissions are added to its members' built-in role. */
+export const postWorkspaceRoles = (workspaceId: string, body: S.CreateRoleRequest, opts?: RequestOptions): Promise<S.RoleResponse> =>
+  request<S.RoleResponse>("POST", `/v1/workspaces/${enc(workspaceId)}/roles`, { body, ...opts });
+
+/** DELETE /v1/workspaces/{workspaceId}/roles/{roleId}
+ * Delete a custom role
+ * Holder only. */
+export const deleteWorkspaceRole = (workspaceId: string, roleId: string, opts?: RequestOptions): Promise<void> =>
+  request<void>("DELETE", `/v1/workspaces/${enc(workspaceId)}/roles/${enc(roleId)}`, { ...opts });
+
+/** PATCH /v1/workspaces/{workspaceId}/roles/{roleId}
+ * Update a custom role
+ * Holder only. Fields left out keep their value. */
+export const patchWorkspaceRole = (workspaceId: string, roleId: string, body: S.UpdateRoleRequest, opts?: RequestOptions): Promise<S.RoleResponse> =>
+  request<S.RoleResponse>("PATCH", `/v1/workspaces/${enc(workspaceId)}/roles/${enc(roleId)}`, { body, ...opts });
 
 export interface GetWorkspaceTaskStatisticsQuery {
   /** Member id, holder/admin only */

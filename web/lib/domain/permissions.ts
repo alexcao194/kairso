@@ -23,13 +23,14 @@ export type Permission =
   | "files.manage"
   | "webhooks.manage"
   | "performance.manage"
-  | "kpi.settings";
+  | "kpi.settings"
+  | "org.manage";
 
 /** Permissions a role has when the workspace never changed them (used until the matrix loads). */
 export function defaultPermissions(role: WorkspaceRole | null | undefined): Permission[] {
   const all: Permission[] = [
     "workspace.settings", "members.manage", "attendance.manage", "attendance.view_all", "quotes.manage",
-    "meetings.manage", "files.manage", "webhooks.manage", "performance.manage", "kpi.settings",
+    "meetings.manage", "files.manage", "webhooks.manage", "performance.manage", "kpi.settings", "org.manage",
   ];
   if (role === "holder") return all;
   if (role === "admin") return all.filter((p) => p !== "kpi.settings");

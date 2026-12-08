@@ -2,6 +2,9 @@
 // matrix for its built-in roles: the holder always has every permission, while the workspace's
 // holder chooses which permissions admins and members get. A role the matrix does not mention
 // keeps the default permissions (the behaviour from before the matrix existed).
+//
+// On top of the built-in role, a member may hold any number of custom roles (table
+// custom_roles); each adds its permissions to what the built-in role grants.
 package access
 
 import (
@@ -45,6 +48,9 @@ const (
 	PerformanceManage Permission = "performance.manage"
 	// KPISettings: see and change how KPI is computed.
 	KPISettings Permission = "kpi.settings"
+	// OrgManage: edit the org chart and the office map (buildings, floors, furniture) and seat
+	// anyone. Every member may still move their own seat.
+	OrgManage Permission = "org.manage"
 )
 
 // Roles of a workspace. They mirror workspace.WorkspaceRole, which imports this package.
@@ -57,7 +63,7 @@ const (
 // All lists every permission in display order.
 var All = []Permission{
 	WorkspaceSettings, MembersManage, AttendanceManage, AttendanceViewAll, QuotesManage,
-	MeetingsManage, FilesManage, WebhooksManage, PerformanceManage, KPISettings,
+	MeetingsManage, FilesManage, WebhooksManage, PerformanceManage, KPISettings, OrgManage,
 }
 
 // EditableRoles are the roles whose permissions the matrix sets.
@@ -177,12 +183,29 @@ func (g Grant) Can(p Permission) bool { return g.IsMember() && slices.Contains(g
 func (g Grant) Permissions() []Permission { return slices.Clone(g.perms) }
 
 // NewGrant builds a grant for role under matrix m (tests, callers that already hold both).
-func NewGrant(role string, m Matrix) Grant {
+// extra are the permissions of the member's custom roles; unknown keys are ignored.
+func NewGrant(role string, m Matrix, extra ...Permission) Grant {
 	if role == "" {
 		return Grant{}
 	}
-	return Grant{Role: role, perms: m.For(role)}
+	perms := m.For(role)
+	if len(extra) > 0 {
+		perms = normalize(append(perms, extra...))
+	}
+	return Grant{Role: role, perms: perms}
 }
+
+// Strings converts stored permission keys (custom roles keep them as text[]).
+func Strings(raw []string) []Permission {
+	out := make([]Permission, 0, len(raw))
+	for _, s := range raw {
+		out = append(out, Permission(s))
+	}
+	return out
+}
+
+// Normalized drops unknown and duplicate permissions and sorts them in display order.
+func Normalized(perms []Permission) []Permission { return normalize(perms) }
 
 // Load reads userID's role and the workspace's matrix. A non-member gets the zero Grant and no
 // error; malformed IDs are errors.
@@ -207,7 +230,7 @@ func LoadUUID(ctx context.Context, q *database.Queries, workspaceID, userID pgty
 	if err != nil {
 		return Grant{}, err
 	}
-	return NewGrant(string(row.Role), ParseMatrix(row.RolePermissions)), nil
+	return NewGrant(string(row.Role), ParseMatrix(row.RolePermissions), Strings(row.ExtraPermissions)...), nil
 }
 
 // UsersWith lists the members of the workspace who have permission p, except exceptUserID
@@ -232,7 +255,7 @@ func UsersWith(ctx context.Context, q *database.Queries, workspaceID string, p P
 	ids := []string{}
 	for _, row := range rows {
 		id := pgutil.UUIDToString(row.UserID)
-		if id != exceptUserID && NewGrant(string(row.Role), m).Can(p) {
+		if id != exceptUserID && NewGrant(string(row.Role), m, Strings(row.ExtraPermissions)...).Can(p) {
 			ids = append(ids, id)
 		}
 	}
