@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from "react";
 import type { OrgNodeResponse, RoleResponse, WorkspaceMemberResponse } from "@/lib/api/schema";
 import { useWorkspace } from "@/lib/workspace/WorkspaceContext";
-import { rolesByMember, useAcceptedMembers, useCustomRoles, useOrgChart, useOrgChartMutations } from "@/lib/hooks/org";
+import { rolesByMember, useAcceptedMembers, useCustomRoles, useOrgChart, useOrgChartMutations, useRoleMutations } from "@/lib/hooks/org";
+import type { Permission } from "@/lib/domain/permissions";
+import { RoleModal } from "@/components/settings/CustomRoles";
 import { hueVars } from "@/lib/domain/hue";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button, IconButton } from "@/components/ui/Button";
@@ -12,8 +14,8 @@ import { Field, Input, SearchInput, Select } from "@/components/ui/form";
 import { EmptyState, SkeletonRows } from "@/components/ui/feedback";
 import { Menu } from "@/components/ui/Popover";
 import { useConfirm } from "@/components/ui/Confirm";
-import { IconChevronDown, IconChevronUp, IconEdit, IconMaximize, IconMinus, IconMore, IconOrgChart, IconPlus, IconTrash, IconUser, IconUsers } from "@/components/icons";
-import { asHue, HuePicker, RoleChips } from "./RoleChips";
+import { IconCheck, IconChevronDown, IconChevronUp, IconEdit, IconMaximize, IconMinus, IconMore, IconOrgChart, IconPlus, IconTrash, IconUser, IconUsers } from "@/components/icons";
+import { asHue, HuePicker, RoleChip, RoleChips } from "./RoleChips";
 import { tr } from "@/lib/i18n";
 
 const DND = "application/x-kairso-org";
@@ -230,8 +232,8 @@ export function OrgChart() {
         </div>
       </div>
 
-      {adding && <AddNodeModal kind={adding.kind} parentId={adding.parentId} tree={tree} memberById={memberById} unplaced={unplaced} onClose={() => setAdding(null)} />}
-      {editing && <EditNodeModal node={editing} tree={tree} memberById={memberById} onClose={() => setEditing(null)} />}
+      {adding && <AddNodeModal kind={adding.kind} parentId={adding.parentId} tree={tree} memberById={memberById} roles={roles} heldBy={heldBy} unplaced={unplaced} onClose={() => setAdding(null)} />}
+      {editing && <EditNodeModal node={editing} tree={tree} memberById={memberById} roles={roles} heldBy={heldBy} onClose={() => setEditing(null)} />}
     </div>
   );
 }
@@ -333,7 +335,6 @@ function Card({
         <div className="flex flex-col items-center gap-1 px-3 pb-2.5 pt-3 text-center">
           <Avatar person={{ id: member?.userId, name, avatar: member?.userAvatar }} size="lg" />
           <span className="w-full truncate text-[13px] font-semibold text-ink">{name}</span>
-          {node.title && <span className="w-full truncate text-[11.5px] text-ink-muted">{node.title}</span>}
           <span className="flex min-h-[18px] w-full justify-center"><RoleChips roles={roles} ids={held} max={2} size="xs" /></span>
         </div>
       )}
@@ -376,7 +377,7 @@ function ParentSelect({ id, value, onChange, tree, memberById, exclude }: {
     for (const n of tree.children.get(parent) ?? []) {
       if (exclude?.has(n.id)) continue;
       const label = n.kind === "unit" ? n.name : memberById.get(n.userId ?? "")?.userName ?? "—";
-      opts.push({ id: n.id, label: `${"  ".repeat(depth)}${depth ? "└ " : ""}${label}${n.title ? ` · ${n.title}` : ""}` });
+      opts.push({ id: n.id, label: `${"  ".repeat(depth)}${depth ? "└ " : ""}${label}${n.kind === "unit" && n.title ? ` · ${n.title}` : ""}` });
       walk(n.id, depth + 1);
     }
   };
@@ -389,27 +390,39 @@ function ParentSelect({ id, value, onChange, tree, memberById, exclude }: {
   );
 }
 
-function AddNodeModal({ kind, parentId, tree, memberById, unplaced, onClose }: {
+function AddNodeModal({ kind, parentId, tree, memberById, roles, heldBy, unplaced, onClose }: {
   kind: "unit" | "person";
   parentId?: string;
   tree: Tree;
   memberById: Map<string, WorkspaceMemberResponse>;
+  roles: RoleResponse[];
+  heldBy: Map<string, string[]>;
   unplaced: WorkspaceMemberResponse[];
   onClose: () => void;
 }) {
   const { workspaceId } = useWorkspace();
   const m = useOrgChartMutations(workspaceId);
+  const roleM = useRoleMutations(workspaceId);
   const t = tr().org;
   const [name, setName] = useState("");
   const [title, setTitle] = useState("");
   const [color, setColor] = useState(kind === "unit" ? "blue" : "");
   const [parent, setParent] = useState(parentId ?? "");
+  const [creating, setCreating] = useState(false);
   const [userId, setUserId] = useState(unplaced[0]?.userId ?? "");
+  const [picked, setPicked] = useState<string[] | null>(null); // null: unchanged
+  const held = heldBy.get(userId) ?? [];
+  const chosen = picked ?? held;
   const valid = kind === "unit" ? !!name.trim() : !!userId;
   const submit = () =>
     m.create.mutate(
-      { kind, name: name.trim(), title: title.trim(), color, parentId: parent || undefined, userId: kind === "person" ? userId : undefined },
-      { onSuccess: onClose },
+      { kind, name: name.trim(), title: kind === "unit" ? title.trim() : "", color, parentId: parent || undefined, userId: kind === "person" ? userId : undefined },
+      {
+        onSuccess: () => {
+          if (kind === "person" && picked && !sameIds(picked, held)) roleM.assign.mutate({ userId, roleIds: picked });
+          onClose();
+        },
+      },
     );
   return (
     <Modal
@@ -424,33 +437,43 @@ function AddNodeModal({ kind, parentId, tree, memberById, unplaced, onClose }: {
         ) : (
           <Field label={t.member} required>
             {(p) => (
-              <Select {...p} value={userId} onChange={(e) => setUserId(e.target.value)}>
+              <Select {...p} value={userId} onChange={(e) => (setUserId(e.target.value), setPicked(null))}>
                 {unplaced.length === 0 && <option value="">{t.allPlaced}</option>}
                 {unplaced.map((x) => <option key={x.userId} value={x.userId}>{x.userName} (@{x.userAlias})</option>)}
               </Select>
             )}
           </Field>
         )}
-        <Field label={kind === "unit" ? t.subtitle : t.jobTitle}>
-          {(p) => <Input {...p} maxLength={128} placeholder={kind === "unit" ? "" : t.jobTitlePh} value={title} onChange={(e) => setTitle(e.target.value)} />}
-        </Field>
+        {kind === "unit" ? (
+          <Field label={t.subtitle}>{(p) => <Input {...p} maxLength={128} value={title} onChange={(e) => setTitle(e.target.value)} />}</Field>
+        ) : (
+          userId && <PersonRolesField target={memberById.get(userId)} roles={roles} value={chosen} onChange={setPicked} onCreate={() => setCreating(true)} />
+        )}
         <Field label={t.parent}>{(p) => <ParentSelect id={p.id} value={parent} onChange={setParent} tree={tree} memberById={memberById} />}</Field>
         {kind === "unit" && (
           <div className="flex flex-col gap-1.5"><span className="text-[12px] font-medium text-ink-2">{t.color}</span><HuePicker value={color} onChange={setColor} label={t.color} /></div>
         )}
       </form>
+      {creating && <RoleModal role={null} onClose={() => setCreating(false)} onSaved={(r) => setPicked([...chosen, r.id])} />}
     </Modal>
   );
 }
 
-function EditNodeModal({ node, tree, memberById, onClose }: {
+function EditNodeModal({ node, tree, memberById, roles, heldBy, onClose }: {
   node: OrgNodeResponse;
   tree: Tree;
   memberById: Map<string, WorkspaceMemberResponse>;
+  roles: RoleResponse[];
+  heldBy: Map<string, string[]>;
   onClose: () => void;
 }) {
   const { workspaceId } = useWorkspace();
   const m = useOrgChartMutations(workspaceId);
+  const roleM = useRoleMutations(workspaceId);
+  const held = (node.userId && heldBy.get(node.userId)) || [];
+  const [picked, setPicked] = useState<string[] | null>(null);
+  const chosen = picked ?? held;
+  const [creating, setCreating] = useState(false);
   const t = tr().org;
   const isUnit = node.kind === "unit";
   const [name, setName] = useState(node.name);
@@ -462,8 +485,13 @@ function EditNodeModal({ node, tree, memberById, onClose }: {
   const valid = !isUnit || !!name.trim();
   const submit = () =>
     m.update.mutate(
-      { id: node.id, body: { name: isUnit ? name.trim() : undefined, title: title.trim(), color, parentId: parent !== currentParent ? parent : undefined } },
-      { onSuccess: onClose },
+      { id: node.id, body: { name: isUnit ? name.trim() : undefined, title: isUnit ? title.trim() : undefined, color, parentId: parent !== currentParent ? parent : undefined } },
+      {
+        onSuccess: () => {
+          if (node.userId && picked && !sameIds(picked, held)) roleM.assign.mutate({ userId: node.userId, roleIds: picked });
+          onClose();
+        },
+      },
     );
   const member = node.userId ? memberById.get(node.userId) : undefined;
   return (
@@ -482,14 +510,78 @@ function EditNodeModal({ node, tree, memberById, onClose }: {
             <span className="text-[13px] font-medium">{member?.userName}</span>
           </div>
         )}
-        <Field label={isUnit ? t.subtitle : t.jobTitle}>
-          {(p) => <Input {...p} autoFocus={!isUnit} maxLength={128} placeholder={isUnit ? "" : t.jobTitlePh} value={title} onChange={(e) => setTitle(e.target.value)} />}
-        </Field>
+        {isUnit ? (
+          <Field label={t.subtitle}>{(p) => <Input {...p} maxLength={128} value={title} onChange={(e) => setTitle(e.target.value)} />}</Field>
+        ) : (
+          <PersonRolesField target={member} roles={roles} value={chosen} onChange={setPicked} onCreate={() => setCreating(true)} />
+        )}
         <Field label={t.parent}>{(p) => <ParentSelect id={p.id} value={parent} onChange={setParent} tree={tree} memberById={memberById} exclude={exclude} />}</Field>
         {isUnit && (
           <div className="flex flex-col gap-1.5"><span className="text-[12px] font-medium text-ink-2">{t.color}</span><HuePicker value={color} onChange={setColor} label={t.color} /></div>
         )}
       </form>
+      {creating && <RoleModal role={null} onClose={() => setCreating(false)} onSaved={(r) => setPicked([...chosen, r.id])} />}
     </Modal>
+  );
+}
+
+const sameIds = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x));
+
+/**
+ * A person's role on the chart: the custom roles they hold, picked from the workspace's roles (no
+ * free text). The holder can create a role on the spot; it is then ticked for this person.
+ * Assigning needs members.manage, and only roles whose permissions the caller has.
+ */
+function PersonRolesField({ target, roles, value, onChange, onCreate }: {
+  target?: WorkspaceMemberResponse;
+  roles: RoleResponse[];
+  value: string[];
+  onChange: (ids: string[]) => void;
+  onCreate: () => void;
+}) {
+  const { can, isHolder } = useWorkspace();
+  const t = tr().org;
+  const canAssign = can("members.manage") && (target?.role !== "holder" || isHolder);
+  const allowed = (r: RoleResponse) => isHolder || r.permissions.every((p) => can(p as Permission));
+  const toggle = (id: string) => onChange(value.includes(id) ? value.filter((x) => x !== id) : [...value, id]);
+
+  return (
+    <fieldset className="flex flex-col gap-1.5">
+      <legend className="mb-1.5 text-[12px] font-medium text-ink-2">{t.personRoles}</legend>
+      {!canAssign ? (
+        <>
+          {value.length > 0 ? <RoleChips roles={roles} ids={value} max={6} /> : <span className="text-[12.5px] text-ink-faint">—</span>}
+          <p className="text-[12px] text-ink-faint">{t.personRolesReadOnly}</p>
+        </>
+      ) : (
+        <>
+          {roles.length === 0 ? (
+            <p className="text-[12.5px] text-ink-muted">{t.personNoRoles}</p>
+          ) : (
+            <div className="flex max-h-[200px] flex-col overflow-y-auto rounded-md border border-line p-1">
+              {roles.map((r) => {
+                const on = value.includes(r.id);
+                const ok = allowed(r);
+                return (
+                  <label key={r.id} title={ok ? undefined : t.roleLocked} className={`flex h-8 items-center gap-2 rounded-md px-2 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent ${ok ? "cursor-pointer hover:bg-hover" : "cursor-not-allowed opacity-50"}`}>
+                    <input type="checkbox" className="sr-only" checked={on} disabled={!ok} onChange={() => toggle(r.id)} />
+                    <span aria-hidden="true" className={`flex size-4 shrink-0 items-center justify-center rounded border ${on ? "border-accent bg-accent text-accent-on" : "border-line-strong"}`}>
+                      {on && <IconCheck size={11} />}
+                    </span>
+                    <RoleChip role={r} />
+                  </label>
+                );
+              })}
+            </div>
+          )}
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="mr-auto text-[12px] text-ink-faint">{t.personRolesHint}</p>
+            {isHolder
+              ? <Button size="sm" variant="ghost" onClick={onCreate}><IconPlus size={13} /> {t.newRole}</Button>
+              : <p className="w-full text-[12px] text-ink-faint">{t.holderOnlyRoles}</p>}
+          </div>
+        </>
+      )}
+    </fieldset>
   );
 }

@@ -519,17 +519,20 @@ function PeoplePanel({ office, floorId, members, meId, canMove, canEdit, disable
               onDragEnd={() => onDragUser(null)}
               className={`group flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-hover ${movable ? "cursor-grab active:cursor-grabbing" : ""}`}
             >
-              <button type="button" onClick={() => seat && onFocus(m.userId)} disabled={!seat} className="flex min-w-0 flex-1 items-center gap-2 text-left disabled:cursor-[inherit]">
+              {/* Not a button: a drag cannot start on a disabled <button> (Chrome) or on any button
+                  (Firefox), and people without a seat are the ones dragged in. */}
+              <span className="pointer-events-none flex min-w-0 flex-1 items-center gap-2">
                 <Avatar person={{ id: m.userId, name: m.userName, avatar: m.userAvatar }} size="md" ring={m.userId === meId} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[12.5px] font-medium">{m.userName}{m.userId === meId && <span className="ml-1 font-normal text-ink-faint">{tr().people.you}</span>}</span>
                   <span className={`block truncate text-[11px] ${seat ? "text-ink-muted" : "text-ink-faint"}`}>{status}</span>
                   <RoleChips roles={roles} ids={heldBy.get(m.userId)} max={2} size="xs" />
                 </span>
-              </button>
-              {seat && canMove(m.userId) && (
-                <span className="opacity-0 focus-within:opacity-100 group-hover:opacity-100">
-                  <IconButton size="sm" variant="ghost" label={t.unseat} onClick={() => onUnseat(m.userId)}><IconClose size={12} /></IconButton>
+              </span>
+              {seat && (
+                <span className="flex shrink-0 opacity-0 focus-within:opacity-100 group-hover:opacity-100">
+                  <IconButton size="sm" variant="ghost" label={t.locate} onClick={() => onFocus(m.userId)}><IconCrosshair size={13} /></IconButton>
+                  {canMove(m.userId) && <IconButton size="sm" variant="ghost" label={t.unseat} onClick={() => onUnseat(m.userId)}><IconClose size={12} /></IconButton>}
                 </span>
               )}
             </li>

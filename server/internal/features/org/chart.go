@@ -70,7 +70,7 @@ func (s *Service) CreateNode(ctx context.Context, workspaceID, callerID string, 
 	if arg.Name, err = cleanText(req.Name, 128, "Tên"); err != nil {
 		return nil, err
 	}
-	if arg.Title, err = cleanText(req.Title, 128, "Chức danh"); err != nil {
+	if arg.Title, err = cleanText(req.Title, 128, "Mô tả"); err != nil {
 		return nil, err
 	}
 	if !validHue(req.Color, true) {
@@ -98,7 +98,8 @@ func (s *Service) CreateNode(ctx context.Context, workspaceID, callerID string, 
 			return nil, invalid("Người này không thuộc workspace")
 		}
 		arg.UserID = uid
-		arg.Name = ""
+		// A person's role is the custom roles they hold, not text on the card.
+		arg.Name, arg.Title = "", ""
 	default:
 		return nil, invalid("Loại thẻ phải là unit hoặc person")
 	}
@@ -156,8 +157,8 @@ func (s *Service) UpdateNode(ctx context.Context, workspaceID, callerID, nodeID 
 			return nil, invalid("Tên phòng ban là bắt buộc")
 		}
 	}
-	if req.Title != nil {
-		if arg.Title, err = cleanText(*req.Title, 128, "Chức danh"); err != nil {
+	if req.Title != nil && node.Kind == KindUnit {
+		if arg.Title, err = cleanText(*req.Title, 128, "Mô tả"); err != nil {
 			return nil, err
 		}
 	}

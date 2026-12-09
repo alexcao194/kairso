@@ -16702,6 +16702,7 @@ const docTemplate = `{
                     "type": "integer"
                 },
                 "title": {
+                    "description": "Title is the subtitle of a unit; ignored for a person (assign custom roles instead).",
                     "type": "string"
                 },
                 "userId": {
@@ -19026,7 +19027,7 @@ const docTemplate = `{
                     "type": "integer"
                 },
                 "title": {
-                    "description": "Title is the job title of a person or a subtitle of a unit.",
+                    "description": "Title is the subtitle of a unit; empty for a person (their roles are custom roles).",
                     "type": "string"
                 },
                 "userId": {
@@ -22207,6 +22208,7 @@ const docTemplate = `{
                     "type": "integer"
                 },
                 "title": {
+                    "description": "Title is the subtitle of a unit; ignored for a person (assign custom roles instead).",
                     "type": "string"
                 }
             }

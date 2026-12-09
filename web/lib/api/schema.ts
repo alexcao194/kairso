@@ -589,6 +589,7 @@ export interface CreateOrgNodeRequest {
   name: string;
   parentId?: string;
   position?: number;
+  /** Title is the subtitle of a unit; ignored for a person (assign custom roles instead). */
   title: string;
   userId?: string;
 }
@@ -1390,7 +1391,7 @@ export interface OrgNodeResponse {
   /** ParentID is null for a root card. */
   parentId?: string;
   position: number;
-  /** Title is the job title of a person or a subtitle of a unit. */
+  /** Title is the subtitle of a unit; empty for a person (their roles are custom roles). */
   title: string;
   /** UserID is set for a person. */
   userId?: string;
@@ -2262,6 +2263,7 @@ export interface UpdateOrgNodeRequest {
   name?: string;
   parentId?: string;
   position?: number;
+  /** Title is the subtitle of a unit; ignored for a person (assign custom roles instead). */
   title?: string;
 }
 

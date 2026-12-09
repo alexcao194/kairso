@@ -158,8 +158,11 @@ private struct ChartTab: View {
         let q = search.trimmingCharacters(in: .whitespaces).lowercased()
         if !q.isEmpty {
             return nodes.filter { n in
-                name(n).lowercased().contains(q) || (n.title ?? "").lowercased().contains(q)
+                // A person matches by name, alias or the name of a role they hold; a unit by name or subtitle.
+                name(n).lowercased().contains(q)
+                    || (n.kind == "unit" && (n.title ?? "").lowercased().contains(q))
                     || (byUser[n.userId ?? ""]?.userAlias ?? "").lowercased().contains(q)
+                    || (held[n.userId ?? ""] ?? []).contains { ($0.name ?? "").lowercased().contains(q) }
             }.map { ChartRow(node: $0, depth: 0, hasKids: false) }
         }
         var out: [ChartRow] = []
@@ -258,7 +261,7 @@ private struct ChartNodeRow: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(name).font(.body.weight(unit ? .semibold : .medium)).foregroundStyle(unit ? (hue?.ink ?? K.ink) : K.ink).lineLimit(1)
                     let sub = [
-                        node.title.flatMap { $0.isEmpty ? nil : $0 },
+                        unit ? node.title.flatMap { $0.isEmpty ? nil : $0 } : nil,
                         unit && people > 0 ? L("org_people", people) : nil,
                         !unit && reports > 0 ? L("org_reports", reports) : nil,
                         path.flatMap { $0.isEmpty ? nil : $0 },

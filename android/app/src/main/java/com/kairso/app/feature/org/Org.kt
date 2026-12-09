@@ -232,10 +232,16 @@ private fun ChartTab(
         val nodes = data.nodes.orEmpty()
         val tree = remember(nodes) { OrgTree(nodes) }
         val nameOf = { n: OrgNodeResponse -> if (n.kind == "person") byUser[n.userId]?.userName ?: n.name.orEmpty() else n.name.orEmpty() }
-        val rows = remember(tree, collapsed, search, byUser) {
+        val rows = remember(tree, collapsed, search, byUser, held) {
             val q = search.trim().lowercase()
             if (q.isNotEmpty()) {
-                nodes.filter { n -> nameOf(n).lowercase().contains(q) || n.title.orEmpty().lowercase().contains(q) || byUser[n.userId]?.userAlias.orEmpty().lowercase().contains(q) }
+                // A person matches by name, alias or the name of a role they hold; a unit by name or subtitle.
+                nodes.filter { n ->
+                    nameOf(n).lowercase().contains(q) ||
+                        (n.kind == "unit" && n.title.orEmpty().lowercase().contains(q)) ||
+                        byUser[n.userId]?.userAlias.orEmpty().lowercase().contains(q) ||
+                        held[n.userId].orEmpty().any { it.name.orEmpty().lowercase().contains(q) }
+                }
                     .map { ChartRow(it, 0, false) }
             } else buildList {
                 fun walk(parent: String?, depth: Int) {
@@ -319,7 +325,7 @@ private fun ChartNodeRow(
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(name, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = if (unit) FontWeight.SemiBold else FontWeight.Medium), maxLines = 1, overflow = TextOverflow.Ellipsis, color = if (unit) hue?.ink ?: K.colors.ink else K.colors.ink)
                 val sub = listOfNotNull(
-                    node.title?.takeIf { it.isNotBlank() },
+                    node.title?.takeIf { unit && it.isNotBlank() },
                     if (unit && people > 0) pluralStringResource(R.plurals.org_people, people, people) else null,
                     if (!unit && reports > 0) pluralStringResource(R.plurals.org_reports, reports, reports) else null,
                     path?.takeIf { it.isNotBlank() },

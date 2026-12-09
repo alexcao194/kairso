@@ -886,6 +886,7 @@ data class CreateOrgNodeRequest(
     val name: String? = null,
     val parentId: String? = null,
     val position: Int? = null,
+    /** Title is the subtitle of a unit; ignored for a person (assign custom roles instead). */
     val title: String? = null,
     val userId: String? = null,
 )
@@ -1842,7 +1843,7 @@ data class OrgNodeResponse(
     /** ParentID is null for a root card. */
     val parentId: String? = null,
     val position: Int? = null,
-    /** Title is the job title of a person or a subtitle of a unit. */
+    /** Title is the subtitle of a unit; empty for a person (their roles are custom roles). */
     val title: String? = null,
     /** UserID is set for a person. */
     val userId: String? = null,
@@ -2868,6 +2869,7 @@ data class UpdateOrgNodeRequest(
     val name: String? = null,
     val parentId: String? = null,
     val position: Int? = null,
+    /** Title is the subtitle of a unit; ignored for a person (assign custom roles instead). */
     val title: String? = null,
 )
 

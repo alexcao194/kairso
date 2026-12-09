@@ -1,7 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import type { RoleResponse } from "@/lib/api/schema";
+import { getWorkspacePermissions } from "@/lib/api/endpoints";
+import { qk } from "@/lib/query/keys";
 import { useWorkspace } from "@/lib/workspace/WorkspaceContext";
 import { useCustomRoles, useRoleMutations } from "@/lib/hooks/org";
 import { useToast } from "@/lib/toast/ToastProvider";
@@ -77,8 +80,19 @@ export function CustomRolesSection({ permissions }: { permissions: string[] }) {
   );
 }
 
-function RoleModal({ role, permissions, onClose }: { role: RoleResponse | null; permissions: string[]; onClose: () => void }) {
+/**
+ * Create or edit a custom role (holder only). Without `permissions` it loads the list itself;
+ * `onSaved` gets the saved role, e.g. to assign a role made on the spot.
+ */
+export function RoleModal({ role, permissions: given, onClose, onSaved }: {
+  role: RoleResponse | null;
+  permissions?: string[];
+  onClose: () => void;
+  onSaved?: (role: RoleResponse) => void;
+}) {
   const { workspaceId } = useWorkspace();
+  const catalog = useQuery({ queryKey: qk.permissions(workspaceId), queryFn: () => getWorkspacePermissions(workspaceId), enabled: !given && !!workspaceId });
+  const permissions = given ?? catalog.data?.permissions ?? [];
   const m = useRoleMutations(workspaceId);
   const toast = useToast();
   const t = tr().org;
@@ -89,7 +103,7 @@ function RoleModal({ role, permissions, onClose }: { role: RoleResponse | null; 
   const pending = m.create.isPending || m.update.isPending;
   const submit = () => {
     const body = { name: name.trim(), description: description.trim(), color, permissions: perms };
-    const done = { onSuccess: () => { toast.success(t.roleSaved); onClose(); } };
+    const done = { onSuccess: (r: RoleResponse) => { toast.success(t.roleSaved); onSaved?.(r); onClose(); } };
     if (role) m.update.mutate({ id: role.id, body }, done);
     else m.create.mutate(body, done);
   };

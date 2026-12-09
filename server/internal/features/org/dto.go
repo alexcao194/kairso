@@ -118,7 +118,7 @@ type OrgNodeResponse struct {
 	Kind string `json:"kind"`
 	// Name of a unit (empty for a person: the UI shows the member's name).
 	Name string `json:"name"`
-	// Title is the job title of a person or a subtitle of a unit.
+	// Title is the subtitle of a unit; empty for a person (their roles are custom roles).
 	Title string `json:"title"`
 	// UserID is set for a person.
 	UserID   *string `json:"userId"`
@@ -136,6 +136,7 @@ type CreateOrgNodeRequest struct {
 	ParentID *string `json:"parentId,omitempty"`
 	Kind     string  `json:"kind"`
 	Name     string  `json:"name"`
+	// Title is the subtitle of a unit; ignored for a person (assign custom roles instead).
 	Title    string  `json:"title"`
 	UserID   *string `json:"userId,omitempty"`
 	Color    string  `json:"color"`
@@ -147,6 +148,7 @@ type CreateOrgNodeRequest struct {
 type UpdateOrgNodeRequest struct {
 	ParentID *string `json:"parentId,omitempty"`
 	Name     *string `json:"name,omitempty"`
+	// Title is the subtitle of a unit; ignored for a person (assign custom roles instead).
 	Title    *string `json:"title,omitempty"`
 	Color    *string `json:"color,omitempty"`
 	Position *int    `json:"position,omitempty"`

@@ -1396,6 +1396,7 @@ struct CreateOrgNodeRequest: Codable, Hashable, Sendable {
     var name: String?
     var parentId: String?
     var position: Int?
+    /// Title is the subtitle of a unit; ignored for a person (assign custom roles instead).
     var title: String?
     var userId: String?
 
@@ -3100,7 +3101,7 @@ struct OrgNodeResponse: Codable, Hashable, Sendable {
     /// ParentID is null for a root card.
     var parentId: String?
     var position: Int?
-    /// Title is the job title of a person or a subtitle of a unit.
+    /// Title is the subtitle of a unit; empty for a person (their roles are custom roles).
     var title: String?
     /// UserID is set for a person.
     var userId: String?
@@ -4944,6 +4945,7 @@ struct UpdateOrgNodeRequest: Codable, Hashable, Sendable {
     var name: String?
     var parentId: String?
     var position: Int?
+    /// Title is the subtitle of a unit; ignored for a person (assign custom roles instead).
     var title: String?
 
     init(color: String? = nil, name: String? = nil, parentId: String? = nil, position: Int? = nil, title: String? = nil) {
