@@ -374,6 +374,7 @@ func toolset() []tool {
 	all = append(all, quoteTools()...)
 	all = append(all, feedbackTools()...)
 	all = append(all, reportTools()...)
+	all = append(all, orgTools()...)
 	for i, t := range all {
 		for _, prefix := range []string{"whoami", "list_", "get_", "search_", "export_"} {
 			if strings.HasPrefix(t.name, prefix) {

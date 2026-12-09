@@ -1,6 +1,6 @@
 // Package mcp serves Kairso as a Model Context Protocol server (Streamable HTTP transport,
-// stateless, JSON responses) so AI assistants such as Claude Code can read and create tasks
-// and meeting minutes. Callers authenticate with a personal API key
+// stateless, JSON responses) so AI assistants such as Claude Code can work with tasks, meeting
+// minutes, quotes, the org chart and the office map. Callers authenticate with a personal API key
 // ("Authorization: Bearer ksk_..."); every tool runs through the regular REST handlers as the
 // key's owner, so permissions are exactly the user's own.
 package mcp
@@ -18,7 +18,7 @@ import (
 
 const (
 	serverName    = "kairso"
-	serverVersion = "1.1.0"
+	serverVersion = "1.2.0"
 	latestVersion = "2025-06-18"
 	maxBodyBytes  = 1 << 20
 )
@@ -34,7 +34,12 @@ of backlog, todo, in_progress, review, done, canceled. Dates are YYYY-MM-DD.
 Use list_members to find user IDs before assigning tasks or naming meeting attendees.
 Quotes: create_quote needs a module; money is in the currency's minor units (VND: đồng). Only drafts
 can be edited; send_quote locks a quote, new_quote_version reopens it as the next version.
-export_quote returns the PDF or Excel file. Tools marked destructive delete data: confirm with the user first.`
+export_quote returns the PDF or Excel file.
+Org & office: get_org_chart shows departments and people; a person's role is the custom roles they hold
+(list_roles; create_role, then set_member_roles to assign; never free text). get_office lists buildings,
+floors and seats; get_floor gives a floor's layout; edit_floor_layout adds, moves or removes furniture;
+set_seat puts someone on a chair. Editing the chart and the office needs the Manage org & office permission;
+creating roles is for the workspace holder. Tools marked destructive delete data: confirm with the user first.`
 
 // Handler serves POST /mcp.
 type Handler struct {
