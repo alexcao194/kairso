@@ -924,6 +924,7 @@ private fun AboutSection() {
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         KCard {
             ListRow(stringResource(R.string.app_name), subtitle = stringResource(R.string.common_version, BuildConfig.VERSION_NAME), leading = { Icon(Solar.UserId, null, tint = K.colors.accent) })
+            com.kairso.app.ui.components.UpdateRow()
             ListRow(stringResource(R.string.settings_server, app.session.current.serverUrl), titleMaxLines = 2)
         }
         Text(stringResource(R.string.about_body), color = K.colors.inkMuted)

@@ -743,4 +743,10 @@
     <string name="org_seated_elsewhere">You sit on %1$s</string>
     <string name="org_seated_here">On this floor</string>
     <string name="org_seat_of">%1$s\'s seat</string>
+    <string name="update_available">New version %1$s</string>
+    <string name="update_tap_install">Tap to download and install (%1$s)</string>
+    <string name="update_downloading">Downloading %1$d%%</string>
+    <string name="update_ready">Downloaded. Tap to install</string>
+    <string name="update_failed">Download failed. Tap to try again</string>
+    <string name="update_app_store">Tap to update in the App Store</string>
 </resources>

@@ -2876,5 +2876,29 @@
   "org_seat_of": [
     "%s's seat",
     "Chỗ của %s"
+  ],
+  "update_available": [
+    "New version %s",
+    "Có bản mới %s"
+  ],
+  "update_tap_install": [
+    "Tap to download and install (%s)",
+    "Chạm để tải về và cài đặt (%s)"
+  ],
+  "update_downloading": [
+    "Downloading %d%%",
+    "Đang tải %d%%"
+  ],
+  "update_ready": [
+    "Downloaded. Tap to install",
+    "Đã tải xong. Chạm để cài đặt"
+  ],
+  "update_failed": [
+    "Download failed. Tap to try again",
+    "Không tải được. Chạm để thử lại"
+  ],
+  "update_app_store": [
+    "Tap to update in the App Store",
+    "Chạm để cập nhật trên App Store"
   ]
 }

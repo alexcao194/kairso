@@ -41,6 +41,11 @@ that still has a Firebase email password is asked to choose a new Kairso passwor
   Information (attendance checks the office Wi-Fi BSSID). Enable the same capabilities on the
   App ID, and upload an APNs key to the Firebase project for push.
 
+## Update notice
+
+`Core/AppUpdate.swift` asks the App Store for the published version at most every six hours. When it
+is newer, a yellow dot shows on the workspace avatar and the menu links to the App Store page.
+
 ## Code layout
 
 | Path | What it is |

@@ -1,5 +1,9 @@
 package com.kairso.app.ui.shell
 
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.Box
 import com.kairso.app.ui.icons.Solar
 import android.Manifest
 import android.os.Build
@@ -88,6 +92,8 @@ import com.kairso.app.ui.components.LoadingBox
 import com.kairso.app.ui.components.LocalApp
 import com.kairso.app.ui.components.LocalSnackbar
 import com.kairso.app.ui.components.LocalWorkspace
+import com.kairso.app.ui.components.UpdateDot
+import com.kairso.app.ui.components.UpdateRow
 import com.kairso.app.ui.components.WorkspaceCtx
 import com.kairso.app.ui.components.rememberQuery
 import com.kairso.app.ui.theme.Hue
@@ -209,6 +215,10 @@ fun MainShell(workspaceId: String, pushData: Map<String, String>?, onPushHandled
     val notifPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { app.push.register() }
     LaunchedEffect(Unit) {
         if (Build.VERSION.SDK_INT >= 33) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS) else app.push.register()
+    }
+    LifecycleResumeEffect(Unit) {
+        app.updater.check()
+        onPauseOrDispose { }
     }
     LaunchedEffect(pushData) {
         val d = pushData ?: return@LaunchedEffect
@@ -338,6 +348,7 @@ private fun WorkspaceMenuSheet(onDismiss: () -> Unit) {
                 trailing = { Icon(Solar.Transfer, stringResource(R.string.nav_switch_workspace), tint = K.colors.inkFaint) },
                 onClick = { onDismiss(); nav.go("workspaces") },
             )
+            UpdateRow()
             KDivider()
             listOf(R.string.nav_section_work to work, R.string.nav_section_business to business, R.string.nav_section_workspace to workspace).forEach { (title, items) ->
                 Text(stringResource(title).uppercase(), style = MaterialTheme.typography.labelMedium, color = K.colors.inkFaint, modifier = Modifier.padding(start = 16.dp, top = 14.dp, bottom = 4.dp))
@@ -373,7 +384,11 @@ private fun WorkspaceMenuSheet(onDismiss: () -> Unit) {
 fun MenuButton() {
     val nav = LocalNav.current
     val ws = LocalWorkspace.current
+    val update by LocalApp.current.updater.available.collectAsState()
     androidx.compose.material3.IconButton(onClick = nav.openMenu) {
-        Avatar(ws.workspace?.name, url = ws.workspace?.avatar, size = 30.dp, seed = ws.id)
+        Box {
+            Avatar(ws.workspace?.name, url = ws.workspace?.avatar, size = 30.dp, seed = ws.id)
+            update?.let { UpdateDot(it.versionName, Modifier.align(Alignment.TopEnd).offset(x = 3.dp, y = (-3).dp)) }
+        }
     }
 }

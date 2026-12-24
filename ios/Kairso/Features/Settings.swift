@@ -799,6 +799,7 @@ private struct AboutSection: View {
     var body: some View {
         Form {
             KLabeled(L("app_name"), value: L("common_version", Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""))
+            UpdateRow()
             Text(L("settings_server", app.serverURL))
             Text(L("about_body")).foregroundStyle(K.inkMuted)
             Link("kairso.com", destination: URL(string: "https://kairso.com")!)

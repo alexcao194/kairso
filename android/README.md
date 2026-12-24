@@ -42,6 +42,15 @@ that still has a Firebase email password is asked to choose a new Kairso passwor
   (`kairso.googleWebClientId` Gradle property). The SHA-1 of every signing key that ships
   (debug, release, Play App Signing) must be added to the Android app in the Firebase console.
 
+## In-app updates
+
+Release builds look at GitHub Releases at most every six hours (`data/update/AppUpdater.kt`). When an
+asset named `kairso-<versionName>-<versionCode>.apk` has a higher version code, a yellow dot shows on
+the workspace avatar, and the menu offers the update: the app downloads the APK, checks its SHA-256
+and opens Android's installer. Keep that file name when publishing. Debug builds and copies installed
+from Google Play don't check. Google Play restricts `REQUEST_INSTALL_PACKAGES`: drop the permission
+from a build meant for Play.
+
 ## Release signing
 
 `keystore.properties` (not committed) points at the upload key:

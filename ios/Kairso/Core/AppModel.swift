@@ -27,6 +27,9 @@ final class AppModel: ObservableObject {
     /// Data of the push notification the app was opened from.
     @Published var pendingPush: [String: String]?
     @Published var pushToken: String?
+    /// Set while the App Store has a newer version.
+    @Published var update: AppUpdate?
+    private var updateCheckedAt: Date?
 
     init() {
         client = APIClient(credentials: credentials)
@@ -68,6 +71,15 @@ final class AppModel: ObservableObject {
         if let e = error as? APIError, e.status == 403 { return L("common_permission_denied") }
         if (error as NSError).domain == NSURLErrorDomain { return L("common_offline") }
         return error.localizedDescription
+    }
+
+    // MARK: Updates
+
+    /// Looks for a new version, at most every six hours. Failures are silent: the next check retries.
+    func checkForUpdate() async {
+        if let t = updateCheckedAt, Date().timeIntervalSince(t) < 6 * 3600 { return }
+        updateCheckedAt = Date()
+        do { update = try await AppUpdate.find() } catch { updateCheckedAt = nil }
     }
 
     // MARK: Push

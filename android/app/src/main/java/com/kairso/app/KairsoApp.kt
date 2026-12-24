@@ -15,6 +15,7 @@ import com.kairso.app.data.push.PushRegistrar
 import com.kairso.app.data.realtime.Realtime
 import com.kairso.app.data.session.SessionStore
 import com.kairso.app.data.telemetry.Telemetry
+import com.kairso.app.data.update.AppUpdater
 import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
 import java.util.UUID
@@ -40,6 +41,7 @@ class AppContainer(context: Context) {
     val auth = AuthRepository(context, api, session, com.kairso.app.data.auth.FirebaseRest(okHttp))
     val realtime = Realtime(session, okHttp, connId)
     val push = PushRegistrar(context, api, session)
+    val updater = AppUpdater(context, okHttp, json)
 }
 
 class KairsoApp : Application(), SingletonImageLoader.Factory {

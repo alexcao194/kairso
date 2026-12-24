@@ -214,13 +214,16 @@ struct MainShell: View {
 
 /// Toolbar button with the workspace avatar that opens the workspace menu.
 struct MenuButton: View {
+    @EnvironmentObject private var app: AppModel
     @EnvironmentObject private var router: Router
     @EnvironmentObject private var ws: WorkspaceContext
     var body: some View {
         Button { router.menuOpen = true } label: {
             AvatarView(name: ws.workspace?.name, url: ws.workspace?.avatar, size: 30, seed: ws.id)
+                .overlay(alignment: .topTrailing) { if app.update != nil { UpdateDot() } }
         }
         .accessibilityLabel(L("nav_workspace_menu"))
+        .accessibilityValue(app.update.map { L("update_available", $0.version) } ?? "")
     }
 }
 
@@ -258,6 +261,7 @@ struct WorkspaceMenu: View {
                         Image(systemName: "arrow.left.arrow.right").foregroundStyle(K.inkFaint)
                     }
                 }
+                UpdateRow()
                 section(L("nav_section_work"), [
                     Item(route: .projects, label: L("nav_projects"), icon: "square.grid.2x2", hue: K.blue),
                     Item(route: .files, label: L("nav_files"), icon: "folder", hue: K.cyan),

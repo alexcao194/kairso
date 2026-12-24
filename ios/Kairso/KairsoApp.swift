@@ -63,6 +63,7 @@ struct KairsoApp: App {
 /// Sign-in, then workspace choice, then the app.
 struct RootView: View {
     @EnvironmentObject private var app: AppModel
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         Group {
@@ -75,5 +76,6 @@ struct RootView: View {
             }
         }
         .onAppear { ToastPresenter.attach(app) }
+        .task(id: scenePhase) { if scenePhase == .active { Task { await app.checkForUpdate() } } }
     }
 }

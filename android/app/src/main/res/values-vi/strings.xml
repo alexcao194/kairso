@@ -733,4 +733,10 @@
     <string name="org_seated_elsewhere">Bạn đang ngồi ở %1$s</string>
     <string name="org_seated_here">Ở tầng này</string>
     <string name="org_seat_of">Chỗ của %1$s</string>
+    <string name="update_available">Có bản mới %1$s</string>
+    <string name="update_tap_install">Chạm để tải về và cài đặt (%1$s)</string>
+    <string name="update_downloading">Đang tải %1$d%%</string>
+    <string name="update_ready">Đã tải xong. Chạm để cài đặt</string>
+    <string name="update_failed">Không tải được. Chạm để thử lại</string>
+    <string name="update_app_store">Chạm để cập nhật trên App Store</string>
 </resources>
