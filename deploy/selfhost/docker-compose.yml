@@ -1,5 +1,5 @@
 # Kairso self-host: the all-in-one Kairso image plus PostgreSQL, Redis and MinIO.
-# Put this file next to .env and firebase-credentials.json, then: docker compose up -d
+# Put this file next to .env, then: docker compose up -d
 # Using your own PostgreSQL / S3 / Redis? Delete those services (and depends_on) and
 # set DB_* / MINIO_* / REDIS_* in .env.
 name: kairso
@@ -13,7 +13,8 @@ services:
     env_file: .env
     volumes:
       - kairso-data:/data
-      - ./firebase-credentials.json:/etc/kairso/firebase-credentials.json:ro
+      # Google/Apple sign-in and push notifications (optional): see Firebase in .env, then uncomment.
+      # - ./firebase-credentials.json:/etc/kairso/firebase-credentials.json:ro
       # Times New Roman for PDF export: put times.ttf, timesbd.ttf, timesi.ttf, timesbi.ttf in ./fonts
       # and uncomment. Without it PDFs use Liberation Serif (same metrics).
       # - ./fonts:/data/fonts:ro

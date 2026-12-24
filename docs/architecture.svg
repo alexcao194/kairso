@@ -87,8 +87,8 @@
   <text x="1205" y="310" text-anchor="middle" class="s">files &amp; images</text>
 
   <rect x="1110" y="350" width="190" height="70" rx="12" fill="#fff7ed" stroke="#fdba74"/>
-  <text x="1205" y="380" text-anchor="middle" class="t">Firebase</text>
-  <text x="1205" y="400" text-anchor="middle" class="s">Auth · Cloud Messaging</text>
+  <text x="1205" y="380" text-anchor="middle" class="t">Firebase (optional)</text>
+  <text x="1205" y="400" text-anchor="middle" class="s">Google/Apple sign-in · push</text>
 
   <rect x="1110" y="450" width="190" height="70" rx="12" fill="#fff7ed" stroke="#fdba74"/>
   <text x="1205" y="480" text-anchor="middle" class="t">Webhook endpoints</text>

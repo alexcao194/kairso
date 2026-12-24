@@ -49,7 +49,8 @@ if [ -z "${JWT_SECRET:-}" ] || [ -z "${APP_TOKEN_SECRET:-}" ]; then
 fi
 
 # ---- Firebase -------------------------------------------------------------------
-# Service account: a mounted file, or its JSON content in FIREBASE_CREDENTIALS_JSON.
+# Optional: adds Google/Apple sign-in and push notifications. Without it people sign in with
+# email and password. Service account: a mounted file, or its JSON in FIREBASE_CREDENTIALS_JSON.
 if [ -n "${FIREBASE_CREDENTIALS_JSON:-}" ]; then
   FIREBASE_CREDENTIALS_PATH=/tmp/firebase-credentials.json
   printf '%s' "$FIREBASE_CREDENTIALS_JSON" > "$FIREBASE_CREDENTIALS_PATH"
@@ -58,13 +59,18 @@ fi
 if [ -z "${FIREBASE_CREDENTIALS_PATH:-}" ]; then
   FIREBASE_CREDENTIALS_PATH=/etc/kairso/firebase-credentials.json
   [ -f "$FIREBASE_CREDENTIALS_PATH" ] || FIREBASE_CREDENTIALS_PATH=/data/firebase-credentials.json
+  if [ ! -f "$FIREBASE_CREDENTIALS_PATH" ]; then
+    FIREBASE_CREDENTIALS_PATH=""
+    log "no Firebase service account: email and password sign-in only, no push notifications"
+  fi
+elif [ ! -f "$FIREBASE_CREDENTIALS_PATH" ]; then
+  die "Firebase service account not found at FIREBASE_CREDENTIALS_PATH=$FIREBASE_CREDENTIALS_PATH"
 fi
-[ -f "$FIREBASE_CREDENTIALS_PATH" ] || die "Firebase service account not found: mount it at $FIREBASE_CREDENTIALS_PATH or set FIREBASE_CREDENTIALS_JSON"
 
 export DB_HOST DB_PORT DB_USER DB_PASSWORD DB_NAME DB_SSLMODE REDIS_HOST REDIS_PORT \
   MINIO_ENDPOINT MINIO_ACCESS_KEY MINIO_SECRET_KEY MINIO_BUCKET MINIO_USE_SSL MINIO_PUBLIC_URL \
   JWT_SECRET JWT_ACCESS_EXPIRATION JWT_REFRESH_EXPIRATION APP_TOKEN_SECRET FIREBASE_CREDENTIALS_PATH \
-  PDF_FONT_DIR
+  PDF_FONT_DIR PUBLIC_URL
 
 # ---- migrations -------------------------------------------------------------------
 DSN="host=$DB_HOST port=$DB_PORT user=$DB_USER password=$DB_PASSWORD dbname=$DB_NAME sslmode=$DB_SSLMODE"

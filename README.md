@@ -17,8 +17,8 @@
 `chrome --headless --force-device-scale-factor=2 --window-size=1360,660 --screenshot="$PWD/docs/architecture.png" "file://$PWD/docs/architecture.svg"`</sub>
 
 - **One entry point.** nginx sends WebSocket traffic (`/ws`) straight to the API and everything else to Next.js. The browser never calls the API directly: Next.js forwards `/api/proxy/*` to the API and signs each request with an HMAC `X-App-Token`.
-- **Auth.** Users sign in with Firebase; the API verifies the Firebase ID token once and issues its own JWT. AI assistants use a personal API key (`ksk_…`) or an OAuth token, and every MCP tool runs through the same REST handlers, so they get exactly the user's permissions.
-- **Realtime.** Every change is published as an event to both the hub, which pushes it to open WebSockets (the web refreshes the matching React Query cache), and the webhook dispatcher. Notifications are also sent to phones and browsers through Firebase Cloud Messaging.
+- **Auth.** Users sign in with an email and password kept by Kairso (argon2id), or with Google or Apple when the server has a Firebase project; either way the API issues its own JWT. AI assistants use a personal API key (`ksk_…`) or an OAuth token, and every MCP tool runs through the same REST handlers, so they get exactly the user's permissions.
+- **Realtime.** Every change is published as an event to both the hub, which pushes it to open WebSockets (the web refreshes the matching React Query cache), and the webhook dispatcher. With a Firebase project, notifications are also sent to phones and browsers through Firebase Cloud Messaging.
 - **Files.** The API hands out presigned URLs; files go between the browser and MinIO/S3 without passing through the API.
 - **Redis** is part of the stack and its settings are required, but no code uses it yet.
 
@@ -39,9 +39,9 @@ Both apps are versioned together: a `v*` tag builds and deploys both, and publis
 
 ## Self-host
 
-Self-hosting uses the prebuilt image from Docker Hub; no need to clone this repo. Follow the guide on [Docker Hub](https://hub.docker.com/r/alexcao194/kairso) or at https://kairso.com/install: one `docker-compose.yml`, one `.env`, then `docker compose up -d`.
+Self-hosting uses the prebuilt image from Docker Hub; no need to clone this repo. Follow the guide on [Docker Hub](https://hub.docker.com/r/alexcao194/kairso) or at https://kairso.com/install: one `docker-compose.yml`, one `.env`, then `docker compose up -d`. No outside account is needed: people sign in with an email and password. Google/Apple sign-in and push (Firebase) and emails (SMTP) are optional.
 
-Set `ADMIN_EMAILS` in `.env` to choose the instance admins: comma-separated emails that become admins when they sign in with a verified email. Left empty, the first person to sign in becomes the admin. Admins run the instance from the console in the account menu (users, workspaces, sign-up policy, system status, audit log).
+Set `ADMIN_EMAILS` in `.env` to choose the instance admins: comma-separated emails that become admins when they sign in with a verified email. Left empty, the first account becomes the admin (sign-up asks for the setup code printed in the server log). Admins run the instance from the console in the account menu (create, edit and delete users and workspaces, set-password links, sign-up policy, system status, audit log).
 
 Each server sends one anonymous ping a day (a random instance ID, the version, the platform and rough user/workspace ranges; no names, emails or content) so we know how many servers run Kairso. Set `KAIRSO_TELEMETRY=false` to turn it off.
 
@@ -49,7 +49,7 @@ This repository is for developing Kairso.
 
 ## Develop from source
 
-Requires Go 1.25+, Node.js 20+, Docker and a Firebase project.
+Requires Go 1.25+, Node.js 20+ and Docker. A Firebase project is optional (Google/Apple sign-in and push).
 
 ```bash
 make server-dev      # backend stack in Docker (PostgreSQL, Redis, MinIO, API with hot reload)

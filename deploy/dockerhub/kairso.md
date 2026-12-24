@@ -10,14 +10,14 @@ This is the **all-in-one image**: the web app, the API and realtime WebSocket in
 
 ## Quick start
 
-You need Docker with the Compose plugin and a Firebase project for sign-in.
+You need Docker with the Compose plugin.
 
-1. Create a folder (e.g. `kairso/`) with three files:
+1. Create a folder (e.g. `kairso/`) with two files:
 
 **`docker-compose.yml`**
 ```yaml
 # Kairso self-host: the all-in-one Kairso image plus PostgreSQL, Redis and MinIO.
-# Put this file next to .env and firebase-credentials.json, then: docker compose up -d
+# Put this file next to .env, then: docker compose up -d
 # Using your own PostgreSQL / S3 / Redis? Delete those services (and depends_on) and
 # set DB_* / MINIO_* / REDIS_* in .env.
 name: kairso
@@ -31,7 +31,8 @@ services:
     env_file: .env
     volumes:
       - kairso-data:/data
-      - ./firebase-credentials.json:/etc/kairso/firebase-credentials.json:ro
+      # Google/Apple sign-in and push notifications (optional): see Firebase in .env, then uncomment.
+      # - ./firebase-credentials.json:/etc/kairso/firebase-credentials.json:ro
     depends_on:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
@@ -78,9 +79,9 @@ volumes:
   minio-data:
 ```
 
-**`.env`** — fill in the passwords and your Firebase web config (Project settings → Your apps → SDK config)
+**`.env`** — fill in the passwords
 ```env
-# Kairso self-host settings. Fill in the passwords and the Firebase web config.
+# Kairso self-host settings. Fill in the passwords.
 PUBLIC_URL=http://localhost:8080
 PUBLIC_PORT=8080
 
@@ -88,28 +89,52 @@ DB_PASSWORD=change-me
 MINIO_ACCESS_KEY=kairso
 MINIO_SECRET_KEY=change-me-please
 
-# Firebase > Project settings > Your apps > SDK config
-FIREBASE_API_KEY=
-FIREBASE_AUTH_DOMAIN=
-FIREBASE_PROJECT_ID=
-FIREBASE_STORAGE_BUCKET=
-FIREBASE_MESSAGING_SENDER_ID=
-FIREBASE_APP_ID=
+# Email (optional): lets people reset a forgotten password and confirm their address. Without
+# it, admins create set-password links in the console.
+# SMTP_HOST=smtp.example.com
+# SMTP_PORT=587
+# SMTP_USER=
+# SMTP_PASSWORD=
+# SMTP_FROM=Kairso <kairso@example.com>
+
+# Firebase (optional): Google/Apple sign-in and push notifications. Fill in the web config
+# (Project settings > Your apps > SDK config), save the service account key as
+# firebase-credentials.json and uncomment its line in docker-compose.yml.
+# FIREBASE_API_KEY=
+# FIREBASE_AUTH_DOMAIN=
+# FIREBASE_PROJECT_ID=
+# FIREBASE_STORAGE_BUCKET=
+# FIREBASE_MESSAGING_SENDER_ID=
+# FIREBASE_APP_ID=
+# FIREBASE_VAPID_KEY=
 
 # Optional
 # KAIRSO_TAG=v0.2.0
 # MAX_UPLOAD_SIZE=200m
-# FIREBASE_VAPID_KEY=
 ```
-
-**`firebase-credentials.json`** — your Firebase service account (Project settings → Service accounts → Generate new private key)
 
 2. Start it:
 ```bash
 docker compose up -d
 ```
 
-Open `http://localhost:8080` (or your `PUBLIC_URL`), and add that domain under Firebase **Authentication → Settings → Authorized domains**.
+Open `http://localhost:8080` (or your `PUBLIC_URL`) and create the first account; it becomes the admin. Sign-up asks for a one-time setup code, printed in the log:
+
+```bash
+docker compose logs kairso | grep setup_code
+```
+
+The admin console (account menu) adds more people, creates set-password links and controls who may sign up.
+
+## Google/Apple sign-in and push (optional)
+
+Email and password work out of the box. To add Google and Apple sign-in and push notifications, connect your own Firebase project:
+
+1. Enable the providers under **Authentication → Sign-in method** and add your domain under **Authentication → Settings → Authorized domains**.
+2. Fill in `FIREBASE_*` in `.env` (Project settings → Your apps → SDK config).
+3. Save a service account key (Project settings → Service accounts → Generate new private key) as `firebase-credentials.json`, and uncomment its line in `docker-compose.yml`.
+
+**Upgrading an install that already uses Firebase?** Keep that line in your `docker-compose.yml`. People who signed in with a Firebase email and password are asked to choose a new password the next time they sign in; Google and Apple accounts carry on as before.
 
 Upgrade with `docker compose pull && docker compose up -d`. Data lives in Docker volumes and survives upgrades.
 
@@ -139,11 +164,12 @@ REDIS_HOST=your-redis
 | `MINIO_ENDPOINT` `MINIO_ACCESS_KEY` `MINIO_SECRET_KEY` `MINIO_BUCKET` `MINIO_USE_SSL` | `minio:9000` — — `kairso` `false` | S3-compatible storage (keys required) |
 | `MINIO_PUBLIC_URL` | `<PUBLIC_URL>/cdn` | Public URL of the bucket; unset = served through the container |
 | `MINIO_REGION` | `us-east-1` | Region of the bucket; set it when using S3 in another region |
-| `FIREBASE_API_KEY` `FIREBASE_AUTH_DOMAIN` `FIREBASE_PROJECT_ID` `FIREBASE_STORAGE_BUCKET` `FIREBASE_MESSAGING_SENDER_ID` `FIREBASE_APP_ID` `FIREBASE_VAPID_KEY` | — | Firebase web config |
-| `FIREBASE_CREDENTIALS_JSON` / `FIREBASE_CREDENTIALS_PATH` | `/etc/kairso/firebase-credentials.json` | Firebase service account (content or path) |
+| `FIREBASE_API_KEY` `FIREBASE_AUTH_DOMAIN` `FIREBASE_PROJECT_ID` `FIREBASE_STORAGE_BUCKET` `FIREBASE_MESSAGING_SENDER_ID` `FIREBASE_APP_ID` `FIREBASE_VAPID_KEY` | — | Optional. Firebase web config, for Google/Apple sign-in and push |
+| `FIREBASE_CREDENTIALS_JSON` / `FIREBASE_CREDENTIALS_PATH` | `/etc/kairso/firebase-credentials.json` | Optional. Firebase service account (content or path) |
+| `SMTP_HOST` `SMTP_PORT` `SMTP_USER` `SMTP_PASSWORD` `SMTP_FROM` | — `587` — — — | Optional. Sends password reset and email confirmation links |
 | `JWT_SECRET` `APP_TOKEN_SECRET` | generated into `/data/secrets.env` | Session and internal signing secrets |
 | `FIREBASE_MEASUREMENT_ID` | — | GA4 measurement ID for web analytics; empty = no analytics |
-| `ADMIN_EMAILS` | — | Comma-separated emails that become instance admins on sign-in (verified emails only). Empty = the first person to sign in becomes admin |
+| `ADMIN_EMAILS` | — | Comma-separated emails that become instance admins on sign-in (verified emails only). Empty = the first account becomes admin |
 | `KAIRSO_TELEMETRY` | `true` | One anonymous ping a day (random instance ID, version, platform, rough user/workspace ranges; nothing else) so the project can count running servers. `false` = off |
 | `MAX_UPLOAD_SIZE` | `200m` | Upload size limit |
 | `PDF_FONT_DIR` | `/data/fonts` | Folder with the Times New Roman `.ttf` files for PDF export (see below) |

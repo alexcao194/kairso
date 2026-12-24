@@ -8,5 +8,8 @@ The step-by-step guide lives on the [Docker Hub page](https://hub.docker.com/r/a
 (source: [`../dockerhub/kairso.md`](../dockerhub/kairso.md)) and at
 https://kairso.com/install. Keep all three in sync when these files change.
 
+Firebase and SMTP are optional. The first account becomes the admin; signing up asks for the setup code
+from `docker compose logs kairso | grep setup_code`.
+
 To try a local build of the image instead, run `docker build -t alexcao194/kairso:dev .`
 from the repo root and set `KAIRSO_TAG=dev` in `.env`.

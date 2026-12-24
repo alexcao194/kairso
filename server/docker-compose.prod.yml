@@ -84,6 +84,13 @@ services:
       JWT_ACCESS_EXPIRATION: ${JWT_ACCESS_EXPIRATION:-15m}
       JWT_REFRESH_EXPIRATION: ${JWT_REFRESH_EXPIRATION:-168h}
       FIREBASE_CREDENTIALS_PATH: /app/firebase-credentials.json
+      # Links in emails point here; emails are off until SMTP_HOST is set.
+      PUBLIC_URL: ${PUBLIC_URL:-https://app.kairso.com}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
       APP_TOKEN_SECRET: ${APP_TOKEN_SECRET:?APP_TOKEN_SECRET is required}
       MINIO_ENDPOINT: minio:9000
       MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY}

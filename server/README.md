@@ -17,7 +17,7 @@ The backend for **Kairso**, a platform for managing workspaces, projects, KPIs, 
 | Migrations | [goose](https://github.com/pressly/goose) (embedded, auto-applied on boot) |
 | Cache / pub-sub | Redis |
 | Object storage | S3-compatible (MinIO, AWS S3, Cloudflare R2, Backblaze B2…) |
-| Auth | Firebase |
+| Auth | Email and password (argon2id); Google/Apple through Firebase (optional) |
 | Realtime | WebSocket (`/ws`) |
 | API docs | Swagger at `/swagger/` |
 
@@ -30,7 +30,7 @@ The server listens on `:8080`.
 ### Prerequisites
 - [Go 1.25+](https://go.dev/dl/)
 - Docker + Docker Compose
-- A **Firebase project** (service-account JSON) for authentication
+- Optional: a **Firebase project** (service-account JSON) for Google/Apple sign-in and push
 - Dev tools (optional, for codegen): [`sqlc`](https://docs.sqlc.dev/en/latest/overview/install.html), [`goose`](https://github.com/pressly/goose#install), [`swag`](https://github.com/swaggo/swag#getting-started), [`air`](https://github.com/air-verse/air)
 
 ### Quickest path — full dev stack in Docker
@@ -47,7 +47,7 @@ With PostgreSQL, Redis and MinIO already running locally:
 
 ```bash
 # 1. Create a .env (the Makefile loads it automatically)
-#    set DB_*, REDIS_*, MINIO_*, JWT_SECRET, APP_TOKEN_SECRET, FIREBASE_CREDENTIALS_PATH
+#    set DB_*, REDIS_*, MINIO_*, JWT_SECRET, APP_TOKEN_SECRET (FIREBASE_CREDENTIALS_PATH is optional)
 # 2. Apply migrations
 make migrate-up
 # 3. Run (hot-reload)
@@ -80,8 +80,10 @@ Open http://localhost:8080/swagger/ for the API explorer.
 | `MINIO_ENDPOINT` `MINIO_ACCESS_KEY` `MINIO_SECRET_KEY` `MINIO_BUCKET` `MINIO_USE_SSL` `MINIO_PUBLIC_URL` `MINIO_REGION` | Object storage (`MINIO_REGION` defaults to `us-east-1`; set it for S3 buckets in another region) |
 | `JWT_SECRET` | Signs user session tokens (long random value) |
 | `APP_TOKEN_SECRET` | HMAC shared with the web app — must match `kairso-web`'s `APP_SIGNATURE_SECRET` |
-| `FIREBASE_CREDENTIALS_PATH` | Path to the Firebase service-account JSON |
-| `ADMIN_EMAILS` | Optional. Comma-separated emails made instance admins on sign-in (verified emails only); empty = the first user becomes admin |
+| `FIREBASE_CREDENTIALS_PATH` | Optional. Path to the Firebase service-account JSON: Google/Apple sign-in and push |
+| `PUBLIC_URL` | URL of the web app, for the links in emails |
+| `SMTP_HOST` `SMTP_PORT` `SMTP_USER` `SMTP_PASSWORD` `SMTP_FROM` | Optional. Sends password reset and email confirmation links (`SMTP_ALLOW_PLAIN=true` for a local test server without TLS) |
+| `ADMIN_EMAILS` | Optional. Comma-separated emails made instance admins on sign-in (verified emails only); empty = the first account becomes admin; creating it with a password needs the setup code in the log |
 | `KAIRSO_TELEMETRY` | Default `true`: one anonymous ping a day to `TELEMETRY_URL` (instance ID, version, platform, user/workspace ranges). `false` turns it off; dev builds never send |
 | `TELEMETRY_COLLECTOR` | `true` only on the project's own server: receive pings at `/public/telemetry/*` and show the instance count (admin console → Instances) to `ADMIN_EMAILS` admins |
 

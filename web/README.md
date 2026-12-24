@@ -14,7 +14,7 @@ The web front end for **Kairso**, a platform for managing workspaces, projects, 
 | Framework | Next.js 16 (App Router, Turbopack) |
 | UI | React 19 + TypeScript |
 | Data | React Query + a generated, type-safe API client |
-| Auth | Firebase |
+| Auth | Email and password through the API; Google through Firebase when the server has it |
 | API access | Same-origin proxy at `/api/proxy` that signs `X-App-Token` (HMAC) |
 
 The dev server runs on `:3000`.
@@ -26,7 +26,7 @@ The dev server runs on `:3000`.
 ### Prerequisites
 - [Node.js 20+](https://nodejs.org/) and npm
 - A running **backend** — either a local [`server/`](../server) or the hosted one at `https://app.kairso.com`
-- A **Firebase project** for authentication
+- Optional: a **Firebase project**, for Google sign-in and web push
 
 ### Steps
 
@@ -34,8 +34,7 @@ The dev server runs on `:3000`.
 # 1. Install dependencies
 npm install
 
-# 2. Create a local env file
-cp .env.example .env.local
+# 2. Create .env.local with the variables below:
 #    point NEXT_PUBLIC_BASE_URL / NEXT_PUBLIC_WS_URL at your backend,
 #    and set APP_SIGNATURE_SECRET to match the backend's APP_TOKEN_SECRET
 
@@ -66,7 +65,7 @@ Open http://localhost:3000.
 | `NEXT_PUBLIC_BASE_URL` | Backend REST base the proxy forwards to |
 | `NEXT_PUBLIC_WS_URL` | Realtime WebSocket URL |
 | `APP_SIGNATURE_SECRET` | HMAC shared with the backend — must match its `APP_TOKEN_SECRET` |
-| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` / `SERVER_CLIENT_ID` | Google sign-in |
+| `NEXT_PUBLIC_FIREBASE_*` | Optional. Firebase web config, for Google sign-in and web push. The Google button only shows when the API has a Firebase service account |
 
 ---
 
