@@ -71,7 +71,8 @@ func (q *Queries) AdminCounts(ctx context.Context) (AdminCountsRow, error) {
 
 const adminGetUser = `-- name: AdminGetUser :one
 SELECT u.id, u.name, u.alias, u.email, u.avatar, u.created_at, u.last_sign_in_at,
-       u.is_instance_admin, u.disabled_at, u.firebase_provider,
+       u.is_instance_admin, u.disabled_at, u.firebase_provider, u.email_verified,
+       EXISTS (SELECT 1 FROM user_credentials c WHERE c.user_id = u.id AND c.password_hash IS NOT NULL) AS has_password,
        (SELECT count(*) FROM workspace_users wu JOIN workspaces w ON w.id = wu.workspace_id AND w.deleted_at IS NULL WHERE wu.user_id = u.id)::int AS workspaces
 FROM users u
 WHERE u.id = $1 AND u.deleted_at IS NULL
@@ -88,6 +89,8 @@ type AdminGetUserRow struct {
 	IsInstanceAdmin  bool               `json:"is_instance_admin"`
 	DisabledAt       pgtype.Timestamptz `json:"disabled_at"`
 	FirebaseProvider string             `json:"firebase_provider"`
+	EmailVerified    bool               `json:"email_verified"`
+	HasPassword      bool               `json:"has_password"`
 	Workspaces       int32              `json:"workspaces"`
 }
 
@@ -105,6 +108,8 @@ func (q *Queries) AdminGetUser(ctx context.Context, id pgtype.UUID) (AdminGetUse
 		&i.IsInstanceAdmin,
 		&i.DisabledAt,
 		&i.FirebaseProvider,
+		&i.EmailVerified,
+		&i.HasPassword,
 		&i.Workspaces,
 	)
 	return i, err
@@ -185,7 +190,8 @@ func (q *Queries) AdminListAudit(ctx context.Context, arg AdminListAuditParams) 
 const adminListUsers = `-- name: AdminListUsers :many
 
 SELECT u.id, u.name, u.alias, u.email, u.avatar, u.created_at, u.last_sign_in_at,
-       u.is_instance_admin, u.disabled_at, u.firebase_provider,
+       u.is_instance_admin, u.disabled_at, u.firebase_provider, u.email_verified,
+       EXISTS (SELECT 1 FROM user_credentials c WHERE c.user_id = u.id AND c.password_hash IS NOT NULL) AS has_password,
        (SELECT count(*) FROM workspace_users wu JOIN workspaces w ON w.id = wu.workspace_id AND w.deleted_at IS NULL WHERE wu.user_id = u.id)::int AS workspaces
 FROM users u
 WHERE u.deleted_at IS NULL
@@ -216,6 +222,8 @@ type AdminListUsersRow struct {
 	IsInstanceAdmin  bool               `json:"is_instance_admin"`
 	DisabledAt       pgtype.Timestamptz `json:"disabled_at"`
 	FirebaseProvider string             `json:"firebase_provider"`
+	EmailVerified    bool               `json:"email_verified"`
+	HasPassword      bool               `json:"has_password"`
 	Workspaces       int32              `json:"workspaces"`
 }
 
@@ -245,6 +253,8 @@ func (q *Queries) AdminListUsers(ctx context.Context, arg AdminListUsersParams) 
 			&i.IsInstanceAdmin,
 			&i.DisabledAt,
 			&i.FirebaseProvider,
+			&i.EmailVerified,
+			&i.HasPassword,
 			&i.Workspaces,
 		); err != nil {
 			return nil, err
@@ -336,12 +346,52 @@ func (q *Queries) AdminListWorkspaces(ctx context.Context, arg AdminListWorkspac
 	return items, nil
 }
 
+const adminRenameWorkspace = `-- name: AdminRenameWorkspace :exec
+UPDATE workspaces SET name = $1, updated_at = now() WHERE id = $2 AND deleted_at IS NULL
+`
+
+type AdminRenameWorkspaceParams struct {
+	Name string      `json:"name"`
+	ID   pgtype.UUID `json:"id"`
+}
+
+func (q *Queries) AdminRenameWorkspace(ctx context.Context, arg AdminRenameWorkspaceParams) error {
+	_, err := q.db.Exec(ctx, adminRenameWorkspace, arg.Name, arg.ID)
+	return err
+}
+
 const adminSoftDeleteWorkspace = `-- name: AdminSoftDeleteWorkspace :exec
 UPDATE workspaces SET deleted_at = now(), updated_at = now() WHERE id = $1 AND deleted_at IS NULL
 `
 
 func (q *Queries) AdminSoftDeleteWorkspace(ctx context.Context, id pgtype.UUID) error {
 	_, err := q.db.Exec(ctx, adminSoftDeleteWorkspace, id)
+	return err
+}
+
+const adminUpdateUserProfile = `-- name: AdminUpdateUserProfile :exec
+UPDATE users
+SET name = $1, alias = $2,
+    email_verified = email_verified AND lower(COALESCE(email, '')) = lower($3::text),
+    email = NULLIF($3::text, '')
+WHERE id = $4 AND deleted_at IS NULL
+`
+
+type AdminUpdateUserProfileParams struct {
+	Name  string      `json:"name"`
+	Alias string      `json:"alias"`
+	Email string      `json:"email"`
+	ID    pgtype.UUID `json:"id"`
+}
+
+// A changed email has to be verified again.
+func (q *Queries) AdminUpdateUserProfile(ctx context.Context, arg AdminUpdateUserProfileParams) error {
+	_, err := q.db.Exec(ctx, adminUpdateUserProfile,
+		arg.Name,
+		arg.Alias,
+		arg.Email,
+		arg.ID,
+	)
 	return err
 }
 
@@ -468,6 +518,24 @@ func (q *Queries) CountUserWorkspacesHeld(ctx context.Context, userID pgtype.UUI
 	return column_1, err
 }
 
+const deleteUserAuthTokens = `-- name: DeleteUserAuthTokens :exec
+DELETE FROM auth_tokens WHERE user_id = $1
+`
+
+func (q *Queries) DeleteUserAuthTokens(ctx context.Context, userID pgtype.UUID) error {
+	_, err := q.db.Exec(ctx, deleteUserAuthTokens, userID)
+	return err
+}
+
+const deleteUserCredentials = `-- name: DeleteUserCredentials :exec
+DELETE FROM user_credentials WHERE user_id = $1
+`
+
+func (q *Queries) DeleteUserCredentials(ctx context.Context, userID pgtype.UUID) error {
+	_, err := q.db.Exec(ctx, deleteUserCredentials, userID)
+	return err
+}
+
 const demoteWorkspaceHolders = `-- name: DemoteWorkspaceHolders :exec
 UPDATE workspace_users SET role = 'admin' WHERE workspace_id = $1 AND role = 'holder'
 `
@@ -508,15 +576,20 @@ func (q *Queries) GetInstanceSettings(ctx context.Context) (InstanceSetting, err
 
 const getUserAdminState = `-- name: GetUserAdminState :one
 
-SELECT id, email, is_instance_admin, disabled_at FROM users
-WHERE id = $1 AND deleted_at IS NULL
+SELECT u.id, u.name, u.alias, u.email, u.email_verified, u.is_instance_admin, u.disabled_at, c.sessions_valid_after
+FROM users u LEFT JOIN user_credentials c ON c.user_id = u.id
+WHERE u.id = $1 AND u.deleted_at IS NULL
 `
 
 type GetUserAdminStateRow struct {
-	ID              pgtype.UUID        `json:"id"`
-	Email           pgtype.Text        `json:"email"`
-	IsInstanceAdmin bool               `json:"is_instance_admin"`
-	DisabledAt      pgtype.Timestamptz `json:"disabled_at"`
+	ID                 pgtype.UUID        `json:"id"`
+	Name               string             `json:"name"`
+	Alias              string             `json:"alias"`
+	Email              pgtype.Text        `json:"email"`
+	EmailVerified      bool               `json:"email_verified"`
+	IsInstanceAdmin    bool               `json:"is_instance_admin"`
+	DisabledAt         pgtype.Timestamptz `json:"disabled_at"`
+	SessionsValidAfter pgtype.Timestamptz `json:"sessions_valid_after"`
 }
 
 // ---------- users: gate and bootstrap ----------
@@ -525,9 +598,13 @@ func (q *Queries) GetUserAdminState(ctx context.Context, id pgtype.UUID) (GetUse
 	var i GetUserAdminStateRow
 	err := row.Scan(
 		&i.ID,
+		&i.Name,
+		&i.Alias,
 		&i.Email,
+		&i.EmailVerified,
 		&i.IsInstanceAdmin,
 		&i.DisabledAt,
+		&i.SessionsValidAfter,
 	)
 	return i, err
 }

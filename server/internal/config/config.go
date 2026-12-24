@@ -50,12 +50,22 @@ type PDFConfig struct {
 	FontDir string
 }
 
+// SMTPConfig sends the sign-in emails (reset password, confirm email). Off when Host is empty.
+type SMTPConfig struct {
+	Host, Port, User, Password, From string
+	AllowPlain                       bool
+}
+
 type AppConfig struct {
-	JWTSecret               string
-	AccessTokenDuration     time.Duration
-	RefreshTokenDuration    time.Duration
+	JWTSecret            string
+	AccessTokenDuration  time.Duration
+	RefreshTokenDuration time.Duration
+	// FirebaseCredentialsPath turns on Google/Apple sign-in and push notifications; empty = without Firebase.
 	FirebaseCredentialsPath string
-	AppTokenSecret          string
+	// PublicURL is where people open the web app, for links in emails.
+	PublicURL      string
+	SMTP           SMTPConfig
+	AppTokenSecret string
 	// WebhookAllowPrivateHosts lets outgoing webhooks, and Jira imports read from the Jira API,
 	// target loopback/private addresses (off by default to prevent SSRF on shared deployments).
 	WebhookAllowPrivateHosts bool
@@ -94,10 +104,19 @@ func Load() Config {
 			MaxConns: envDefault("DB_MAX_CONNS", "20"),
 		},
 		App: AppConfig{
-			JWTSecret:                mustEnv("JWT_SECRET"),
-			AccessTokenDuration:      parseDuration(mustEnv("JWT_ACCESS_EXPIRATION")),
-			RefreshTokenDuration:     parseDuration(mustEnv("JWT_REFRESH_EXPIRATION")),
-			FirebaseCredentialsPath:  mustEnv("FIREBASE_CREDENTIALS_PATH"),
+			JWTSecret:               mustEnv("JWT_SECRET"),
+			AccessTokenDuration:     parseDuration(mustEnv("JWT_ACCESS_EXPIRATION")),
+			RefreshTokenDuration:    parseDuration(mustEnv("JWT_REFRESH_EXPIRATION")),
+			FirebaseCredentialsPath: envDefault("FIREBASE_CREDENTIALS_PATH", ""),
+			PublicURL:               envDefault("PUBLIC_URL", ""),
+			SMTP: SMTPConfig{
+				Host:       envDefault("SMTP_HOST", ""),
+				Port:       orDefault(envDefault("SMTP_PORT", ""), "587"),
+				User:       envDefault("SMTP_USER", ""),
+				Password:   envDefault("SMTP_PASSWORD", ""),
+				From:       envDefault("SMTP_FROM", ""),
+				AllowPlain: parseBool(envDefault("SMTP_ALLOW_PLAIN", "false")),
+			},
 			AppTokenSecret:           mustEnv("APP_TOKEN_SECRET"),
 			WebhookAllowPrivateHosts: parseBool(envDefault("WEBHOOK_ALLOW_PRIVATE_HOSTS", "false")),
 			AdminEmails:              parseList(envDefault("ADMIN_EMAILS", "")),
@@ -144,6 +163,12 @@ func envDefault(key, fallback string) string {
 		return fallback
 	}
 	return value
+}
+func orDefault(v, fallback string) string {
+	if v == "" {
+		return fallback
+	}
+	return v
 }
 func parseDuration(s string) time.Duration {
 	d, err := time.ParseDuration(s)

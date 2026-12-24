@@ -102,7 +102,7 @@ func userResponseFromDatabaseUser(row database.User) UserResponse {
 		Name:          row.Name,
 		Alias:         row.Alias,
 		Avatar:        row.Avatar,
-		FirebaseUID:   row.FirebaseUid,
+		FirebaseUID:   pgutil.Text(row.FirebaseUid),
 		Email:         row.Email,
 		EmailVerified: row.EmailVerified,
 		Provider:      row.FirebaseProvider,

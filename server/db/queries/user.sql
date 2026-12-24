@@ -46,19 +46,25 @@ RETURNING id, created_at, updated_at, deleted_at, name, alias, avatar,
           birthday, bio, phone, nickname, locale, is_instance_admin, disabled_at;
 
 -- name: UpdateFirebaseUser :one
+-- Name and email belong to Kairso once the account exists: people and admins edit them here, so a
+-- later Google sign-in must not put the old ones back.
 UPDATE users
 SET
-    name = CASE WHEN $2 <> '' THEN $2 ELSE name END,
+    name = CASE WHEN name = '' THEN sqlc.arg(name)::text ELSE name END,
     avatar = CASE
-        WHEN avatar IS NULL THEN NULLIF($3, '')
+        WHEN avatar IS NULL THEN NULLIF(sqlc.arg(avatar)::text, '')
         ELSE avatar
     END,
-    email = NULLIF($4, ''),
-    email_verified = $5,
-    firebase_provider = $6,
+    email_verified = CASE
+        WHEN email IS NULL THEN sqlc.arg(email_verified)::boolean
+        WHEN lower(email) = lower(sqlc.arg(email)::text) THEN email_verified OR sqlc.arg(email_verified)::boolean
+        ELSE email_verified
+    END,
+    email = COALESCE(email, NULLIF(sqlc.arg(email)::text, '')),
+    firebase_provider = sqlc.arg(provider),
     last_sign_in_at = NOW(),
     deleted_at = NULL
-WHERE firebase_uid = $1
+WHERE firebase_uid = sqlc.arg(firebase_uid)
 RETURNING id, created_at, updated_at, deleted_at, name, alias, avatar,
           firebase_uid, email, email_verified, firebase_provider, last_sign_in_at,
           birthday, bio, phone, nickname, locale, is_instance_admin, disabled_at;

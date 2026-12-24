@@ -23,6 +23,17 @@ definitions:
       prefix:
         type: string
     type: object
+  AccountResponse:
+    properties:
+      email:
+        type: string
+      emailVerified:
+        type: boolean
+      hasFirebase:
+        type: boolean
+      hasPassword:
+        type: boolean
+    type: object
   AddProjectMemberRequest:
     properties:
       role:
@@ -61,6 +72,24 @@ definitions:
       name:
         type: string
       ok:
+        type: boolean
+    type: object
+  AdminCreateUserRequest:
+    properties:
+      email:
+        type: string
+      isAdmin:
+        type: boolean
+      name:
+        type: string
+    type: object
+  AdminCreateWorkspaceRequest:
+    properties:
+      name:
+        type: string
+      ownerId:
+        type: string
+      withSampleData:
         type: boolean
     type: object
   AdminGrowthPoint:
@@ -120,6 +149,16 @@ definitions:
         type: integer
       workspaces:
         type: integer
+    type: object
+  AdminPasswordLinkResponse:
+    properties:
+      emailed:
+        description: 'Emailed: a link was also sent to the person''s address.'
+        type: boolean
+      token:
+        type: string
+      userId:
+        type: string
     type: object
   AdminSettingsResponse:
     properties:
@@ -219,15 +258,23 @@ definitions:
     type: object
   AdminUpdateUserRequest:
     properties:
+      alias:
+        type: string
       disabled:
         type: boolean
+      email:
+        type: string
       isAdmin:
         type: boolean
+      name:
+        type: string
     type: object
   AdminUpdateWorkspaceRequest:
     properties:
       disabled:
         type: boolean
+      name:
+        type: string
     type: object
   AdminUserDetailResponse:
     properties:
@@ -245,6 +292,12 @@ definitions:
         type: string
       email:
         type: string
+      emailVerified:
+        description: 'EmailVerified: the person proved this address (Google, or a
+          link sent to it).'
+        type: boolean
+      hasPassword:
+        type: boolean
       id:
         type: string
       isAdmin:
@@ -279,6 +332,12 @@ definitions:
         type: string
       email:
         type: string
+      emailVerified:
+        description: 'EmailVerified: the person proved this address (Google, or a
+          link sent to it).'
+        type: boolean
+      hasPassword:
+        type: boolean
       id:
         type: string
       isAdmin:
@@ -780,6 +839,14 @@ definitions:
         $ref: '#/definitions/CalendarEventCheckInfo'
       checkOut:
         $ref: '#/definitions/CalendarEventCheckInfo'
+    type: object
+  ChangePasswordRequest:
+    properties:
+      currentPassword:
+        description: CurrentPassword is required when the account already has a password.
+        type: string
+      newPassword:
+        type: string
     type: object
   ClientErrorRequest:
     properties:
@@ -1552,6 +1619,11 @@ definitions:
     properties:
       idToken:
         type: string
+      passwordSetup:
+        description: |-
+          PasswordSetup: the client can handle passwordToken in the answer. Accounts that signed in
+          with a Firebase email password must then choose a new Kairso password before they get a session.
+        type: boolean
     type: object
   FleetCount:
     properties:
@@ -1658,6 +1730,11 @@ definitions:
       parentId:
         type: string
       projectId:
+        type: string
+    type: object
+  ForgotPasswordRequest:
+    properties:
+      email:
         type: string
     type: object
   GitEventResponse:
@@ -2138,6 +2215,10 @@ definitions:
     properties:
       accessToken:
         type: string
+      emailSent:
+        type: boolean
+      passwordToken:
+        type: string
       refreshToken:
         type: string
       user:
@@ -2357,6 +2438,17 @@ definitions:
         type: string
       title:
         type: string
+    type: object
+  MethodsResponse:
+    properties:
+      emailReset:
+        type: boolean
+      firebase:
+        type: boolean
+      minPasswordLength:
+        type: integer
+      setupRequired:
+        type: boolean
     type: object
   ModuleAttachmentResponse:
     properties:
@@ -2695,6 +2787,13 @@ definitions:
       taxCode:
         type: string
       website:
+        type: string
+    type: object
+  PasswordLoginRequest:
+    properties:
+      email:
+        type: string
+      password:
         type: string
     type: object
   PingRequest:
@@ -4011,6 +4110,13 @@ definitions:
           type: string
         type: array
     type: object
+  SetPasswordRequest:
+    properties:
+      newPassword:
+        type: string
+      token:
+        type: string
+    type: object
   SetQuoteStatusRequest:
     properties:
       status:
@@ -4026,6 +4132,19 @@ definitions:
         type: number
       "y":
         type: number
+    type: object
+  SignUpRequest:
+    properties:
+      email:
+        type: string
+      name:
+        type: string
+      password:
+        type: string
+      setupCode:
+        description: SetupCode is needed for the first account of a server (setupRequired);
+          it is in the server log.
+        type: string
     type: object
   Signature:
     properties:
@@ -5090,6 +5209,11 @@ definitions:
       name:
         type: string
     type: object
+  VerifyEmailRequest:
+    properties:
+      token:
+        type: string
+    type: object
   WebhookDeliveryResponse:
     properties:
       attempts:
@@ -6064,6 +6188,42 @@ paths:
       summary: List users (admin)
       tags:
       - Admin
+    post:
+      consumes:
+      - application/json
+      description: Creates an account and returns a one-time link token for the person
+        to choose a password. Ignores the sign-up policy.
+      parameters:
+      - description: User
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/AdminCreateUserRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/AdminPasswordLinkResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Create a user (admin)
+      tags:
+      - Admin
   /v1/admin/users/{userId}:
     delete:
       description: Signs the user out everywhere and frees their alias and email.
@@ -6157,7 +6317,37 @@ paths:
             $ref: '#/definitions/ErrorResponse'
       security:
       - BearerAuth: []
-      summary: Disable, enable, promote or demote a user
+      summary: Edit, disable, enable, promote or demote a user
+      tags:
+      - Admin
+  /v1/admin/users/{userId}/password-link:
+    post:
+      description: One-time link token (72 hours) for a user to choose a new password.
+        Also emailed when the server sends email.
+      parameters:
+      - description: User ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/AdminPasswordLinkResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Create a set-password link (admin)
       tags:
       - Admin
   /v1/admin/workspaces:
@@ -6187,6 +6377,42 @@ paths:
       security:
       - BearerAuth: []
       summary: List workspaces (admin)
+      tags:
+      - Admin
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Workspace
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/AdminCreateWorkspaceRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Create a workspace (admin)
       tags:
       - Admin
   /v1/admin/workspaces/{workspaceId}:
@@ -6241,7 +6467,7 @@ paths:
             $ref: '#/definitions/ErrorResponse'
       security:
       - BearerAuth: []
-      summary: Disable or enable a workspace (admin)
+      summary: Rename, disable or enable a workspace (admin)
       tags:
       - Admin
   /v1/admin/workspaces/{workspaceId}/transfer:
@@ -6280,6 +6506,63 @@ paths:
       summary: Transfer workspace ownership (admin)
       tags:
       - Admin
+  /v1/auth/account:
+    get:
+      consumes:
+      - application/json
+      description: How the signed-in user can sign in
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/AccountResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get Sign In Account
+      tags:
+      - Auth
+  /v1/auth/email/verify:
+    post:
+      consumes:
+      - application/json
+      description: Confirm an email address with the token of the emailed link
+      parameters:
+      - description: Request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/VerifyEmailRequest'
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "410":
+          description: Gone
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: Verify Email
+      tags:
+      - Auth
   /v1/auth/firebase/login:
     post:
       consumes:
@@ -6319,6 +6602,172 @@ paths:
       summary: Login With Firebase
       tags:
       - Auth
+  /v1/auth/login:
+    post:
+      consumes:
+      - application/json
+      description: Sign in with a Kairso email and password
+      parameters:
+      - description: Request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/PasswordLoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/LoginResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: Login With Password
+      tags:
+      - Auth
+  /v1/auth/methods:
+    get:
+      consumes:
+      - application/json
+      description: What the sign-in screen can offer on this server
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/MethodsResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: Sign-in methods
+      tags:
+      - Auth
+  /v1/auth/password/change:
+    post:
+      consumes:
+      - application/json
+      description: Change the password, or add one to an account without. Ends every
+        other session and returns a new one.
+      parameters:
+      - description: Request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/ChangePasswordRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/LoginResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Change Password
+      tags:
+      - Auth
+  /v1/auth/password/forgot:
+    post:
+      consumes:
+      - application/json
+      description: Email a link to set a new password. Answers the same whether or
+        not the account exists.
+      parameters:
+      - description: Request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/ForgotPasswordRequest'
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: Forgot Password
+      tags:
+      - Auth
+  /v1/auth/password/set:
+    post:
+      consumes:
+      - application/json
+      description: Choose a new password with a one-time token (passwordToken, or
+        the token of a link) and sign in
+      parameters:
+      - description: Request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/SetPasswordRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/LoginResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "410":
+          description: Gone
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: Set Password
+      tags:
+      - Auth
   /v1/auth/refresh:
     post:
       consumes:
@@ -6348,6 +6797,46 @@ paths:
           schema:
             $ref: '#/definitions/ErrorResponse'
       summary: Refresh Token
+      tags:
+      - Auth
+  /v1/auth/register:
+    post:
+      consumes:
+      - application/json
+      description: Create an account with an email and password. When only verified
+        emails may sign up, the answer is emailSent and the account is created from
+        the emailed link.
+      parameters:
+      - description: Request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/SignUpRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/LoginResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: Register With Password
       tags:
       - Auth
   /v1/client-errors:

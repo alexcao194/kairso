@@ -8,6 +8,7 @@ import (
 	"github.com/alexcao194/kairso/internal/database"
 	"github.com/alexcao194/kairso/pkg/pgutil"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -24,6 +25,10 @@ type Repository interface {
 	SetAdmin(ctx context.Context, userID string, isAdmin bool) error
 	SetUserDisabled(ctx context.Context, userID string, disabled bool) error
 	RevokeAPIKeys(ctx context.Context, userID string) error
+	// UpdateProfile returns ErrAliasTaken or ErrEmailTaken when another account has them.
+	UpdateProfile(ctx context.Context, userID, name, alias, email string) error
+	DeleteAuthTokens(ctx context.Context, userID string) error
+	EmailTaken(ctx context.Context, email string) (bool, error)
 	SoftDeleteUser(ctx context.Context, userID string) error
 	CountWorkspacesHeld(ctx context.Context, userID string) (int, error)
 
@@ -38,6 +43,7 @@ type Repository interface {
 	ListWorkspaces(ctx context.Context, q string, limit, offset int) ([]database.AdminListWorkspacesRow, error)
 	GetWorkspace(ctx context.Context, workspaceID string) (database.AdminGetWorkspaceRow, error)
 	SetWorkspaceDisabled(ctx context.Context, workspaceID string, disabled bool) error
+	RenameWorkspace(ctx context.Context, workspaceID, name string) error
 	SoftDeleteWorkspace(ctx context.Context, workspaceID string) error
 	TransferWorkspace(ctx context.Context, workspaceID, userID string) error
 
@@ -156,7 +162,45 @@ func (r *repository) SoftDeleteUser(ctx context.Context, userID string) error {
 	if err != nil {
 		return err
 	}
+	if err := r.queries.DeleteUserCredentials(ctx, id); err != nil {
+		return err
+	}
+	if err := r.queries.DeleteUserAuthTokens(ctx, id); err != nil {
+		return err
+	}
 	return r.queries.SoftDeleteUser(ctx, id)
+}
+
+func (r *repository) UpdateProfile(ctx context.Context, userID, name, alias, email string) error {
+	id, err := uuidArg(userID)
+	if err != nil {
+		return err
+	}
+	err = r.queries.AdminUpdateUserProfile(ctx, database.AdminUpdateUserProfileParams{ID: id, Name: name, Alias: alias, Email: email})
+	var pgErr *pgconn.PgError
+	if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+		if pgutil.IsAliasConflict(err) {
+			return ErrAliasTaken
+		}
+		return ErrEmailTaken
+	}
+	return err
+}
+
+func (r *repository) EmailTaken(ctx context.Context, email string) (bool, error) {
+	_, err := r.queries.GetUserByEmail(ctx, email)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return false, nil
+	}
+	return err == nil, err
+}
+
+func (r *repository) DeleteAuthTokens(ctx context.Context, userID string) error {
+	id, err := uuidArg(userID)
+	if err != nil {
+		return err
+	}
+	return r.queries.DeleteUserAuthTokens(ctx, id)
 }
 
 func (r *repository) CountWorkspacesHeld(ctx context.Context, userID string) (int, error) {
@@ -224,6 +268,14 @@ func (r *repository) SetWorkspaceDisabled(ctx context.Context, workspaceID strin
 		return err
 	}
 	return r.queries.SetWorkspaceDisabled(ctx, database.SetWorkspaceDisabledParams{Disabled: disabled, ID: id})
+}
+
+func (r *repository) RenameWorkspace(ctx context.Context, workspaceID, name string) error {
+	id, err := uuidArg(workspaceID)
+	if err != nil {
+		return err
+	}
+	return r.queries.AdminRenameWorkspace(ctx, database.AdminRenameWorkspaceParams{ID: id, Name: name})
 }
 
 func (r *repository) SoftDeleteWorkspace(ctx context.Context, workspaceID string) error {

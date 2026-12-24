@@ -22,8 +22,9 @@ RETURNING *;
 -- ---------- users: gate and bootstrap ----------
 
 -- name: GetUserAdminState :one
-SELECT id, email, is_instance_admin, disabled_at FROM users
-WHERE id = $1 AND deleted_at IS NULL;
+SELECT u.id, u.name, u.alias, u.email, u.email_verified, u.is_instance_admin, u.disabled_at, c.sessions_valid_after
+FROM users u LEFT JOIN user_credentials c ON c.user_id = u.id
+WHERE u.id = $1 AND u.deleted_at IS NULL;
 
 -- name: CountInstanceAdmins :one
 SELECT count(*)::int FROM users WHERE is_instance_admin AND deleted_at IS NULL AND disabled_at IS NULL;
@@ -36,6 +37,20 @@ UPDATE users
 SET disabled_at = CASE WHEN sqlc.arg(disabled)::boolean THEN COALESCE(disabled_at, now()) ELSE NULL END,
     updated_at = now()
 WHERE id = sqlc.arg(id) AND deleted_at IS NULL;
+
+-- name: AdminUpdateUserProfile :exec
+-- A changed email has to be verified again.
+UPDATE users
+SET name = sqlc.arg(name), alias = sqlc.arg(alias),
+    email_verified = email_verified AND lower(COALESCE(email, '')) = lower(sqlc.arg(email)::text),
+    email = NULLIF(sqlc.arg(email)::text, '')
+WHERE id = sqlc.arg(id) AND deleted_at IS NULL;
+
+-- name: DeleteUserCredentials :exec
+DELETE FROM user_credentials WHERE user_id = $1;
+
+-- name: DeleteUserAuthTokens :exec
+DELETE FROM auth_tokens WHERE user_id = $1;
 
 -- name: RevokeUserApiKeys :exec
 UPDATE api_keys SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL;
@@ -96,7 +111,8 @@ FROM webhook_deliveries WHERE created_at > now() - interval '24 hours';
 
 -- name: AdminListUsers :many
 SELECT u.id, u.name, u.alias, u.email, u.avatar, u.created_at, u.last_sign_in_at,
-       u.is_instance_admin, u.disabled_at, u.firebase_provider,
+       u.is_instance_admin, u.disabled_at, u.firebase_provider, u.email_verified,
+       EXISTS (SELECT 1 FROM user_credentials c WHERE c.user_id = u.id AND c.password_hash IS NOT NULL) AS has_password,
        (SELECT count(*) FROM workspace_users wu JOIN workspaces w ON w.id = wu.workspace_id AND w.deleted_at IS NULL WHERE wu.user_id = u.id)::int AS workspaces
 FROM users u
 WHERE u.deleted_at IS NULL
@@ -110,7 +126,8 @@ LIMIT sqlc.arg(row_limit) OFFSET sqlc.arg(row_offset);
 
 -- name: AdminGetUser :one
 SELECT u.id, u.name, u.alias, u.email, u.avatar, u.created_at, u.last_sign_in_at,
-       u.is_instance_admin, u.disabled_at, u.firebase_provider,
+       u.is_instance_admin, u.disabled_at, u.firebase_provider, u.email_verified,
+       EXISTS (SELECT 1 FROM user_credentials c WHERE c.user_id = u.id AND c.password_hash IS NOT NULL) AS has_password,
        (SELECT count(*) FROM workspace_users wu JOIN workspaces w ON w.id = wu.workspace_id AND w.deleted_at IS NULL WHERE wu.user_id = u.id)::int AS workspaces
 FROM users u
 WHERE u.id = $1 AND u.deleted_at IS NULL;
@@ -151,6 +168,9 @@ UPDATE workspaces
 SET disabled_at = CASE WHEN sqlc.arg(disabled)::boolean THEN COALESCE(disabled_at, now()) ELSE NULL END,
     updated_at = now()
 WHERE id = sqlc.arg(id) AND deleted_at IS NULL;
+
+-- name: AdminRenameWorkspace :exec
+UPDATE workspaces SET name = sqlc.arg(name), updated_at = now() WHERE id = sqlc.arg(id) AND deleted_at IS NULL;
 
 -- name: AdminSoftDeleteWorkspace :exec
 UPDATE workspaces SET deleted_at = now(), updated_at = now() WHERE id = $1 AND deleted_at IS NULL;

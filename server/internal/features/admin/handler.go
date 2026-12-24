@@ -31,10 +31,13 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux, authMid *middleware.AuthMid
 
 	mux.HandleFunc("GET /v1/admin/users", authMid.Handle(h.adminOnly(h.ListUsers)))
 	mux.HandleFunc("GET /v1/admin/users/{userId}", authMid.Handle(h.adminOnly(h.GetUser)))
+	mux.HandleFunc("POST /v1/admin/users", authMid.Handle(h.adminOnly(h.CreateUser)))
+	mux.HandleFunc("POST /v1/admin/users/{userId}/password-link", authMid.Handle(h.adminOnly(h.PasswordLink)))
 	mux.HandleFunc("PATCH /v1/admin/users/{userId}", authMid.Handle(h.adminOnly(h.UpdateUser)))
 	mux.HandleFunc("DELETE /v1/admin/users/{userId}", authMid.Handle(h.adminOnly(h.DeleteUser)))
 
 	mux.HandleFunc("GET /v1/admin/workspaces", authMid.Handle(h.adminOnly(h.ListWorkspaces)))
+	mux.HandleFunc("POST /v1/admin/workspaces", authMid.Handle(h.adminOnly(h.CreateWorkspace)))
 	mux.HandleFunc("PATCH /v1/admin/workspaces/{workspaceId}", authMid.Handle(h.adminOnly(h.UpdateWorkspace)))
 	mux.HandleFunc("POST /v1/admin/workspaces/{workspaceId}/transfer", authMid.Handle(h.adminOnly(h.TransferWorkspace)))
 	mux.HandleFunc("DELETE /v1/admin/workspaces/{workspaceId}", authMid.Handle(h.adminOnly(h.DeleteWorkspace)))
@@ -65,7 +68,8 @@ func writeErr(w http.ResponseWriter, err error, what string) {
 		httpx.Error(w, http.StatusNotFound, err.Error())
 	case errors.Is(err, ErrInvalid):
 		httpx.Error(w, http.StatusBadRequest, err.Error())
-	case errors.Is(err, ErrSelf), errors.Is(err, ErrLastAdmin), errors.Is(err, ErrOwnsWorkspaces):
+	case errors.Is(err, ErrSelf), errors.Is(err, ErrLastAdmin), errors.Is(err, ErrOwnsWorkspaces),
+		errors.Is(err, ErrAliasTaken), errors.Is(err, ErrEmailTaken):
 		httpx.Error(w, http.StatusConflict, err.Error())
 	default:
 		slog.Error("admin: "+what, "error", err)
@@ -221,7 +225,69 @@ func (h *Handler) GetUser(w http.ResponseWriter, r *http.Request) {
 	httpx.JSON(w, http.StatusOK, resp)
 }
 
-// @Summary Disable, enable, promote or demote a user
+// sessionOnly refuses API keys: these answers contain a link that signs in as someone else.
+func sessionOnly(w http.ResponseWriter, r *http.Request) bool {
+	if middleware.IsAPIKeyRequest(r.Context()) {
+		httpx.Error(w, http.StatusForbidden, "API key không được dùng cho thao tác này")
+		return false
+	}
+	return true
+}
+
+// @Summary Create a user (admin)
+// @Description Creates an account and returns a one-time link token for the person to choose a password. Ignores the sign-up policy.
+// @Tags Admin
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param request body AdminCreateUserRequest true "User"
+// @Success 201 {object} AdminPasswordLinkResponse
+// @Failure 400 {object} httpx.ErrorResponse
+// @Failure 403 {object} httpx.ErrorResponse
+// @Failure 409 {object} httpx.ErrorResponse
+// @Router /v1/admin/users [post]
+func (h *Handler) CreateUser(w http.ResponseWriter, r *http.Request) {
+	if !sessionOnly(w, r) {
+		return
+	}
+	actorID, _ := middleware.RequireUser(w, r)
+	var req AdminCreateUserRequest
+	if err := httpx.DecodeJSON(r, &req); err != nil {
+		httpx.Error(w, http.StatusBadRequest, fmt.Sprintf("Nội dung yêu cầu không hợp lệ: %s", err.Error()))
+		return
+	}
+	resp, err := h.svc.CreateUser(r.Context(), actorID, req)
+	if err != nil {
+		writeErr(w, err, "Không thể tạo người dùng")
+		return
+	}
+	httpx.JSON(w, http.StatusCreated, resp)
+}
+
+// @Summary Create a set-password link (admin)
+// @Description One-time link token (72 hours) for a user to choose a new password. Also emailed when the server sends email.
+// @Tags Admin
+// @Produce json
+// @Security BearerAuth
+// @Param userId path string true "User ID"
+// @Success 200 {object} AdminPasswordLinkResponse
+// @Failure 403 {object} httpx.ErrorResponse
+// @Failure 404 {object} httpx.ErrorResponse
+// @Router /v1/admin/users/{userId}/password-link [post]
+func (h *Handler) PasswordLink(w http.ResponseWriter, r *http.Request) {
+	if !sessionOnly(w, r) {
+		return
+	}
+	actorID, _ := middleware.RequireUser(w, r)
+	resp, err := h.svc.PasswordLink(r.Context(), actorID, r.PathValue("userId"))
+	if err != nil {
+		writeErr(w, err, "Không thể tạo liên kết")
+		return
+	}
+	httpx.JSON(w, http.StatusOK, resp)
+}
+
+// @Summary Edit, disable, enable, promote or demote a user
 // @Tags Admin
 // @Accept json
 // @Produce json
@@ -285,7 +351,33 @@ func (h *Handler) ListWorkspaces(w http.ResponseWriter, r *http.Request) {
 	httpx.JSON(w, http.StatusOK, resp)
 }
 
-// @Summary Disable or enable a workspace (admin)
+// @Summary Create a workspace (admin)
+// @Tags Admin
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param request body AdminCreateWorkspaceRequest true "Workspace"
+// @Success 201 {object} map[string]string
+// @Failure 400 {object} httpx.ErrorResponse
+// @Failure 403 {object} httpx.ErrorResponse
+// @Failure 404 {object} httpx.ErrorResponse
+// @Router /v1/admin/workspaces [post]
+func (h *Handler) CreateWorkspace(w http.ResponseWriter, r *http.Request) {
+	actorID, _ := middleware.RequireUser(w, r)
+	var req AdminCreateWorkspaceRequest
+	if err := httpx.DecodeJSON(r, &req); err != nil {
+		httpx.Error(w, http.StatusBadRequest, fmt.Sprintf("Nội dung yêu cầu không hợp lệ: %s", err.Error()))
+		return
+	}
+	id, err := h.svc.CreateWorkspace(r.Context(), actorID, req)
+	if err != nil {
+		writeErr(w, err, "Không thể tạo workspace")
+		return
+	}
+	httpx.JSON(w, http.StatusCreated, map[string]string{"id": id})
+}
+
+// @Summary Rename, disable or enable a workspace (admin)
 // @Tags Admin
 // @Accept json
 // @Security BearerAuth

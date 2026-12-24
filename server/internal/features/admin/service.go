@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"net/mail"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -30,6 +31,8 @@ var (
 	ErrLastAdmin      = errors.New("Phải còn ít nhất một quản trị viên hệ thống đang hoạt động")
 	ErrOwnsWorkspaces = errors.New("Người này đang sở hữu workspace, hãy chuyển quyền sở hữu trước khi xoá")
 	ErrInvalid        = errors.New("Dữ liệu không hợp lệ")
+	ErrAliasTaken     = errors.New("Alias đã tồn tại")
+	ErrEmailTaken     = errors.New("Email này đã được dùng cho một tài khoản khác")
 )
 
 // Pinger checks object storage.
@@ -41,11 +44,13 @@ type Pinger interface {
 type Service interface {
 	// Gate and policy used by auth, the middleware and other features.
 	Active(ctx context.Context, userID string) bool
+	SessionValid(ctx context.Context, userID string, issuedAt time.Time) bool
 	IsAdmin(ctx context.Context, userID string) bool
 	// IsOwner is an admin whose email is in ADMIN_EMAILS (set by whoever runs the server, not in the UI).
 	IsOwner(ctx context.Context, userID string) bool
 	CheckSignup(ctx context.Context, email string, verified bool) error
-	AfterLogin(ctx context.Context, userID, email string, verified bool) error
+	AfterLogin(ctx context.Context, userID, email string, verified, bootstrap bool) error
+	NeedsAdmin(ctx context.Context) (bool, error)
 	CheckCreateWorkspace(ctx context.Context, userID string) error
 
 	Instance(ctx context.Context, userID string) (*InstanceInfoResponse, error)
@@ -56,20 +61,37 @@ type Service interface {
 
 	ListUsers(ctx context.Context, q, status string, params pagination.Params) (pagination.Response[AdminUserResponse], error)
 	GetUser(ctx context.Context, userID string) (*AdminUserDetailResponse, error)
+	CreateUser(ctx context.Context, actorID string, req AdminCreateUserRequest) (*AdminPasswordLinkResponse, error)
+	PasswordLink(ctx context.Context, actorID, userID string) (*AdminPasswordLinkResponse, error)
 	UpdateUser(ctx context.Context, actorID, userID string, req AdminUpdateUserRequest) (*AdminUserDetailResponse, error)
 	DeleteUser(ctx context.Context, actorID, userID string) error
 
 	ListWorkspaces(ctx context.Context, q string, params pagination.Params) (pagination.Response[AdminWorkspaceResponse], error)
+	CreateWorkspace(ctx context.Context, actorID string, req AdminCreateWorkspaceRequest) (string, error)
 	UpdateWorkspace(ctx context.Context, actorID, workspaceID string, req AdminUpdateWorkspaceRequest) error
 	TransferWorkspace(ctx context.Context, actorID, workspaceID, userID string) error
 	DeleteWorkspace(ctx context.Context, actorID, workspaceID string) error
 
 	ListAudit(ctx context.Context, params pagination.Params) (pagination.Response[AdminAuditEntry], error)
+
+	SetAccounts(a Accounts)
+	SetWorkspaceCreator(fn WorkspaceCreator)
 }
+
+// Accounts is the auth feature's side of managing accounts.
+type Accounts interface {
+	CreateManagedUser(ctx context.Context, name, email string) (userID string, err error)
+	IssuePasswordLink(ctx context.Context, userID string) (token string, emailed bool, err error)
+}
+
+// WorkspaceCreator makes a workspace owned by ownerID and returns its ID. The per-user quota
+// doesn't apply to admins creating one.
+type WorkspaceCreator func(ctx context.Context, ownerID, name string, withSampleData bool) (string, error)
 
 type gateEntry struct {
 	active, admin bool
 	at            time.Time
+	validAfter    time.Time
 }
 
 type service struct {
@@ -83,7 +105,14 @@ type service struct {
 	mu       sync.Mutex
 	cache    map[string]gateEntry
 	releases *releaseChecker
+
+	accounts        Accounts
+	createWorkspace WorkspaceCreator
 }
+
+func (s *service) SetAccounts(a Accounts) { s.accounts = a }
+
+func (s *service) SetWorkspaceCreator(fn WorkspaceCreator) { s.createWorkspace = fn }
 
 const gateTTL = 30 * time.Second
 
@@ -113,7 +142,7 @@ func (s *service) state(ctx context.Context, userID string) gateEntry {
 		slog.Warn("admin gate: cannot read user state", "user_id", userID, "error", err)
 		return gateEntry{active: true}
 	default:
-		e = gateEntry{active: !row.DisabledAt.Valid, admin: row.IsInstanceAdmin && !row.DisabledAt.Valid, at: time.Now()}
+		e = gateEntry{active: !row.DisabledAt.Valid, admin: row.IsInstanceAdmin && !row.DisabledAt.Valid, validAfter: row.SessionsValidAfter.Time, at: time.Now()}
 	}
 	s.mu.Lock()
 	s.cache[userID] = e
@@ -129,6 +158,12 @@ func (s *service) forget(userID string) {
 
 func (s *service) Active(ctx context.Context, userID string) bool { return s.state(ctx, userID).active }
 
+// SessionValid reports whether a session issued at that time still counts: changing the password
+// ends the earlier ones.
+func (s *service) SessionValid(ctx context.Context, userID string, issuedAt time.Time) bool {
+	return !issuedAt.Before(s.state(ctx, userID).validAfter)
+}
+
 func (s *service) IsAdmin(ctx context.Context, userID string) bool { return s.state(ctx, userID).admin }
 
 func (s *service) IsOwner(ctx context.Context, userID string) bool {
@@ -136,7 +171,7 @@ func (s *service) IsOwner(ctx context.Context, userID string) bool {
 		return false
 	}
 	row, err := s.repo.UserState(ctx, userID)
-	return err == nil && s.isEnvAdmin(row.Email.String)
+	return err == nil && row.EmailVerified && s.isEnvAdmin(row.Email.String)
 }
 
 // ---------- auth policy ----------
@@ -177,8 +212,15 @@ func (s *service) CheckSignup(ctx context.Context, email string, verified bool) 
 	return nil
 }
 
-// AfterLogin refuses disabled accounts and makes the first user (or an ADMIN_EMAILS user) an admin.
-func (s *service) AfterLogin(ctx context.Context, userID, email string, verified bool) error {
+// NeedsAdmin reports that no active admin exists yet.
+func (s *service) NeedsAdmin(ctx context.Context) (bool, error) {
+	n, err := s.repo.CountAdmins(ctx)
+	return n == 0, err
+}
+
+// AfterLogin refuses disabled accounts and makes an ADMIN_EMAILS user an admin. With bootstrap
+// (Firebase, or a password sign-up that knew the setup code) the first user becomes one too.
+func (s *service) AfterLogin(ctx context.Context, userID, email string, verified, bootstrap bool) error {
 	if !verified {
 		email = ""
 	}
@@ -195,7 +237,7 @@ func (s *service) AfterLogin(ctx context.Context, userID, email string, verified
 	}
 	promote := s.isEnvAdmin(email)
 	reason := "admin_emails"
-	if !promote {
+	if !promote && bootstrap {
 		n, err := s.repo.CountAdmins(ctx)
 		if err != nil {
 			return err
@@ -385,6 +427,9 @@ func (s *service) UpdateUser(ctx context.Context, actorID, userID string, req Ad
 		if err != nil {
 			return err
 		}
+		if err := s.updateProfile(ctx, r, actorID, userID, st, req); err != nil {
+			return err
+		}
 		removesAdmin := st.IsInstanceAdmin && !st.DisabledAt.Valid &&
 			((req.Disabled != nil && *req.Disabled) || (req.IsAdmin != nil && !*req.IsAdmin))
 		if removesAdmin {
@@ -430,6 +475,125 @@ func (s *service) UpdateUser(ctx context.Context, actorID, userID string, req Ad
 	}
 	s.forget(userID)
 	return s.GetUser(ctx, userID)
+}
+
+var aliasRe = regexp.MustCompile(`^[a-zA-Z0-9_.-]{3,64}$`) // same rule as the profile dialog
+
+func cleanName(name string) (string, error) {
+	name = strings.TrimSpace(name)
+	if name == "" || len([]rune(name)) > 255 {
+		return "", fmt.Errorf("%w: tên phải có 1–255 ký tự", ErrInvalid)
+	}
+	return name, nil
+}
+
+func cleanEmail(email string) (string, error) {
+	email = strings.ToLower(strings.TrimSpace(email))
+	a, err := mail.ParseAddress(email)
+	if err != nil || a.Address != email || len(email) > 320 {
+		return "", fmt.Errorf("%w: email", ErrInvalid)
+	}
+	return email, nil
+}
+
+func (s *service) updateProfile(ctx context.Context, r Repository, actorID, userID string, st database.GetUserAdminStateRow, req AdminUpdateUserRequest) error {
+	name, alias, email := st.Name, st.Alias, st.Email.String
+	changes := map[string]any{}
+	set := func(field string, dst *string, v string) {
+		if *dst != v {
+			changes[field] = map[string]string{"from": *dst, "to": v}
+			*dst = v
+		}
+	}
+	if req.Name != nil {
+		v, err := cleanName(*req.Name)
+		if err != nil {
+			return err
+		}
+		set("name", &name, v)
+	}
+	if req.Alias != nil {
+		v := strings.TrimSpace(*req.Alias)
+		if v != alias && !aliasRe.MatchString(v) {
+			return fmt.Errorf("%w: alias phải có 3–64 ký tự: chữ không dấu, chữ số, dấu gạch hoặc dấu chấm", ErrInvalid)
+		}
+		set("alias", &alias, v)
+	}
+	emailBefore := email
+	if req.Email != nil && strings.TrimSpace(*req.Email) != email {
+		v, err := cleanEmail(*req.Email)
+		if err != nil {
+			return err
+		}
+		set("email", &email, v)
+	}
+	if len(changes) == 0 {
+		return nil
+	}
+	if err := r.UpdateProfile(ctx, userID, name, alias, email); err != nil {
+		return err
+	}
+	if email != emailBefore {
+		// Links already sent to the old address must not open the account.
+		if err := r.DeleteAuthTokens(ctx, userID); err != nil {
+			return err
+		}
+	}
+	return r.Audit(ctx, actorID, "user.update", "user", userID, changes)
+}
+
+func (s *service) CreateUser(ctx context.Context, actorID string, req AdminCreateUserRequest) (*AdminPasswordLinkResponse, error) {
+	name, err := cleanName(req.Name)
+	if err != nil {
+		return nil, err
+	}
+	email, err := cleanEmail(req.Email)
+	if err != nil {
+		return nil, err
+	}
+	taken, err := s.repo.EmailTaken(ctx, email)
+	if err != nil {
+		return nil, err
+	}
+	if taken {
+		return nil, ErrEmailTaken
+	}
+	userID, err := s.accounts.CreateManagedUser(ctx, name, email)
+	if err != nil {
+		return nil, err
+	}
+	err = s.repo.ExecTx(ctx, func(r Repository) error {
+		if req.IsAdmin {
+			if err := r.SetAdmin(ctx, userID, true); err != nil {
+				return err
+			}
+		}
+		return r.Audit(ctx, actorID, "user.create", "user", userID, map[string]any{"email": email, "isAdmin": req.IsAdmin})
+	})
+	if err != nil {
+		return nil, err
+	}
+	return s.passwordLink(ctx, userID)
+}
+
+func (s *service) PasswordLink(ctx context.Context, actorID, userID string) (*AdminPasswordLinkResponse, error) {
+	st, err := s.repo.UserState(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	// Recorded before the link exists: whoever holds it can sign in as this person.
+	if err := s.repo.Audit(ctx, actorID, "user.password_link", "user", userID, map[string]any{"email": st.Email.String}); err != nil {
+		return nil, err
+	}
+	return s.passwordLink(ctx, userID)
+}
+
+func (s *service) passwordLink(ctx context.Context, userID string) (*AdminPasswordLinkResponse, error) {
+	token, emailed, err := s.accounts.IssuePasswordLink(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	return &AdminPasswordLinkResponse{UserID: userID, Token: token, Emailed: emailed}, nil
 }
 
 func (s *service) DeleteUser(ctx context.Context, actorID, userID string) error {
@@ -487,16 +651,54 @@ func (s *service) ListWorkspaces(ctx context.Context, q string, params paginatio
 	return pagination.NewResponse(items, hasMore, params.Page, params.Limit), nil
 }
 
-func (s *service) UpdateWorkspace(ctx context.Context, actorID, workspaceID string, req AdminUpdateWorkspaceRequest) error {
-	if req.Disabled == nil {
-		return nil
+func cleanWorkspaceName(name string) (string, error) {
+	name = strings.TrimSpace(name)
+	if name == "" || len([]rune(name)) > 255 {
+		return "", fmt.Errorf("%w: tên workspace phải có 1–255 ký tự", ErrInvalid)
 	}
+	return name, nil
+}
+
+func (s *service) CreateWorkspace(ctx context.Context, actorID string, req AdminCreateWorkspaceRequest) (string, error) {
+	name, err := cleanWorkspaceName(req.Name)
+	if err != nil {
+		return "", err
+	}
+	owner, err := s.repo.UserState(ctx, req.OwnerID)
+	if err != nil {
+		return "", err
+	}
+	if owner.DisabledAt.Valid {
+		return "", fmt.Errorf("%w: chủ sở hữu đang bị khoá", ErrInvalid)
+	}
+	id, err := s.createWorkspace(ctx, req.OwnerID, name, req.WithSampleData)
+	if err != nil {
+		return "", err
+	}
+	return id, s.repo.Audit(ctx, actorID, "workspace.create", "workspace", id, map[string]any{"name": name, "ownerEmail": owner.Email.String})
+}
+
+func (s *service) UpdateWorkspace(ctx context.Context, actorID, workspaceID string, req AdminUpdateWorkspaceRequest) error {
 	return s.repo.ExecTx(ctx, func(r Repository) error {
 		ws, err := r.GetWorkspace(ctx, workspaceID)
 		if err != nil {
 			return err
 		}
-		if *req.Disabled == ws.DisabledAt.Valid {
+		if req.Name != nil {
+			name, err := cleanWorkspaceName(*req.Name)
+			if err != nil {
+				return err
+			}
+			if name != ws.Name {
+				if err := r.RenameWorkspace(ctx, workspaceID, name); err != nil {
+					return err
+				}
+				if err := r.Audit(ctx, actorID, "workspace.update", "workspace", workspaceID, map[string]any{"name": map[string]string{"from": ws.Name, "to": name}}); err != nil {
+					return err
+				}
+			}
+		}
+		if req.Disabled == nil || *req.Disabled == ws.DisabledAt.Valid {
 			return nil
 		}
 		if err := r.SetWorkspaceDisabled(ctx, workspaceID, *req.Disabled); err != nil {

@@ -41,6 +41,7 @@ import (
 	"github.com/alexcao194/kairso/pkg/firebase"
 	"github.com/alexcao194/kairso/pkg/httpx"
 	"github.com/alexcao194/kairso/pkg/jwt"
+	"github.com/alexcao194/kairso/pkg/mailer"
 	storage "github.com/alexcao194/kairso/pkg/minio"
 	"github.com/alexcao194/kairso/pkg/realtime"
 
@@ -92,8 +93,9 @@ type Server struct {
 
 func NewServer(cfg config.Config, db *pgxpool.Pool) *Server {
 	jwtSvc := jwt.NewJWTService(cfg.App.JWTSecret)
+	// Firebase is optional: without it people sign in with email and password, and there is no push.
 	firebaseVerifier, err := auth.NewFirebaseVerifier(context.Background(), cfg.App.FirebaseCredentialsPath)
-	if err != nil {
+	if err != nil && cfg.App.FirebaseCredentialsPath != "" {
 		slog.Warn("Firebase verifier is not available", "error", err)
 	}
 
@@ -113,9 +115,8 @@ func NewServer(cfg config.Config, db *pgxpool.Pool) *Server {
 	// Push notifications (FCM). The messenger is optional: without Firebase
 	// credentials the device service still stores tokens but sends nothing.
 	messenger, err := firebase.NewMessenger(context.Background(), cfg.App.FirebaseCredentialsPath)
-	if err != nil {
+	if err != nil && cfg.App.FirebaseCredentialsPath != "" {
 		slog.Warn("Push messenger is not available", "error", err)
-		messenger = nil
 	}
 	deviceSvc := device.NewService(device.NewRepository(db), messenger)
 	notificationSvc.SetPusher(deviceSvc)
@@ -149,6 +150,28 @@ func NewServer(cfg config.Config, db *pgxpool.Pool) *Server {
 	}
 	adminSvc := admin.NewService(admin.NewRepository(db), &cfg.App, storagePinger, messenger != nil)
 	authSvc.SetPolicy(adminSvc)
+	adminSvc.SetAccounts(authSvc)
+	adminSvc.SetWorkspaceCreator(func(ctx context.Context, ownerID, name string, withSampleData bool) (string, error) {
+		ws, err := workspaceRepo.CreateWorkspace(ctx, ownerID, workspace.CreateWorkspaceRequest{Name: name, WithSampleData: withSampleData})
+		if err != nil {
+			return "", err
+		}
+		return ws.ID, nil
+	})
+	if smtp := cfg.App.SMTP; smtp.Host != "" {
+		m, err := mailer.New(mailer.Config(smtp))
+		if err != nil {
+			slog.Error("Email is off: invalid SMTP settings", "error", err)
+		} else {
+			authSvc.SetMailer(m)
+			if cfg.App.PublicURL == "" {
+				slog.Warn("Email is off: PUBLIC_URL is needed for the links in emails")
+			}
+		}
+	}
+	if db != nil {
+		authSvc.AnnounceSetup(context.Background())
+	}
 
 	// Anonymous instance count: every server pings the collector daily; only the project's own
 	// server (TELEMETRY_COLLECTOR=true) receives the pings.
@@ -302,7 +325,7 @@ func (s *Server) setupRoutes(mux *http.ServeMux) {
 	mux.Handle("/public/", s.corsMid.Handle(publicMux))
 
 	apiMux := http.NewServeMux()
-	s.authHandler.RegisterRoutes(apiMux)
+	s.authHandler.RegisterRoutes(apiMux, s.authMid)
 	s.userHandler.RegisterRoutes(apiMux, s.authMid)
 	s.device.RegisterRoutes(apiMux, s.authMid)
 	s.quote.RegisterRoutes(apiMux, s.authMid)

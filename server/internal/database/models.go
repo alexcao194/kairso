@@ -297,6 +297,16 @@ type AttendanceReminder struct {
 	ReminderType string             `json:"reminder_type"`
 }
 
+type AuthToken struct {
+	TokenHash string             `json:"token_hash"`
+	Purpose   string             `json:"purpose"`
+	UserID    pgtype.UUID        `json:"user_id"`
+	Email     string             `json:"email"`
+	Name      string             `json:"name"`
+	ExpiresAt pgtype.Timestamptz `json:"expires_at"`
+	CreatedAt pgtype.Timestamptz `json:"created_at"`
+}
+
 type CustomRole struct {
 	ID          pgtype.UUID        `json:"id"`
 	WorkspaceID pgtype.UUID        `json:"workspace_id"`
@@ -1044,7 +1054,7 @@ type User struct {
 	Name             string             `json:"name"`
 	Alias            string             `json:"alias"`
 	Avatar           pgtype.Text        `json:"avatar"`
-	FirebaseUid      string             `json:"firebase_uid"`
+	FirebaseUid      pgtype.Text        `json:"firebase_uid"`
 	Email            pgtype.Text        `json:"email"`
 	EmailVerified    bool               `json:"email_verified"`
 	FirebaseProvider string             `json:"firebase_provider"`
@@ -1056,6 +1066,13 @@ type User struct {
 	Locale           string             `json:"locale"`
 	IsInstanceAdmin  bool               `json:"is_instance_admin"`
 	DisabledAt       pgtype.Timestamptz `json:"disabled_at"`
+}
+
+type UserCredential struct {
+	UserID             pgtype.UUID        `json:"user_id"`
+	PasswordHash       pgtype.Text        `json:"password_hash"`
+	SessionsValidAfter pgtype.Timestamptz `json:"sessions_valid_after"`
+	UpdatedAt          pgtype.Timestamptz `json:"updated_at"`
 }
 
 type Webhook struct {

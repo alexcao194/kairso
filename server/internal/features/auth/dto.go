@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgtype"
 
 	"github.com/alexcao194/kairso/internal/database"
@@ -18,6 +19,66 @@ import (
 
 type FirebaseLoginRequest struct {
 	IDToken string `json:"idToken"`
+	// PasswordSetup: the client can handle passwordToken in the answer. Accounts that signed in
+	// with a Firebase email password must then choose a new Kairso password before they get a session.
+	PasswordSetup bool `json:"passwordSetup,omitempty"`
+}
+
+type PasswordLoginRequest struct {
+	Email    string `json:"email"`
+	Password string `json:"password"`
+}
+
+type SignUpRequest struct {
+	Email    string `json:"email"`
+	Password string `json:"password"`
+	Name     string `json:"name,omitempty"`
+	// SetupCode is needed for the first account of a server (setupRequired); it is in the server log.
+	SetupCode string `json:"setupCode,omitempty"`
+}
+
+type ForgotPasswordRequest struct {
+	Email string `json:"email"`
+}
+
+type SetPasswordRequest struct {
+	Token       string `json:"token"`
+	NewPassword string `json:"newPassword"`
+}
+
+type ChangePasswordRequest struct {
+	// CurrentPassword is required when the account already has a password.
+	CurrentPassword string `json:"currentPassword,omitempty"`
+	NewPassword     string `json:"newPassword"`
+}
+
+type VerifyEmailRequest struct {
+	Token string `json:"token"`
+}
+
+// MethodsResponse tells the sign-in screen what this server offers. Email + password always works.
+type MethodsResponse struct {
+	Firebase          bool `json:"firebase"`
+	EmailReset        bool `json:"emailReset"`
+	SetupRequired     bool `json:"setupRequired"`
+	MinPasswordLength int  `json:"minPasswordLength"`
+}
+
+type AccountResponse struct {
+	Email         string `json:"email,omitempty"`
+	EmailVerified bool   `json:"emailVerified"`
+	HasPassword   bool   `json:"hasPassword"`
+	HasFirebase   bool   `json:"hasFirebase"`
+}
+
+// AuthToken is a one-time token. Email is set when the token was sent to that address.
+type AuthToken struct {
+	Purpose, UserID, Email, Name string
+}
+
+type Credentials struct {
+	Hash               string
+	SessionsValidAfter time.Time
 }
 
 var ErrInvalidAlias = errors.New("Alias phải gồm 3–32 ký tự: chữ thường, chữ số hoặc dấu gạch ngang")
@@ -31,10 +92,14 @@ type TokenResponse struct {
 	RefreshToken string `json:"refreshToken"`
 }
 
+// LoginResponse is a session, or the step that has to come first: PasswordToken (choose a new
+// password with POST /v1/auth/password/set) or EmailSent (finish from the link in the email).
 type LoginResponse struct {
-	AccessToken  string           `json:"accessToken"`
-	RefreshToken string           `json:"refreshToken"`
-	User         AuthUserResponse `json:"user"`
+	AccessToken   string            `json:"accessToken,omitempty"`
+	RefreshToken  string            `json:"refreshToken,omitempty"`
+	User          *AuthUserResponse `json:"user,omitempty"`
+	PasswordToken string            `json:"passwordToken,omitempty"`
+	EmailSent     bool              `json:"emailSent,omitempty"`
 }
 
 type FirebaseToken struct {
@@ -66,6 +131,7 @@ type AuthUser struct {
 	Email         string
 	EmailVerified bool
 	Provider      string
+	Locale        string
 	LastSignInAt  *time.Time `swaggertype:"string" format:"date-time"`
 }
 
@@ -91,6 +157,7 @@ type authUserRow struct {
 	Email         pgtype.Text
 	EmailVerified bool
 	Provider      string
+	Locale        string
 	LastSignInAt  pgtype.Timestamptz
 }
 
@@ -99,11 +166,8 @@ func mapToTokenResponse(accessToken, refreshToken string) TokenResponse {
 }
 
 func mapToLoginResponse(accessToken, refreshToken string, user *AuthUser) LoginResponse {
-	return LoginResponse{
-		AccessToken:  accessToken,
-		RefreshToken: refreshToken,
-		User:         AuthUserResponseFromModel(user),
-	}
+	u := AuthUserResponseFromModel(user)
+	return LoginResponse{AccessToken: accessToken, RefreshToken: refreshToken, User: &u}
 }
 
 func AuthUserResponseFromModel(user *AuthUser) AuthUserResponse {
@@ -138,6 +202,7 @@ func authUserFromRow(row authUserRow) *AuthUser {
 		Email:         pgutil.Text(row.Email),
 		EmailVerified: row.EmailVerified,
 		Provider:      row.Provider,
+		Locale:        row.Locale,
 		LastSignInAt:  pgutil.TimePtr(row.LastSignInAt),
 	}
 }
@@ -150,10 +215,11 @@ func authUserFromDatabaseUser(row database.User) *AuthUser {
 		Name:          row.Name,
 		Alias:         row.Alias,
 		Avatar:        row.Avatar,
-		FirebaseUID:   row.FirebaseUid,
+		FirebaseUID:   pgutil.Text(row.FirebaseUid),
 		Email:         row.Email,
 		EmailVerified: row.EmailVerified,
 		Provider:      row.FirebaseProvider,
+		Locale:        row.Locale,
 		LastSignInAt:  row.LastSignInAt,
 	})
 }
@@ -267,6 +333,10 @@ func aliasSuffix(firebaseUID string) string {
 func mapUniqueViolation(err error) error {
 	if pgutil.IsAliasConflict(err) {
 		return ErrAliasAlreadyExists
+	}
+	var pgErr *pgconn.PgError
+	if errors.As(err, &pgErr) && pgErr.Code == "23505" && pgErr.ConstraintName == "users_email_key" {
+		return ErrEmailTaken
 	}
 	return err
 }

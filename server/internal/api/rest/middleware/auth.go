@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/alexcao194/kairso/pkg/httpx"
 	"github.com/alexcao194/kairso/pkg/jwt"
@@ -28,6 +29,13 @@ type AuthMiddleware struct {
 // admin). API keys are checked when they are resolved; this covers session tokens.
 type UserGate interface {
 	Active(ctx context.Context, userID string) bool
+	// SessionValid is false for sessions from before the last password change.
+	SessionValid(ctx context.Context, userID string, issuedAt time.Time) bool
+}
+
+// SessionAlive checks a validated session token against the gate.
+func SessionAlive(ctx context.Context, g UserGate, claims *jwt.Claims) bool {
+	return claims.IssuedAt != nil && g.SessionValid(ctx, claims.UserID, claims.IssuedAt.Time)
 }
 
 // AccountDisabledMessage is the answer to requests from a disabled account.
@@ -79,6 +87,10 @@ func (m *AuthMiddleware) Authenticate(next http.Handler) http.Handler {
 		}
 		if m.gate != nil && !m.gate.Active(r.Context(), claims.UserID) {
 			httpx.Error(w, http.StatusForbidden, AccountDisabledMessage)
+			return
+		}
+		if m.gate != nil && !SessionAlive(r.Context(), m.gate, claims) {
+			httpx.Error(w, http.StatusUnauthorized, jwt.ErrExpiredToken.Error())
 			return
 		}
 		ctx := context.WithValue(r.Context(), UserContextKey, claims.UserID)

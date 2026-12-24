@@ -54,6 +54,10 @@ func (h *RealtimeHandler) Serve(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusForbidden, middleware.AccountDisabledMessage)
 		return
 	}
+	if h.gate != nil && !middleware.SessionAlive(r.Context(), h.gate, claims) {
+		httpx.Error(w, http.StatusUnauthorized, jwt.ErrExpiredToken.Error())
+		return
+	}
 	userID, err := pgutil.ParseUUID(claims.UserID)
 	if err != nil {
 		httpx.Error(w, http.StatusUnauthorized, "Người dùng không hợp lệ")

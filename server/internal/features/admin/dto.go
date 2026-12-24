@@ -121,18 +121,21 @@ func overviewResponse(c database.AdminCountsRow, wh database.AdminWebhookFailure
 // ---------- users ----------
 
 type AdminUserResponse struct {
-	ID           string     `json:"id"`
-	Name         string     `json:"name"`
-	Alias        string     `json:"alias"`
-	Email        string     `json:"email,omitempty"`
-	Avatar       string     `json:"avatar,omitempty"`
-	Provider     string     `json:"provider"`
-	IsAdmin      bool       `json:"isAdmin"`
-	Disabled     bool       `json:"disabled"`
-	DisabledAt   *time.Time `json:"disabledAt,omitempty" swaggertype:"string" format:"date-time"`
-	CreatedAt    time.Time  `json:"createdAt" swaggertype:"string" format:"date-time"`
-	LastSignInAt *time.Time `json:"lastSignInAt,omitempty" swaggertype:"string" format:"date-time"`
-	Workspaces   int        `json:"workspaces"`
+	ID       string `json:"id"`
+	Name     string `json:"name"`
+	Alias    string `json:"alias"`
+	Email    string `json:"email,omitempty"`
+	Avatar   string `json:"avatar,omitempty"`
+	Provider string `json:"provider"`
+	// EmailVerified: the person proved this address (Google, or a link sent to it).
+	EmailVerified bool       `json:"emailVerified"`
+	HasPassword   bool       `json:"hasPassword"`
+	IsAdmin       bool       `json:"isAdmin"`
+	Disabled      bool       `json:"disabled"`
+	DisabledAt    *time.Time `json:"disabledAt,omitempty" swaggertype:"string" format:"date-time"`
+	CreatedAt     time.Time  `json:"createdAt" swaggertype:"string" format:"date-time"`
+	LastSignInAt  *time.Time `json:"lastSignInAt,omitempty" swaggertype:"string" format:"date-time"`
+	Workspaces    int        `json:"workspaces"`
 }
 
 type AdminUserWorkspace struct {
@@ -148,14 +151,32 @@ type AdminUserDetailResponse struct {
 
 // AdminUpdateUserRequest changes only the fields that are set.
 type AdminUpdateUserRequest struct {
-	Disabled *bool `json:"disabled,omitempty"`
-	IsAdmin  *bool `json:"isAdmin,omitempty"`
+	Name     *string `json:"name,omitempty"`
+	Alias    *string `json:"alias,omitempty"`
+	Email    *string `json:"email,omitempty"`
+	Disabled *bool   `json:"disabled,omitempty"`
+	IsAdmin  *bool   `json:"isAdmin,omitempty"`
+}
+
+type AdminCreateUserRequest struct {
+	Name    string `json:"name"`
+	Email   string `json:"email"`
+	IsAdmin bool   `json:"isAdmin,omitempty"`
+}
+
+// AdminPasswordLinkResponse carries a one-time token for the web page /set-password#token=….
+type AdminPasswordLinkResponse struct {
+	UserID string `json:"userId"`
+	Token  string `json:"token"`
+	// Emailed: a link was also sent to the person's address.
+	Emailed bool `json:"emailed"`
 }
 
 func adminUserResponse(r database.AdminListUsersRow) AdminUserResponse {
 	return AdminUserResponse{
 		ID: pgutil.UUIDToString(r.ID), Name: r.Name, Alias: r.Alias,
 		Email: pgutil.Text(r.Email), Avatar: pgutil.Text(r.Avatar), Provider: r.FirebaseProvider,
+		EmailVerified: r.EmailVerified, HasPassword: r.HasPassword,
 		IsAdmin: r.IsInstanceAdmin, Disabled: r.DisabledAt.Valid, DisabledAt: pgutil.TimePtr(r.DisabledAt),
 		CreatedAt: r.CreatedAt.Time, LastSignInAt: pgutil.TimePtr(r.LastSignInAt), Workspaces: int(r.Workspaces),
 	}
@@ -187,8 +208,15 @@ type AdminWorkspaceResponse struct {
 	StorageBytes int64      `json:"storageBytes"`
 }
 
+type AdminCreateWorkspaceRequest struct {
+	Name           string `json:"name"`
+	OwnerID        string `json:"ownerId"`
+	WithSampleData bool   `json:"withSampleData,omitempty"`
+}
+
 type AdminUpdateWorkspaceRequest struct {
-	Disabled *bool `json:"disabled,omitempty"`
+	Name     *string `json:"name,omitempty"`
+	Disabled *bool   `json:"disabled,omitempty"`
 }
 
 type AdminTransferWorkspaceRequest struct {

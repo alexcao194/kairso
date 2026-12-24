@@ -95,7 +95,7 @@ type InsertFirebaseUserParams struct {
 	Name             string      `json:"name"`
 	Alias            string      `json:"alias"`
 	Column3          interface{} `json:"column_3"`
-	FirebaseUid      string      `json:"firebase_uid"`
+	FirebaseUid      pgtype.Text `json:"firebase_uid"`
 	Column5          interface{} `json:"column_5"`
 	EmailVerified    bool        `json:"email_verified"`
 	FirebaseProvider string      `json:"firebase_provider"`
@@ -139,39 +139,45 @@ func (q *Queries) InsertFirebaseUser(ctx context.Context, arg InsertFirebaseUser
 const updateFirebaseUser = `-- name: UpdateFirebaseUser :one
 UPDATE users
 SET
-    name = CASE WHEN $2 <> '' THEN $2 ELSE name END,
+    name = CASE WHEN name = '' THEN $1::text ELSE name END,
     avatar = CASE
-        WHEN avatar IS NULL THEN NULLIF($3, '')
+        WHEN avatar IS NULL THEN NULLIF($2::text, '')
         ELSE avatar
     END,
-    email = NULLIF($4, ''),
-    email_verified = $5,
-    firebase_provider = $6,
+    email_verified = CASE
+        WHEN email IS NULL THEN $3::boolean
+        WHEN lower(email) = lower($4::text) THEN email_verified OR $3::boolean
+        ELSE email_verified
+    END,
+    email = COALESCE(email, NULLIF($4::text, '')),
+    firebase_provider = $5,
     last_sign_in_at = NOW(),
     deleted_at = NULL
-WHERE firebase_uid = $1
+WHERE firebase_uid = $6
 RETURNING id, created_at, updated_at, deleted_at, name, alias, avatar,
           firebase_uid, email, email_verified, firebase_provider, last_sign_in_at,
           birthday, bio, phone, nickname, locale, is_instance_admin, disabled_at
 `
 
 type UpdateFirebaseUserParams struct {
-	FirebaseUid      string      `json:"firebase_uid"`
-	Column2          interface{} `json:"column_2"`
-	Column3          interface{} `json:"column_3"`
-	Column4          interface{} `json:"column_4"`
-	EmailVerified    bool        `json:"email_verified"`
-	FirebaseProvider string      `json:"firebase_provider"`
+	Name          string      `json:"name"`
+	Avatar        string      `json:"avatar"`
+	EmailVerified bool        `json:"email_verified"`
+	Email         string      `json:"email"`
+	Provider      string      `json:"provider"`
+	FirebaseUid   pgtype.Text `json:"firebase_uid"`
 }
 
+// Name and email belong to Kairso once the account exists: people and admins edit them here, so a
+// later Google sign-in must not put the old ones back.
 func (q *Queries) UpdateFirebaseUser(ctx context.Context, arg UpdateFirebaseUserParams) (User, error) {
 	row := q.db.QueryRow(ctx, updateFirebaseUser,
-		arg.FirebaseUid,
-		arg.Column2,
-		arg.Column3,
-		arg.Column4,
+		arg.Name,
+		arg.Avatar,
 		arg.EmailVerified,
-		arg.FirebaseProvider,
+		arg.Email,
+		arg.Provider,
+		arg.FirebaseUid,
 	)
 	var i User
 	err := row.Scan(
