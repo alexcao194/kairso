@@ -32,8 +32,8 @@ android {
         applicationId = "com.kairso.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 34
-        versionName = "2.6.2"
+        versionCode = 35
+        versionName = "2.7.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // Default server; users can point the app at a self-hosted Kairso on the sign-in screen.
