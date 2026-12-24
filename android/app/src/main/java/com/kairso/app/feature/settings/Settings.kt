@@ -27,6 +27,9 @@ import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -266,7 +269,49 @@ private fun ProfileSection() {
                     }
                 })
             }
+            item { PasswordCard() }
         }
+    }
+}
+
+/** Change the Kairso password, or add one to an account that signs in with Google or Apple. */
+@Composable
+private fun PasswordCard() {
+    val app = LocalApp.current
+    val res = LocalResources.current
+    val actions = rememberActions()
+    val account = rememberQuery(topics = setOf(Topic.ME)) { app.api.getSignInAccount() }
+    val has = account.data?.hasPassword ?: return
+    var open by remember { mutableStateOf(false) }
+    val current = rememberTextFieldState()
+    val next = rememberTextFieldState()
+    val again = rememberTextFieldState()
+    var error by remember { mutableStateOf<String?>(null) }
+
+    Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (!open) {
+            TextButton(onClick = { open = true }) { Text(stringResource(if (has) R.string.password_change else R.string.password_add)) }
+            return@Column
+        }
+        if (has) OutlinedSecureTextField(current, label = { Text(stringResource(R.string.password_current)) }, modifier = Modifier.fillMaxWidth())
+        OutlinedSecureTextField(next, label = { Text(stringResource(R.string.password_new)) }, modifier = Modifier.fillMaxWidth())
+        OutlinedSecureTextField(again, label = { Text(stringResource(R.string.login_confirm_password)) }, modifier = Modifier.fillMaxWidth())
+        Text(error ?: stringResource(R.string.password_note), color = if (error != null) MaterialTheme.colorScheme.error else K.colors.inkMuted)
+        PrimaryButton(stringResource(if (has) R.string.password_change else R.string.password_add), loading = actions.busy, modifier = Modifier.fillMaxWidth(), onClick = {
+            val pw = next.text.toString()
+            error = when {
+                pw.length < 8 -> res.getString(R.string.login_pw_too_short)
+                pw != again.text.toString() -> res.getString(R.string.login_pw_mismatch)
+                else -> null
+            }
+            if (error == null) actions.run(successMessage = res.getString(R.string.password_saved)) {
+                app.auth.changePassword(current.text.toString(), pw)
+                listOf(current, next, again).forEach { it.clearText() }
+                open = false
+                app.realtime.invalidate(Topic.ME)
+            }
+        })
+        TextButton(onClick = { open = false; error = null }) { Text(stringResource(R.string.common_cancel)) }
     }
 }
 

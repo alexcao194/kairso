@@ -114,6 +114,12 @@ final class KairsoAPI: Sendable {
         return try await client.send("GET", "/v1/admin/users", query: [("q", qv(q)), ("status", qv(status)), ("limit", qv(limit)), ("page", qv(page))], body: nil as Empty?)
     }
 
+    /// Create a user (admin) — `POST /v1/admin/users`
+    @discardableResult
+    func createAUser(body: AdminCreateUserRequest) async throws -> AdminPasswordLinkResponse {
+        return try await client.send("POST", "/v1/admin/users", query: [], body: body)
+    }
+
     /// Get user (admin) — `GET /v1/admin/users/{userId}`
     @discardableResult
     func getUser(userId: String) async throws -> AdminUserDetailResponse {
@@ -125,10 +131,16 @@ final class KairsoAPI: Sendable {
         try await client.sendVoid("DELETE", "/v1/admin/users/\(seg(userId))", query: [], body: nil as Empty?)
     }
 
-    /// Disable, enable, promote or demote a user — `PATCH /v1/admin/users/{userId}`
+    /// Edit, disable, enable, promote or demote a user — `PATCH /v1/admin/users/{userId}`
     @discardableResult
-    func disableEnablePromoteOrDemoteAUser(userId: String, body: AdminUpdateUserRequest) async throws -> AdminUserDetailResponse {
+    func editDisableEnablePromoteOrDemoteAUser(userId: String, body: AdminUpdateUserRequest) async throws -> AdminUserDetailResponse {
         return try await client.send("PATCH", "/v1/admin/users/\(seg(userId))", query: [], body: body)
+    }
+
+    /// Create a set-password link (admin) — `POST /v1/admin/users/{userId}/password-link`
+    @discardableResult
+    func createASetPasswordLink(userId: String) async throws -> AdminPasswordLinkResponse {
+        return try await client.send("POST", "/v1/admin/users/\(seg(userId))/password-link", query: [], body: nil as Empty?)
     }
 
     /// List workspaces (admin) — `GET /v1/admin/workspaces`
@@ -137,13 +149,19 @@ final class KairsoAPI: Sendable {
         return try await client.send("GET", "/v1/admin/workspaces", query: [("q", qv(q)), ("limit", qv(limit)), ("page", qv(page))], body: nil as Empty?)
     }
 
+    /// Create a workspace (admin) — `POST /v1/admin/workspaces`
+    @discardableResult
+    func createAWorkspace(body: AdminCreateWorkspaceRequest) async throws -> [String: String] {
+        return try await client.send("POST", "/v1/admin/workspaces", query: [], body: body)
+    }
+
     /// Delete a workspace (admin) — `DELETE /v1/admin/workspaces/{workspaceId}`
     func deleteAWorkspace(workspaceId: String) async throws {
         try await client.sendVoid("DELETE", "/v1/admin/workspaces/\(seg(workspaceId))", query: [], body: nil as Empty?)
     }
 
-    /// Disable or enable a workspace (admin) — `PATCH /v1/admin/workspaces/{workspaceId}`
-    func disableOrEnableAWorkspace(workspaceId: String, body: AdminUpdateWorkspaceRequest) async throws {
+    /// Rename, disable or enable a workspace (admin) — `PATCH /v1/admin/workspaces/{workspaceId}`
+    func renameDisableOrEnableAWorkspace(workspaceId: String, body: AdminUpdateWorkspaceRequest) async throws {
         try await client.sendVoid("PATCH", "/v1/admin/workspaces/\(seg(workspaceId))", query: [], body: body)
     }
 
@@ -152,16 +170,62 @@ final class KairsoAPI: Sendable {
         try await client.sendVoid("POST", "/v1/admin/workspaces/\(seg(workspaceId))/transfer", query: [], body: body)
     }
 
+    /// Get Sign In Account — `GET /v1/auth/account`
+    @discardableResult
+    func getSignInAccount() async throws -> AccountResponse {
+        return try await client.send("GET", "/v1/auth/account", query: [], body: nil as Empty?)
+    }
+
+    /// Verify Email — `POST /v1/auth/email/verify`
+    func verifyEmail(body: VerifyEmailRequest) async throws {
+        try await client.sendVoid("POST", "/v1/auth/email/verify", query: [], body: body)
+    }
+
     /// Login With Firebase — `POST /v1/auth/firebase/login`
     @discardableResult
     func loginWithFirebase(body: FirebaseLoginRequest) async throws -> LoginResponse {
         return try await client.send("POST", "/v1/auth/firebase/login", query: [], body: body)
     }
 
+    /// Login With Password — `POST /v1/auth/login`
+    @discardableResult
+    func loginWithPassword(body: PasswordLoginRequest) async throws -> LoginResponse {
+        return try await client.send("POST", "/v1/auth/login", query: [], body: body)
+    }
+
+    /// Sign-in methods — `GET /v1/auth/methods`
+    @discardableResult
+    func signInMethods() async throws -> MethodsResponse {
+        return try await client.send("GET", "/v1/auth/methods", query: [], body: nil as Empty?)
+    }
+
+    /// Change Password — `POST /v1/auth/password/change`
+    @discardableResult
+    func changePassword(body: ChangePasswordRequest) async throws -> LoginResponse {
+        return try await client.send("POST", "/v1/auth/password/change", query: [], body: body)
+    }
+
+    /// Forgot Password — `POST /v1/auth/password/forgot`
+    func forgotPassword(body: ForgotPasswordRequest) async throws {
+        try await client.sendVoid("POST", "/v1/auth/password/forgot", query: [], body: body)
+    }
+
+    /// Set Password — `POST /v1/auth/password/set`
+    @discardableResult
+    func setPassword(body: SetPasswordRequest) async throws -> LoginResponse {
+        return try await client.send("POST", "/v1/auth/password/set", query: [], body: body)
+    }
+
     /// Refresh Token — `POST /v1/auth/refresh`
     @discardableResult
     func refreshToken(body: RefreshRequest) async throws -> TokenResponse {
         return try await client.send("POST", "/v1/auth/refresh", query: [], body: body)
+    }
+
+    /// Register With Password — `POST /v1/auth/register`
+    @discardableResult
+    func registerWithPassword(body: SignUpRequest) async throws -> LoginResponse {
+        return try await client.send("POST", "/v1/auth/register", query: [], body: body)
     }
 
     /// Report a web client error — `POST /v1/client-errors`

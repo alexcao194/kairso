@@ -6,8 +6,17 @@ import Foundation
 import GoogleSignIn
 import UIKit
 
-/// Signs in with Firebase (email, Google, Apple), then trades the Firebase ID
-/// token for Kairso's own JWT pair at `POST /v1/auth/firebase/login`.
+/// What a sign-in led to.
+enum SignInStep {
+    case done
+    /// The account has no Kairso password yet: choose one with this one-time token to get in.
+    case newPassword(token: String)
+    /// Finish from the link sent by email.
+    case emailSent
+}
+
+/// Signs in with a Kairso email and password, or with Google or Apple through Firebase
+/// when the server has it (the Firebase ID token is traded for Kairso's own JWT pair).
 @MainActor
 final class AuthService {
     private let api: KairsoAPI
@@ -29,46 +38,65 @@ final class AuthService {
     static var hasNativeConfig: Bool { Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil }
     private var useSDK: Bool { FirebaseApp.app() != nil }
 
-    func signIn(email: String, password: String) async throws {
-        let e = email.trimmingCharacters(in: .whitespaces)
-        if useSDK {
-            let r = try await Auth.auth().signIn(withEmail: e, password: password)
-            try await exchange(r.user)
-        } else {
-            try await exchange(idToken: FirebaseREST.signIn(email: e, password: password))
+    /// What the current server offers for sign-in. Servers from before Kairso passwords only know Firebase.
+    func methods() async throws -> MethodsResponse {
+        do {
+            return try await api.signInMethods()
+        } catch let e as APIError where e.status == 404 {
+            return MethodsResponse(emailReset: false, firebase: true, setupRequired: false)
         }
     }
 
-    func signUp(email: String, password: String) async throws {
+    func signIn(email: String, password: String) async throws -> SignInStep {
         let e = email.trimmingCharacters(in: .whitespaces)
-        if useSDK {
-            let r = try await Auth.auth().createUser(withEmail: e, password: password)
-            try? await r.user.sendEmailVerification()
-            try await exchange(r.user)
-        } else {
-            try await exchange(idToken: FirebaseREST.signUp(email: e, password: password))
+        do {
+            return try finish(await api.loginWithPassword(body: PasswordLoginRequest(email: e, password: password)))
+        } catch let err as APIError where err.status == 401 || err.status == 404 {
+            // Accounts from before Kairso passwords: check with Firebase one last time. The server
+            // then asks for a new password instead of starting a session.
+            guard try await methods().firebase == true else { throw err }
         }
+        guard useSDK else { return try await exchange(idToken: FirebaseREST.signIn(email: e, password: password)) }
+        let step = try await exchange(Auth.auth().signIn(withEmail: e, password: password).user)
+        try? Auth.auth().signOut()
+        return step
     }
 
+    func signUp(email: String, password: String, setupCode: String) async throws -> SignInStep {
+        let code = setupCode.trimmingCharacters(in: .whitespaces)
+        return try finish(await api.registerWithPassword(body: SignUpRequest(email: email.trimmingCharacters(in: .whitespaces), password: password, setupCode: code.isEmpty ? nil : code)))
+    }
+
+    /// Emails a reset link; the link opens the web app.
     func sendPasswordReset(email: String) async throws {
-        let e = email.trimmingCharacters(in: .whitespaces)
-        if useSDK { try await Auth.auth().sendPasswordReset(withEmail: e) } else { try await FirebaseREST.sendPasswordReset(email: e) }
+        try await api.forgotPassword(body: ForgotPasswordRequest(email: email.trimmingCharacters(in: .whitespaces)))
     }
 
-    func signInWithGoogle() async throws {
+    /// Finishes [SignInStep.newPassword].
+    func setPassword(token: String, newPassword: String) async throws -> SignInStep {
+        try finish(await api.setPassword(body: SetPasswordRequest(newPassword: newPassword, token: token)))
+    }
+
+    /// Changes the password, or adds one; this device keeps its session.
+    func changePassword(current: String, newPassword: String) async throws {
+        let res = try await api.changePassword(body: ChangePasswordRequest(currentPassword: current.isEmpty ? nil : current, newPassword: newPassword))
+        if let access = res.accessToken { credentials.setTokens(access: access, refresh: res.refreshToken) }
+    }
+
+    func signInWithGoogle() async throws -> SignInStep {
         guard let clientID = FirebaseApp.app()?.options.clientID ?? (Bundle.main.object(forInfoDictionaryKey: "GIDClientID") as? String) else {
             throw APIError(status: 0, message: "Google Sign-In needs GoogleService-Info.plist (CLIENT_ID)")
         }
         GIDSignIn.sharedInstance.configuration = GIDConfiguration(clientID: clientID)
-        guard let root = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.keyWindow?.rootViewController }).first else { return }
+        guard let root = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.keyWindow?.rootViewController }).first else { return .done }
         let result = try await GIDSignIn.sharedInstance.signIn(withPresenting: root)
         guard let idToken = result.user.idToken?.tokenString else { throw APIError(status: 0, message: "Google returned no ID token") }
         if useSDK {
             let cred = GoogleAuthProvider.credential(withIDToken: idToken, accessToken: result.user.accessToken.tokenString)
             let r = try await Auth.auth().signIn(with: cred)
-            try await exchange(r.user)
+            return try await exchange(r.user)
         } else {
-            try await exchange(idToken: FirebaseREST.signIn(provider: "google.com", idToken: idToken))
+            return try await exchange(idToken: FirebaseREST.signIn(provider: "google.com", idToken: idToken))
         }
     }
 
@@ -81,7 +109,7 @@ final class AuthService {
     }
 
     /// Finish Sign in with Apple from the button's completion.
-    func completeApple(_ authorization: ASAuthorization) async throws {
+    func completeApple(_ authorization: ASAuthorization) async throws -> SignInStep {
         guard let apple = authorization.credential as? ASAuthorizationAppleIDCredential,
               let tokenData = apple.identityToken, let token = String(data: tokenData, encoding: .utf8),
               let nonce = appleNonce else {
@@ -90,9 +118,9 @@ final class AuthService {
         if useSDK {
             let cred = OAuthProvider.appleCredential(withIDToken: token, rawNonce: nonce, fullName: apple.fullName)
             let r = try await Auth.auth().signIn(with: cred)
-            try await exchange(r.user)
+            return try await exchange(r.user)
         } else {
-            try await exchange(idToken: FirebaseREST.signIn(provider: "apple.com", idToken: token, nonce: nonce))
+            return try await exchange(idToken: FirebaseREST.signIn(provider: "apple.com", idToken: token, nonce: nonce))
         }
     }
 
@@ -109,16 +137,22 @@ final class AuthService {
         credentials.clear()
     }
 
-    private func exchange(_ user: User) async throws {
+    private func exchange(_ user: User) async throws -> SignInStep {
         try await exchange(idToken: user.getIDToken(forcingRefresh: true))
     }
 
-    private func exchange(idToken: String) async throws {
-        let res = try await api.loginWithFirebase(body: FirebaseLoginRequest(idToken: idToken))
+    private func exchange(idToken: String) async throws -> SignInStep {
+        try finish(await api.loginWithFirebase(body: FirebaseLoginRequest(idToken: idToken, passwordSetup: true)))
+    }
+
+    private func finish(_ res: LoginResponse) throws -> SignInStep {
+        if let token = res.passwordToken, !token.isEmpty { return .newPassword(token: token) }
+        if res.emailSent == true { return .emailSent }
         guard let access = res.accessToken else { throw APIError(status: 0, message: "No access token") }
         credentials.setTokens(access: access, refresh: res.refreshToken)
         Telemetry.setUser(res.user?.id)
         Telemetry.event("login")
+        return .done
     }
 
     private static func randomNonce(length: Int = 32) -> String {

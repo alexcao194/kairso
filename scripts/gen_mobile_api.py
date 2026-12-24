@@ -311,7 +311,7 @@ def kt_models(spec: Spec) -> str:
             pid = ident(pname)
             prop = f"`{pid}`" if pid in KT_KEYWORDS else pid
             serial = f"@SerialName(\"{pname}\") " if pid != pname else ""
-            doc = ps.get("description")
+            doc = " ".join((ps.get("description") or "").split())
             if doc:
                 out.append(f"    /** {doc.strip().replace('*/', '* /')} */")
             out.append(f"    {serial}val {prop}: {spec.kt_type(ps, pname)}? = null,")
@@ -379,7 +379,7 @@ def sw_models(spec: Spec) -> str:
         for pname, ps in props.items():
             pid = ident(pname)
             prop = f"`{pid}`" if pid in SW_KEYWORDS else pid
-            doc = ps.get("description")
+            doc = " ".join((ps.get("description") or "").split())
             if doc:
                 out.append(f"    /// {doc.strip()}")
             out.append(f"    var {prop}: {spec.sw_type(ps, pname)}?")

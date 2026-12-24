@@ -23,6 +23,15 @@ func loginErrorMessage(_ error: Error) -> String? {
     case (.some(.networkError), _): return L("login_err_network")
     default:
         if ns.domain == NSURLErrorDomain { return L("login_err_network") }
+        switch (error as? APIError)?.status {
+        case 401: return L("login_err_credentials")
+        case 409: return L("login_err_email_exists")
+        case 410: return L("login_err_link")
+        case 429: return L("login_err_too_many")
+        default: break
+        }
+        // Kairso explains its own refusals (sign-up closed, wrong setup code…); Firebase sends a bare code.
+        if rest.contains(" ") { return rest }
         return L("login_failed", error.localizedDescription)
     }
 }
@@ -37,6 +46,11 @@ struct LoginView: View {
     @State private var busy = false
     @State private var error: String?
     @State private var info: String?
+    /// Set when the account must choose a Kairso password before it can get in.
+    @State private var passwordToken: String?
+    @State private var oldPassword = ""
+    @State private var setupCode = ""
+    @State private var methods: MethodsResponse?
     @State private var tokenSheet = false
     @State private var serverSheet = false
     @FocusState private var focus: Field?
@@ -44,6 +58,89 @@ struct LoginView: View {
     private enum Field { case email, password, confirm }
 
     var body: some View {
+        Group {
+            if passwordToken != nil { newPasswordForm } else { signInForm }
+        }
+        .background(K.bg.ignoresSafeArea())
+        .task(id: app.serverURL) {
+            methods = nil
+            methods = try? await app.auth.methods()
+        }
+    }
+
+    /// Accounts from before Kairso passwords choose a new one here before they get in.
+    private var newPasswordForm: some View {
+        ScrollView {
+            VStack(spacing: 20) {
+                Text(L("login_new_pw_title")).font(.title.bold()).multilineTextAlignment(.center)
+                Text(L("login_new_pw_desc")).font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                VStack(spacing: 0) {
+                    field(icon: "lock") {
+                        SecureField(L("password_new"), text: $password).textContentType(.newPassword)
+                            .focused($focus, equals: .password).submitLabel(.next).onSubmit { focus = .confirm }
+                    }
+                    Divider().padding(.leading, 52)
+                    field(icon: "lock.rotation") {
+                        SecureField(L("login_confirm_password"), text: $confirm).textContentType(.newPassword)
+                            .focused($focus, equals: .confirm).submitLabel(.go).onSubmit(saveNewPassword)
+                    }
+                }
+                .background(K.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                if let error {
+                    Label(error, systemImage: "exclamationmark.circle.fill").font(.footnote).foregroundStyle(.red)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                primaryButton(L("login_new_pw_submit"), action: saveNewPassword)
+                Button(L("common_cancel")) {
+                    passwordToken = nil
+                    (password, confirm, oldPassword, error) = ("", "", "", nil)
+                }
+                .font(.subheadline).disabled(busy)
+            }
+            .padding(24)
+            .padding(.top, 32)
+            .frame(maxWidth: 440)
+            .frame(maxWidth: .infinity)
+        }
+        .kScrollDismissesKeyboard()
+    }
+
+    private func saveNewPassword() {
+        guard !busy, let token = passwordToken else { return }
+        if password.count < 8 { error = L("login_pw_too_short"); return }
+        if password == oldPassword { error = L("login_new_pw_same"); return }
+        if password != confirm { error = L("login_pw_mismatch"); return }
+        attempt { settle(try await app.auth.setPassword(token: token, newPassword: password)) }
+    }
+
+    /// Moves on from a sign-in; a finished one leaves this screen by itself.
+    private func settle(_ step: SignInStep) {
+        switch step {
+        case .done: break
+        case .newPassword(let token):
+            (oldPassword, password, confirm) = (password, "", "")
+            passwordToken = token
+        case .emailSent: info = L("login_check_email", email)
+        }
+    }
+
+    private func primaryButton(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                if busy { ProgressView().tint(K.onAccent) }
+                Text(title).font(.body.weight(.semibold))
+            }
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .foregroundStyle(K.onAccent)
+            .background(K.accent, in: Capsule())
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .opacity(busy ? 0.7 : 1)
+        .disabled(busy)
+    }
+
+    private var signInForm: some View {
         ScrollView {
             VStack(spacing: 28) {
                 VStack(spacing: 10) {
@@ -54,27 +151,29 @@ struct LoginView: View {
                 }
                 .padding(.top, 32)
 
-                // Social sign-in first: one tap, same size and shape.
-                VStack(spacing: 12) {
-                    SignInWithAppleButton(.continue) { request in
-                        app.auth.prepareApple(request)
-                    } onCompletion: { result in
-                        switch result {
-                        case .success(let auth): attempt { try await app.auth.completeApple(auth) }
-                        case .failure(let e): error = loginErrorMessage(e)
+                if methods?.firebase == true {
+                    // Social sign-in first: one tap, same size and shape.
+                    VStack(spacing: 12) {
+                        SignInWithAppleButton(.continue) { request in
+                            app.auth.prepareApple(request)
+                        } onCompletion: { result in
+                            switch result {
+                            case .success(let auth): attempt { settle(try await app.auth.completeApple(auth)) }
+                            case .failure(let e): error = loginErrorMessage(e)
+                            }
                         }
+                        .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
+                        .frame(height: 52)
+                        .clipShape(Capsule())
+
+                        GoogleButton { attempt { settle(try await app.auth.signInWithGoogle()) } }
                     }
-                    .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
-                    .frame(height: 52)
-                    .clipShape(Capsule())
 
-                    GoogleButton { attempt { try await app.auth.signInWithGoogle() } }
-                }
-
-                HStack(spacing: 12) {
-                    VStack { Divider() }
-                    Text(L("login_or_email")).font(.footnote).foregroundStyle(.secondary).fixedSize()
-                    VStack { Divider() }
+                    HStack(spacing: 12) {
+                        VStack { Divider() }
+                        Text(L("login_or_email")).font(.footnote).foregroundStyle(.secondary).fixedSize()
+                        VStack { Divider() }
+                    }
                 }
 
                 VStack(spacing: 14) {
@@ -97,10 +196,21 @@ struct LoginView: View {
                                 SecureField(L("login_confirm_password"), text: $confirm)
                                     .textContentType(.newPassword).focused($focus, equals: .confirm).submitLabel(.go).onSubmit(submit)
                             }
+                            if methods?.setupRequired == true {
+                                Divider().padding(.leading, 52)
+                                field(icon: "key") {
+                                    TextField(L("login_setup_code"), text: $setupCode)
+                                        .textInputAutocapitalization(.never).autocorrectionDisabled()
+                                }
+                            }
                         }
                     }
                     .background(K.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
 
+                    if register, methods?.setupRequired == true {
+                        Text(L("login_setup_code_hint")).font(.footnote).foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                     if let error {
                         Label(error, systemImage: "exclamationmark.circle.fill").font(.footnote).foregroundStyle(.red)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -110,22 +220,11 @@ struct LoginView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
 
-                    Button(action: submit) {
-                        HStack(spacing: 8) {
-                            if busy { ProgressView().tint(K.onAccent) }
-                            Text(L(register ? "login_sign_up" : "login_sign_in")).font(.body.weight(.semibold))
-                        }
-                        .frame(maxWidth: .infinity, minHeight: 52)
-                        .foregroundStyle(K.onAccent)
-                        .background(K.accent, in: Capsule())
-                        .contentShape(Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    .opacity(busy ? 0.7 : 1)
-                    .disabled(busy)
+                    primaryButton(L(register ? "login_sign_up" : "login_sign_in"), action: submit)
 
                     if !register {
                         Button(L("login_forgot")) {
+                            if methods?.emailReset == false { error = L("login_reset_ask_admin"); return }
                             if email.isEmpty { error = L("login_enter_email_first"); return }
                             attempt { try await app.auth.sendPasswordReset(email: email); info = L("login_reset_sent", email) }
                         }
@@ -154,7 +253,6 @@ struct LoginView: View {
             .frame(maxWidth: .infinity)
         }
         .kScrollDismissesKeyboard()
-        .background(K.bg.ignoresSafeArea())
         .sheet(isPresented: $tokenSheet) {
             FormSheet(title: L("login_token"), fields: [FieldSpec(id: "t", label: L("login_token_label"), keyboard: .asciiCapable, required: true, hint: L("login_token_hint"))], confirm: L("login_sign_in")) {
                 app.auth.signIn(token: $0["t"] ?? "")
@@ -186,11 +284,11 @@ struct LoginView: View {
         }
         focus = nil
         if register {
-            if password.count < 6 { error = L("login_pw_too_short"); return }
+            if password.count < 8 { error = L("login_pw_too_short"); return }
             if password != confirm { error = L("login_pw_mismatch"); return }
-            attempt { try await app.auth.signUp(email: email, password: password); info = L("login_signed_up") }
+            attempt { settle(try await app.auth.signUp(email: email, password: password, setupCode: setupCode)) }
         } else {
-            attempt { try await app.auth.signIn(email: email, password: password) }
+            attempt { settle(try await app.auth.signIn(email: email, password: password)) }
         }
     }
 

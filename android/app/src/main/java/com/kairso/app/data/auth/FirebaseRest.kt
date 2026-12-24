@@ -43,16 +43,6 @@ class FirebaseRest(private val okHttp: OkHttpClient) {
     suspend fun signIn(email: String, password: String): String =
         call("signInWithPassword", mapOf("email" to email, "password" to password, "returnSecureToken" to true)) ?: throw ApiException(0, "No ID token")
 
-    suspend fun signUp(email: String, password: String): String {
-        val token = call("signUp", mapOf("email" to email, "password" to password, "returnSecureToken" to true)) ?: throw ApiException(0, "No ID token")
-        runCatching { call("sendOobCode", mapOf("requestType" to "VERIFY_EMAIL", "idToken" to token)) }
-        return token
-    }
-
-    suspend fun sendPasswordReset(email: String) {
-        call("sendOobCode", mapOf("requestType" to "PASSWORD_RESET", "email" to email))
-    }
-
     /** Sign in with an identity provider's ID token (google.com, apple.com). */
     suspend fun signInWithIdp(provider: String, idToken: String): String =
         call(

@@ -123,6 +123,7 @@ private struct ProfileSection: View {
                         app.realtime.invalidate(.me)
                     } }
                 }
+                PasswordFormSection()
             } else { LoadingView() }
         }
         .query(me, topics: [.me]) { try await app.api.getCurrentUser() }
@@ -138,6 +139,56 @@ private struct ProfileSection: View {
                 me.data = try await app.api.updateCurrentUser(body: UpdateMeRequest(avatar: up.fileURL))
                 app.realtime.invalidate(.me)
         } }
+    }
+}
+
+/// Change the Kairso password, or add one to an account that signs in with Google or Apple.
+private struct PasswordFormSection: View {
+    @EnvironmentObject private var app: AppModel
+    @State private var account: AccountResponse?
+    @State private var open = false
+    @State private var busy = false
+    @State private var current = ""
+    @State private var next = ""
+    @State private var again = ""
+    @State private var error: String?
+
+    var body: some View {
+        Section {
+            if let has = account?.hasPassword {
+                if open {
+                    if has { SecureField(L("password_current"), text: $current).textContentType(.password) }
+                    SecureField(L("password_new"), text: $next).textContentType(.newPassword)
+                    SecureField(L("login_confirm_password"), text: $again).textContentType(.newPassword)
+                    Text(error ?? L("password_note")).font(.footnote).foregroundStyle(error == nil ? K.inkMuted : Color.red)
+                    Button(L("common_save"), action: save).disabled(busy)
+                    Button(L("common_cancel")) { close() }
+                } else {
+                    Button(L(has ? "password_change" : "password_add")) { open = true }
+                }
+            }
+        }
+        .task { account = try? await app.api.getSignInAccount() }
+    }
+
+    private func close() {
+        open = false
+        (current, next, again, error) = ("", "", "", nil)
+    }
+
+    private func save() {
+        if next.count < 8 { error = L("login_pw_too_short"); return }
+        if next != again { error = L("login_pw_mismatch"); return }
+        error = nil
+        busy = true
+        Task {
+            await app.run(success: L("password_saved")) {
+                try await app.auth.changePassword(current: current, newPassword: next)
+                close()
+                account = try? await app.api.getSignInAccount()
+            }
+            busy = false
+        }
     }
 }
 

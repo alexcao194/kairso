@@ -218,6 +218,14 @@ data class APIKeyResponse(
 )
 
 @Serializable
+data class AccountResponse(
+    val email: String? = null,
+    val emailVerified: Boolean? = null,
+    val hasFirebase: Boolean? = null,
+    val hasPassword: Boolean? = null,
+)
+
+@Serializable
 data class AddProjectMemberRequest(
     val role: ProjectRole? = null,
     val userId: String? = null,
@@ -253,6 +261,20 @@ data class AdminCheck(
 )
 
 @Serializable
+data class AdminCreateUserRequest(
+    val email: String? = null,
+    val isAdmin: Boolean? = null,
+    val name: String? = null,
+)
+
+@Serializable
+data class AdminCreateWorkspaceRequest(
+    val name: String? = null,
+    val ownerId: String? = null,
+    val withSampleData: Boolean? = null,
+)
+
+@Serializable
 data class AdminGrowthPoint(
     val tasks: Int? = null,
     val users: Int? = null,
@@ -285,6 +307,14 @@ data class AdminOverviewResponse(
     val webhookFailed24h: Int? = null,
     val webhookTotal24h: Long? = null,
     val workspaces: Int? = null,
+)
+
+@Serializable
+data class AdminPasswordLinkResponse(
+    /** Emailed: a link was also sent to the person's address. */
+    val emailed: Boolean? = null,
+    val token: String? = null,
+    val userId: String? = null,
 )
 
 @Serializable
@@ -331,13 +361,17 @@ data class AdminUpdateSettingsRequest(
 
 @Serializable
 data class AdminUpdateUserRequest(
+    val alias: String? = null,
     val disabled: Boolean? = null,
+    val email: String? = null,
     val isAdmin: Boolean? = null,
+    val name: String? = null,
 )
 
 @Serializable
 data class AdminUpdateWorkspaceRequest(
     val disabled: Boolean? = null,
+    val name: String? = null,
 )
 
 @Serializable
@@ -348,6 +382,9 @@ data class AdminUserDetailResponse(
     val disabled: Boolean? = null,
     val disabledAt: String? = null,
     val email: String? = null,
+    /** EmailVerified: the person proved this address (Google, or a link sent to it). */
+    val emailVerified: Boolean? = null,
+    val hasPassword: Boolean? = null,
     val id: String? = null,
     val isAdmin: Boolean? = null,
     val lastSignInAt: String? = null,
@@ -373,6 +410,9 @@ data class AdminUserResponse(
     val disabled: Boolean? = null,
     val disabledAt: String? = null,
     val email: String? = null,
+    /** EmailVerified: the person proved this address (Google, or a link sent to it). */
+    val emailVerified: Boolean? = null,
+    val hasPassword: Boolean? = null,
     val id: String? = null,
     val isAdmin: Boolean? = null,
     val lastSignInAt: String? = null,
@@ -694,6 +734,13 @@ data class CalendarScheduleSession(
 data class CalendarSessionInfo(
     val checkIn: CalendarEventCheckInfo? = null,
     val checkOut: CalendarEventCheckInfo? = null,
+)
+
+@Serializable
+data class ChangePasswordRequest(
+    /** CurrentPassword is required when the account already has a password. */
+    val currentPassword: String? = null,
+    val newPassword: String? = null,
 )
 
 @Serializable
@@ -1191,6 +1238,8 @@ data class FileVersionResponse(
 @Serializable
 data class FirebaseLoginRequest(
     val idToken: String? = null,
+    /** PasswordSetup: the client can handle passwordToken in the answer. Accounts that signed in with a Firebase email password must then choose a new Kairso password before they get a session. */
+    val passwordSetup: Boolean? = null,
 )
 
 @Serializable
@@ -1251,6 +1300,11 @@ data class FolderResponse(
     val name: String? = null,
     val parentId: String? = null,
     val projectId: String? = null,
+)
+
+@Serializable
+data class ForgotPasswordRequest(
+    val email: String? = null,
 )
 
 @Serializable
@@ -1545,6 +1599,8 @@ data class ListProjectMembersResponse(
 @Serializable
 data class LoginResponse(
     val accessToken: String? = null,
+    val emailSent: Boolean? = null,
+    val passwordToken: String? = null,
     val refreshToken: String? = null,
     val user: AuthUserResponse? = null,
 )
@@ -1664,6 +1720,14 @@ data class MemberTaskBrief(
     val startDate: String? = null,
     val status: String? = null,
     val title: String? = null,
+)
+
+@Serializable
+data class MethodsResponse(
+    val emailReset: Boolean? = null,
+    val firebase: Boolean? = null,
+    val minPasswordLength: Int? = null,
+    val setupRequired: Boolean? = null,
 )
 
 @Serializable
@@ -1863,6 +1927,12 @@ data class PartyInfo(
     val signatureUrl: String? = null,
     val taxCode: String? = null,
     val website: String? = null,
+)
+
+@Serializable
+data class PasswordLoginRequest(
+    val email: String? = null,
+    val password: String? = null,
 )
 
 @Serializable
@@ -2413,6 +2483,12 @@ data class SetMemberRolesRequest(
 )
 
 @Serializable
+data class SetPasswordRequest(
+    val newPassword: String? = null,
+    val token: String? = null,
+)
+
+@Serializable
 data class SetQuoteStatusRequest(
     val status: String? = null,
 )
@@ -2423,6 +2499,15 @@ data class SetSeatRequest(
     val itemId: String? = null,
     val x: Double? = null,
     val y: Double? = null,
+)
+
+@Serializable
+data class SignUpRequest(
+    val email: String? = null,
+    val name: String? = null,
+    val password: String? = null,
+    /** SetupCode is needed for the first account of a server (setupRequired); it is in the server log. */
+    val setupCode: String? = null,
 )
 
 @Serializable
@@ -3074,6 +3159,11 @@ data class UserSummary(
     val avatar: String? = null,
     val id: String? = null,
     val name: String? = null,
+)
+
+@Serializable
+data class VerifyEmailRequest(
+    val token: String? = null,
 )
 
 @Serializable

@@ -62,7 +62,11 @@ import com.kairso.app.ui.components.FormDialog
 import com.kairso.app.ui.components.FormField
 import com.kairso.app.ui.components.LocalApp
 import com.kairso.app.ui.components.LocalSnackbar
+import com.kairso.app.data.api.generated.MethodsResponse
+import com.kairso.app.data.auth.SignInStep
 import com.kairso.app.ui.components.PrimaryButton
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.launch
 
 @Composable
@@ -84,6 +88,15 @@ fun LoginScreen() {
     var showPw by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    // Set when the account must choose a Kairso password before it can get in.
+    var passwordToken by remember { mutableStateOf<String?>(null) }
+    var oldPassword by remember { mutableStateOf("") }
+    var setupCode by remember { mutableStateOf("") }
+    var methods by remember { mutableStateOf<MethodsResponse?>(null) }
+    LaunchedEffect(session.serverUrl) {
+        methods = null
+        methods = runCatching { app.auth.methods() }.getOrNull()
+    }
     var tokenDialog by remember { mutableStateOf(false) }
     var serverDialog by remember { mutableStateOf(false) }
 
@@ -100,6 +113,20 @@ fun LoginScreen() {
             } finally {
                 busy = false
             }
+        }
+    }
+
+    /** Moves on from a sign-in; a finished one leaves this screen by itself. */
+    suspend fun settle(step: SignInStep) {
+        when (step) {
+            SignInStep.Done -> Unit
+            is SignInStep.NewPassword -> {
+                oldPassword = password
+                passwordState.clearText()
+                confirmState.clearText()
+                passwordToken = step.token
+            }
+            SignInStep.EmailSent -> snackbar.showSnackbar(res.getString(R.string.login_check_email, email.trim()))
         }
     }
 
@@ -120,6 +147,27 @@ fun LoginScreen() {
                 ) {
                     Image(painterResource(R.drawable.ic_logo_mark), null, Modifier.size(56.dp))
                 }
+                passwordToken?.let { token ->
+                    NewPasswordForm(
+                        passwordState, confirmState, busy, error,
+                        onSubmit = {
+                            when {
+                                password.length < 8 -> error = res.getString(R.string.login_pw_too_short)
+                                password == oldPassword -> error = res.getString(R.string.login_new_pw_same)
+                                password != confirm -> error = res.getString(R.string.login_pw_mismatch)
+                                else -> attempt { app.auth.setPassword(token, password) }
+                            }
+                        },
+                        onCancel = {
+                            passwordToken = null
+                            oldPassword = ""
+                            passwordState.clearText()
+                            confirmState.clearText()
+                            error = null
+                        },
+                    )
+                    return@Column
+                }
                 Text(
                     stringResource(if (register) R.string.login_register_title else R.string.login_title),
                     style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
@@ -130,26 +178,28 @@ fun LoginScreen() {
                 )
                 Spacer(Modifier.height(8.dp))
 
-                // Social sign-in first: one tap, same size and shape.
-                OutlinedButton(
-                    onClick = { attempt { app.auth.signInWithGoogle(activity) } }, enabled = !busy,
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                ) {
-                    Image(painterResource(R.drawable.ic_google_g), null, Modifier.size(18.dp))
-                    Spacer(Modifier.width(12.dp))
-                    Text(stringResource(R.string.login_google), color = MaterialTheme.colorScheme.onSurface)
-                }
-                OutlinedButton(
-                    onClick = { attempt { app.auth.signInWithApple(activity) } }, enabled = !busy,
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                ) {
-                    Text(stringResource(R.string.login_apple), color = MaterialTheme.colorScheme.onSurface)
-                }
+                if (methods?.firebase == true) {
+                    // Social sign-in first: one tap, same size and shape.
+                    OutlinedButton(
+                        onClick = { attempt { settle(app.auth.signInWithGoogle(activity)) } }, enabled = !busy,
+                        modifier = Modifier.fillMaxWidth().height(52.dp),
+                    ) {
+                        Image(painterResource(R.drawable.ic_google_g), null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(12.dp))
+                        Text(stringResource(R.string.login_google), color = MaterialTheme.colorScheme.onSurface)
+                    }
+                    OutlinedButton(
+                        onClick = { attempt { settle(app.auth.signInWithApple(activity)) } }, enabled = !busy,
+                        modifier = Modifier.fillMaxWidth().height(52.dp),
+                    ) {
+                        Text(stringResource(R.string.login_apple), color = MaterialTheme.colorScheme.onSurface)
+                    }
 
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 8.dp)) {
-                    HorizontalDivider(Modifier.weight(1f))
-                    Text(stringResource(R.string.login_or_email), Modifier.padding(horizontal = 12.dp), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    HorizontalDivider(Modifier.weight(1f))
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 8.dp)) {
+                        HorizontalDivider(Modifier.weight(1f))
+                        Text(stringResource(R.string.login_or_email), Modifier.padding(horizontal = 12.dp), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        HorizontalDivider(Modifier.weight(1f))
+                    }
                 }
 
                 OutlinedTextField(
@@ -177,6 +227,13 @@ fun LoginScreen() {
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
+                if (register && methods?.setupRequired == true) {
+                    OutlinedTextField(
+                        setupCode, { setupCode = it }, label = { Text(stringResource(R.string.login_setup_code)) }, singleLine = true,
+                        supportingText = { Text(stringResource(R.string.login_setup_code_hint)) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), modifier = Modifier.fillMaxWidth(),
+                    )
+                }
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
 
                 PrimaryButton(
@@ -186,18 +243,16 @@ fun LoginScreen() {
                     onClick = {
                         when {
                             email.isBlank() || password.isBlank() -> error = res.getString(R.string.login_enter_credentials)
-                            !register -> attempt { app.auth.signInWithEmail(email, password) }
-                            password.length < 6 -> error = res.getString(R.string.login_pw_too_short)
+                            !register -> attempt { settle(app.auth.signInWithEmail(email, password)) }
+                            password.length < 8 -> error = res.getString(R.string.login_pw_too_short)
                             password != confirm -> error = res.getString(R.string.login_pw_mismatch)
-                            else -> attempt {
-                                app.auth.signUpWithEmail(email, password)
-                                snackbar.showSnackbar(res.getString(R.string.login_signed_up))
-                            }
+                            else -> attempt { settle(app.auth.signUpWithEmail(email, password, setupCode)) }
                         }
                     },
                 )
                 if (!register) TextButton(onClick = {
-                    if (email.isBlank()) error = res.getString(R.string.login_enter_email_first)
+                    if (methods?.emailReset == false) error = res.getString(R.string.login_reset_ask_admin)
+                    else if (email.isBlank()) error = res.getString(R.string.login_enter_email_first)
                     else attempt {
                         app.auth.sendPasswordReset(email)
                         snackbar.showSnackbar(res.getString(R.string.login_reset_sent, email.trim()))
@@ -255,13 +310,36 @@ fun LoginScreen() {
     }
 }
 
+/** Accounts from before Kairso passwords choose a new one here before they get in. */
+@Composable
+private fun NewPasswordForm(
+    passwordState: androidx.compose.foundation.text.input.TextFieldState,
+    confirmState: androidx.compose.foundation.text.input.TextFieldState,
+    busy: Boolean,
+    error: String?,
+    onSubmit: () -> Unit,
+    onCancel: () -> Unit,
+) {
+    Text(stringResource(R.string.login_new_pw_title), style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+    Text(
+        stringResource(R.string.login_new_pw_desc), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
+    )
+    OutlinedSecureTextField(state = passwordState, label = { Text(stringResource(R.string.password_new)) }, leadingIcon = { Icon(Solar.Lock, null) }, modifier = Modifier.fillMaxWidth())
+    OutlinedSecureTextField(state = confirmState, label = { Text(stringResource(R.string.login_confirm_password)) }, leadingIcon = { Icon(Solar.Lock, null) }, modifier = Modifier.fillMaxWidth())
+    error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
+    PrimaryButton(stringResource(R.string.login_new_pw_submit), loading = busy, modifier = Modifier.fillMaxWidth().height(52.dp), onClick = onSubmit)
+    TextButton(onClick = onCancel, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.common_cancel)) }
+}
+
 /**
  * Readable text for a sign-in failure, or null when the user cancelled.
  * Firebase answers a wrong password and a password-less (Google-only) account
  * with the same INVALID_LOGIN_CREDENTIALS, so the hint mentions both.
  */
 fun loginErrorMessage(res: android.content.res.Resources, e: Throwable): String? {
-    val code = (e as? com.kairso.app.data.api.ApiException)?.message.orEmpty()
+    val api = e as? com.kairso.app.data.api.ApiException
+    val code = api?.message.orEmpty()
     val id = when {
         e is androidx.credentials.exceptions.GetCredentialCancellationException -> return null
         e is com.kairso.app.data.auth.SignInException -> R.string.login_err_no_google
@@ -273,6 +351,12 @@ fun loginErrorMessage(res: android.content.res.Resources, e: Throwable): String?
             code in setOf("INVALID_LOGIN_CREDENTIALS", "INVALID_PASSWORD", "EMAIL_NOT_FOUND") -> R.string.login_err_credentials
         e is com.google.firebase.FirebaseTooManyRequestsException || code == "TOO_MANY_ATTEMPTS_TRY_LATER" -> R.string.login_err_too_many
         e is com.google.firebase.FirebaseNetworkException || e is java.io.IOException -> R.string.login_err_network
+        api?.status == 401 -> R.string.login_err_credentials
+        api?.status == 409 -> R.string.login_err_email_exists
+        api?.status == 410 -> R.string.login_err_link
+        api?.status == 429 -> R.string.login_err_too_many
+        // Kairso explains its own refusals (sign-up closed, wrong setup code…); Firebase sends a bare code.
+        api != null && ' ' in code -> return code
         else -> return res.getString(R.string.login_failed, e.message ?: e.javaClass.simpleName)
     }
     return res.getString(id)

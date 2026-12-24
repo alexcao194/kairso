@@ -203,6 +203,20 @@ struct APIKeyResponse: Codable, Hashable, Sendable {
     }
 }
 
+struct AccountResponse: Codable, Hashable, Sendable {
+    var email: String?
+    var emailVerified: Bool?
+    var hasFirebase: Bool?
+    var hasPassword: Bool?
+
+    init(email: String? = nil, emailVerified: Bool? = nil, hasFirebase: Bool? = nil, hasPassword: Bool? = nil) {
+        self.email = email
+        self.emailVerified = emailVerified
+        self.hasFirebase = hasFirebase
+        self.hasPassword = hasPassword
+    }
+}
+
 struct AddProjectMemberRequest: Codable, Hashable, Sendable {
     var role: ProjectRole?
     var userId: String?
@@ -262,6 +276,30 @@ struct AdminCheck: Codable, Hashable, Sendable {
         self.latencyMs = latencyMs
         self.name = name
         self.ok = ok
+    }
+}
+
+struct AdminCreateUserRequest: Codable, Hashable, Sendable {
+    var email: String?
+    var isAdmin: Bool?
+    var name: String?
+
+    init(email: String? = nil, isAdmin: Bool? = nil, name: String? = nil) {
+        self.email = email
+        self.isAdmin = isAdmin
+        self.name = name
+    }
+}
+
+struct AdminCreateWorkspaceRequest: Codable, Hashable, Sendable {
+    var name: String?
+    var ownerId: String?
+    var withSampleData: Bool?
+
+    init(name: String? = nil, ownerId: String? = nil, withSampleData: Bool? = nil) {
+        self.name = name
+        self.ownerId = ownerId
+        self.withSampleData = withSampleData
     }
 }
 
@@ -326,6 +364,19 @@ struct AdminOverviewResponse: Codable, Hashable, Sendable {
         self.webhookFailed24h = webhookFailed24h
         self.webhookTotal24h = webhookTotal24h
         self.workspaces = workspaces
+    }
+}
+
+struct AdminPasswordLinkResponse: Codable, Hashable, Sendable {
+    /// Emailed: a link was also sent to the person's address.
+    var emailed: Bool?
+    var token: String?
+    var userId: String?
+
+    init(emailed: Bool? = nil, token: String? = nil, userId: String? = nil) {
+        self.emailed = emailed
+        self.token = token
+        self.userId = userId
     }
 }
 
@@ -406,20 +457,28 @@ struct AdminUpdateSettingsRequest: Codable, Hashable, Sendable {
 }
 
 struct AdminUpdateUserRequest: Codable, Hashable, Sendable {
+    var alias: String?
     var disabled: Bool?
+    var email: String?
     var isAdmin: Bool?
+    var name: String?
 
-    init(disabled: Bool? = nil, isAdmin: Bool? = nil) {
+    init(alias: String? = nil, disabled: Bool? = nil, email: String? = nil, isAdmin: Bool? = nil, name: String? = nil) {
+        self.alias = alias
         self.disabled = disabled
+        self.email = email
         self.isAdmin = isAdmin
+        self.name = name
     }
 }
 
 struct AdminUpdateWorkspaceRequest: Codable, Hashable, Sendable {
     var disabled: Bool?
+    var name: String?
 
-    init(disabled: Bool? = nil) {
+    init(disabled: Bool? = nil, name: String? = nil) {
         self.disabled = disabled
+        self.name = name
     }
 }
 
@@ -430,6 +489,9 @@ struct AdminUserDetailResponse: Codable, Hashable, Sendable {
     var disabled: Bool?
     var disabledAt: String?
     var email: String?
+    /// EmailVerified: the person proved this address (Google, or a link sent to it).
+    var emailVerified: Bool?
+    var hasPassword: Bool?
     var id: String?
     var isAdmin: Bool?
     var lastSignInAt: String?
@@ -438,13 +500,15 @@ struct AdminUserDetailResponse: Codable, Hashable, Sendable {
     var workspaceList: [AdminUserWorkspace]?
     var workspaces: Int?
 
-    init(alias: String? = nil, avatar: String? = nil, createdAt: String? = nil, disabled: Bool? = nil, disabledAt: String? = nil, email: String? = nil, id: String? = nil, isAdmin: Bool? = nil, lastSignInAt: String? = nil, name: String? = nil, provider: String? = nil, workspaceList: [AdminUserWorkspace]? = nil, workspaces: Int? = nil) {
+    init(alias: String? = nil, avatar: String? = nil, createdAt: String? = nil, disabled: Bool? = nil, disabledAt: String? = nil, email: String? = nil, emailVerified: Bool? = nil, hasPassword: Bool? = nil, id: String? = nil, isAdmin: Bool? = nil, lastSignInAt: String? = nil, name: String? = nil, provider: String? = nil, workspaceList: [AdminUserWorkspace]? = nil, workspaces: Int? = nil) {
         self.alias = alias
         self.avatar = avatar
         self.createdAt = createdAt
         self.disabled = disabled
         self.disabledAt = disabledAt
         self.email = email
+        self.emailVerified = emailVerified
+        self.hasPassword = hasPassword
         self.id = id
         self.isAdmin = isAdmin
         self.lastSignInAt = lastSignInAt
@@ -476,6 +540,9 @@ struct AdminUserResponse: Codable, Hashable, Sendable {
     var disabled: Bool?
     var disabledAt: String?
     var email: String?
+    /// EmailVerified: the person proved this address (Google, or a link sent to it).
+    var emailVerified: Bool?
+    var hasPassword: Bool?
     var id: String?
     var isAdmin: Bool?
     var lastSignInAt: String?
@@ -483,13 +550,15 @@ struct AdminUserResponse: Codable, Hashable, Sendable {
     var provider: String?
     var workspaces: Int?
 
-    init(alias: String? = nil, avatar: String? = nil, createdAt: String? = nil, disabled: Bool? = nil, disabledAt: String? = nil, email: String? = nil, id: String? = nil, isAdmin: Bool? = nil, lastSignInAt: String? = nil, name: String? = nil, provider: String? = nil, workspaces: Int? = nil) {
+    init(alias: String? = nil, avatar: String? = nil, createdAt: String? = nil, disabled: Bool? = nil, disabledAt: String? = nil, email: String? = nil, emailVerified: Bool? = nil, hasPassword: Bool? = nil, id: String? = nil, isAdmin: Bool? = nil, lastSignInAt: String? = nil, name: String? = nil, provider: String? = nil, workspaces: Int? = nil) {
         self.alias = alias
         self.avatar = avatar
         self.createdAt = createdAt
         self.disabled = disabled
         self.disabledAt = disabledAt
         self.email = email
+        self.emailVerified = emailVerified
+        self.hasPassword = hasPassword
         self.id = id
         self.isAdmin = isAdmin
         self.lastSignInAt = lastSignInAt
@@ -1062,6 +1131,17 @@ struct CalendarSessionInfo: Codable, Hashable, Sendable {
     init(checkIn: CalendarEventCheckInfo? = nil, checkOut: CalendarEventCheckInfo? = nil) {
         self.checkIn = checkIn
         self.checkOut = checkOut
+    }
+}
+
+struct ChangePasswordRequest: Codable, Hashable, Sendable {
+    /// CurrentPassword is required when the account already has a password.
+    var currentPassword: String?
+    var newPassword: String?
+
+    init(currentPassword: String? = nil, newPassword: String? = nil) {
+        self.currentPassword = currentPassword
+        self.newPassword = newPassword
     }
 }
 
@@ -1934,9 +2014,12 @@ struct FileVersionResponse: Codable, Hashable, Sendable {
 
 struct FirebaseLoginRequest: Codable, Hashable, Sendable {
     var idToken: String?
+    /// PasswordSetup: the client can handle passwordToken in the answer. Accounts that signed in with a Firebase email password must then choose a new Kairso password before they get a session.
+    var passwordSetup: Bool?
 
-    init(idToken: String? = nil) {
+    init(idToken: String? = nil, passwordSetup: Bool? = nil) {
         self.idToken = idToken
+        self.passwordSetup = passwordSetup
     }
 }
 
@@ -2043,6 +2126,14 @@ struct FolderResponse: Codable, Hashable, Sendable {
         self.name = name
         self.parentId = parentId
         self.projectId = projectId
+    }
+}
+
+struct ForgotPasswordRequest: Codable, Hashable, Sendable {
+    var email: String?
+
+    init(email: String? = nil) {
+        self.email = email
     }
 }
 
@@ -2566,11 +2657,15 @@ struct ListProjectMembersResponse: Codable, Hashable, Sendable {
 
 struct LoginResponse: Codable, Hashable, Sendable {
     var accessToken: String?
+    var emailSent: Bool?
+    var passwordToken: String?
     var refreshToken: String?
     var user: AuthUserResponse?
 
-    init(accessToken: String? = nil, refreshToken: String? = nil, user: AuthUserResponse? = nil) {
+    init(accessToken: String? = nil, emailSent: Bool? = nil, passwordToken: String? = nil, refreshToken: String? = nil, user: AuthUserResponse? = nil) {
         self.accessToken = accessToken
+        self.emailSent = emailSent
+        self.passwordToken = passwordToken
         self.refreshToken = refreshToken
         self.user = user
     }
@@ -2783,6 +2878,20 @@ struct MemberTaskBrief: Codable, Hashable, Sendable {
         self.startDate = startDate
         self.status = status
         self.title = title
+    }
+}
+
+struct MethodsResponse: Codable, Hashable, Sendable {
+    var emailReset: Bool?
+    var firebase: Bool?
+    var minPasswordLength: Int?
+    var setupRequired: Bool?
+
+    init(emailReset: Bool? = nil, firebase: Bool? = nil, minPasswordLength: Int? = nil, setupRequired: Bool? = nil) {
+        self.emailReset = emailReset
+        self.firebase = firebase
+        self.minPasswordLength = minPasswordLength
+        self.setupRequired = setupRequired
     }
 }
 
@@ -3144,6 +3253,16 @@ struct PartyInfo: Codable, Hashable, Sendable {
         self.signatureUrl = signatureUrl
         self.taxCode = taxCode
         self.website = website
+    }
+}
+
+struct PasswordLoginRequest: Codable, Hashable, Sendable {
+    var email: String?
+    var password: String?
+
+    init(email: String? = nil, password: String? = nil) {
+        self.email = email
+        self.password = password
     }
 }
 
@@ -4127,6 +4246,16 @@ struct SetMemberRolesRequest: Codable, Hashable, Sendable {
     }
 }
 
+struct SetPasswordRequest: Codable, Hashable, Sendable {
+    var newPassword: String?
+    var token: String?
+
+    init(newPassword: String? = nil, token: String? = nil) {
+        self.newPassword = newPassword
+        self.token = token
+    }
+}
+
 struct SetQuoteStatusRequest: Codable, Hashable, Sendable {
     var status: String?
 
@@ -4146,6 +4275,21 @@ struct SetSeatRequest: Codable, Hashable, Sendable {
         self.itemId = itemId
         self.x = x
         self.y = y
+    }
+}
+
+struct SignUpRequest: Codable, Hashable, Sendable {
+    var email: String?
+    var name: String?
+    var password: String?
+    /// SetupCode is needed for the first account of a server (setupRequired); it is in the server log.
+    var setupCode: String?
+
+    init(email: String? = nil, name: String? = nil, password: String? = nil, setupCode: String? = nil) {
+        self.email = email
+        self.name = name
+        self.password = password
+        self.setupCode = setupCode
     }
 }
 
@@ -5308,6 +5452,14 @@ struct UserSummary: Codable, Hashable, Sendable {
         self.avatar = avatar
         self.id = id
         self.name = name
+    }
+}
+
+struct VerifyEmailRequest: Codable, Hashable, Sendable {
+    var token: String?
+
+    init(token: String? = nil) {
+        self.token = token
     }
 }
 

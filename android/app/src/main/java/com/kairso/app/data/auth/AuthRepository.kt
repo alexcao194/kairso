@@ -15,14 +15,30 @@ import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.OAuthProvider
 import com.kairso.app.BuildConfig
 import com.kairso.app.data.api.ApiException
+import com.kairso.app.data.api.generated.ChangePasswordRequest
 import com.kairso.app.data.api.generated.FirebaseLoginRequest
+import com.kairso.app.data.api.generated.ForgotPasswordRequest
 import com.kairso.app.data.api.generated.KairsoApi
+import com.kairso.app.data.api.generated.LoginResponse
+import com.kairso.app.data.api.generated.MethodsResponse
+import com.kairso.app.data.api.generated.PasswordLoginRequest
+import com.kairso.app.data.api.generated.SetPasswordRequest
+import com.kairso.app.data.api.generated.SignUpRequest
 import com.kairso.app.data.session.SessionStore
 import kotlinx.coroutines.tasks.await
 
+/** What a sign-in led to. */
+sealed interface SignInStep {
+    data object Done : SignInStep
+    /** The account has no Kairso password yet: choose one with this one-time token to get in. */
+    data class NewPassword(val token: String) : SignInStep
+    /** Finish from the link sent by email. */
+    data object EmailSent : SignInStep
+}
+
 /**
- * Signs in with Firebase (email, Google, Apple), then trades the Firebase ID
- * token for Kairso's own JWT pair at `POST /v1/auth/firebase/login`.
+ * Signs in with a Kairso email and password, or with Google or Apple through Firebase
+ * when the server has it (the Firebase ID token is traded for Kairso's own JWT pair).
  */
 class AuthRepository(
     private val context: Context,
@@ -39,24 +55,43 @@ class AuthRepository(
         }.getOrNull()
     }
 
-    suspend fun signInWithEmail(email: String, password: String) {
-        val a = auth
-        if (a == null) return exchange(rest.signIn(email.trim(), password))
+    /** What the current server offers for sign-in. Servers from before Kairso passwords only know Firebase. */
+    suspend fun methods(): MethodsResponse = try {
+        api.signInMethods()
+    } catch (e: ApiException) {
+        if (e.status != 404) throw e
+        MethodsResponse(emailReset = false, firebase = true, setupRequired = false)
+    }
+
+    suspend fun signInWithEmail(email: String, password: String): SignInStep {
+        try {
+            return finish(api.loginWithPassword(PasswordLoginRequest(email.trim(), password)))
+        } catch (e: ApiException) {
+            // Accounts from before Kairso passwords: check with Firebase one last time. The server
+            // then asks for a new password instead of starting a session.
+            if (e.status !in setOf(401, 404) || methods().firebase != true) throw e
+        }
+        val a = auth ?: return exchange(rest.signIn(email.trim(), password))
         val cred = a.signInWithEmailAndPassword(email.trim(), password).await()
-        exchange(cred.user?.getIdToken(true)?.await()?.token)
+        val step = exchange(cred.user?.getIdToken(true)?.await()?.token)
+        runCatching { a.signOut() }
+        return step
     }
 
-    suspend fun signUpWithEmail(email: String, password: String) {
-        val a = auth
-        if (a == null) return exchange(rest.signUp(email.trim(), password))
-        val cred = a.createUserWithEmailAndPassword(email.trim(), password).await()
-        runCatching { cred.user?.sendEmailVerification()?.await() }
-        exchange(cred.user?.getIdToken(true)?.await()?.token)
-    }
+    suspend fun signUpWithEmail(email: String, password: String, setupCode: String?): SignInStep =
+        finish(api.registerWithPassword(SignUpRequest(email = email.trim(), password = password, setupCode = setupCode?.trim()?.ifBlank { null })))
 
-    suspend fun sendPasswordReset(email: String) {
-        val a = auth
-        if (a == null) rest.sendPasswordReset(email.trim()) else a.sendPasswordResetEmail(email.trim()).await()
+    /** Emails a reset link; the link opens the web app. */
+    suspend fun sendPasswordReset(email: String) = api.forgotPassword(ForgotPasswordRequest(email.trim()))
+
+    /** Finishes [SignInStep.NewPassword]. */
+    suspend fun setPassword(token: String, newPassword: String): SignInStep =
+        finish(api.setPassword(SetPasswordRequest(newPassword = newPassword, token = token)))
+
+    /** Changes the password, or adds one; this device keeps its session. */
+    suspend fun changePassword(current: String?, newPassword: String) {
+        val res = api.changePassword(ChangePasswordRequest(currentPassword = current?.ifEmpty { null }, newPassword = newPassword))
+        res.accessToken?.let { session.setTokens(it, res.refreshToken) }
     }
 
     /**
@@ -65,7 +100,7 @@ class AuthRepository(
      * The full-screen "Sign in with Google" chooser had no close button and on some phones Back
      * didn't leave it, so it is only the fallback when the device has no Google account to list.
      */
-    suspend fun signInWithGoogle(activity: Activity) {
+    suspend fun signInWithGoogle(activity: Activity): SignInStep {
         val manager = CredentialManager.create(activity)
         val sheet = com.google.android.libraries.identity.googleid.GetGoogleIdOption.Builder()
             .setServerClientId(BuildConfig.GOOGLE_WEB_CLIENT_ID)
@@ -89,15 +124,15 @@ class AuthRepository(
         val google = GoogleIdTokenCredential.createFrom(c.data)
         val a = auth ?: return exchange(rest.signInWithIdp("google.com", google.idToken))
         val cred = a.signInWithCredential(GoogleAuthProvider.getCredential(google.idToken, null)).await()
-        exchange(cred.user?.getIdToken(true)?.await()?.token)
+        return exchange(cred.user?.getIdToken(true)?.await()?.token)
     }
 
     /** Sign in with Apple via Firebase's web flow (Custom Tab); needs the Firebase SDK config. */
-    suspend fun signInWithApple(activity: Activity) {
+    suspend fun signInWithApple(activity: Activity): SignInStep {
         val provider = OAuthProvider.newBuilder("apple.com").setScopes(listOf("email", "name")).build()
         val a = auth ?: throw ApiException(0, "Sign in with Apple needs app/google-services.json")
         val cred = (a.pendingAuthResult ?: a.startActivityForSignInWithProvider(activity, provider)).await()
-        exchange(cred.user?.getIdToken(true)?.await()?.token)
+        return exchange(cred.user?.getIdToken(true)?.await()?.token)
     }
 
     /** A pasted personal API key (`ksk_…`) or an access token copied from the web app. */
@@ -106,12 +141,18 @@ class AuthRepository(
         if (t.startsWith("ksk_")) session.setApiKey(t) else session.setTokens(t, null)
     }
 
-    private suspend fun exchange(idToken: String?) {
+    private suspend fun exchange(idToken: String?): SignInStep {
         val token = idToken ?: throw ApiException(0, "Firebase returned no ID token")
-        val res = api.loginWithFirebase(FirebaseLoginRequest(idToken = token))
+        return finish(api.loginWithFirebase(FirebaseLoginRequest(idToken = token, passwordSetup = true)))
+    }
+
+    private fun finish(res: LoginResponse): SignInStep {
+        res.passwordToken?.ifBlank { null }?.let { return SignInStep.NewPassword(it) }
+        if (res.emailSent == true) return SignInStep.EmailSent
         session.setTokens(res.accessToken ?: throw ApiException(0, "No access token"), res.refreshToken)
         Telemetry.setUser(res.user?.id)
         Telemetry.event("login")
+        return SignInStep.Done
     }
 
     fun signOut() {

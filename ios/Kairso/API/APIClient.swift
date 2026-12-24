@@ -137,7 +137,9 @@ final class APIClient: @unchecked Sendable {
     }
 
     private func execute(_ method: String, _ path: String, query: [(String, String?)], body: Data?, retried: Bool = false) async throws -> Data {
-        let isAuthCall = path.hasPrefix("/v1/auth/") || path.hasPrefix("/public/")
+        // Sign-in calls need no session; these two act on the signed-in account.
+        let needsSession = path == "/v1/auth/account" || path == "/v1/auth/password/change"
+        let isAuthCall = (path.hasPrefix("/v1/auth/") && !needsSession) || path.hasPrefix("/public/")
         var bearer: String?
         if !isAuthCall {
             if let key = credentials.apiKey {

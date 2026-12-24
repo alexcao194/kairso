@@ -29,16 +29,6 @@ enum FirebaseREST {
         return t
     }
 
-    static func signUp(email: String, password: String) async throws -> String {
-        guard let t = try await call("signUp", ["email": email, "password": password, "returnSecureToken": true]) else { throw APIError(status: 0, message: "No ID token") }
-        _ = try? await call("sendOobCode", ["requestType": "VERIFY_EMAIL", "idToken": t])
-        return t
-    }
-
-    static func sendPasswordReset(email: String) async throws {
-        _ = try await call("sendOobCode", ["requestType": "PASSWORD_RESET", "email": email])
-    }
-
     /// Sign in with an identity provider's ID token (apple.com, google.com).
     static func signIn(provider: String, idToken: String, nonce: String? = nil) async throws -> String {
         var post = "id_token=\(idToken)&providerId=\(provider)"

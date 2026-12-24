@@ -80,6 +80,10 @@ class KairsoApi(private val http: ApiClient) {
     suspend fun listUsers(q: String? = null, status: String? = null, limit: Int? = null, page: Int? = null): AdminUserPage =
         http.send<AdminUserPage>("GET", "/v1/admin/users", listOf("q" to q, "status" to status, "limit" to limit, "page" to page), null)
 
+    /** Create a user (admin) — `POST /v1/admin/users` */
+    suspend fun createAUser(body: AdminCreateUserRequest): AdminPasswordLinkResponse =
+        http.send<AdminPasswordLinkResponse>("POST", "/v1/admin/users", listOf(), http.encode(body))
+
     /** Get user (admin) — `GET /v1/admin/users/{userId}` */
     suspend fun getUser(userId: String): AdminUserDetailResponse =
         http.send<AdminUserDetailResponse>("GET", "/v1/admin/users/${http.seg(userId)}", listOf(), null)
@@ -88,33 +92,73 @@ class KairsoApi(private val http: ApiClient) {
     suspend fun deleteAUser(userId: String): Unit =
         http.sendUnit("DELETE", "/v1/admin/users/${http.seg(userId)}", listOf(), null)
 
-    /** Disable, enable, promote or demote a user — `PATCH /v1/admin/users/{userId}` */
-    suspend fun disableEnablePromoteOrDemoteAUser(userId: String, body: AdminUpdateUserRequest): AdminUserDetailResponse =
+    /** Edit, disable, enable, promote or demote a user — `PATCH /v1/admin/users/{userId}` */
+    suspend fun editDisableEnablePromoteOrDemoteAUser(userId: String, body: AdminUpdateUserRequest): AdminUserDetailResponse =
         http.send<AdminUserDetailResponse>("PATCH", "/v1/admin/users/${http.seg(userId)}", listOf(), http.encode(body))
+
+    /** Create a set-password link (admin) — `POST /v1/admin/users/{userId}/password-link` */
+    suspend fun createASetPasswordLink(userId: String): AdminPasswordLinkResponse =
+        http.send<AdminPasswordLinkResponse>("POST", "/v1/admin/users/${http.seg(userId)}/password-link", listOf(), null)
 
     /** List workspaces (admin) — `GET /v1/admin/workspaces` */
     suspend fun adminListWorkspaces(q: String? = null, limit: Int? = null, page: Int? = null): AdminWorkspacePage =
         http.send<AdminWorkspacePage>("GET", "/v1/admin/workspaces", listOf("q" to q, "limit" to limit, "page" to page), null)
 
+    /** Create a workspace (admin) — `POST /v1/admin/workspaces` */
+    suspend fun createAWorkspace(body: AdminCreateWorkspaceRequest): Map<String, String> =
+        http.send<Map<String, String>>("POST", "/v1/admin/workspaces", listOf(), http.encode(body))
+
     /** Delete a workspace (admin) — `DELETE /v1/admin/workspaces/{workspaceId}` */
     suspend fun deleteAWorkspace(workspaceId: String): Unit =
         http.sendUnit("DELETE", "/v1/admin/workspaces/${http.seg(workspaceId)}", listOf(), null)
 
-    /** Disable or enable a workspace (admin) — `PATCH /v1/admin/workspaces/{workspaceId}` */
-    suspend fun disableOrEnableAWorkspace(workspaceId: String, body: AdminUpdateWorkspaceRequest): Unit =
+    /** Rename, disable or enable a workspace (admin) — `PATCH /v1/admin/workspaces/{workspaceId}` */
+    suspend fun renameDisableOrEnableAWorkspace(workspaceId: String, body: AdminUpdateWorkspaceRequest): Unit =
         http.sendUnit("PATCH", "/v1/admin/workspaces/${http.seg(workspaceId)}", listOf(), http.encode(body))
 
     /** Transfer workspace ownership (admin) — `POST /v1/admin/workspaces/{workspaceId}/transfer` */
     suspend fun transferWorkspaceOwnership(workspaceId: String, body: AdminTransferWorkspaceRequest): Unit =
         http.sendUnit("POST", "/v1/admin/workspaces/${http.seg(workspaceId)}/transfer", listOf(), http.encode(body))
 
+    /** Get Sign In Account — `GET /v1/auth/account` */
+    suspend fun getSignInAccount(): AccountResponse =
+        http.send<AccountResponse>("GET", "/v1/auth/account", listOf(), null)
+
+    /** Verify Email — `POST /v1/auth/email/verify` */
+    suspend fun verifyEmail(body: VerifyEmailRequest): Unit =
+        http.sendUnit("POST", "/v1/auth/email/verify", listOf(), http.encode(body))
+
     /** Login With Firebase — `POST /v1/auth/firebase/login` */
     suspend fun loginWithFirebase(body: FirebaseLoginRequest): LoginResponse =
         http.send<LoginResponse>("POST", "/v1/auth/firebase/login", listOf(), http.encode(body))
 
+    /** Login With Password — `POST /v1/auth/login` */
+    suspend fun loginWithPassword(body: PasswordLoginRequest): LoginResponse =
+        http.send<LoginResponse>("POST", "/v1/auth/login", listOf(), http.encode(body))
+
+    /** Sign-in methods — `GET /v1/auth/methods` */
+    suspend fun signInMethods(): MethodsResponse =
+        http.send<MethodsResponse>("GET", "/v1/auth/methods", listOf(), null)
+
+    /** Change Password — `POST /v1/auth/password/change` */
+    suspend fun changePassword(body: ChangePasswordRequest): LoginResponse =
+        http.send<LoginResponse>("POST", "/v1/auth/password/change", listOf(), http.encode(body))
+
+    /** Forgot Password — `POST /v1/auth/password/forgot` */
+    suspend fun forgotPassword(body: ForgotPasswordRequest): Unit =
+        http.sendUnit("POST", "/v1/auth/password/forgot", listOf(), http.encode(body))
+
+    /** Set Password — `POST /v1/auth/password/set` */
+    suspend fun setPassword(body: SetPasswordRequest): LoginResponse =
+        http.send<LoginResponse>("POST", "/v1/auth/password/set", listOf(), http.encode(body))
+
     /** Refresh Token — `POST /v1/auth/refresh` */
     suspend fun refreshToken(body: RefreshRequest): TokenResponse =
         http.send<TokenResponse>("POST", "/v1/auth/refresh", listOf(), http.encode(body))
+
+    /** Register With Password — `POST /v1/auth/register` */
+    suspend fun registerWithPassword(body: SignUpRequest): LoginResponse =
+        http.send<LoginResponse>("POST", "/v1/auth/register", listOf(), http.encode(body))
 
     /** Report a web client error — `POST /v1/client-errors` */
     suspend fun reportAWebClientError(body: ClientErrorRequest): Unit =

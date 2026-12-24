@@ -328,8 +328,8 @@
     "Quên mật khẩu?"
   ],
   "login_reset_sent": [
-    "We sent a password reset link to %s.",
-    "Đã gửi link đặt lại mật khẩu tới %s."
+    "If %s has an account, a password reset link is on its way.",
+    "Nếu %s có tài khoản, liên kết đặt lại mật khẩu sẽ được gửi tới."
   ],
   "login_enter_email_first": [
     "Enter your email first.",
@@ -380,8 +380,8 @@
     "Tự host Kairso? Nhập địa chỉ web, ví dụ https://kairso.example.com"
   ],
   "login_pw_too_short": [
-    "Password must be at least 6 characters.",
-    "Mật khẩu cần ít nhất 6 ký tự."
+    "Password must be at least 8 characters.",
+    "Mật khẩu cần ít nhất 8 ký tự."
   ],
   "login_pw_mismatch": [
     "Passwords don't match.",
@@ -400,8 +400,68 @@
     "Email này đã có tài khoản. Hãy đăng nhập."
   ],
   "login_err_weak_password": [
-    "Choose a stronger password (at least 6 characters).",
-    "Hãy chọn mật khẩu mạnh hơn (ít nhất 6 ký tự)."
+    "Choose a stronger password (at least 8 characters).",
+    "Hãy chọn mật khẩu mạnh hơn (ít nhất 8 ký tự)."
+  ],
+  "login_check_email": [
+    "We sent a link to %s. Open it to choose a password and finish signing up.",
+    "Đã gửi liên kết tới %s. Mở email để đặt mật khẩu và hoàn tất đăng ký."
+  ],
+  "login_reset_ask_admin": [
+    "This server can't send email. Ask your Kairso admin for a link to set your password.",
+    "Máy chủ này chưa gửi được email. Hãy nhờ quản trị viên Kairso tạo liên kết đặt mật khẩu cho bạn."
+  ],
+  "login_setup_code": [
+    "Setup code",
+    "Mã thiết lập"
+  ],
+  "login_setup_code_hint": [
+    "This server has no admin yet. The first account needs the setup code printed in the server log.",
+    "Máy chủ chưa có quản trị viên. Tài khoản đầu tiên cần mã thiết lập in trong log của máy chủ."
+  ],
+  "login_new_pw_title": [
+    "Set a new password",
+    "Đặt mật khẩu mới"
+  ],
+  "login_new_pw_desc": [
+    "Kairso now manages passwords itself. Choose a new password to get into your account; the old one stops working.",
+    "Kairso giờ tự quản lý mật khẩu. Hãy chọn mật khẩu mới để vào tài khoản, mật khẩu cũ sẽ ngừng hoạt động."
+  ],
+  "login_new_pw_same": [
+    "The new password must be different from the old one.",
+    "Mật khẩu mới phải khác mật khẩu cũ."
+  ],
+  "login_new_pw_submit": [
+    "Save and sign in",
+    "Lưu và đăng nhập"
+  ],
+  "login_err_link": [
+    "This took too long. Please sign in again.",
+    "Đã quá thời gian. Vui lòng đăng nhập lại."
+  ],
+  "password_new": [
+    "New password",
+    "Mật khẩu mới"
+  ],
+  "password_current": [
+    "Current password",
+    "Mật khẩu hiện tại"
+  ],
+  "password_change": [
+    "Change password",
+    "Đổi mật khẩu"
+  ],
+  "password_add": [
+    "Set a password",
+    "Đặt mật khẩu"
+  ],
+  "password_note": [
+    "Your other devices will be signed out.",
+    "Các thiết bị khác sẽ bị đăng xuất."
+  ],
+  "password_saved": [
+    "Password saved",
+    "Đã lưu mật khẩu"
   ],
   "login_err_invalid_email": [
     "That email address isn't valid.",
@@ -422,10 +482,6 @@
   "login_err_network": [
     "Can't reach the server. Check your connection and try again.",
     "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại."
-  ],
-  "login_signed_up": [
-    "Account created. Check your inbox to verify your email.",
-    "Đã tạo tài khoản. Kiểm tra hộp thư để xác minh email."
   ],
   "login_no_firebase": [
     "Firebase isn't configured in this build. Use an API key to sign in.",

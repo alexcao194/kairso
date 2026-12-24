@@ -91,7 +91,9 @@ class ApiClient(
 
     @PublishedApi
     internal suspend fun execute(method: String, path: String, query: List<Pair<String, Any?>>, body: String?, retried: Boolean = false): Response {
-        val isAuthCall = path.startsWith("/v1/auth/") || path.startsWith("/public/")
+        // Sign-in calls need no session; these two act on the signed-in account.
+        val needsSession = path == "/v1/auth/account" || path == "/v1/auth/password/change"
+        val isAuthCall = path.startsWith("/v1/auth/") && !needsSession || path.startsWith("/public/")
         val s = session.current
         var bearer: String? = null
         if (!isAuthCall) {

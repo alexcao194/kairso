@@ -1402,13 +1402,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "We sent a password reset link to %@."
+            "value": "If %@ has an account, a password reset link is on its way."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đã gửi link đặt lại mật khẩu tới %@."
+            "value": "Nếu %@ có tài khoản, liên kết đặt lại mật khẩu sẽ được gửi tới."
           }
         }
       }
@@ -1623,13 +1623,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Password must be at least 6 characters."
+            "value": "Password must be at least 8 characters."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mật khẩu cần ít nhất 6 ký tự."
+            "value": "Mật khẩu cần ít nhất 8 ký tự."
           }
         }
       }
@@ -1708,13 +1708,268 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose a stronger password (at least 6 characters)."
+            "value": "Choose a stronger password (at least 8 characters)."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hãy chọn mật khẩu mạnh hơn (ít nhất 6 ký tự)."
+            "value": "Hãy chọn mật khẩu mạnh hơn (ít nhất 8 ký tự)."
+          }
+        }
+      }
+    },
+    "login_check_email": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We sent a link to %@. Open it to choose a password and finish signing up."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã gửi liên kết tới %@. Mở email để đặt mật khẩu và hoàn tất đăng ký."
+          }
+        }
+      }
+    },
+    "login_reset_ask_admin": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This server can't send email. Ask your Kairso admin for a link to set your password."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máy chủ này chưa gửi được email. Hãy nhờ quản trị viên Kairso tạo liên kết đặt mật khẩu cho bạn."
+          }
+        }
+      }
+    },
+    "login_setup_code": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setup code"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mã thiết lập"
+          }
+        }
+      }
+    },
+    "login_setup_code_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This server has no admin yet. The first account needs the setup code printed in the server log."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máy chủ chưa có quản trị viên. Tài khoản đầu tiên cần mã thiết lập in trong log của máy chủ."
+          }
+        }
+      }
+    },
+    "login_new_pw_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set a new password"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đặt mật khẩu mới"
+          }
+        }
+      }
+    },
+    "login_new_pw_desc": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kairso now manages passwords itself. Choose a new password to get into your account; the old one stops working."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kairso giờ tự quản lý mật khẩu. Hãy chọn mật khẩu mới để vào tài khoản, mật khẩu cũ sẽ ngừng hoạt động."
+          }
+        }
+      }
+    },
+    "login_new_pw_same": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The new password must be different from the old one."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mật khẩu mới phải khác mật khẩu cũ."
+          }
+        }
+      }
+    },
+    "login_new_pw_submit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save and sign in"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lưu và đăng nhập"
+          }
+        }
+      }
+    },
+    "login_err_link": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This took too long. Please sign in again."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã quá thời gian. Vui lòng đăng nhập lại."
+          }
+        }
+      }
+    },
+    "password_new": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New password"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mật khẩu mới"
+          }
+        }
+      }
+    },
+    "password_current": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current password"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mật khẩu hiện tại"
+          }
+        }
+      }
+    },
+    "password_change": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change password"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đổi mật khẩu"
+          }
+        }
+      }
+    },
+    "password_add": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set a password"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đặt mật khẩu"
+          }
+        }
+      }
+    },
+    "password_note": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your other devices will be signed out."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các thiết bị khác sẽ bị đăng xuất."
+          }
+        }
+      }
+    },
+    "password_saved": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Password saved"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã lưu mật khẩu"
           }
         }
       }
@@ -1800,23 +2055,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại."
-          }
-        }
-      }
-    },
-    "login_signed_up": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Account created. Check your inbox to verify your email."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã tạo tài khoản. Kiểm tra hộp thư để xác minh email."
           }
         }
       }
