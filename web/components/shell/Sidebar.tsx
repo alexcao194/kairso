@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   IconBulb,
@@ -42,12 +42,38 @@ import { useT } from "@/lib/i18n";
 
 const PROJECT_TABS = [{ slug: "tasks" }, { slug: "board" }, { slug: "timeline" }, { slug: "modules" }, { slug: "resources" }, { slug: "feedback" }, { slug: "code" }, { slug: "stats" }] as const;
 
-const SectionLabel = ({ children, action, hidden }: { children: string; action?: React.ReactNode; hidden?: boolean }) =>
+const PROJECTS_HIDDEN_KEY = "kairso.sidebar.projectsHidden";
+
+const SectionLabel = ({
+  children,
+  action,
+  hidden,
+  folded,
+  onToggle,
+}: {
+  children: string;
+  action?: React.ReactNode;
+  hidden?: boolean;
+  folded?: boolean;
+  onToggle?: () => void;
+}) =>
   hidden ? (
     <div className="mx-3 my-2 h-px bg-line" />
   ) : (
     <div className="flex items-center justify-between px-[19px] pb-1.5 pt-4">
-      <span className="text-[10px] font-bold uppercase tracking-[0.09em] text-accent-ink/80">{children}</span>
+      {onToggle ? (
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={!folded}
+          className="-ml-1 flex items-center gap-1 rounded px-1 text-[10px] font-bold uppercase tracking-[0.09em] text-accent-ink/80 hover:text-accent-ink"
+        >
+          {folded ? <IconChevronRight size={11} /> : <IconChevronDown size={11} />}
+          {children}
+        </button>
+      ) : (
+        <span className="text-[10px] font-bold uppercase tracking-[0.09em] text-accent-ink/80">{children}</span>
+      )}
       {action}
     </div>
   );
@@ -67,6 +93,16 @@ export function Sidebar({
   const { openCreateProject, openCommandPalette } = useDialogs();
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const [showAll, setShowAll] = useState(false);
+  // Projects list starts open; the "Projects" label toggles it and the choice is remembered.
+  const [projectsHidden, setProjectsHidden] = useState(false);
+  useEffect(() => {
+    setProjectsHidden(localStorage.getItem(PROJECTS_HIDDEN_KEY) === "1");
+  }, []);
+  const toggleProjects = () =>
+    setProjectsHidden((h) => {
+      localStorage.setItem(PROJECTS_HIDDEN_KEY, h ? "0" : "1");
+      return !h;
+    });
   const tr = useT();
   const festive = useFestiveTheme();
 
@@ -123,6 +159,8 @@ export function Sidebar({
 
         <SectionLabel
           hidden={collapsed}
+          folded={projectsHidden}
+          onToggle={toggleProjects}
           action={
             <button type="button" onClick={openCreateProject} aria-label={tr.sidebar.newProject} className="text-ink-faint hover:text-ink">
               <IconPlus size={13} />
@@ -132,6 +170,7 @@ export function Sidebar({
           {tr.sidebar.projects}
         </SectionLabel>
 
+        {(collapsed || !projectsHidden) && (
         <nav className={`flex flex-col gap-0.5 ${collapsed ? "px-1.5" : "px-2.5"}`} aria-label={tr.sidebar.projects}>
           {visible.map((p) => {
             const isCurrent = p.id === currentId;
@@ -212,6 +251,7 @@ export function Sidebar({
             </button>
           )}
         </nav>
+        )}
 
         <SectionLabel hidden={collapsed}>Workspace</SectionLabel>
         <nav className={`flex flex-col gap-0.5 ${collapsed ? "px-1.5" : "px-2.5"}`} aria-label="Workspace">
