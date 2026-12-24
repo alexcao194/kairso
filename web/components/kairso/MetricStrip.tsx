@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Pile } from "@/components/seasonal/Cover";
 import { IconTile } from "@/components/ui/IconTile";
 import { hueVars, type Hue } from "@/lib/domain/hue";
 
@@ -15,6 +16,7 @@ const CYCLE: Hue[] = ["blue", "violet", "teal", "orange", "pink", "green", "cyan
 
 export function MetricStrip({ metrics, compact = false }: { metrics: Metric[]; compact?: boolean }) {
   return (
+    <div className="relative shrink-0">
     <dl className="flex min-h-[64px] overflow-x-auto rounded-xl border border-line bg-surface shadow-sm">
       {metrics.map((m, i) => {
         const hue = m.tone === "danger" ? "rose" : (m.hue ?? CYCLE[i % CYCLE.length]);
@@ -43,5 +45,7 @@ export function MetricStrip({ metrics, compact = false }: { metrics: Metric[]; c
         );
       })}
     </dl>
+    <Pile size="sm" radius={12} />
+    </div>
   );
 }

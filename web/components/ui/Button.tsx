@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { AnchorHTMLAttributes, ComponentProps, ReactNode } from "react";
+import { Pile } from "@/components/seasonal/Cover";
 import { Spinner } from "./feedback";
 
 type Variant = "primary" | "secondary" | "ghost" | "danger";
@@ -18,7 +19,7 @@ const sizeClass: Record<Size, string> = {
 };
 
 const base =
-  "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md border transition-colors disabled:cursor-not-allowed disabled:border-line disabled:bg-hover disabled:text-ink-disabled";
+  "relative inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md border transition-colors disabled:cursor-not-allowed disabled:border-line disabled:bg-hover disabled:text-ink-disabled";
 
 export function Button({
   variant = "secondary",
@@ -44,6 +45,7 @@ export function Button({
     >
       {loading && <Spinner size={13} />}
       {children}
+      {variant === "primary" && <Pile size="xs" />}
     </button>
   );
 }
@@ -64,6 +66,7 @@ export function LinkButton({
   return (
     <Link href={href} className={`${base} ${variantClass[variant]} ${sizeClass[size]} ${className}`} {...rest}>
       {children}
+      {variant === "primary" && <Pile size="xs" />}
     </Link>
   );
 }

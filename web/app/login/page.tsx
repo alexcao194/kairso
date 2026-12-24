@@ -7,6 +7,10 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import { IconZap } from "@/components/icons";
 import { useT } from "@/lib/i18n";
 import { LangToggle } from "@/components/shell/LangToggle";
+import { FestiveGarland, FestiveParticles } from "@/components/seasonal/FestiveLayer";
+import { Ornament } from "@/components/seasonal/Ornament";
+import { Ground, Hangers, Pile, Veil } from "@/components/seasonal/Cover";
+import { useFestiveTheme } from "@/lib/hooks/festive";
 
 function IconGoogle() {
   return (
@@ -40,6 +44,7 @@ function nextPath(): string {
 
 export default function LoginPage() {
 const t = useT();
+  const festive = useFestiveTheme();
   const router = useRouter();
   const {
     loginWithEmail,
@@ -163,15 +168,26 @@ const t = useT();
   };
 
   return (
-    <div className="flex min-h-screen w-full">
+    <div className="relative flex min-h-screen w-full">
+      <FestiveGarland />
+      <FestiveParticles showcase />
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-0">
+        <Hangers from="top" gap={150} thread={[26, 92]} size={9} />
+      </div>
+      <Ground hint={t.festive.sweepHint} at={0.86} />
       {/* Left Panel: giới thiệu sản phẩm (ẩn trên màn nhỏ) */}
       <div
         style={{ background: "var(--hero-grad)" }}
-        className="relative hidden flex-col justify-between overflow-hidden p-12 text-white lg:flex lg:w-1/2"
+        className="relative hidden flex-col justify-between overflow-hidden p-12 pb-20 text-white lg:flex lg:w-1/2"
       >
         <span className="pointer-events-none absolute -right-24 -top-24 size-[420px] rounded-full bg-white/12" aria-hidden="true" />
         <span className="pointer-events-none absolute -bottom-32 -left-20 size-[380px] rounded-full bg-white/10" aria-hidden="true" />
-        <span className="pointer-events-none absolute bottom-40 right-16 size-24 rounded-3xl bg-white/15 rotate-12" aria-hidden="true" />
+        <Veil />
+        {festive ? (
+          <Ornament theme={festive.id} className="pointer-events-none absolute bottom-14 right-12 h-[120px] w-[168px] opacity-95" />
+        ) : (
+          <span className="pointer-events-none absolute bottom-40 right-16 size-24 rounded-3xl bg-white/15 rotate-12" aria-hidden="true" />
+        )}
 
         <div className="relative z-10 flex items-center gap-3">
           <div className="flex size-10 items-center justify-center rounded-xl bg-white text-lg font-bold text-on-white shadow-md">K</div>
@@ -187,9 +203,10 @@ const t = useT();
           </p>
           <ul className="grid grid-cols-2 gap-3 pt-2">
             {t.login.features.map(([title, d]) => (
-              <li key={title} className="rounded-2xl border border-white/25 bg-white/15 p-3.5 backdrop-blur-sm">
+              <li key={title} className="relative rounded-2xl border border-white/25 bg-white/15 p-3.5 backdrop-blur-sm">
                 <p className="text-[13.5px] font-semibold">{title}</p>
                 <p className="mt-0.5 text-[12px] text-white/85">{d}</p>
+                <Pile size="md" />
               </li>
             ))}
           </ul>
@@ -199,7 +216,7 @@ const t = useT();
       </div>
 
       {/* Right Panel: Authentication Card */}
-      <div className="flex w-full items-center justify-center bg-surface/80 p-6 backdrop-blur sm:p-12 lg:w-1/2">
+      <div className="flex w-full items-center justify-center bg-surface/80 p-6 pb-20 backdrop-blur sm:p-12 sm:pb-20 lg:w-1/2">
         <div className="w-full max-w-[420px] space-y-6">
           {/* Header Mobile Brand */}
           <div className="flex justify-end">
@@ -224,7 +241,7 @@ const t = useT();
           </div>
 
           {/* Mode Switcher */}
-          <div className="flex rounded-lg border border-line bg-surface-sunken p-1">
+          <div className="relative flex rounded-lg border border-line bg-surface-sunken p-1">
             <button
               type="button"
               onClick={() => {
@@ -253,6 +270,7 @@ const t = useT();
             >
               {t.login.signUp}
             </button>
+            <Pile size="sm" />
           </div>
 
           {isLiveMode && user && (
@@ -304,6 +322,7 @@ const t = useT();
           >
             <IconGoogle />
             <span>{t.login.google}</span>
+            <Pile size="sm" />
           </button>
 
           <div className="flex items-center gap-3">
@@ -386,6 +405,8 @@ const t = useT();
                 : mode === "login"
                 ? t.login.signIn
                 : t.login.createAccount}
+              <Pile size="md" />
+              <Hangers gap={74} thread={[3, 9]} size={5} />
             </button>
           </form>
 

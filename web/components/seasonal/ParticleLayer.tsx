@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { Particle } from "@/lib/domain/season";
+import { isBusy, landOnPile, paintLoose } from "@/lib/festive/engine";
 
 /**
  * A sparse layer of drifting particles (snow, leaves, petals…) over the whole UI. One canvas,
@@ -37,6 +38,10 @@ interface P {
   rot: number; vr: number; alpha: number; color: string;
 }
 
+/** Showcase mode (login, landing page): this many times more particles, and this much larger. */
+const SHOWCASE_COUNT = 1.5;
+const SHOWCASE_SIZE = 1.7;
+
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
 function readColors(spec: Spec): string[] {
@@ -61,7 +66,7 @@ function spawn(spec: Spec, w: number, h: number, colors: string[], anywhere: boo
   };
 }
 
-function draw(ctx: CanvasRenderingContext2D, kind: Particle, p: P, t: number, gold: string) {
+function draw(ctx: CanvasRenderingContext2D, kind: Particle, p: P, t: number, gold: string, showcase: boolean) {
   const s = p.size;
   ctx.save();
   ctx.translate(p.x, p.y);
@@ -93,6 +98,13 @@ function draw(ctx: CanvasRenderingContext2D, kind: Particle, p: P, t: number, go
         ctx.moveTo(bx, by);
         ctx.lineTo(rx, ry);
       }
+      if (showcase) {
+        // White flake over a tinted edge: reads on both the dark hero and white sections.
+        ctx.lineWidth += 1.6;
+        ctx.stroke();
+        ctx.lineWidth -= 1.6;
+        ctx.strokeStyle = "#fff";
+      }
       ctx.stroke();
       break;
     }
@@ -100,7 +112,8 @@ function draw(ctx: CanvasRenderingContext2D, kind: Particle, p: P, t: number, go
       ctx.globalAlpha = p.alpha * (0.55 + 0.45 * Math.sin(t * 2.2 + p.phase));
       const g = ctx.createRadialGradient(0, 0, 0, 0, 0, s * 3.2);
       g.addColorStop(0, p.color);
-      g.addColorStop(1, "transparent");
+      // Same colour at zero alpha: fading to plain "transparent" turns grey halfway.
+      g.addColorStop(1, /^#[0-9a-f]{6}$/i.test(p.color) ? `${p.color}00` : "transparent");
       ctx.fillStyle = g;
       ctx.beginPath();
       ctx.arc(0, 0, s * 3.2, 0, Math.PI * 2);
@@ -174,15 +187,20 @@ function draw(ctx: CanvasRenderingContext2D, kind: Particle, p: P, t: number, go
   ctx.restore();
 }
 
-/** `factor` scales how many particles spawn (1 = default density). */
-export function ParticleLayer({ kind, factor = 1 }: { kind: Particle; factor?: number }) {
+/**
+ * `factor` scales how many particles spawn (1 = default density). `showcase` makes the effect
+ * plainly visible, for pages people look at rather than work in.
+ */
+export function ParticleLayer({ kind, factor: density = 1, showcase = false }: { kind: Particle; factor?: number; showcase?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = ref.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
-    const spec = SPECS[kind];
+    const base = SPECS[kind];
+    const factor = showcase ? density * SHOWCASE_COUNT : density;
+    const spec: Spec = showcase ? { ...base, size: [base.size[0] * SHOWCASE_SIZE, base.size[1] * SHOWCASE_SIZE] } : base;
     let colors = readColors(spec);
     let gold = getComputedStyle(document.documentElement).getPropertyValue("--fx-gold").trim();
     let w = 0, h = 0;
@@ -214,19 +232,21 @@ export function ParticleLayer({ kind, factor = 1 }: { kind: Particle; factor?: n
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
       const dt = (now - last) / 1000;
-      if (dt < 1 / 30) return;
+      if (dt < 1 / (isBusy() ? 62 : 30)) return;
       last = now;
       const step = Math.min(dt, 0.1);
       const t = now / 1000;
       ctx.clearRect(0, 0, w, h);
       for (let i = 0; i < parts.length; i++) {
         const p = parts[i];
+        const y0 = p.y;
         p.y += p.vy * step;
         p.x += Math.cos(t * p.freq + p.phase) * spec.sway * step;
         p.rot += p.vr * step;
-        if (p.y > h + 30 || p.y < -30 || p.x < -40 || p.x > w + 40) parts[i] = spawn(spec, w, h, colors, false);
-        draw(ctx, kind, parts[i], t, gold);
+        if (p.y > h + 30 || p.y < -30 || p.x < -40 || p.x > w + 40 || (p.vy > 0 && landOnPile(p.x, y0, p.y))) parts[i] = spawn(spec, w, h, colors, false);
+        draw(ctx, kind, parts[i], t, gold, showcase);
       }
+      paintLoose(ctx, step);
     };
     const start = () => {
       if (!raf && !document.hidden) {
@@ -248,7 +268,7 @@ export function ParticleLayer({ kind, factor = 1 }: { kind: Particle; factor?: n
       window.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [kind, factor]);
+  }, [kind, density, showcase]);
 
   return <canvas ref={ref} aria-hidden="true" className="pointer-events-none fixed inset-0 z-[25] size-full" />;
 }

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Pile } from "@/components/seasonal/Cover";
 import { IconAlert } from "@/components/icons";
 import { Button } from "./Button";
 import { hueVars, type Hue } from "@/lib/domain/hue";
@@ -62,6 +63,7 @@ export function EmptyState({
           className="relative mb-1 inline-flex size-16 items-center justify-center rounded-2xl bg-(--hs) text-(--h) ring-8 ring-(--hs)/50"
         >
           {icon}
+          <Pile size="sm" />
         </span>
       )}
       <p className="text-[14px] font-semibold text-ink">{title}</p>

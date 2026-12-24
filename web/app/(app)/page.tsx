@@ -1,7 +1,7 @@
 "use client";
 
 import { Ornament } from "@/components/seasonal/Ornament";
-import { SnowCap } from "@/components/seasonal/Decor";
+import { Pile, Veil } from "@/components/seasonal/Cover";
 import { HeroMusic, HeroMusicToggle } from "@/components/seasonal/HeroMusic";
 import { useFestiveMusicState } from "@/lib/music/useFestiveMusic";
 import { credit } from "@/lib/music/scores";
@@ -111,6 +111,7 @@ export default function HomePage() {
       </TopBar>
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-4 p-5 max-sm:p-4">
+          <div className="relative">
           <section
             aria-labelledby="home-hello"
             style={{ background: "var(--hero-bg)" }}
@@ -118,7 +119,7 @@ export default function HomePage() {
           >
             <span className="pointer-events-none absolute -right-10 -top-16 size-56 rounded-full bg-white/15" aria-hidden="true" />
             <span className="pointer-events-none absolute -bottom-20 right-24 size-44 rounded-full bg-white/10" aria-hidden="true" />
-            {(festive?.id === "winter" || festive?.id === "christmas") && <SnowCap />}
+            <Veil />
             {festive ? (
               <div className="absolute right-5 top-1/2 hidden -translate-y-1/2 flex-col items-center gap-1.5 lg:flex">
                 <Ornament theme={festive.id} className="pointer-events-none h-[84px] w-[118px] opacity-95" />
@@ -154,6 +155,8 @@ export default function HomePage() {
               <p className="mt-2 text-[11.5px] text-white/80" aria-live="polite">{t.festive.nowPlaying(music.track.title, credit(music.track))}</p>
             )}
           </section>
+          <Pile size="lg" radius={16} />
+          </div>
 
           <MetricStrip
             metrics={[
@@ -166,7 +169,8 @@ export default function HomePage() {
 
           <div className="grid grid-cols-[1.85fr_1fr] gap-4 max-lg:grid-cols-1">
             <div className="flex min-w-0 flex-col gap-4">
-              <section aria-labelledby="h-act" className="overflow-hidden rounded-xl border border-line bg-surface shadow-sm">
+              <div className="relative">
+<section aria-labelledby="h-act" className="overflow-hidden rounded-xl border border-line bg-surface shadow-sm">
                 <h2 id="h-act" className="flex h-12 items-center gap-2.5 border-b border-line px-4 text-[14px] font-semibold">
                   <IconTile hue="accent" size={26}><IconBell size={14} /></IconTile>
                   {t.home.needsYou} {items.length > 0 && <span className="rounded-full bg-accent-soft px-2 font-mono text-[12px] font-semibold text-accent-ink">{items.length}</span>}
@@ -197,8 +201,11 @@ export default function HomePage() {
                   </ul>
                 )}
               </section>
+<Pile size="sm" radius={12} />
+</div>
 
-              <section aria-labelledby="h-hist" className="overflow-hidden rounded-xl border border-line bg-surface shadow-sm">
+              <div className="relative">
+<section aria-labelledby="h-hist" className="overflow-hidden rounded-xl border border-line bg-surface shadow-sm">
                 <h2 id="h-hist" className="flex h-12 items-center gap-2.5 border-b border-line px-4 text-[14px] font-semibold"><IconTile hue="cyan" size={26}><IconZap size={14} /></IconTile>{t.home.recentActivity}</h2>
                 {history.isLoading ? (
                   <div className="p-3"><Skeleton className="h-24" /></div>
@@ -216,10 +223,13 @@ export default function HomePage() {
                   </ul>
                 )}
               </section>
+<Pile size="sm" radius={12} />
+</div>
             </div>
 
             <div className="flex min-w-0 flex-col gap-4">
-              <section aria-labelledby="h-proj" className="overflow-hidden rounded-xl border border-line bg-surface shadow-sm">
+              <div className="relative">
+<section aria-labelledby="h-proj" className="overflow-hidden rounded-xl border border-line bg-surface shadow-sm">
                 <h2 id="h-proj" className="flex h-12 items-center gap-2.5 border-b border-line px-4 text-[14px] font-semibold"><IconTile hue="teal" size={26}><IconFolder size={14} /></IconTile>{t.home.projects}</h2>
                 {projects.length === 0 ? (
                   <EmptyState title={t.home.noProjects} className="py-8" />
@@ -248,6 +258,8 @@ export default function HomePage() {
                   </ul>
                 )}
               </section>
+<Pile size="sm" radius={12} />
+</div>
               <ResourcePanel scope={{ ws: workspaceId }} />
             </div>
           </div>

@@ -10,6 +10,7 @@ import { PriorityTag } from "@/components/kairso/PriorityTag";
 import { DueDate } from "@/components/kairso/DueDate";
 import { ModuleChip } from "@/components/kairso/ModuleChip";
 import { StatusPicker } from "@/components/kairso/pickers";
+import { Pile } from "@/components/seasonal/Cover";
 import { IconPlus } from "@/components/icons";
 import { useDialogs } from "@/components/dialogs/DialogProvider";
 import { tr } from "@/lib/i18n";
@@ -61,7 +62,7 @@ export function BoardView({
               setDragId(null);
             }}
             style={{ background: `color-mix(in srgb, ${meta.dot} 7%, var(--surface))`, borderTopColor: meta.dot }}
-            className={`flex w-[280px] shrink-0 flex-col rounded-xl border border-t-[3px] shadow-sm ${over === s ? "border-accent ring-2 ring-accent-border" : "border-line"}`}
+            className={`relative flex w-[280px] shrink-0 flex-col rounded-xl border border-t-[3px] shadow-sm ${over === s ? "border-accent ring-2 ring-accent-border" : "border-line"}`}
           >
             <header className="flex h-10 items-center gap-2 px-3">
               <span className="size-2.5 rounded-full" style={{ background: meta.dot }} aria-hidden="true" />
@@ -101,6 +102,7 @@ export function BoardView({
               ))}
               {col.length === 0 && <li className="rounded-md border border-dashed border-line-strong py-5 text-center text-[12px] text-ink-faint">{tr().ui.dropHere}</li>}
             </ul>
+            <Pile size="sm" />
           </section>
         );
       })}

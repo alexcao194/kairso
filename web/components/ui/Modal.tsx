@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { Pile } from "@/components/seasonal/Cover";
 import { IconClose } from "@/components/icons";
 import { IconButton } from "./Button";
 import { tr } from "@/lib/i18n";
@@ -46,10 +47,11 @@ export function Modal({
       }}
       aria-labelledby="modal-title"
       style={{ maxWidth: width }}
-      className="m-auto w-[calc(100%-32px)] overflow-hidden rounded-xl border border-line bg-surface p-0 text-ink shadow-overlay backdrop:bg-[var(--scrim)] max-sm:mb-0 max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none"
+      className="m-auto w-[calc(100%-32px)] overflow-visible rounded-xl border border-line bg-surface p-0 text-ink shadow-overlay backdrop:bg-[var(--scrim)] max-sm:mb-0 max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none"
     >
+      {/* The dialog itself does not clip: the seasonal pile rests on its top edge. */}
       {open && (
-        <div className="flex max-h-[86vh] flex-col">
+        <div className="flex max-h-[86vh] flex-col overflow-hidden rounded-[inherit]">
           <header className="flex items-start gap-3 border-b border-line px-5 py-3.5">
             <div className="min-w-0 flex-1">
               <h2 id="modal-title" className="text-[15px] font-semibold">
@@ -69,6 +71,7 @@ export function Modal({
           )}
         </div>
       )}
+      {open && <Pile size="md" />}
     </dialog>
   );
 }

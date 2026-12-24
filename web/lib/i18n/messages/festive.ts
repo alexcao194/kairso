@@ -3,11 +3,17 @@ import { defineMessages } from "../define";
 export const festive = defineMessages({
   vi: {
     festive: {
+      sweepHint: {
+        winter: "Kéo để xúc tuyết", christmas: "Kéo để xúc tuyết", summer: "Kéo để đào cát",
+        autumn: "Kéo để quét lá", spring: "Kéo để quét cánh hoa", tet: "Kéo để quét xác pháo",
+        newyear: "Kéo để quét kim tuyến", valentine: "Kéo để quét trái tim", womensday: "Kéo để quét cánh hoa",
+        midautumn: "Kéo để quét hoa mộc", halloween: "Kéo để quét bánh kẹo",
+      },
       offHint: "Hiệu ứng theo mùa đang tắt — bật ở trên để thấy hạt rơi.",
       settings: "Hiệu ứng & nhạc nền",
       localNote: "Các cài đặt này chỉ lưu trên trình duyệt này.",
       effects: "Hiệu ứng theo mùa",
-      effectsHint: "Trang trí theo ngày lễ trên thế giới và theo mùa: hạt rơi, dây treo, hình minh hoạ trên banner và sidebar.",
+      effectsHint: "Trang trí theo ngày lễ trên thế giới và theo mùa: hạt rơi, dây treo, hình minh hoạ trên banner và sidebar, tuyết hay lá đọng trên nút và thẻ (kéo để dọn).",
       effectsLabel: "Hiển thị hiệu ứng theo mùa",
       today: (name: string) => `Chủ đề hôm nay: ${name}`,
       density: "Số lượng hạt rơi",
@@ -45,11 +51,17 @@ export const festive = defineMessages({
   },
   en: {
     festive: {
+      sweepHint: {
+        winter: "Drag to shovel the snow", christmas: "Drag to shovel the snow", summer: "Drag to dig the sand",
+        autumn: "Drag to sweep the leaves", spring: "Drag to sweep the petals", tet: "Drag to sweep the firecracker paper",
+        newyear: "Drag to sweep the confetti", valentine: "Drag to sweep the hearts", womensday: "Drag to sweep the petals",
+        midautumn: "Drag to sweep the blossoms", halloween: "Drag to sweep the candy",
+      },
       offHint: "Seasonal effects are off — turn them on above to see particles.",
       settings: "Effects & music",
       localNote: "These settings are saved in this browser only.",
       effects: "Seasonal effects",
-      effectsHint: "Decorations for world holidays and the seasons: drifting particles, garlands, banner and sidebar illustrations.",
+      effectsHint: "Decorations for world holidays and the seasons: drifting particles, garlands, banner and sidebar illustrations, and snow or leaves settling on buttons and cards (drag to sweep them off).",
       effectsLabel: "Show seasonal effects",
       today: (name: string) => `Today's theme: ${name}`,
       density: "Number of particles",
