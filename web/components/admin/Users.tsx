@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { deleteAdminUser, getAdminUser, getAdminUsers, patchAdminUser, type GetAdminUsersQuery } from "@/lib/api/endpoints";
-import type { AdminUpdateUserRequest, AdminUserResponse } from "@/lib/api/schema";
+import { deleteAdminUser, getAdminUser, getAdminUsers, patchAdminUser, postAdminUserPasswordLink, postAdminUsers, type GetAdminUsersQuery } from "@/lib/api/endpoints";
+import type { AdminPasswordLinkResponse, AdminUpdateUserRequest, AdminUserResponse } from "@/lib/api/schema";
 import { qk } from "@/lib/query/keys";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useUrlState } from "@/lib/hooks/useUrlState";
@@ -13,11 +13,11 @@ import { useToast } from "@/lib/toast/ToastProvider";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button, IconButton } from "@/components/ui/Button";
 import { Badge, EmptyState, ErrorState, SkeletonRows } from "@/components/ui/feedback";
-import { SearchInput, SegmentedControl } from "@/components/ui/form";
+import { Checkbox, Field, Input, SearchInput, SegmentedControl } from "@/components/ui/form";
 import { Menu } from "@/components/ui/Popover";
 import { Modal } from "@/components/ui/Modal";
 import { useConfirm } from "@/components/ui/Confirm";
-import { IconMore, IconUser } from "@/components/icons";
+import { IconMore, IconPlus, IconUser } from "@/components/icons";
 import { Row, Table, Td, errMsg, useDebounced } from "./shared";
 
 type Status = "all" | "active" | "admin" | "disabled";
@@ -33,8 +33,97 @@ function StatusBadges({ u }: { u: Pick<AdminUserResponse, "isAdmin" | "disabled"
   );
 }
 
+type Editing = AdminUserResponse | "new" | null;
+
+/** Creates a user, or edits name, alias and email. */
+function UserForm({ user, onClose, onLink }: { user: AdminUserResponse | "new"; onClose: () => void; onLink: (l: AdminPasswordLinkResponse) => void }) {
+  const t = useT();
+  const a = t.instanceAdmin;
+  const toast = useToast();
+  const qc = useQueryClient();
+  const old = user === "new" ? null : user;
+  const [name, setName] = useState(old?.name ?? "");
+  const [alias, setAlias] = useState(old?.alias ?? "");
+  const [email, setEmail] = useState(old?.email ?? "");
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  const save = useMutation({
+    mutationFn: async () => {
+      if (!old) return postAdminUsers({ name: name.trim(), email: email.trim(), isAdmin });
+      await patchAdminUser(old.id, { name: name.trim(), alias: alias.trim(), email: email.trim() || undefined });
+      return null;
+    },
+    onSuccess: (link) => {
+      toast.success(old ? a.userUpdated : a.userCreated);
+      qc.invalidateQueries({ queryKey: ["me", "admin"] });
+      onClose();
+      if (link) onLink(link);
+    },
+    onError: (e) => toast.error(errMsg(e)),
+  });
+
+  return (
+    <Modal open onClose={onClose} title={old ? a.editUser : a.createUser} description={old ? undefined : a.createUserDesc} width={440}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          save.mutate();
+        }}
+        className="flex flex-col gap-4"
+      >
+        <Field label={a.fieldName} required>
+          {(p) => <Input {...p} autoFocus value={name} onChange={(e) => setName(e.target.value)} maxLength={255} />}
+        </Field>
+        {old && (
+          <Field label="Alias" required>
+            {(p) => <Input {...p} value={alias} onChange={(e) => setAlias(e.target.value)} maxLength={64} />}
+          </Field>
+        )}
+        <Field label="Email" required={!old} hint={old ? a.emailEditHint : undefined}>
+          {(p) => <Input {...p} type="email" required={!old || !!old.email} value={email} onChange={(e) => setEmail(e.target.value)} />}
+        </Field>
+        {!old && <Checkbox label={a.makeAdmin} checked={isAdmin} onChange={(e) => setIsAdmin(e.target.checked)} />}
+        <div className="flex justify-end gap-2">
+          <Button onClick={onClose}>{t.common.cancel}</Button>
+          <Button type="submit" variant="primary" loading={save.isPending} disabled={!name.trim() || (old ? !alias.trim() : !email.trim())}>
+            {old ? a.saveChanges : a.createUser}
+          </Button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+/** The one-time set-password link, for the admin to pass on. */
+function PasswordLinkDialog({ link, onClose }: { link: AdminPasswordLinkResponse; onClose: () => void }) {
+  const t = useT().instanceAdmin;
+  const toast = useToast();
+  const url = `${window.location.origin}/set-password#token=${link.token}`;
+  return (
+    <Modal open onClose={onClose} title={t.passwordLink} description={link.emailed ? t.passwordLinkEmailed : t.passwordLinkDesc} width={480}>
+      <div className="flex gap-2">
+        <Input readOnly value={url} aria-label={t.passwordLink} onFocus={(e) => e.target.select()} className="font-mono" />
+        <Button
+          variant="primary"
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(url);
+              toast.success(t.copied);
+            } catch (e) {
+              toast.error(errMsg(e));
+            }
+          }}
+        >
+          {t.copy}
+        </Button>
+      </div>
+      <p className="mt-2 text-[12px] text-ink-muted">{t.passwordLinkWarn}</p>
+    </Modal>
+  );
+}
+
 /** Row and detail actions for one user; the server refuses self-lockout and removing the last admin. */
-function useUserActions() {
+function useUserActions({ onEdit, onLink }: { onEdit: (u: AdminUserResponse) => void; onLink: (l: AdminPasswordLinkResponse) => void }) {
   const t = useT().instanceAdmin;
   const toast = useToast();
   const confirm = useConfirm();
@@ -58,7 +147,15 @@ function useUserActions() {
     onError: (e) => toast.error(errMsg(e)),
   });
 
+  const link = useMutation({
+    mutationFn: (id: string) => postAdminUserPasswordLink(id),
+    onSuccess: onLink,
+    onError: (e) => toast.error(errMsg(e)),
+  });
+
   const items = (u: AdminUserResponse, onDone?: () => void) => [
+    { label: t.editUser, onSelect: () => onEdit(u) },
+    { label: t.passwordLinkMake, onSelect: () => link.mutate(u.id) },
     {
       label: u.isAdmin ? t.removeAdmin : t.makeAdmin,
       onSelect: async () => {
@@ -83,14 +180,14 @@ function useUserActions() {
       },
     },
   ];
-  return { items, busy: patch.isPending || remove.isPending };
+  return { items, busy: patch.isPending || remove.isPending || link.isPending };
 }
 
-function UserDetail({ id, onClose }: { id: string; onClose: () => void }) {
+function UserDetail({ id, onClose, actions }: { id: string; onClose: () => void; actions: ReturnType<typeof useUserActions> }) {
   const t = useT().instanceAdmin;
   const { user: me } = useAuth();
   const q = useQuery({ queryKey: qk.admin("user", { id }), queryFn: () => getAdminUser(id) });
-  const { items, busy } = useUserActions();
+  const { items, busy } = actions;
   const u = q.data;
 
   return (
@@ -105,7 +202,8 @@ function UserDetail({ id, onClose }: { id: string; onClose: () => void }) {
             <Avatar person={{ id: u.id, name: u.name, avatar: u.avatar }} size="lg" />
             <div className="flex min-w-0 flex-1 flex-col gap-1 text-[12.5px] text-ink-muted">
               <StatusBadges u={{ isAdmin: !!u.isAdmin, disabled: !!u.disabled }} />
-              <span>{t.colProvider}: {u.provider || "—"}</span>
+              <span>{t.colProvider}: {u.provider || "—"}{u.hasPassword ? ` · ${t.hasPassword}` : ""}</span>
+              {u.email && !u.emailVerified && <span>{t.emailUnverified}</span>}
               <span>{t.colCreated}: {fmtDate(u.createdAt)} · {t.colLastSignIn}: {u.lastSignInAt ? fmtRelative(u.lastSignInAt) : t.never}</span>
             </div>
           </div>
@@ -149,7 +247,19 @@ export function AdminUsers() {
   const [status, setStatus] = useUrlState("status", "all");
   const [openId, setOpenId] = useUrlState("user");
   const q = useDebounced(search);
-  const { items } = useUserActions();
+  const [editing, setEditing] = useState<Editing>(null);
+  const [link, setLink] = useState<AdminPasswordLinkResponse | null>(null);
+  const actions = useUserActions({
+    onEdit: (u) => {
+      setOpenId(null);
+      setEditing(u);
+    },
+    onLink: (l) => {
+      setOpenId(null);
+      setLink(l);
+    },
+  });
+  const { items } = actions;
 
   const query: GetAdminUsersQuery = { q: q || undefined, status: status === "all" ? undefined : (status as GetAdminUsersQuery["status"]), limit: PAGE };
   const list = useInfiniteQuery({
@@ -176,6 +286,8 @@ export function AdminUsers() {
             { value: "disabled", label: t.filterDisabled },
           ]}
         />
+        <span className="flex-1" />
+        <Button variant="primary" size="sm" onClick={() => setEditing("new")}><IconPlus size={13} />{t.createUser}</Button>
       </div>
 
       {list.error ? (
@@ -206,7 +318,9 @@ export function AdminUsers() {
               <Td className="text-ink-muted">{fmtDate(u.createdAt)}</Td>
               <Td><StatusBadges u={u} /></Td>
               <Td className="w-10 text-right">
-                {u.id !== me?.id && (
+                {u.id === me?.id ? (
+                  <Button size="sm" variant="ghost" onClick={() => setEditing(u)}>{t.edit}</Button>
+                ) : (
                   <Menu
                     minWidth={200}
                     trigger={({ ref, open: _o, ...p }) => (
@@ -225,7 +339,9 @@ export function AdminUsers() {
           {t.loadMore}
         </Button>
       )}
-      {openId && <UserDetail id={openId} onClose={() => setOpenId(null)} />}
+      {openId && <UserDetail id={openId} actions={actions} onClose={() => setOpenId(null)} />}
+      {editing && <UserForm user={editing} onClose={() => setEditing(null)} onLink={setLink} />}
+      {link && <PasswordLinkDialog link={link} onClose={() => setLink(null)} />}
     </div>
   );
 }

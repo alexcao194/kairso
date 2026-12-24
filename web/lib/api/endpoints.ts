@@ -135,6 +135,12 @@ export interface GetAdminUsersQuery {
 export const getAdminUsers = (query?: GetAdminUsersQuery, opts?: RequestOptions): Promise<Paged<S.AdminUserResponse>> =>
   request<Paged<S.AdminUserResponse>>("GET", `/v1/admin/users`, { query, ...opts });
 
+/** POST /v1/admin/users
+ * Create a user (admin)
+ * Creates an account and returns a one-time link token for the person to choose a password. Ignores the sign-up policy. */
+export const postAdminUsers = (body: S.AdminCreateUserRequest, opts?: RequestOptions): Promise<S.AdminPasswordLinkResponse> =>
+  request<S.AdminPasswordLinkResponse>("POST", `/v1/admin/users`, { body, ...opts });
+
 /** GET /v1/admin/users/{userId}
  * Get user (admin) */
 export const getAdminUser = (userId: string, opts?: RequestOptions): Promise<S.AdminUserDetailResponse> =>
@@ -147,9 +153,15 @@ export const deleteAdminUser = (userId: string, opts?: RequestOptions): Promise<
   request<void>("DELETE", `/v1/admin/users/${enc(userId)}`, { ...opts });
 
 /** PATCH /v1/admin/users/{userId}
- * Disable, enable, promote or demote a user */
+ * Edit, disable, enable, promote or demote a user */
 export const patchAdminUser = (userId: string, body: S.AdminUpdateUserRequest, opts?: RequestOptions): Promise<S.AdminUserDetailResponse> =>
   request<S.AdminUserDetailResponse>("PATCH", `/v1/admin/users/${enc(userId)}`, { body, ...opts });
+
+/** POST /v1/admin/users/{userId}/password-link
+ * Create a set-password link (admin)
+ * One-time link token (72 hours) for a user to choose a new password. Also emailed when the server sends email. */
+export const postAdminUserPasswordLink = (userId: string, opts?: RequestOptions): Promise<S.AdminPasswordLinkResponse> =>
+  request<S.AdminPasswordLinkResponse>("POST", `/v1/admin/users/${enc(userId)}/password-link`, { ...opts });
 
 export interface GetAdminWorkspacesQuery {
   /** Search workspace name or owner */
@@ -162,13 +174,18 @@ export interface GetAdminWorkspacesQuery {
 export const getAdminWorkspaces = (query?: GetAdminWorkspacesQuery, opts?: RequestOptions): Promise<Paged<S.AdminWorkspaceResponse>> =>
   request<Paged<S.AdminWorkspaceResponse>>("GET", `/v1/admin/workspaces`, { query, ...opts });
 
+/** POST /v1/admin/workspaces
+ * Create a workspace (admin) */
+export const postAdminWorkspaces = (body: S.AdminCreateWorkspaceRequest, opts?: RequestOptions): Promise<Record<string, string>> =>
+  request<Record<string, string>>("POST", `/v1/admin/workspaces`, { body, ...opts });
+
 /** DELETE /v1/admin/workspaces/{workspaceId}
  * Delete a workspace (admin) */
 export const deleteAdminWorkspace = (workspaceId: string, opts?: RequestOptions): Promise<void> =>
   request<void>("DELETE", `/v1/admin/workspaces/${enc(workspaceId)}`, { ...opts });
 
 /** PATCH /v1/admin/workspaces/{workspaceId}
- * Disable or enable a workspace (admin) */
+ * Rename, disable or enable a workspace (admin) */
 export const patchAdminWorkspace = (workspaceId: string, body: S.AdminUpdateWorkspaceRequest, opts?: RequestOptions): Promise<void> =>
   request<void>("PATCH", `/v1/admin/workspaces/${enc(workspaceId)}`, { body, ...opts });
 
@@ -177,17 +194,65 @@ export const patchAdminWorkspace = (workspaceId: string, body: S.AdminUpdateWork
 export const postAdminWorkspaceTransfer = (workspaceId: string, body: S.AdminTransferWorkspaceRequest, opts?: RequestOptions): Promise<void> =>
   request<void>("POST", `/v1/admin/workspaces/${enc(workspaceId)}/transfer`, { body, ...opts });
 
+/** GET /v1/auth/account
+ * Get Sign In Account
+ * How the signed-in user can sign in */
+export const getAuthAccount = (opts?: RequestOptions): Promise<S.AccountResponse> =>
+  request<S.AccountResponse>("GET", `/v1/auth/account`, { ...opts });
+
+/** POST /v1/auth/email/verify
+ * Verify Email
+ * Confirm an email address with the token of the emailed link */
+export const postAuthEmailVerify = (body: S.VerifyEmailRequest, opts?: RequestOptions): Promise<void> =>
+  request<void>("POST", `/v1/auth/email/verify`, { body, ...opts });
+
 /** POST /v1/auth/firebase/login
  * Login With Firebase
  * Verify a Firebase ID token from web, iOS, or Android sign-in providers such as Google and Apple, then return backend JWT tokens */
 export const postAuthFirebaseLogin = (body: S.FirebaseLoginRequest, opts?: RequestOptions): Promise<S.LoginResponse> =>
   request<S.LoginResponse>("POST", `/v1/auth/firebase/login`, { body, ...opts });
 
+/** POST /v1/auth/login
+ * Login With Password
+ * Sign in with a Kairso email and password */
+export const postAuthLogin = (body: S.PasswordLoginRequest, opts?: RequestOptions): Promise<S.LoginResponse> =>
+  request<S.LoginResponse>("POST", `/v1/auth/login`, { body, ...opts });
+
+/** GET /v1/auth/methods
+ * Sign-in methods
+ * What the sign-in screen can offer on this server */
+export const getAuthMethods = (opts?: RequestOptions): Promise<S.MethodsResponse> =>
+  request<S.MethodsResponse>("GET", `/v1/auth/methods`, { ...opts });
+
+/** POST /v1/auth/password/change
+ * Change Password
+ * Change the password, or add one to an account without. Ends every other session and returns a new one. */
+export const postAuthPasswordChange = (body: S.ChangePasswordRequest, opts?: RequestOptions): Promise<S.LoginResponse> =>
+  request<S.LoginResponse>("POST", `/v1/auth/password/change`, { body, ...opts });
+
+/** POST /v1/auth/password/forgot
+ * Forgot Password
+ * Email a link to set a new password. Answers the same whether or not the account exists. */
+export const postAuthPasswordForgot = (body: S.ForgotPasswordRequest, opts?: RequestOptions): Promise<void> =>
+  request<void>("POST", `/v1/auth/password/forgot`, { body, ...opts });
+
+/** POST /v1/auth/password/set
+ * Set Password
+ * Choose a new password with a one-time token (passwordToken, or the token of a link) and sign in */
+export const postAuthPasswordSet = (body: S.SetPasswordRequest, opts?: RequestOptions): Promise<S.LoginResponse> =>
+  request<S.LoginResponse>("POST", `/v1/auth/password/set`, { body, ...opts });
+
 /** POST /v1/auth/refresh
  * Refresh Token
  * Exchange a valid backend refresh token for a new access token and refresh token pair */
 export const postAuthRefresh = (body: S.RefreshRequest, opts?: RequestOptions): Promise<S.TokenResponse> =>
   request<S.TokenResponse>("POST", `/v1/auth/refresh`, { body, ...opts });
+
+/** POST /v1/auth/register
+ * Register With Password
+ * Create an account with an email and password. When only verified emails may sign up, the answer is emailSent and the account is created from the emailed link. */
+export const postAuthRegister = (body: S.SignUpRequest, opts?: RequestOptions): Promise<S.LoginResponse> =>
+  request<S.LoginResponse>("POST", `/v1/auth/register`, { body, ...opts });
 
 /** POST /v1/client-errors
  * Report a web client error

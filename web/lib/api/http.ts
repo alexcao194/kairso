@@ -48,7 +48,9 @@ export async function request<T>(
   { body, query, headers: custom, signal, _retry }: InternalOptions = {},
 ): Promise<T> {
   const url = `/api/proxy/${path.replace(/^\//, "")}${buildQuery(query)}`;
-  const isAuthCall = path.includes("/auth/") || path.startsWith("/public/");
+  // Sign-in calls need no session; these two act on the signed-in account.
+  const needsSession = /\/auth\/(account|password\/change)$/.test(path);
+  const isAuthCall = (path.includes("/auth/") && !needsSession) || path.startsWith("/public/");
 
   let token = getAccessToken();
   if (!token && !isAuthCall) {

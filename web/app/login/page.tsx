@@ -3,7 +3,9 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/lib/auth/AuthContext";
+import { useAuth, type SignInResult } from "@/lib/auth/AuthContext";
+import { useAuthMethods } from "@/lib/auth/methods";
+import { SetPasswordForm } from "@/components/auth/SetPasswordForm";
 import { IconZap } from "@/components/icons";
 import { useT } from "@/lib/i18n";
 import { LangToggle } from "@/components/shell/LangToggle";
@@ -52,7 +54,6 @@ const t = useT();
     loginWithGoogle,
     loginWithAccessToken,
     user,
-    error,
     clearError,
     logout,
   } = useAuth();
@@ -63,6 +64,9 @@ const t = useT();
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [setupCode, setSetupCode] = useState("");
+  const [passwordToken, setPasswordToken] = useState<string | null>(null);
+  const methods = useAuthMethods().data;
 
   const [showTokenInput, setShowTokenInput] = useState(false);
   const [tokenInput, setTokenInput] = useState("");
@@ -71,48 +75,30 @@ const t = useT();
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
+  /** Shows the outcome of a sign-in; true when the session started. */
+  const settle = (res: SignInResult, okMsg: string) => {
+    if (res.passwordToken) setPasswordToken(res.passwordToken);
+    else if (res.emailSent) setSuccessMsg(t.login.checkEmail(email.trim()));
+    else if (res.error) setErrorMsg(res.error);
+    else if (res.ok) {
+      setSuccessMsg(okMsg);
+      setTimeout(() => router.push(nextPath()), 600);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
+    setSuccessMsg(null);
     clearError();
-
     if (mode === "register") {
-      if (password.length < 6) {
-        setErrorMsg(t.login.pwTooShort);
-        return;
-      }
-      if (password !== confirmPassword) {
-        setErrorMsg(t.login.pwMismatch);
-        return;
-      }
-
-      setIsLoading(true);
-      const res = await registerWithEmail(email, password);
-      setIsLoading(false);
-
-      if (res.success) {
-        setSuccessMsg(res.message);
-        setTimeout(() => {
-          router.push(nextPath());
-        }, 1200);
-      } else {
-        setErrorMsg(res.message);
-      }
-      return;
+      if (password.length < 8) return setErrorMsg(t.login.pwTooShort);
+      if (password !== confirmPassword) return setErrorMsg(t.login.pwMismatch);
     }
-
     setIsLoading(true);
-    const ok = await loginWithEmail(email, password);
+    const res = mode === "register" ? await registerWithEmail(email, password, setupCode.trim() || undefined) : await loginWithEmail(email, password);
     setIsLoading(false);
-
-    if (ok) {
-      setSuccessMsg(t.login.loginOk);
-      setTimeout(() => {
-        router.push(nextPath());
-      }, 600);
-    } else {
-      setErrorMsg(error || t.login.loginFailed);
-    }
+    settle(res, mode === "register" ? t.login.registered : t.login.loginOk);
   };
 
   const handleGoogleSignIn = async () => {
@@ -126,16 +112,9 @@ const t = useT();
     const onFocus = () => setTimeout(() => { if (!settled) setIsLoading(false); }, 1200);
     window.addEventListener("focus", onFocus);
     try {
-      const ok = await loginWithGoogle();
+      const res = await loginWithGoogle();
       settled = true;
-      if (ok) {
-        setSuccessMsg(t.login.googleOk);
-        setTimeout(() => {
-          router.push(nextPath());
-        }, 600);
-      } else {
-        setErrorMsg(error || t.login.googleFailed);
-      }
+      settle(res, t.login.googleOk);
     } catch (err: any) {
       setErrorMsg(err.message || t.login.googleError);
     } finally {
@@ -231,15 +210,29 @@ const t = useT();
 
           <div>
             <h2 className="text-2xl font-bold text-ink tracking-tight">
-              {mode === "login" ? t.login.welcomeBack : t.login.createAccount}
+              {passwordToken ? t.setPassword.title : mode === "login" ? t.login.welcomeBack : t.login.createAccount}
             </h2>
             <p className="text-xs text-ink-muted mt-1">
-              {mode === "login"
+              {passwordToken
+                ? t.setPassword.migrateDesc
+                : mode === "login"
                 ? t.login.loginSubtitle
                 : t.login.registerSubtitle}
             </p>
           </div>
 
+          {passwordToken ? (
+            <SetPasswordForm
+              token={passwordToken}
+              oldPassword={password}
+              onDone={() => router.push(nextPath())}
+              onCancel={() => {
+                setPasswordToken(null);
+                setPassword("");
+              }}
+            />
+          ) : (
+          <>
           {/* Mode Switcher */}
           <div className="relative flex rounded-lg border border-line bg-surface-sunken p-1">
             <button
@@ -313,7 +306,9 @@ const t = useT();
             </div>
           )}
 
-          {/* Google Sign-in */}
+          {/* Google Sign-in, when this server has Firebase */}
+          {methods?.firebase && (
+          <>
           <button
             type="button"
             disabled={isLoading}
@@ -332,6 +327,9 @@ const t = useT();
             </span>
             <div className="h-px flex-1 bg-line" />
           </div>
+
+          </>
+          )}
 
           {/* Email / Password Form */}
           <form onSubmit={handleSubmit} className="space-y-3.5">
@@ -395,6 +393,21 @@ const t = useT();
               </div>
             )}
 
+            {mode === "register" && methods?.setupRequired && (
+              <div>
+                <label htmlFor="setup-code" className="block text-xs font-medium text-ink-2 mb-1">{t.login.setupCode}</label>
+                <input
+                  id="setup-code"
+                  required
+                  autoComplete="off"
+                  value={setupCode}
+                  onChange={(e) => setSetupCode(e.target.value)}
+                  className="w-full h-9 px-3 text-xs bg-surface border border-line rounded-lg text-ink outline-none focus:border-accent font-mono"
+                />
+                <p className="mt-1 text-[11px] text-ink-muted">{t.login.setupCodeHint}</p>
+              </div>
+            )}
+
             <button
               type="submit"
               disabled={isLoading}
@@ -447,6 +460,9 @@ const t = useT();
               </form>
             )}
           </div>
+
+          </>
+          )}
 
           {/* Terms & Privacy */}
           <p className="text-center text-[11px] text-ink-muted leading-relaxed">

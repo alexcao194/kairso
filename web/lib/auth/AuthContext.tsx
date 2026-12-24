@@ -3,13 +3,13 @@
 import { track } from "@/lib/telemetry";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { getUsersMe, postAuthFirebaseLogin } from "../api/endpoints";
-import type { UserResponse } from "../api/schema";
+import { getUsersMe, postAuthFirebaseLogin, postAuthLogin, postAuthPasswordSet, postAuthRegister } from "../api/endpoints";
+import type { LoginResponse, UserResponse } from "../api/schema";
+import { authMethods } from "./methods";
 import { ApiError } from "../api/http";
 import { clearTokens, getAccessToken, isTokenExpired, onSessionExpired, refreshAccessToken, setTokens } from "./tokenManager";
 import {
   firebaseSignInWithEmail,
-  firebaseSignUpWithEmail,
   firebaseSignInWithGoogle,
   firebaseSignOut,
 } from "../firebase/client";
@@ -17,6 +17,15 @@ import { useToast } from "../toast/ToastProvider";
 import { tr } from "../i18n/dict";
 
 export function formatAuthError(error: unknown): string {
+  if (error instanceof ApiError) {
+    const t = tr().auth;
+    if (error.status === 401) return t.badCredentials;
+    if (error.status === 409) return t.emailInUse;
+    if (error.status === 410) return tr().setPassword.badLink;
+    if (error.status === 429) return t.tooMany;
+    return error.message;
+  }
+  if (error instanceof TypeError) return tr().auth.network; // fetch could not reach the server
   const e = error as { code?: string; message?: string } | null;
   const code = e?.code || e?.message || "";
   const t = tr().auth;
@@ -34,19 +43,33 @@ export function formatAuthError(error: unknown): string {
   return e?.message || t.failed;
 }
 
+/** Signed in, or what has to happen first, or why it failed. */
+export interface SignInResult {
+  ok?: boolean;
+  /** Choose a new password with this token to finish signing in. */
+  passwordToken?: string;
+  /** Finish from the link sent by email. */
+  emailSent?: boolean;
+  error?: string;
+}
+
 interface AuthContextType {
   token: string | null;
   user: UserResponse | null;
   isLoading: boolean;
   error: string | null;
-  loginWithEmail: (email: string, pass: string) => Promise<boolean>;
-  registerWithEmail: (email: string, pass: string) => Promise<{ success: boolean; message: string }>;
-  loginWithGoogle: () => Promise<boolean>;
+  loginWithEmail: (email: string, pass: string) => Promise<SignInResult>;
+  registerWithEmail: (email: string, pass: string, setupCode?: string) => Promise<SignInResult>;
+  loginWithGoogle: () => Promise<SignInResult>;
+  /** Uses a one-time token to choose a password and signs in. Throws on failure. */
+  setPassword: (token: string, newPassword: string) => Promise<void>;
   loginWithAccessToken: (token: string) => Promise<boolean>;
   logout: () => Promise<void>;
   setUser: (u: UserResponse) => void;
   clearError: () => void;
 }
+
+const lang = () => document.documentElement.lang || "vi";
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -105,10 +128,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [qc],
   );
 
-  const exchangeFirebaseToken = useCallback(
-    async (idToken: string) => {
-      const res = await postAuthFirebaseLogin({ idToken });
+  const finish = useCallback(
+    async (res: LoginResponse): Promise<SignInResult> => {
+      if (res.passwordToken) return { passwordToken: res.passwordToken };
+      if (res.emailSent) return { emailSent: true };
+      if (!res.accessToken) throw new Error(tr().auth.failed);
       await finishLogin(res.accessToken, res.refreshToken);
+      return { ok: true };
     },
     [finishLogin],
   );
@@ -134,30 +160,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isLoading,
       error,
       loginWithEmail: (email, pass) =>
-        run<boolean>(async () => {
-          await exchangeFirebaseToken(await firebaseSignInWithEmail(email, pass));
-          track("login", { method: "email" });
-          return true;
-        }, () => false),
-      registerWithEmail: (email, pass) =>
-        run<{ success: boolean; message: string }>(
-          async () => {
-            const fbUser = await firebaseSignUpWithEmail(email, pass);
-            await exchangeFirebaseToken(await fbUser.getIdToken());
-            track("sign_up", { method: "email" });
-            return {
-              success: true,
-              message: tr().auth.signedUp,
-            };
-          },
-          (message) => ({ success: false, message }),
-        ),
+        run<SignInResult>(async () => {
+          let res: LoginResponse;
+          try {
+            res = await postAuthLogin({ email, password: pass });
+          } catch (err) {
+            // Accounts from before Kairso passwords: check with Firebase one last time. The server
+            // then asks for a new password instead of starting a session.
+            if (!(err instanceof ApiError) || err.status !== 401 || !(await authMethods()).firebase) throw err;
+            const idToken = await firebaseSignInWithEmail(email, pass);
+            res = await postAuthFirebaseLogin({ idToken, passwordSetup: true });
+            void firebaseSignOut();
+          }
+          const out = await finish(res);
+          if (out.ok) track("login", { method: "email" });
+          return out;
+        }, (error) => ({ error })),
+      registerWithEmail: (email, pass, setupCode) =>
+        run<SignInResult>(async () => {
+          const out = await finish(await postAuthRegister({ email, password: pass, setupCode }, { headers: { "Accept-Language": lang() } }));
+          track("sign_up", { method: "email" });
+          return out;
+        }, (error) => ({ error })),
       loginWithGoogle: () =>
-        run<boolean>(async () => {
-          await exchangeFirebaseToken(await firebaseSignInWithGoogle());
-          track("login", { method: "google" });
-          return true;
-        }, () => false),
+        run<SignInResult>(async () => {
+          const out = await finish(await postAuthFirebaseLogin({ idToken: await firebaseSignInWithGoogle(), passwordSetup: true }));
+          if (out.ok) track("login", { method: "google" });
+          return out;
+        }, (error) => ({ error })),
+      setPassword: async (oneTime, newPassword) => {
+        await finish(await postAuthPasswordSet({ token: oneTime, newPassword }));
+        track("login", { method: "email" });
+      },
       loginWithAccessToken: (raw) =>
         run<boolean>(async () => {
           const t = raw.trim();
@@ -171,11 +205,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           return true;
         }, () => false),
       logout: async () => {
-        try {
-          await firebaseSignOut();
-        } catch {
-          /* chưa đăng nhập Firebase thì bỏ qua */
-        }
+        if ((await authMethods().catch(() => null))?.firebase) await firebaseSignOut();
         clearTokens();
         qc.clear();
         setToken(null);
@@ -184,7 +214,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser,
       clearError: () => setError(null),
     }),
-    [token, user, isLoading, error, run, exchangeFirebaseToken, finishLogin, qc],
+    [token, user, isLoading, error, run, finish, finishLogin, qc],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

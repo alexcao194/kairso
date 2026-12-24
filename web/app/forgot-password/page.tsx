@@ -3,12 +3,14 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { IconChevronLeft, IconSend } from "@/components/icons";
-import { firebaseSendPasswordReset } from "@/lib/firebase/client";
+import { postAuthPasswordForgot } from "@/lib/api/endpoints";
+import { useAuthMethods } from "@/lib/auth/methods";
 import { formatAuthError } from "@/lib/auth/AuthContext";
 import { useT } from "@/lib/i18n";
 
 export default function ForgotPasswordPage() {
 const t = useT();
+  const methods = useAuthMethods().data;
   const [email, setEmail] = useState("");
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -21,7 +23,7 @@ const t = useT();
     setIsLoading(true);
 
     try {
-      await firebaseSendPasswordReset(email.trim());
+      await postAuthPasswordForgot({ email: email.trim() });
       setIsSubmitted(true);
     } catch (err: any) {
       setErrorMsg(formatAuthError(err));
@@ -48,7 +50,7 @@ const t = useT();
           </div>
           <h1 className="text-xl font-bold text-ink">{t.forgot.title}</h1>
           <p className="text-xs text-ink-muted mt-1 leading-relaxed">
-            {t.forgot.desc}
+            {methods && !methods.emailReset ? t.forgot.askAdmin : t.forgot.desc}
           </p>
         </div>
 
@@ -58,7 +60,7 @@ const t = useT();
           </div>
         )}
 
-        {isSubmitted ? (
+        {methods && !methods.emailReset ? null : isSubmitted ? (
           <div className="rounded-lg border border-success/30 bg-success/10 p-4 space-y-2">
 
             <div className="text-xs font-semibold text-success">{t.forgot.sent}</div>

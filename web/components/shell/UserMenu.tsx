@@ -12,6 +12,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { IconBell, IconChevronDown, IconLogout, IconSettings, IconUser, IconUsers, IconBulb, IconSnowflake } from "@/components/icons";
 import { useDialogs } from "@/components/dialogs/DialogProvider";
 import { useInstance } from "@/lib/hooks/instance";
+import { useAuthMethods } from "@/lib/auth/methods";
 
 const PUSH_TOKEN_KEY = "kairso-push-token";
 
@@ -25,6 +26,8 @@ export function UserMenu({ collapsed }: { collapsed?: boolean }) {
   const router = useRouter();
   const person = { id: user?.id, name: user?.name, avatar: user?.avatar };
   const isInstanceAdmin = !!useInstance().data?.isAdmin;
+
+  const canPush = !!useAuthMethods().data?.firebase;
 
   const [pushOn, setPushOn] = useState(false);
   useEffect(() => {
@@ -85,7 +88,7 @@ export function UserMenu({ collapsed }: { collapsed?: boolean }) {
       )}
       items={[
         { label: t.userMenu.account, icon: <IconUser size={14} />, onSelect: openProfile },
-        { label: pushOn ? t.userMenu.disablePush : t.userMenu.enablePush, icon: <IconBell size={14} />, onSelect: togglePush },
+        ...(canPush ? [{ label: pushOn ? t.userMenu.disablePush : t.userMenu.enablePush, icon: <IconBell size={14} />, onSelect: togglePush }] : []),
         { label: workspaceSettingsLabel, icon: <IconSettings size={14} />, onSelect: () => router.push("/settings/workspace") },
         { label: t.userMenu.members, icon: <IconUsers size={14} />, onSelect: () => router.push("/settings/members") },
         { label: t.userMenu.whatsNew, icon: <IconBulb size={14} />, onSelect: () => router.push("/settings/whats-new") },

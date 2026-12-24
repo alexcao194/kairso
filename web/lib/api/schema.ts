@@ -19,6 +19,13 @@ export interface APIKeyResponse {
   prefix: string;
 }
 
+export interface AccountResponse {
+  email?: string;
+  emailVerified: boolean;
+  hasFirebase: boolean;
+  hasPassword: boolean;
+}
+
 export interface AddProjectMemberRequest {
   role: ProjectRole;
   userId: string;
@@ -41,6 +48,18 @@ export interface AdminCheck {
   latencyMs: number;
   name: string;
   ok: boolean;
+}
+
+export interface AdminCreateUserRequest {
+  email: string;
+  isAdmin?: boolean;
+  name: string;
+}
+
+export interface AdminCreateWorkspaceRequest {
+  name: string;
+  ownerId: string;
+  withSampleData?: boolean;
 }
 
 export interface AdminGrowthPoint {
@@ -73,6 +92,13 @@ export interface AdminOverviewResponse {
   webhookFailed24h: number;
   webhookTotal24h: number;
   workspaces: number;
+}
+
+export interface AdminPasswordLinkResponse {
+  /** Emailed: a link was also sent to the person's address. */
+  emailed: boolean;
+  token: string;
+  userId: string;
 }
 
 export interface AdminSettingsResponse {
@@ -114,12 +140,16 @@ export interface AdminUpdateSettingsRequest {
 }
 
 export interface AdminUpdateUserRequest {
+  alias?: string;
   disabled?: boolean;
+  email?: string;
   isAdmin?: boolean;
+  name?: string;
 }
 
 export interface AdminUpdateWorkspaceRequest {
   disabled?: boolean;
+  name?: string;
 }
 
 export interface AdminUserDetailResponse {
@@ -129,6 +159,9 @@ export interface AdminUserDetailResponse {
   disabled?: boolean;
   disabledAt?: string;
   email?: string;
+  /** EmailVerified: the person proved this address (Google, or a link sent to it). */
+  emailVerified?: boolean;
+  hasPassword?: boolean;
   id?: string;
   isAdmin?: boolean;
   lastSignInAt?: string;
@@ -145,6 +178,9 @@ export interface AdminUserResponse {
   disabled: boolean;
   disabledAt?: string;
   email?: string;
+  /** EmailVerified: the person proved this address (Google, or a link sent to it). */
+  emailVerified: boolean;
+  hasPassword: boolean;
   id: string;
   isAdmin: boolean;
   lastSignInAt?: string;
@@ -417,6 +453,12 @@ export interface CalendarScheduleSession {
 export interface CalendarSessionInfo {
   checkIn?: CalendarEventCheckInfo;
   checkOut?: CalendarEventCheckInfo;
+}
+
+export interface ChangePasswordRequest {
+  /** CurrentPassword is required when the account already has a password. */
+  currentPassword?: string;
+  newPassword: string;
 }
 
 export interface ClientErrorRequest {
@@ -847,6 +889,8 @@ export interface FileVersionResponse {
 
 export interface FirebaseLoginRequest {
   idToken: string;
+  /** PasswordSetup: the client can handle passwordToken in the answer. Accounts that signed in */
+  passwordSetup?: boolean;
 }
 
 export interface FleetCount {
@@ -902,6 +946,10 @@ export interface FolderResponse {
   name: string;
   parentId?: string;
   projectId?: string;
+}
+
+export interface ForgotPasswordRequest {
+  email: string;
 }
 
 export interface GitEventResponse {
@@ -1148,9 +1196,11 @@ export interface ListProjectMembersResponse {
 }
 
 export interface LoginResponse {
-  accessToken: string;
-  refreshToken: string;
-  user: AuthUserResponse;
+  accessToken?: string;
+  emailSent?: boolean;
+  passwordToken?: string;
+  refreshToken?: string;
+  user?: AuthUserResponse;
 }
 
 export interface MeetingCreator {
@@ -1246,6 +1296,13 @@ export interface MemberTaskBrief {
   startDate?: string;
   status: string;
   title: string;
+}
+
+export interface MethodsResponse {
+  emailReset: boolean;
+  firebase: boolean;
+  minPasswordLength: number;
+  setupRequired: boolean;
 }
 
 export interface ModuleAttachmentResponse {
@@ -1412,6 +1469,11 @@ export interface PartyInfo {
   signatureUrl?: string;
   taxCode: string;
   website?: string;
+}
+
+export interface PasswordLoginRequest {
+  email: string;
+  password: string;
 }
 
 export interface PingRequest {
@@ -1869,6 +1931,11 @@ export interface SetMemberRolesRequest {
   roleIds: string[];
 }
 
+export interface SetPasswordRequest {
+  newPassword: string;
+  token: string;
+}
+
 export interface SetQuoteStatusRequest {
   status: string;
 }
@@ -1878,6 +1945,14 @@ export interface SetSeatRequest {
   itemId?: string;
   x: number;
   y: number;
+}
+
+export interface SignUpRequest {
+  email: string;
+  name?: string;
+  password: string;
+  /** SetupCode is needed for the first account of a server (setupRequired); it is in the server log. */
+  setupCode?: string;
 }
 
 export interface Signature {
@@ -2443,6 +2518,10 @@ export interface UserSummary {
   avatar?: string;
   id: string;
   name: string;
+}
+
+export interface VerifyEmailRequest {
+  token: string;
 }
 
 export interface WebhookDeliveryResponse {

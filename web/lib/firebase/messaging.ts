@@ -3,6 +3,7 @@
 // renders the push text in the device's locale, so we send the current locale.
 import { deleteToken, getMessaging, getToken, isSupported, onMessage, type MessagePayload } from "firebase/messaging";
 import { deleteDevices, postDevices } from "../api/endpoints";
+import { authMethods } from "../auth/methods";
 import { runtimeEnv } from "../config/env";
 import { buildFirebaseConfig, getFirebaseApp } from "./client";
 
@@ -20,7 +21,8 @@ export async function pushSupported(): Promise<boolean> {
       typeof window !== "undefined" &&
       "serviceWorker" in navigator &&
       "Notification" in window &&
-      (await isSupported())
+      (await isSupported()) &&
+      (await authMethods()).firebase
     );
   } catch {
     return false;

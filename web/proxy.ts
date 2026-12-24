@@ -4,6 +4,8 @@ import type { NextRequest } from "next/server";
 const PUBLIC_PREFIXES = [
   "/login",
   "/forgot-password",
+  "/set-password",
+  "/verify-email",
   "/f", // Public feedback form: /f/[token]
 ];
 

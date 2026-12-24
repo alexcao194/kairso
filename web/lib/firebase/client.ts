@@ -4,14 +4,10 @@ import { runtimeEnv } from "../config/env";
 import {
   getAuth,
   signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
   signInWithPopup,
   GoogleAuthProvider,
-  sendEmailVerification,
-  sendPasswordResetEmail,
   signOut as fbSignOut,
   Auth,
-  User as FirebaseUser,
 } from "firebase/auth";
 
 export function buildFirebaseConfig() {
@@ -56,17 +52,6 @@ export async function firebaseSignInWithEmail(email: string, pass: string): Prom
   return idToken;
 }
 
-export async function firebaseSignUpWithEmail(email: string, pass: string): Promise<FirebaseUser> {
-  const authInstance = getFirebaseAuth();
-  const cred = await createUserWithEmailAndPassword(authInstance, email.trim(), pass);
-  try {
-    await sendEmailVerification(cred.user);
-  } catch (err) {
-    console.warn("Email verification could not be sent:", err);
-  }
-  return cred.user;
-}
-
 export async function firebaseSignInWithGoogle(): Promise<string> {
   const authInstance = getFirebaseAuth();
   const provider = new GoogleAuthProvider();
@@ -76,11 +61,6 @@ export async function firebaseSignInWithGoogle(): Promise<string> {
   const cred = await signInWithPopup(authInstance, provider);
   const idToken = await cred.user.getIdToken();
   return idToken;
-}
-
-export async function firebaseSendPasswordReset(email: string): Promise<void> {
-  const authInstance = getFirebaseAuth();
-  await sendPasswordResetEmail(authInstance, email.trim());
 }
 
 export async function firebaseSignOut(): Promise<void> {

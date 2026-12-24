@@ -156,11 +156,17 @@ export function AdminAudit() {
   if (list.isLoading) return <SkeletonRows rows={8} />;
   if (rows.length === 0) return <EmptyState icon={<IconSettings size={24} />} title={t.auditEmpty} />;
 
+  // An edited field is {from, to}.
+  const text = (v: unknown) => {
+    if (Array.isArray(v)) return v.join(", ");
+    if (v && typeof v === "object" && "from" in v && "to" in v) return `${v.from || "—"} → ${v.to || "—"}`;
+    return String(v);
+  };
   const describe = (detail: unknown) => {
     if (!detail || typeof detail !== "object") return "";
     return Object.entries(detail as Record<string, unknown>)
       .filter(([, v]) => v !== "" && v !== null && v !== undefined)
-      .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(", ") : String(v)}`)
+      .map(([k, v]) => `${k}: ${text(v)}`)
       .join(" · ");
   };
 

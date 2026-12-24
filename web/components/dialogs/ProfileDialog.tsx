@@ -9,6 +9,7 @@ import { uploadFile } from "@/lib/upload";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import { Avatar } from "@/components/ui/Avatar";
+import { PasswordSection } from "./PasswordSection";
 import { Field, Input, Textarea } from "@/components/ui/form";
 import { tr } from "@/lib/i18n";
 import { toDateInput } from "@/lib/domain/format";
@@ -17,6 +18,7 @@ export function ProfileDialog({ open, onClose }: { open: boolean; onClose: () =>
   return (
     <Modal open={open} onClose={onClose} title={tr().profile.title} width={480}>
       <Form onClose={onClose} />
+      {open && <PasswordSection />}
     </Modal>
   );
 }
