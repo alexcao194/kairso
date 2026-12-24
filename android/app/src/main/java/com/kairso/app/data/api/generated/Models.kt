@@ -1029,6 +1029,8 @@ data class CreateWorkspaceNoteRequest(
 @Serializable
 data class CreateWorkspaceRequest(
     val name: String? = null,
+    /** WithSampleData adds a sample project (modules, tasks, notes) to the new workspace. */
+    val withSampleData: Boolean? = null,
 )
 
 @Serializable

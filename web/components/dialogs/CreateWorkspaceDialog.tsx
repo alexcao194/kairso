@@ -8,7 +8,7 @@ import { useWorkspace } from "@/lib/workspace/WorkspaceContext";
 import { useToast } from "@/lib/toast/ToastProvider";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
-import { Field, Input } from "@/components/ui/form";
+import { Checkbox, Field, Input } from "@/components/ui/form";
 import { tr } from "@/lib/i18n";
 
 export function CreateWorkspaceDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -24,9 +24,10 @@ function Form({ onClose }: { onClose: () => void }) {
   const { setWorkspaceId } = useWorkspace();
   const toast = useToast();
   const [name, setName] = useState("");
+  const [sample, setSample] = useState(true);
 
   const create = useMutation({
-    mutationFn: () => postWorkspaces({ name: name.trim() }),
+    mutationFn: () => postWorkspaces({ name: name.trim(), withSampleData: sample }),
     onSuccess: async (w) => {
       await qc.invalidateQueries({ queryKey: ["workspaces"] });
       setWorkspaceId(w.id);
@@ -48,6 +49,10 @@ function Form({ onClose }: { onClose: () => void }) {
       <Field label={tr().createWs.name} required>
         {(p) => <Input {...p} autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder={tr().createWs.placeholder} maxLength={120} />}
       </Field>
+      <div className="flex flex-col gap-1">
+        <Checkbox label={tr().createWs.sample} checked={sample} onChange={(e) => setSample(e.target.checked)} aria-describedby="ws-sample-hint" />
+        <p id="ws-sample-hint" className="pl-6 text-[12px] text-ink-muted">{tr().createWs.sampleHint}</p>
+      </div>
       <div className="flex justify-end gap-2">
         <Button onClick={onClose}>{tr().common.cancel}</Button>
         <Button type="submit" variant="primary" loading={create.isPending} disabled={!name.trim()}>

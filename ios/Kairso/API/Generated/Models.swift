@@ -1647,9 +1647,12 @@ struct CreateWorkspaceNoteRequest: Codable, Hashable, Sendable {
 
 struct CreateWorkspaceRequest: Codable, Hashable, Sendable {
     var name: String?
+    /// WithSampleData adds a sample project (modules, tasks, notes) to the new workspace.
+    var withSampleData: Bool?
 
-    init(name: String? = nil) {
+    init(name: String? = nil, withSampleData: Bool? = nil) {
         self.name = name
+        self.withSampleData = withSampleData
     }
 }
 

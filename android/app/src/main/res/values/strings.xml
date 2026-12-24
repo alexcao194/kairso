@@ -138,6 +138,8 @@
     <string name="ws_choose_hint">Workspaces hold your team\'s projects, members and settings.</string>
     <string name="ws_create">Create workspace</string>
     <string name="ws_create_hint">Name your workspace</string>
+    <string name="ws_create_sample">Add sample data</string>
+    <string name="ws_create_sample_hint">Adds a sample project with modules, tasks and notes. Turn off to start with an empty workspace.</string>
     <string name="ws_none">You\'re not in any workspace yet. Create one or accept an invitation.</string>
     <string name="ws_invitations">Invitations</string>
     <string name="ws_invited_by">Invited by %1$s as %2$s</string>

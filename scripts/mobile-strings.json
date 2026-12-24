@@ -547,6 +547,14 @@
     "Name your workspace",
     "Đặt tên workspace"
   ],
+  "ws_create_sample": [
+    "Add sample data",
+    "Tạo dữ liệu mẫu"
+  ],
+  "ws_create_sample_hint": [
+    "Adds a sample project with modules, tasks and notes. Turn off to start with an empty workspace.",
+    "Thêm một dự án mẫu có sẵn module, task và ghi chú. Bỏ chọn để tạo workspace trống."
+  ],
   "ws_none": [
     "You're not in any workspace yet. Create one or accept an invitation.",
     "Bạn chưa thuộc workspace nào. Hãy tạo mới hoặc nhận lời mời."

@@ -3,18 +3,23 @@ package com.kairso.app.feature.workspace
 import com.kairso.app.ui.icons.Solar
 import com.kairso.app.ui.components.KFab
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
@@ -26,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.kairso.app.R
 import com.kairso.app.data.api.generated.CreateWorkspaceRequest
@@ -33,6 +39,8 @@ import com.kairso.app.data.realtime.Topic
 import com.kairso.app.domain.roleRes
 import com.kairso.app.ui.components.Avatar
 import com.kairso.app.ui.components.EmptyState
+import com.kairso.app.ui.components.FormDialog
+import com.kairso.app.ui.components.FormField
 import com.kairso.app.ui.components.KCard
 import com.kairso.app.ui.components.KDivider
 import com.kairso.app.ui.components.KTopBar
@@ -41,7 +49,6 @@ import com.kairso.app.ui.components.LocalApp
 import com.kairso.app.ui.components.LocalSnackbar
 import com.kairso.app.ui.components.QueryContent
 import com.kairso.app.ui.components.SectionHeader
-import com.kairso.app.ui.components.TextFieldDialog
 import com.kairso.app.ui.components.rememberActions
 import com.kairso.app.ui.components.rememberQuery
 import com.kairso.app.ui.theme.K
@@ -131,9 +138,27 @@ fun WorkspacePickerScreen(currentId: String? = null, onBack: (() -> Unit)? = nul
     }
 
     if (creating) {
-        TextFieldDialog(stringResource(R.string.ws_create), stringResource(R.string.ws_create_hint), onDismiss = { creating = false }) { name ->
+        var withSample by remember { mutableStateOf(true) }
+        FormDialog(
+            stringResource(R.string.ws_create),
+            listOf(FormField("name", stringResource(R.string.ws_create_hint), required = true)),
+            onDismiss = { creating = false },
+            confirmLabel = stringResource(R.string.common_create),
+            extra = {
+                Row(
+                    Modifier.fillMaxWidth().toggleable(withSample, role = Role.Checkbox, onValueChange = { withSample = it }).padding(vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Checkbox(withSample, onCheckedChange = null)
+                    Column {
+                        Text(stringResource(R.string.ws_create_sample))
+                        Text(stringResource(R.string.ws_create_sample_hint), style = MaterialTheme.typography.bodySmall, color = K.colors.inkMuted)
+                    }
+                }
+            },
+        ) { v ->
             actions.run {
-                val ws = app.api.createWorkspace(CreateWorkspaceRequest(name = name))
+                val ws = app.api.createWorkspace(CreateWorkspaceRequest(name = v["name"], withSampleData = withSample))
                 pick(ws.id.orEmpty())
             }
         }

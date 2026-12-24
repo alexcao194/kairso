@@ -233,6 +233,7 @@ struct WorkspacePickerView: View {
     @StateObject private var workspaces = Query<[WorkspaceResponse]>()
     @StateObject private var invitations = Query<[WorkspaceInvitationSummaryResponse]>()
     @State private var creating = false
+    @State private var withSample = true
 
     var body: some View {
         List {
@@ -282,7 +283,7 @@ struct WorkspacePickerView: View {
         }
         .navigationTitle(L("ws_choose"))
         .toolbar {
-            ToolbarItem(placement: .primaryAction) { Button { creating = true } label: { Image(systemName: "plus") }.accessibilityLabel(L("ws_create")) }
+            ToolbarItem(placement: .primaryAction) { Button { withSample = true; creating = true } label: { Image(systemName: "plus") }.accessibilityLabel(L("ws_create")) }
             if !embedded {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button(L("nav_sign_out")) { Task { await app.signOut() } }
@@ -295,8 +296,15 @@ struct WorkspacePickerView: View {
         }
         .refreshable { await reload() }
         .sheet(isPresented: $creating) {
-            FormSheet(title: L("ws_create"), fields: [FieldSpec(id: "name", label: L("ws_create_hint"), required: true)], confirm: L("common_create")) { v in
-                Task { await app.run { let w = try await app.api.createWorkspace(body: CreateWorkspaceRequest(name: v["name"])); app.workspaceId = w.id } }
+            FormSheet(title: L("ws_create"), fields: [FieldSpec(id: "name", label: L("ws_create_hint"), required: true)], confirm: L("common_create"), extra: {
+                Section {
+                    Toggle(L("ws_create_sample"), isOn: $withSample)
+                } footer: {
+                    Text(L("ws_create_sample_hint"))
+                }
+            }) { v in
+                let sample = withSample
+                Task { await app.run { let w = try await app.api.createWorkspace(body: CreateWorkspaceRequest(name: v["name"], withSampleData: sample)); app.workspaceId = w.id } }
             }
         }
     }

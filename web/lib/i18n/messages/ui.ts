@@ -65,6 +65,8 @@ export const ui = defineMessages({
       created: (name: string) => `Đã tạo workspace ${name}`,
       name: "Tên workspace",
       placeholder: "VD: Công ty ABC",
+      sample: "Tạo dữ liệu mẫu",
+      sampleHint: "Thêm một dự án mẫu có sẵn module, task và ghi chú. Bỏ chọn để tạo workspace trống.",
     },
     createProject: {
       title: "Tạo dự án",
@@ -162,6 +164,8 @@ export const ui = defineMessages({
       created: (name: string) => `Created workspace ${name}`,
       name: "Workspace name",
       placeholder: "e.g. Acme Inc.",
+      sample: "Add sample data",
+      sampleHint: "Adds a sample project with modules, tasks and notes. Uncheck to start with an empty workspace.",
     },
     createProject: {
       title: "New project",

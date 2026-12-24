@@ -2,7 +2,9 @@ package workspace
 
 import (
 	"context"
+	"fmt"
 	"strings"
+	"time"
 
 	"github.com/alexcao194/kairso/internal/features/access"
 	"github.com/alexcao194/kairso/internal/features/history"
@@ -98,6 +100,11 @@ func (r *repository) CreateWorkspace(ctx context.Context, userID string, req Cre
 		Column3:     database.WorkspaceRole(WorkspaceRoleHolder),
 	}); err != nil {
 		return nil, err
+	}
+	if req.WithSampleData {
+		if err := seedSampleData(ctx, txQueries, workspaceRow.ID, uid, time.Now()); err != nil {
+			return nil, fmt.Errorf("seed sample data: %w", err)
+		}
 	}
 	if err := tx.Commit(ctx); err != nil {
 		return nil, err

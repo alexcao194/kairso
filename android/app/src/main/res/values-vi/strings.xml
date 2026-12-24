@@ -138,6 +138,8 @@
     <string name="ws_choose_hint">Workspace chứa dự án, thành viên và cài đặt của nhóm.</string>
     <string name="ws_create">Tạo workspace</string>
     <string name="ws_create_hint">Đặt tên workspace</string>
+    <string name="ws_create_sample">Tạo dữ liệu mẫu</string>
+    <string name="ws_create_sample_hint">Thêm một dự án mẫu có sẵn module, task và ghi chú. Bỏ chọn để tạo workspace trống.</string>
     <string name="ws_none">Bạn chưa thuộc workspace nào. Hãy tạo mới hoặc nhận lời mời.</string>
     <string name="ws_invitations">Lời mời</string>
     <string name="ws_invited_by">%1$s mời với vai trò %2$s</string>

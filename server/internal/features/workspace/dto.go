@@ -60,6 +60,8 @@ func (r WorkspaceRole) CanManageRole(target WorkspaceRole) bool {
 
 type CreateWorkspaceRequest struct {
 	Name string `json:"name"`
+	// WithSampleData adds a sample project (modules, tasks, notes) to the new workspace.
+	WithSampleData bool `json:"withSampleData,omitempty"`
 }
 
 type UpdateWorkspaceRequest struct {

@@ -17005,6 +17005,10 @@ const docTemplate = `{
             "properties": {
                 "name": {
                     "type": "string"
+                },
+                "withSampleData": {
+                    "description": "WithSampleData adds a sample project (modules, tasks, notes) to the new workspace.",
+                    "type": "boolean"
                 }
             }
         },

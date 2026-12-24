@@ -713,6 +713,8 @@ export interface CreateWorkspaceNoteRequest {
 
 export interface CreateWorkspaceRequest {
   name: string;
+  /** WithSampleData adds a sample project (modules, tasks, notes) to the new workspace. */
+  withSampleData?: boolean;
 }
 
 export interface CreatedAPIKeyResponse {

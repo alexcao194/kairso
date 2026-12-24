@@ -2331,6 +2331,40 @@
         }
       }
     },
+    "ws_create_sample": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add sample data"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tạo dữ liệu mẫu"
+          }
+        }
+      }
+    },
+    "ws_create_sample_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adds a sample project with modules, tasks and notes. Turn off to start with an empty workspace."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thêm một dự án mẫu có sẵn module, task và ghi chú. Bỏ chọn để tạo workspace trống."
+          }
+        }
+      }
+    },
     "ws_none": {
       "extractionState": "manual",
       "localizations": {
