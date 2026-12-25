@@ -25,6 +25,11 @@ import { Breadcrumb } from "@/components/shell/Breadcrumb";
 import { Button } from "@/components/ui/Button";
 import { Avatar } from "@/components/ui/Avatar";
 import { EmptyState, Skeleton } from "@/components/ui/feedback";
+import { MonthDashboard } from "@/components/dashboard/MonthDashboard";
+import { MonthNav } from "@/components/kairso/MonthNav";
+import { SegmentedControl } from "@/components/ui/form";
+import { Tabs } from "@/components/ui/Tabs";
+import { useUrlState } from "@/lib/hooks/useUrlState";
 import { MetricStrip } from "@/components/kairso/MetricStrip";
 import { PriorityTag } from "@/components/kairso/PriorityTag";
 import { ResourcePanel } from "@/components/kairso/ResourcePanel";
@@ -49,6 +54,10 @@ export default function HomePage() {
   const { user } = useAuth();
   const { openCreateTask, openCheckIn } = useDialogs();
   const today = localDateKey();
+  // Whoever looks after the team opens on the month, everyone else on their own to-dos.
+  const [view, setView] = useUrlState("view", can("attendance.view_all") ? "month" : "todo");
+  const [month, setMonth] = useUrlState("month", today.slice(0, 7));
+  const [scope, setScope] = useUrlState("scope", "all");
   const t = useT();
   const festive = useFestiveTheme();
   const music = useFestiveMusicState();
@@ -158,6 +167,19 @@ export default function HomePage() {
           <Pile size="lg" radius={16} />
           </div>
 
+          <Tabs label={t.home.overview} value={view} onChange={setView} tabs={[{ value: "month", label: t.dash.tabMonth }, { value: "todo", label: t.dash.tabTodo, count: items.length || undefined }]} />
+
+          {view === "month" ? (
+            <MonthDashboard
+              params={{ month, scope: scope === "mine" ? "mine" : undefined }}
+              controls={(d) => (
+                <>
+                  <MonthNav month={month} onChange={setMonth} />
+                  {d?.canViewAll && <SegmentedControl size="sm" label={t.dash.scope} value={scope === "mine" ? "mine" : "all"} onChange={setScope} options={[{ value: "all", label: t.dash.all }, { value: "mine", label: t.dash.mine }]} />}
+                </>
+              )}
+            />
+          ) : (<>
           <MetricStrip
             metrics={[
               { label: t.home.activeTasks, value: loading ? "…" : active.length, hue: "blue", icon: <IconCheckSquare size={17} /> },
@@ -263,6 +285,7 @@ export default function HomePage() {
               <ResourcePanel scope={{ ws: workspaceId }} />
             </div>
           </div>
+          </>)}
         </div>
       </div>
     </>

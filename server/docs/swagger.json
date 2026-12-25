@@ -6857,6 +6857,80 @@
                 }
             }
         },
+        "/v1/workspaces/{workspaceId}/dashboard": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Figures of one month, the month before and a 6-month trend, for the workspace, a project or the caller. Everyone's figures of the workspace need attendance.view_all, KPI also performance.manage; other callers get their own.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Dashboard"
+                ],
+                "summary": "Monthly dashboard",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Workspace ID",
+                        "name": "workspaceId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Month (YYYY-MM, defaults to the current month)",
+                        "name": "month",
+                        "in": "query"
+                    },
+                    {
+                        "enum": [
+                            "all",
+                            "mine"
+                        ],
+                        "type": "string",
+                        "description": "all (default, when allowed) or mine",
+                        "name": "scope",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "One project",
+                        "name": "projectId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "One module of the project",
+                        "name": "moduleId",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/DashboardResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/v1/workspaces/{workspaceId}/feedbacks": {
             "get": {
                 "security": [
@@ -18948,6 +19022,402 @@
                 },
                 "workspaceId": {
                     "type": "string"
+                }
+            }
+        },
+        "DashboardAttendance": {
+            "type": "object",
+            "properties": {
+                "earlyLeaveDays": {
+                    "type": "integer"
+                },
+                "hours": {
+                    "type": "number"
+                },
+                "lateDays": {
+                    "type": "integer"
+                },
+                "registeredHours": {
+                    "type": "number"
+                }
+            }
+        },
+        "DashboardDay": {
+            "type": "object",
+            "properties": {
+                "completed": {
+                    "type": "integer"
+                },
+                "created": {
+                    "type": "integer"
+                },
+                "date": {
+                    "description": "Date is YYYY-MM-DD.",
+                    "type": "string"
+                },
+                "due": {
+                    "type": "integer"
+                },
+                "open": {
+                    "type": "integer"
+                }
+            }
+        },
+        "DashboardFeedback": {
+            "type": "object",
+            "properties": {
+                "open": {
+                    "type": "integer"
+                },
+                "received": {
+                    "type": "integer"
+                },
+                "resolved": {
+                    "type": "integer"
+                }
+            }
+        },
+        "DashboardGroup": {
+            "type": "object",
+            "properties": {
+                "completed": {
+                    "type": "integer"
+                },
+                "done": {
+                    "type": "integer"
+                },
+                "doneHours": {
+                    "type": "number"
+                },
+                "id": {
+                    "description": "ID is empty for tasks without a module.",
+                    "type": "string"
+                },
+                "late": {
+                    "type": "integer"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "open": {
+                    "type": "integer"
+                },
+                "overdue": {
+                    "type": "integer"
+                },
+                "planned": {
+                    "type": "integer"
+                },
+                "plannedDone": {
+                    "type": "integer"
+                },
+                "total": {
+                    "description": "Total and Done count every task there ever was.",
+                    "type": "integer"
+                }
+            }
+        },
+        "DashboardMember": {
+            "type": "object",
+            "properties": {
+                "attendance": {
+                    "$ref": "#/definitions/DashboardAttendance"
+                },
+                "avatar": {
+                    "type": "string"
+                },
+                "bugs": {
+                    "type": "integer"
+                },
+                "completed": {
+                    "type": "integer"
+                },
+                "doneHours": {
+                    "type": "number"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "kpi": {
+                    "type": "number"
+                },
+                "late": {
+                    "type": "integer"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "onTime": {
+                    "type": "integer"
+                },
+                "open": {
+                    "type": "integer"
+                },
+                "overdue": {
+                    "type": "integer"
+                },
+                "planned": {
+                    "type": "integer"
+                },
+                "plannedDone": {
+                    "type": "integer"
+                },
+                "plannedHours": {
+                    "type": "number"
+                },
+                "rework": {
+                    "type": "integer"
+                }
+            }
+        },
+        "DashboardMonthPoint": {
+            "type": "object",
+            "properties": {
+                "avgKpi": {
+                    "type": "number"
+                },
+                "completed": {
+                    "type": "integer"
+                },
+                "created": {
+                    "type": "integer"
+                },
+                "doneHours": {
+                    "type": "number"
+                },
+                "hours": {
+                    "type": "number"
+                },
+                "late": {
+                    "type": "integer"
+                },
+                "month": {
+                    "type": "string"
+                },
+                "onTime": {
+                    "type": "integer"
+                }
+            }
+        },
+        "DashboardNumbers": {
+            "type": "object",
+            "properties": {
+                "attendance": {
+                    "description": "Attendance is null for a project.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/DashboardAttendance"
+                        }
+                    ]
+                },
+                "avgCycleDays": {
+                    "description": "AvgCycleDays is the mean time from creation to completion.",
+                    "type": "number"
+                },
+                "avgKpi": {
+                    "description": "AvgKPI is the mean real KPI; null when it is not stored or the caller may not see it.",
+                    "type": "number"
+                },
+                "bugs": {
+                    "description": "Bugs: tasks due in the month with a person at fault.",
+                    "type": "integer"
+                },
+                "completed": {
+                    "description": "Completed tasks first reached review or done in the month. Those with a due date are\neither onTime or late.",
+                    "type": "integer"
+                },
+                "created": {
+                    "description": "Created tasks in the month.",
+                    "type": "integer"
+                },
+                "doneHours": {
+                    "type": "number"
+                },
+                "late": {
+                    "type": "integer"
+                },
+                "meetings": {
+                    "type": "integer"
+                },
+                "onTime": {
+                    "type": "integer"
+                },
+                "open": {
+                    "description": "Open and overdue are counted at the end of the month, or now for the current month.",
+                    "type": "integer"
+                },
+                "overdue": {
+                    "type": "integer"
+                },
+                "planned": {
+                    "description": "Planned tasks are due in the month; PlannedDone of them are finished.",
+                    "type": "integer"
+                },
+                "plannedDone": {
+                    "type": "integer"
+                },
+                "plannedHours": {
+                    "type": "number"
+                },
+                "rework": {
+                    "description": "Rework: completed tasks that were sent back at least once.",
+                    "type": "integer"
+                }
+            }
+        },
+        "DashboardPriorityCounts": {
+            "type": "object",
+            "properties": {
+                "priority1": {
+                    "type": "integer"
+                },
+                "priority2": {
+                    "type": "integer"
+                },
+                "priority3": {
+                    "type": "integer"
+                },
+                "priority4": {
+                    "type": "integer"
+                }
+            }
+        },
+        "DashboardResponse": {
+            "type": "object",
+            "properties": {
+                "asOf": {
+                    "description": "AsOf is when open and overdue tasks were counted.",
+                    "type": "string"
+                },
+                "canViewAll": {
+                    "description": "CanViewAll: the caller may ask for the scope \"all\".",
+                    "type": "boolean"
+                },
+                "current": {
+                    "$ref": "#/definitions/DashboardNumbers"
+                },
+                "days": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/DashboardDay"
+                    }
+                },
+                "feedback": {
+                    "description": "Feedback is customers' feedback; null for the scope \"mine\".",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/DashboardFeedback"
+                        }
+                    ]
+                },
+                "groups": {
+                    "description": "Groups are projects, or a project's modules.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/DashboardGroup"
+                    }
+                },
+                "members": {
+                    "description": "Members is empty when the caller may not see others' figures.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/DashboardMember"
+                    }
+                },
+                "month": {
+                    "description": "Month is YYYY-MM.",
+                    "type": "string"
+                },
+                "overdue": {
+                    "description": "Overdue lists the tasks longest past due; Upcoming those due in the next 7 days.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/DashboardTaskBrief"
+                    }
+                },
+                "previous": {
+                    "$ref": "#/definitions/DashboardNumbers"
+                },
+                "priority": {
+                    "$ref": "#/definitions/DashboardPriorityCounts"
+                },
+                "scope": {
+                    "description": "Scope: all (the workspace, or the whole project) or mine (the caller's own tasks).",
+                    "type": "string",
+                    "enum": [
+                        "all",
+                        "mine"
+                    ]
+                },
+                "status": {
+                    "$ref": "#/definitions/DashboardStatusCounts"
+                },
+                "trend": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/DashboardMonthPoint"
+                    }
+                },
+                "upcoming": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/DashboardTaskBrief"
+                    }
+                }
+            }
+        },
+        "DashboardStatusCounts": {
+            "type": "object",
+            "properties": {
+                "backlog": {
+                    "type": "integer"
+                },
+                "done": {
+                    "type": "integer"
+                },
+                "inProgress": {
+                    "type": "integer"
+                },
+                "review": {
+                    "type": "integer"
+                },
+                "todo": {
+                    "type": "integer"
+                }
+            }
+        },
+        "DashboardTaskBrief": {
+            "type": "object",
+            "properties": {
+                "endDate": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "priority": {
+                    "type": "integer"
+                },
+                "projectId": {
+                    "type": "string"
+                },
+                "projectName": {
+                    "type": "string"
+                },
+                "sequenceNo": {
+                    "type": "integer"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "workerIds": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 }
             }
         },

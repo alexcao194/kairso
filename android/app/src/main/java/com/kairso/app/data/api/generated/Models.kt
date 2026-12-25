@@ -1168,6 +1168,166 @@ data class DailyReportResponse(
 )
 
 @Serializable
+data class DashboardAttendance(
+    val earlyLeaveDays: Int? = null,
+    val hours: Double? = null,
+    val lateDays: Int? = null,
+    val registeredHours: Double? = null,
+)
+
+@Serializable
+data class DashboardDay(
+    val completed: Int? = null,
+    val created: Int? = null,
+    /** Date is YYYY-MM-DD. */
+    val date: String? = null,
+    val due: Int? = null,
+    val open: Int? = null,
+)
+
+@Serializable
+data class DashboardFeedback(
+    val open: Int? = null,
+    val received: Int? = null,
+    val resolved: Int? = null,
+)
+
+@Serializable
+data class DashboardGroup(
+    val completed: Int? = null,
+    val done: Int? = null,
+    val doneHours: Double? = null,
+    /** ID is empty for tasks without a module. */
+    val id: String? = null,
+    val late: Int? = null,
+    val name: String? = null,
+    val open: Int? = null,
+    val overdue: Int? = null,
+    val planned: Int? = null,
+    val plannedDone: Int? = null,
+    /** Total and Done count every task there ever was. */
+    val total: Long? = null,
+)
+
+@Serializable
+data class DashboardMember(
+    val attendance: DashboardAttendance? = null,
+    val avatar: String? = null,
+    val bugs: Int? = null,
+    val completed: Int? = null,
+    val doneHours: Double? = null,
+    val id: String? = null,
+    val kpi: Double? = null,
+    val late: Int? = null,
+    val name: String? = null,
+    val onTime: Int? = null,
+    val open: Int? = null,
+    val overdue: Int? = null,
+    val planned: Int? = null,
+    val plannedDone: Int? = null,
+    val plannedHours: Double? = null,
+    val rework: Int? = null,
+)
+
+@Serializable
+data class DashboardMonthPoint(
+    val avgKpi: Double? = null,
+    val completed: Int? = null,
+    val created: Int? = null,
+    val doneHours: Double? = null,
+    val hours: Double? = null,
+    val late: Int? = null,
+    val month: String? = null,
+    val onTime: Int? = null,
+)
+
+@Serializable
+data class DashboardNumbers(
+    /** Attendance is null for a project. */
+    val attendance: DashboardAttendance? = null,
+    /** AvgCycleDays is the mean time from creation to completion. */
+    val avgCycleDays: Double? = null,
+    /** AvgKPI is the mean real KPI; null when it is not stored or the caller may not see it. */
+    val avgKpi: Double? = null,
+    /** Bugs: tasks due in the month with a person at fault. */
+    val bugs: Int? = null,
+    /** Completed tasks first reached review or done in the month. Those with a due date are either onTime or late. */
+    val completed: Int? = null,
+    /** Created tasks in the month. */
+    val created: Int? = null,
+    val doneHours: Double? = null,
+    val late: Int? = null,
+    val meetings: Int? = null,
+    val onTime: Int? = null,
+    /** Open and overdue are counted at the end of the month, or now for the current month. */
+    val open: Int? = null,
+    val overdue: Int? = null,
+    /** Planned tasks are due in the month; PlannedDone of them are finished. */
+    val planned: Int? = null,
+    val plannedDone: Int? = null,
+    val plannedHours: Double? = null,
+    /** Rework: completed tasks that were sent back at least once. */
+    val rework: Int? = null,
+)
+
+@Serializable
+data class DashboardPriorityCounts(
+    val priority1: Int? = null,
+    val priority2: Int? = null,
+    val priority3: Int? = null,
+    val priority4: Int? = null,
+)
+
+@Serializable
+data class DashboardResponse(
+    /** AsOf is when open and overdue tasks were counted. */
+    val asOf: String? = null,
+    /** CanViewAll: the caller may ask for the scope "all". */
+    val canViewAll: Boolean? = null,
+    val current: DashboardNumbers? = null,
+    val days: List<DashboardDay>? = null,
+    /** Feedback is customers' feedback; null for the scope "mine". */
+    val feedback: DashboardFeedback? = null,
+    /** Groups are projects, or a project's modules. */
+    val groups: List<DashboardGroup>? = null,
+    /** Members is empty when the caller may not see others' figures. */
+    val members: List<DashboardMember>? = null,
+    /** Month is YYYY-MM. */
+    val month: String? = null,
+    /** Overdue lists the tasks longest past due; Upcoming those due in the next 7 days. */
+    val overdue: List<DashboardTaskBrief>? = null,
+    val previous: DashboardNumbers? = null,
+    val priority: DashboardPriorityCounts? = null,
+    /** Scope: all (the workspace, or the whole project) or mine (the caller's own tasks). */
+    val scope: String? = null,
+    val status: DashboardStatusCounts? = null,
+    val trend: List<DashboardMonthPoint>? = null,
+    val upcoming: List<DashboardTaskBrief>? = null,
+)
+
+@Serializable
+data class DashboardStatusCounts(
+    val backlog: Int? = null,
+    val done: Int? = null,
+    val inProgress: Int? = null,
+    val review: Int? = null,
+    val todo: Int? = null,
+)
+
+@Serializable
+data class DashboardTaskBrief(
+    val endDate: String? = null,
+    val id: String? = null,
+    val priority: Int? = null,
+    val projectId: String? = null,
+    val projectName: String? = null,
+    val sequenceNo: Int? = null,
+    val status: String? = null,
+    val title: String? = null,
+    val workerIds: List<String>? = null,
+)
+
+@Serializable
 data class DeliveryResponse(
     val createdAt: String? = null,
     val eventType: String? = null,

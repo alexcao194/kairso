@@ -1,17 +1,16 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useQueries } from "@tanstack/react-query";
-import { getWorkspaceAttendanceStatistics, getWorkspaceKpi, getWorkspaceTaskStatistics } from "@/lib/api/endpoints";
+import { getWorkspaceTaskStatistics } from "@/lib/api/endpoints";
 import type { KPIMemberResponse, KPISettingsResponse } from "@/lib/api/schema";
 import { qk } from "@/lib/query/keys";
 import { monthKey, projectColor, recentMonths, round1 } from "@/lib/domain/format";
 import { useWorkspace } from "@/lib/workspace/WorkspaceContext";
 import { useUrlState } from "@/lib/hooks/useUrlState";
 import { useKpi, useKpiSettings, useMyKpi } from "@/lib/hooks/performance";
-import { useMyTaskStats, useTaskStats } from "@/lib/hooks/stats";
-import { useAttendanceStats } from "@/lib/hooks/attendance";
+import { useMyTaskStats } from "@/lib/hooks/stats";
 import { KpiAdjustModal } from "@/components/kpi/KpiAdjustModal";
 import { KpiSheetModal, KpiSheetsTab, kpiToneClass, monthLabel } from "@/components/kpi/KpiSheet";
 import { TopBar, TopBarSpacer } from "@/components/shell/TopBar";
@@ -21,16 +20,16 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/form";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/feedback";
+import { MonthDashboard } from "@/components/dashboard/MonthDashboard";
 import { MetricStrip } from "@/components/kairso/MetricStrip";
 import { BarList } from "@/components/charts/BarList";
-import { LineChart } from "@/components/charts/LineChart";
 import { StackedBar } from "@/components/charts/StackedBar";
 import { statusSegments } from "@/components/charts/statusSegments";
 import { prioritySegments } from "@/components/charts/prioritySegments";
 import { histogram, workloadBalance } from "@/lib/domain/analytics";
 import { IconChart, IconDownload } from "@/components/icons";
 import { tr } from "@/lib/i18n";
-import { monthKeyTitle, shortMonth } from "@/lib/domain/format";
+import { monthKeyTitle } from "@/lib/domain/format";
 
 
 export default function AnalyticsPage() {
@@ -106,30 +105,12 @@ function Mine({ month }: { month: string }) {
 function WorkspaceTab({ month }: { month: string }) {
   const { workspaceId } = useWorkspace();
   const kpi = useKpi(workspaceId, month);
-  const stats = useTaskStats(workspaceId, { month });
-  const att = useAttendanceStats(workspaceId, month);
   const list = [...(kpi.data ?? [])].sort((a, b) => b.totalKpi - a.totalKpi);
-  const t = stats.data?.totals;
-  const a = att.data?.totals;
   const kpiRows = list.map((k) => ({ key: k.memberId, label: k.memberName, value: round1(k.totalKpi) }));
   const kpiBalance = kpiRows.length > 1 ? workloadBalance(kpiRows) : null;
   return (
     <>
-      <MetricStrip metrics={[
-        { label: tr().analytics.totalTasks, value: t?.totalTasks ?? "—" },
-        { label: tr().analytics.done, value: t?.done ?? "—" },
-        { label: tr().analytics.overdue, value: t?.totalOverdue ?? "—", tone: (t?.totalOverdue ?? 0) > 0 ? "danger" : "default" },
-        { label: tr().analytics.avgCycle, value: t && t.cycleTimeSampleSize > 0 ? round1(t.avgCycleDays) : "—", hint: t && t.cycleTimeSampleSize > 0 ? tr().analytics.days : undefined },
-        { label: tr().analytics.hours, value: a ? round1(a.attendanceHours) : "—", hint: "h" },
-        { label: tr().analytics.lateDays, value: a?.lateDays ?? "—" },
-      ]} />
-      <div className="grid grid-cols-2 gap-5 max-lg:grid-cols-1">
-        {t && <Card title={tr().analytics.taskStatusDist}><StackedBar label={tr().analytics.statusDist} segments={statusSegments(t)} height={12} /></Card>}
-        {t && <Card title={tr().analytics.priorityDist}><StackedBar label={tr().analytics.priorityDist} segments={prioritySegments(t)} height={12} /></Card>}
-      </div>
-      <Card title={tr().analytics.trend}>
-        <WorkspaceTrend />
-      </Card>
+      <MonthDashboard params={{ month }} />
       <div className="grid grid-cols-2 gap-5 max-lg:grid-cols-1">
         <Card title={tr().analytics.kpiByMember}>
           {kpi.isLoading ? <Skeleton className="h-40" /> : kpi.isError ? <ErrorState error={kpi.error} onRetry={() => kpi.refetch()} /> : list.length === 0 ? <EmptyState icon={<IconChart size={26} />} title={tr().analytics.noKpi} className="py-8" /> : (
@@ -164,33 +145,6 @@ function KpiHistogram({ values }: { values: number[] }) {
       color="var(--chart-1)"
       rows={KPI_BUCKET_LABELS.map((label, i) => ({ key: label, label, value: counts[i] }))}
     />
-  );
-}
-
-function WorkspaceTrend() {
-  const { workspaceId } = useWorkspace();
-  const ms = useMemo(() => Array.from({ length: 6 }, (_, i) => monthKey(new Date(new Date().getFullYear(), new Date().getMonth() - (5 - i), 1))), []);
-  const taskRes = useQueries({ queries: ms.map((m) => ({ queryKey: qk.stats(workspaceId, "ws-trend", { m }), queryFn: () => getWorkspaceTaskStatistics(workspaceId, { month: m }) })) });
-  const attRes = useQueries({ queries: ms.map((m) => ({ queryKey: qk.attStats(workspaceId, { m, trend: true }), queryFn: () => getWorkspaceAttendanceStatistics(workspaceId, { month: m }) })) });
-  if (taskRes.some((r) => r.isLoading) || attRes.some((r) => r.isLoading)) return <Skeleton className="h-40" />;
-  const labels = ms.map((m) => shortMonth(m));
-  return (
-    <div className="grid grid-cols-2 gap-5 max-lg:grid-cols-1">
-      <LineChart
-        title={tr().analytics.tasksByMonth}
-        labels={labels}
-        series={[
-          { key: "total", label: tr().analytics.totalTasks, color: "var(--chart-1)", points: taskRes.map((r) => r.data?.totals?.totalTasks ?? 0) },
-          { key: "done", label: tr().analytics.done, color: "var(--chart-2)", points: taskRes.map((r) => r.data?.totals?.done ?? 0) },
-        ]}
-      />
-      <LineChart
-        title={tr().analytics.hoursByMonth}
-        unit="h"
-        labels={labels}
-        series={[{ key: "hours", label: tr().analytics.hours, color: "var(--chart-1)", points: attRes.map((r) => round1(r.data?.totals?.attendanceHours ?? 0)) }]}
-      />
-    </div>
   );
 }
 

@@ -914,6 +914,22 @@ export const getWorkspaceDailyReportsMe = (workspaceId: string, query?: GetWorks
 export const putWorkspaceDailyReportsMe = (workspaceId: string, body: S.UpsertDailyReportRequest, opts?: RequestOptions): Promise<S.DailyReportResponse> =>
   request<S.DailyReportResponse>("PUT", `/v1/workspaces/${enc(workspaceId)}/daily-reports/me`, { body, ...opts });
 
+export interface GetWorkspaceDashboardQuery {
+  /** Month (YYYY-MM, defaults to the current month) */
+  month?: string;
+  /** all (default, when allowed) or mine */
+  scope?: "all" | "mine";
+  /** One project */
+  projectId?: string;
+  /** One module of the project */
+  moduleId?: string;
+}
+/** GET /v1/workspaces/{workspaceId}/dashboard
+ * Monthly dashboard
+ * Figures of one month, the month before and a 6-month trend, for the workspace, a project or the caller. Everyone's figures of the workspace need attendance.view_all, KPI also performance.manage; other callers get their own. */
+export const getWorkspaceDashboard = (workspaceId: string, query?: GetWorkspaceDashboardQuery, opts?: RequestOptions): Promise<S.DashboardResponse> =>
+  request<S.DashboardResponse>("GET", `/v1/workspaces/${enc(workspaceId)}/dashboard`, { query, ...opts });
+
 export interface GetWorkspaceFeedbacksQuery {
   /** Filter by beneficiary user ID */
   memberId?: string;

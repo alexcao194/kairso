@@ -1500,6 +1500,276 @@ definitions:
       workspaceId:
         type: string
     type: object
+  DashboardAttendance:
+    properties:
+      earlyLeaveDays:
+        type: integer
+      hours:
+        type: number
+      lateDays:
+        type: integer
+      registeredHours:
+        type: number
+    type: object
+  DashboardDay:
+    properties:
+      completed:
+        type: integer
+      created:
+        type: integer
+      date:
+        description: Date is YYYY-MM-DD.
+        type: string
+      due:
+        type: integer
+      open:
+        type: integer
+    type: object
+  DashboardFeedback:
+    properties:
+      open:
+        type: integer
+      received:
+        type: integer
+      resolved:
+        type: integer
+    type: object
+  DashboardGroup:
+    properties:
+      completed:
+        type: integer
+      done:
+        type: integer
+      doneHours:
+        type: number
+      id:
+        description: ID is empty for tasks without a module.
+        type: string
+      late:
+        type: integer
+      name:
+        type: string
+      open:
+        type: integer
+      overdue:
+        type: integer
+      planned:
+        type: integer
+      plannedDone:
+        type: integer
+      total:
+        description: Total and Done count every task there ever was.
+        type: integer
+    type: object
+  DashboardMember:
+    properties:
+      attendance:
+        $ref: '#/definitions/DashboardAttendance'
+      avatar:
+        type: string
+      bugs:
+        type: integer
+      completed:
+        type: integer
+      doneHours:
+        type: number
+      id:
+        type: string
+      kpi:
+        type: number
+      late:
+        type: integer
+      name:
+        type: string
+      onTime:
+        type: integer
+      open:
+        type: integer
+      overdue:
+        type: integer
+      planned:
+        type: integer
+      plannedDone:
+        type: integer
+      plannedHours:
+        type: number
+      rework:
+        type: integer
+    type: object
+  DashboardMonthPoint:
+    properties:
+      avgKpi:
+        type: number
+      completed:
+        type: integer
+      created:
+        type: integer
+      doneHours:
+        type: number
+      hours:
+        type: number
+      late:
+        type: integer
+      month:
+        type: string
+      onTime:
+        type: integer
+    type: object
+  DashboardNumbers:
+    properties:
+      attendance:
+        allOf:
+        - $ref: '#/definitions/DashboardAttendance'
+        description: Attendance is null for a project.
+      avgCycleDays:
+        description: AvgCycleDays is the mean time from creation to completion.
+        type: number
+      avgKpi:
+        description: AvgKPI is the mean real KPI; null when it is not stored or the
+          caller may not see it.
+        type: number
+      bugs:
+        description: 'Bugs: tasks due in the month with a person at fault.'
+        type: integer
+      completed:
+        description: |-
+          Completed tasks first reached review or done in the month. Those with a due date are
+          either onTime or late.
+        type: integer
+      created:
+        description: Created tasks in the month.
+        type: integer
+      doneHours:
+        type: number
+      late:
+        type: integer
+      meetings:
+        type: integer
+      onTime:
+        type: integer
+      open:
+        description: Open and overdue are counted at the end of the month, or now
+          for the current month.
+        type: integer
+      overdue:
+        type: integer
+      planned:
+        description: Planned tasks are due in the month; PlannedDone of them are finished.
+        type: integer
+      plannedDone:
+        type: integer
+      plannedHours:
+        type: number
+      rework:
+        description: 'Rework: completed tasks that were sent back at least once.'
+        type: integer
+    type: object
+  DashboardPriorityCounts:
+    properties:
+      priority1:
+        type: integer
+      priority2:
+        type: integer
+      priority3:
+        type: integer
+      priority4:
+        type: integer
+    type: object
+  DashboardResponse:
+    properties:
+      asOf:
+        description: AsOf is when open and overdue tasks were counted.
+        type: string
+      canViewAll:
+        description: 'CanViewAll: the caller may ask for the scope "all".'
+        type: boolean
+      current:
+        $ref: '#/definitions/DashboardNumbers'
+      days:
+        items:
+          $ref: '#/definitions/DashboardDay'
+        type: array
+      feedback:
+        allOf:
+        - $ref: '#/definitions/DashboardFeedback'
+        description: Feedback is customers' feedback; null for the scope "mine".
+      groups:
+        description: Groups are projects, or a project's modules.
+        items:
+          $ref: '#/definitions/DashboardGroup'
+        type: array
+      members:
+        description: Members is empty when the caller may not see others' figures.
+        items:
+          $ref: '#/definitions/DashboardMember'
+        type: array
+      month:
+        description: Month is YYYY-MM.
+        type: string
+      overdue:
+        description: Overdue lists the tasks longest past due; Upcoming those due
+          in the next 7 days.
+        items:
+          $ref: '#/definitions/DashboardTaskBrief'
+        type: array
+      previous:
+        $ref: '#/definitions/DashboardNumbers'
+      priority:
+        $ref: '#/definitions/DashboardPriorityCounts'
+      scope:
+        description: 'Scope: all (the workspace, or the whole project) or mine (the
+          caller''s own tasks).'
+        enum:
+        - all
+        - mine
+        type: string
+      status:
+        $ref: '#/definitions/DashboardStatusCounts'
+      trend:
+        items:
+          $ref: '#/definitions/DashboardMonthPoint'
+        type: array
+      upcoming:
+        items:
+          $ref: '#/definitions/DashboardTaskBrief'
+        type: array
+    type: object
+  DashboardStatusCounts:
+    properties:
+      backlog:
+        type: integer
+      done:
+        type: integer
+      inProgress:
+        type: integer
+      review:
+        type: integer
+      todo:
+        type: integer
+    type: object
+  DashboardTaskBrief:
+    properties:
+      endDate:
+        type: string
+      id:
+        type: string
+      priority:
+        type: integer
+      projectId:
+        type: string
+      projectName:
+        type: string
+      sequenceNo:
+        type: integer
+      status:
+        type: string
+      title:
+        type: string
+      workerIds:
+        items:
+          type: string
+        type: array
+    type: object
   DeliveryResponse:
     properties:
       createdAt:
@@ -10401,6 +10671,57 @@ paths:
       summary: Save my end-of-day report for a date
       tags:
       - Attendance
+  /v1/workspaces/{workspaceId}/dashboard:
+    get:
+      description: Figures of one month, the month before and a 6-month trend, for
+        the workspace, a project or the caller. Everyone's figures of the workspace
+        need attendance.view_all, KPI also performance.manage; other callers get their
+        own.
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Month (YYYY-MM, defaults to the current month)
+        in: query
+        name: month
+        type: string
+      - description: all (default, when allowed) or mine
+        enum:
+        - all
+        - mine
+        in: query
+        name: scope
+        type: string
+      - description: One project
+        in: query
+        name: projectId
+        type: string
+      - description: One module of the project
+        in: query
+        name: moduleId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/DashboardResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Monthly dashboard
+      tags:
+      - Dashboard
   /v1/workspaces/{workspaceId}/feedbacks:
     get:
       parameters:

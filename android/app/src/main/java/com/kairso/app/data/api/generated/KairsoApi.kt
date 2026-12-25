@@ -568,6 +568,10 @@ class KairsoApi(private val http: ApiClient) {
     suspend fun saveMyDailyReport(workspaceId: String, body: UpsertDailyReportRequest): DailyReportResponse =
         http.send<DailyReportResponse>("PUT", "/v1/workspaces/${http.seg(workspaceId)}/daily-reports/me", listOf(), http.encode(body))
 
+    /** Monthly dashboard — `GET /v1/workspaces/{workspaceId}/dashboard` */
+    suspend fun monthlyDashboard(workspaceId: String, month: String? = null, scope: String? = null, projectId: String? = null, moduleId: String? = null): DashboardResponse =
+        http.send<DashboardResponse>("GET", "/v1/workspaces/${http.seg(workspaceId)}/dashboard", listOf("month" to month, "scope" to scope, "projectId" to projectId, "moduleId" to moduleId), null)
+
     /** List customer feedbacks — `GET /v1/workspaces/{workspaceId}/feedbacks` */
     suspend fun listCustomerFeedbacks(workspaceId: String, memberId: String? = null, from: String? = null, to: String? = null, limit: Int? = null, page: Int? = null): FeedbackPage =
         http.send<FeedbackPage>("GET", "/v1/workspaces/${http.seg(workspaceId)}/feedbacks", listOf("memberId" to memberId, "from" to from, "to" to to, "limit" to limit, "page" to page), null)

@@ -1893,6 +1893,284 @@ struct DailyReportResponse: Codable, Hashable, Sendable {
     }
 }
 
+struct DashboardAttendance: Codable, Hashable, Sendable {
+    var earlyLeaveDays: Int?
+    var hours: Double?
+    var lateDays: Int?
+    var registeredHours: Double?
+
+    init(earlyLeaveDays: Int? = nil, hours: Double? = nil, lateDays: Int? = nil, registeredHours: Double? = nil) {
+        self.earlyLeaveDays = earlyLeaveDays
+        self.hours = hours
+        self.lateDays = lateDays
+        self.registeredHours = registeredHours
+    }
+}
+
+struct DashboardDay: Codable, Hashable, Sendable {
+    var completed: Int?
+    var created: Int?
+    /// Date is YYYY-MM-DD.
+    var date: String?
+    var due: Int?
+    var `open`: Int?
+
+    init(completed: Int? = nil, created: Int? = nil, date: String? = nil, due: Int? = nil, `open`: Int? = nil) {
+        self.completed = completed
+        self.created = created
+        self.date = date
+        self.due = due
+        self.open = open
+    }
+}
+
+struct DashboardFeedback: Codable, Hashable, Sendable {
+    var `open`: Int?
+    var received: Int?
+    var resolved: Int?
+
+    init(`open`: Int? = nil, received: Int? = nil, resolved: Int? = nil) {
+        self.open = open
+        self.received = received
+        self.resolved = resolved
+    }
+}
+
+struct DashboardGroup: Codable, Hashable, Sendable {
+    var completed: Int?
+    var done: Int?
+    var doneHours: Double?
+    /// ID is empty for tasks without a module.
+    var id: String?
+    var late: Int?
+    var name: String?
+    var `open`: Int?
+    var overdue: Int?
+    var planned: Int?
+    var plannedDone: Int?
+    /// Total and Done count every task there ever was.
+    var total: Int?
+
+    init(completed: Int? = nil, done: Int? = nil, doneHours: Double? = nil, id: String? = nil, late: Int? = nil, name: String? = nil, `open`: Int? = nil, overdue: Int? = nil, planned: Int? = nil, plannedDone: Int? = nil, total: Int? = nil) {
+        self.completed = completed
+        self.done = done
+        self.doneHours = doneHours
+        self.id = id
+        self.late = late
+        self.name = name
+        self.open = open
+        self.overdue = overdue
+        self.planned = planned
+        self.plannedDone = plannedDone
+        self.total = total
+    }
+}
+
+struct DashboardMember: Codable, Hashable, Sendable {
+    var attendance: DashboardAttendance?
+    var avatar: String?
+    var bugs: Int?
+    var completed: Int?
+    var doneHours: Double?
+    var id: String?
+    var kpi: Double?
+    var late: Int?
+    var name: String?
+    var onTime: Int?
+    var `open`: Int?
+    var overdue: Int?
+    var planned: Int?
+    var plannedDone: Int?
+    var plannedHours: Double?
+    var rework: Int?
+
+    init(attendance: DashboardAttendance? = nil, avatar: String? = nil, bugs: Int? = nil, completed: Int? = nil, doneHours: Double? = nil, id: String? = nil, kpi: Double? = nil, late: Int? = nil, name: String? = nil, onTime: Int? = nil, `open`: Int? = nil, overdue: Int? = nil, planned: Int? = nil, plannedDone: Int? = nil, plannedHours: Double? = nil, rework: Int? = nil) {
+        self.attendance = attendance
+        self.avatar = avatar
+        self.bugs = bugs
+        self.completed = completed
+        self.doneHours = doneHours
+        self.id = id
+        self.kpi = kpi
+        self.late = late
+        self.name = name
+        self.onTime = onTime
+        self.open = open
+        self.overdue = overdue
+        self.planned = planned
+        self.plannedDone = plannedDone
+        self.plannedHours = plannedHours
+        self.rework = rework
+    }
+}
+
+struct DashboardMonthPoint: Codable, Hashable, Sendable {
+    var avgKpi: Double?
+    var completed: Int?
+    var created: Int?
+    var doneHours: Double?
+    var hours: Double?
+    var late: Int?
+    var month: String?
+    var onTime: Int?
+
+    init(avgKpi: Double? = nil, completed: Int? = nil, created: Int? = nil, doneHours: Double? = nil, hours: Double? = nil, late: Int? = nil, month: String? = nil, onTime: Int? = nil) {
+        self.avgKpi = avgKpi
+        self.completed = completed
+        self.created = created
+        self.doneHours = doneHours
+        self.hours = hours
+        self.late = late
+        self.month = month
+        self.onTime = onTime
+    }
+}
+
+struct DashboardNumbers: Codable, Hashable, Sendable {
+    /// Attendance is null for a project.
+    var attendance: DashboardAttendance?
+    /// AvgCycleDays is the mean time from creation to completion.
+    var avgCycleDays: Double?
+    /// AvgKPI is the mean real KPI; null when it is not stored or the caller may not see it.
+    var avgKpi: Double?
+    /// Bugs: tasks due in the month with a person at fault.
+    var bugs: Int?
+    /// Completed tasks first reached review or done in the month. Those with a due date are either onTime or late.
+    var completed: Int?
+    /// Created tasks in the month.
+    var created: Int?
+    var doneHours: Double?
+    var late: Int?
+    var meetings: Int?
+    var onTime: Int?
+    /// Open and overdue are counted at the end of the month, or now for the current month.
+    var `open`: Int?
+    var overdue: Int?
+    /// Planned tasks are due in the month; PlannedDone of them are finished.
+    var planned: Int?
+    var plannedDone: Int?
+    var plannedHours: Double?
+    /// Rework: completed tasks that were sent back at least once.
+    var rework: Int?
+
+    init(attendance: DashboardAttendance? = nil, avgCycleDays: Double? = nil, avgKpi: Double? = nil, bugs: Int? = nil, completed: Int? = nil, created: Int? = nil, doneHours: Double? = nil, late: Int? = nil, meetings: Int? = nil, onTime: Int? = nil, `open`: Int? = nil, overdue: Int? = nil, planned: Int? = nil, plannedDone: Int? = nil, plannedHours: Double? = nil, rework: Int? = nil) {
+        self.attendance = attendance
+        self.avgCycleDays = avgCycleDays
+        self.avgKpi = avgKpi
+        self.bugs = bugs
+        self.completed = completed
+        self.created = created
+        self.doneHours = doneHours
+        self.late = late
+        self.meetings = meetings
+        self.onTime = onTime
+        self.open = open
+        self.overdue = overdue
+        self.planned = planned
+        self.plannedDone = plannedDone
+        self.plannedHours = plannedHours
+        self.rework = rework
+    }
+}
+
+struct DashboardPriorityCounts: Codable, Hashable, Sendable {
+    var priority1: Int?
+    var priority2: Int?
+    var priority3: Int?
+    var priority4: Int?
+
+    init(priority1: Int? = nil, priority2: Int? = nil, priority3: Int? = nil, priority4: Int? = nil) {
+        self.priority1 = priority1
+        self.priority2 = priority2
+        self.priority3 = priority3
+        self.priority4 = priority4
+    }
+}
+
+struct DashboardResponse: Codable, Hashable, Sendable {
+    /// AsOf is when open and overdue tasks were counted.
+    var asOf: String?
+    /// CanViewAll: the caller may ask for the scope "all".
+    var canViewAll: Bool?
+    var current: DashboardNumbers?
+    var days: [DashboardDay]?
+    /// Feedback is customers' feedback; null for the scope "mine".
+    var feedback: DashboardFeedback?
+    /// Groups are projects, or a project's modules.
+    var groups: [DashboardGroup]?
+    /// Members is empty when the caller may not see others' figures.
+    var members: [DashboardMember]?
+    /// Month is YYYY-MM.
+    var month: String?
+    /// Overdue lists the tasks longest past due; Upcoming those due in the next 7 days.
+    var overdue: [DashboardTaskBrief]?
+    var previous: DashboardNumbers?
+    var priority: DashboardPriorityCounts?
+    /// Scope: all (the workspace, or the whole project) or mine (the caller's own tasks).
+    var scope: String?
+    var status: DashboardStatusCounts?
+    var trend: [DashboardMonthPoint]?
+    var upcoming: [DashboardTaskBrief]?
+
+    init(asOf: String? = nil, canViewAll: Bool? = nil, current: DashboardNumbers? = nil, days: [DashboardDay]? = nil, feedback: DashboardFeedback? = nil, groups: [DashboardGroup]? = nil, members: [DashboardMember]? = nil, month: String? = nil, overdue: [DashboardTaskBrief]? = nil, previous: DashboardNumbers? = nil, priority: DashboardPriorityCounts? = nil, scope: String? = nil, status: DashboardStatusCounts? = nil, trend: [DashboardMonthPoint]? = nil, upcoming: [DashboardTaskBrief]? = nil) {
+        self.asOf = asOf
+        self.canViewAll = canViewAll
+        self.current = current
+        self.days = days
+        self.feedback = feedback
+        self.groups = groups
+        self.members = members
+        self.month = month
+        self.overdue = overdue
+        self.previous = previous
+        self.priority = priority
+        self.scope = scope
+        self.status = status
+        self.trend = trend
+        self.upcoming = upcoming
+    }
+}
+
+struct DashboardStatusCounts: Codable, Hashable, Sendable {
+    var backlog: Int?
+    var done: Int?
+    var inProgress: Int?
+    var review: Int?
+    var todo: Int?
+
+    init(backlog: Int? = nil, done: Int? = nil, inProgress: Int? = nil, review: Int? = nil, todo: Int? = nil) {
+        self.backlog = backlog
+        self.done = done
+        self.inProgress = inProgress
+        self.review = review
+        self.todo = todo
+    }
+}
+
+struct DashboardTaskBrief: Codable, Hashable, Sendable {
+    var endDate: String?
+    var id: String?
+    var priority: Int?
+    var projectId: String?
+    var projectName: String?
+    var sequenceNo: Int?
+    var status: String?
+    var title: String?
+    var workerIds: [String]?
+
+    init(endDate: String? = nil, id: String? = nil, priority: Int? = nil, projectId: String? = nil, projectName: String? = nil, sequenceNo: Int? = nil, status: String? = nil, title: String? = nil, workerIds: [String]? = nil) {
+        self.endDate = endDate
+        self.id = id
+        self.priority = priority
+        self.projectId = projectId
+        self.projectName = projectName
+        self.sequenceNo = sequenceNo
+        self.status = status
+        self.title = title
+        self.workerIds = workerIds
+    }
+}
+
 struct DeliveryResponse: Codable, Hashable, Sendable {
     var createdAt: String?
     var eventType: String?

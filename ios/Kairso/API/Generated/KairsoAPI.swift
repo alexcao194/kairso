@@ -814,6 +814,12 @@ final class KairsoAPI: Sendable {
         return try await client.send("PUT", "/v1/workspaces/\(seg(workspaceId))/daily-reports/me", query: [], body: body)
     }
 
+    /// Monthly dashboard — `GET /v1/workspaces/{workspaceId}/dashboard`
+    @discardableResult
+    func monthlyDashboard(workspaceId: String, month: String? = nil, scope: String? = nil, projectId: String? = nil, moduleId: String? = nil) async throws -> DashboardResponse {
+        return try await client.send("GET", "/v1/workspaces/\(seg(workspaceId))/dashboard", query: [("month", qv(month)), ("scope", qv(scope)), ("projectId", qv(projectId)), ("moduleId", qv(moduleId))], body: nil as Empty?)
+    }
+
     /// List customer feedbacks — `GET /v1/workspaces/{workspaceId}/feedbacks`
     @discardableResult
     func listCustomerFeedbacks(workspaceId: String, memberId: String? = nil, from: String? = nil, to: String? = nil, limit: Int? = nil, page: Int? = nil) async throws -> FeedbackPage {

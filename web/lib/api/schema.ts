@@ -831,6 +831,155 @@ export interface DailyReportResponse {
   workspaceId: string;
 }
 
+export interface DashboardAttendance {
+  earlyLeaveDays: number;
+  hours: number;
+  lateDays: number;
+  registeredHours: number;
+}
+
+export interface DashboardDay {
+  completed: number;
+  created: number;
+  /** Date is YYYY-MM-DD. */
+  date: string;
+  due: number;
+  open?: number;
+}
+
+export interface DashboardFeedback {
+  open: number;
+  received: number;
+  resolved: number;
+}
+
+export interface DashboardGroup {
+  completed: number;
+  done: number;
+  doneHours: number;
+  /** ID is empty for tasks without a module. */
+  id: string;
+  late: number;
+  name: string;
+  open: number;
+  overdue: number;
+  planned: number;
+  plannedDone: number;
+  /** Total and Done count every task there ever was. */
+  total: number;
+}
+
+export interface DashboardMember {
+  attendance?: DashboardAttendance;
+  avatar?: string;
+  bugs: number;
+  completed: number;
+  doneHours: number;
+  id: string;
+  kpi?: number;
+  late: number;
+  name: string;
+  onTime: number;
+  open: number;
+  overdue: number;
+  planned: number;
+  plannedDone: number;
+  plannedHours: number;
+  rework: number;
+}
+
+export interface DashboardMonthPoint {
+  avgKpi?: number;
+  completed: number;
+  created: number;
+  doneHours: number;
+  hours?: number;
+  late: number;
+  month: string;
+  onTime: number;
+}
+
+export interface DashboardNumbers {
+  /** Attendance is null for a project. */
+  attendance?: DashboardAttendance;
+  /** AvgCycleDays is the mean time from creation to completion. */
+  avgCycleDays: number;
+  /** AvgKPI is the mean real KPI; null when it is not stored or the caller may not see it. */
+  avgKpi?: number;
+  /** Bugs: tasks due in the month with a person at fault. */
+  bugs: number;
+  /** Completed tasks first reached review or done in the month. Those with a due date are */
+  completed: number;
+  /** Created tasks in the month. */
+  created: number;
+  doneHours: number;
+  late: number;
+  meetings: number;
+  onTime: number;
+  /** Open and overdue are counted at the end of the month, or now for the current month. */
+  open: number;
+  overdue: number;
+  /** Planned tasks are due in the month; PlannedDone of them are finished. */
+  planned: number;
+  plannedDone: number;
+  plannedHours: number;
+  /** Rework: completed tasks that were sent back at least once. */
+  rework: number;
+}
+
+export interface DashboardPriorityCounts {
+  priority1: number;
+  priority2: number;
+  priority3: number;
+  priority4: number;
+}
+
+export interface DashboardResponse {
+  /** AsOf is when open and overdue tasks were counted. */
+  asOf: string;
+  /** CanViewAll: the caller may ask for the scope "all". */
+  canViewAll: boolean;
+  current: DashboardNumbers;
+  days: DashboardDay[];
+  /** Feedback is customers' feedback; null for the scope "mine". */
+  feedback?: DashboardFeedback;
+  /** Groups are projects, or a project's modules. */
+  groups: DashboardGroup[];
+  /** Members is empty when the caller may not see others' figures. */
+  members: DashboardMember[];
+  /** Month is YYYY-MM. */
+  month: string;
+  /** Overdue lists the tasks longest past due; Upcoming those due in the next 7 days. */
+  overdue: DashboardTaskBrief[];
+  previous: DashboardNumbers;
+  priority: DashboardPriorityCounts;
+  /** Scope: all (the workspace, or the whole project) or mine (the caller's own tasks). */
+  scope: "all" | "mine";
+  status: DashboardStatusCounts;
+  trend: DashboardMonthPoint[];
+  upcoming: DashboardTaskBrief[];
+}
+
+export interface DashboardStatusCounts {
+  backlog: number;
+  done: number;
+  inProgress: number;
+  review: number;
+  todo: number;
+}
+
+export interface DashboardTaskBrief {
+  endDate: string;
+  id: string;
+  priority: number;
+  projectId: string;
+  projectName: string;
+  sequenceNo: number;
+  status: string;
+  title: string;
+  workerIds: string[];
+}
+
 export interface DeliveryResponse {
   createdAt: string;
   eventType: string;
