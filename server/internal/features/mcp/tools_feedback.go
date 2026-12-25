@@ -71,7 +71,7 @@ func feedbackTools() []tool {
 			}),
 			run: endpoint(http.MethodPatch, "/v1/project-feedbacks/{feedbackId}/response", nil, 0, func(a args) (any, error) {
 				body := map[string]any{"response": a.str("response")}
-				d, err := taskDate(a.str("expectedFixDate"))
+				d, err := taskDate(a.str("expectedFixDate"), false)
 				if err != nil {
 					return nil, err
 				}

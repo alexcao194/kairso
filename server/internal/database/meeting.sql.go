@@ -172,18 +172,33 @@ SELECT m.id, m.created_at, m.updated_at, m.workspace_id, m.project_id, m.title, 
 FROM meeting_minutes m
 LEFT JOIN users u ON u.id = m.created_by_id
 WHERE m.workspace_id = $1
-  AND m.project_id IS NOT DISTINCT FROM $2::uuid
-  AND ($3::text IS NULL OR m.title ILIKE '%' || $3::text || '%' OR m.items::text ILIKE '%' || $3::text || '%')
+  AND ($2::boolean OR m.project_id IS NOT DISTINCT FROM $3::uuid)
+  AND ($4::text IS NULL
+       OR unaccent(lower(m.title)) LIKE '%' || unaccent(lower($4::text)) || '%'
+       OR unaccent(lower(m.items::text)) LIKE '%' || unaccent(lower($4::text)) || '%')
+  AND ($5::date IS NULL OR m.meeting_date >= $5::date)
+  AND ($6::date IS NULL OR m.meeting_date <= $6::date)
+  AND ($7::text IS NULL OR EXISTS (
+      SELECT 1 FROM jsonb_array_elements(m.items) it
+      WHERE unaccent(lower(it->>'module')) LIKE '%' || unaccent(lower($7::text)) || '%'))
+  AND (NOT $8::boolean OR EXISTS (
+      SELECT 1 FROM jsonb_array_elements(m.items) it
+      WHERE it->>'section' = 'planned' AND COALESCE(it->'tasks', 'null') IN ('null', '[]')))
 ORDER BY m.meeting_date DESC, m.created_at DESC
-LIMIT $5 OFFSET $4
+LIMIT $10 OFFSET $9
 `
 
 type ListMeetingMinutesParams struct {
-	WorkspaceID pgtype.UUID `json:"workspace_id"`
-	ProjectID   pgtype.UUID `json:"project_id"`
-	Q           pgtype.Text `json:"q"`
-	RowOffset   int32       `json:"row_offset"`
-	RowLimit    int32       `json:"row_limit"`
+	WorkspaceID  pgtype.UUID `json:"workspace_id"`
+	AnyProject   bool        `json:"any_project"`
+	ProjectID    pgtype.UUID `json:"project_id"`
+	Q            pgtype.Text `json:"q"`
+	DateFrom     pgtype.Date `json:"date_from"`
+	DateTo       pgtype.Date `json:"date_to"`
+	Module       pgtype.Text `json:"module"`
+	UnlinkedOnly bool        `json:"unlinked_only"`
+	RowOffset    int32       `json:"row_offset"`
+	RowLimit     int32       `json:"row_limit"`
 }
 
 type ListMeetingMinutesRow struct {
@@ -209,8 +224,13 @@ type ListMeetingMinutesRow struct {
 func (q *Queries) ListMeetingMinutes(ctx context.Context, arg ListMeetingMinutesParams) ([]ListMeetingMinutesRow, error) {
 	rows, err := q.db.Query(ctx, listMeetingMinutes,
 		arg.WorkspaceID,
+		arg.AnyProject,
 		arg.ProjectID,
 		arg.Q,
+		arg.DateFrom,
+		arg.DateTo,
+		arg.Module,
+		arg.UnlinkedOnly,
 		arg.RowOffset,
 		arg.RowLimit,
 	)

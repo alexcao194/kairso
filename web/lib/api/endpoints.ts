@@ -1258,8 +1258,18 @@ export const deleteWorkspaceLink = (workspaceId: string, linkId: string, opts?: 
 export interface GetWorkspaceMeetingsQuery {
   /** Project ID (omit for workspace-level minutes) */
   projectId?: string;
-  /** Search title and line items */
+  /** all: minutes of every project and of the workspace; projectId is ignored */
+  scope?: "all";
+  /** Search title and line items, ignoring accents */
   q?: string;
+  /** Meeting date from, YYYY-MM-DD */
+  dateFrom?: string;
+  /** Meeting date to, YYYY-MM-DD */
+  dateTo?: string;
+  /** Only minutes with an item in a module whose name contains this */
+  module?: string;
+  /** Only minutes with a planned item that has no task */
+  unlinked?: boolean;
   limit?: number;
   page?: number;
 }

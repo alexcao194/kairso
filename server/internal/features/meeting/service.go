@@ -237,6 +237,12 @@ func (s *service) List(ctx context.Context, workspaceID, callerID string, filter
 		return pagination.Response[MeetingMinutesResponse]{}, err
 	}
 	filter.Query = strings.TrimSpace(filter.Query)
+	filter.Module = strings.TrimSpace(filter.Module)
+	for _, d := range []string{filter.DateFrom, filter.DateTo} {
+		if d != "" && !validDate(d) {
+			return pagination.Response[MeetingMinutesResponse]{}, invalid("ngày phải theo định dạng YYYY-MM-DD")
+		}
+	}
 	return s.repo.List(ctx, workspaceID, filter, params)
 }
 

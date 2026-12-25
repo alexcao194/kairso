@@ -55,7 +55,12 @@ func writeServiceError(w http.ResponseWriter, err error, fallback string) {
 // @Security BearerAuth
 // @Param workspaceId path string true "Workspace ID"
 // @Param projectId query string false "Project ID (omit for workspace-level minutes)"
-// @Param q query string false "Search title and line items"
+// @Param scope query string false "all: minutes of every project and of the workspace; projectId is ignored" Enums(all)
+// @Param q query string false "Search title and line items, ignoring accents"
+// @Param dateFrom query string false "Meeting date from, YYYY-MM-DD"
+// @Param dateTo query string false "Meeting date to, YYYY-MM-DD"
+// @Param module query string false "Only minutes with an item in a module whose name contains this"
+// @Param unlinked query boolean false "Only minutes with a planned item that has no task"
 // @Param request query pagination.Params false "Pagination"
 // @Success 200 {object} pagination.Response[MeetingMinutesResponse]
 // @Failure 401 {object} httpx.ErrorResponse
@@ -66,7 +71,11 @@ func (h *Handler) ListMeetings(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	filter := ListMeetingMinutesFilter{ProjectID: r.URL.Query().Get("projectId"), Query: r.URL.Query().Get("q")}
+	q := r.URL.Query()
+	filter := ListMeetingMinutesFilter{
+		ProjectID: q.Get("projectId"), AllProjects: q.Get("scope") == "all", Query: q.Get("q"),
+		DateFrom: q.Get("dateFrom"), DateTo: q.Get("dateTo"), Module: q.Get("module"), UnlinkedOnly: q.Get("unlinked") == "true",
+	}
 	resp, err := h.svc.List(r.Context(), r.PathValue("workspaceId"), userID, filter, pagination.Parse(r, 20, 100))
 	if err != nil {
 		writeServiceError(w, err, "Không thể lấy danh sách biên bản họp")

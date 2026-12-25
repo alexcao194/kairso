@@ -243,15 +243,15 @@ func orgTools() []tool {
 				"floorId": sProp("Floor ID"), "name": sProp("New name"), "position": iProp("Index among the building's floors"),
 				"width": iProp("New width (200..20000)"), "height": iProp("New height (200..20000)"),
 			})),
-			run: endpoint(http.MethodPatch, wsPath+"/office/floors/{floorId}", nil, 0, func(a args) (any, error) {
+			run: changed(endpoint(http.MethodPatch, wsPath+"/office/floors/{floorId}", nil, 0, func(a args) (any, error) {
 				return a.fields(map[string]any{}, "name", "position", "width", "height"), nil
-			}),
+			})),
 		},
 		{
 			name: "edit_floor_layout",
 			description: "Change a floor plan (needs Manage org & office): add items, update items by id (only the fields given " +
 				"change), remove items by id. Applied in that order to the current layout and saved in one step. " +
-				"People on a removed chair stay where it was. Read get_floor first for ids and positions.",
+				"People on a removed chair stay where it was. Read get_floor first for ids and positions. Answers with the new ids and counts only.",
 			schema: obj([]string{"workspaceId", "floorId"}, ws(map[string]any{
 				"floorId": sProp("Floor ID"),
 				"add":     arrProp("New items; each needs type, x, y, w, h", layoutItem),
@@ -278,12 +278,12 @@ func orgTools() []tool {
 				"x":       map[string]any{"type": "number", "description": "Spot X when no chair is given"},
 				"y":       map[string]any{"type": "number", "description": "Spot Y when no chair is given"},
 			})),
-			run: endpoint(http.MethodPut, wsPath+"/office/seats/{userId}", nil, 0, func(a args) (any, error) {
+			run: changed(endpoint(http.MethodPut, wsPath+"/office/seats/{userId}", nil, 0, func(a args) (any, error) {
 				if a.str("itemId") == "" && (!a.has("x") || !a.has("y")) {
 					return nil, errors.New("give itemId (a chair) or both x and y")
 				}
 				return a.fields(map[string]any{"x": 0.0, "y": 0.0}, "floorId", "itemId", "x", "y"), nil
-			}),
+			})),
 		},
 		{
 			name:        "remove_seat",
@@ -474,11 +474,18 @@ func editFloorLayout(c *caller, a args) (any, error) {
 	if items == nil {
 		items = []map[string]any{}
 	}
-	return c.do(http.MethodPatch, path, nil, map[string]any{"layout": items})
+	saved, err := c.do(http.MethodPatch, path, nil, map[string]any{"layout": items})
+	if err != nil {
+		return nil, err
+	}
+	out := newLayoutChange(saved, fid)
+	out.add(add)
+	out.UpdatedCount, out.RemovedCount = len(update), len(remove)
+	return out, nil
 }
 
 func newItemID() string {
-	b := make([]byte, 6)
+	b := make([]byte, 5)
 	_, _ = rand.Read(b)
-	return "mcp-" + hex.EncodeToString(b)
+	return "m" + hex.EncodeToString(b)
 }

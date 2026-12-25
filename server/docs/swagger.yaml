@@ -12203,10 +12203,33 @@ paths:
         in: query
         name: projectId
         type: string
-      - description: Search title and line items
+      - description: 'all: minutes of every project and of the workspace; projectId
+          is ignored'
+        enum:
+        - all
+        in: query
+        name: scope
+        type: string
+      - description: Search title and line items, ignoring accents
         in: query
         name: q
         type: string
+      - description: Meeting date from, YYYY-MM-DD
+        in: query
+        name: dateFrom
+        type: string
+      - description: Meeting date to, YYYY-MM-DD
+        in: query
+        name: dateTo
+        type: string
+      - description: Only minutes with an item in a module whose name contains this
+        in: query
+        name: module
+        type: string
+      - description: Only minutes with a planned item that has no task
+        in: query
+        name: unlinked
+        type: boolean
       - in: query
         name: limit
         type: integer

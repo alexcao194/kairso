@@ -173,7 +173,7 @@ func dates(a args, body map[string]any, clear bool) error {
 		if !a.has(k) {
 			continue
 		}
-		d, err := taskDate(a.str(k))
+		d, err := taskDate(a.str(k), k == "endDate")
 		if err != nil {
 			return err
 		}

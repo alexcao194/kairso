@@ -1077,8 +1077,8 @@ final class KairsoAPI: Sendable {
 
     /// List meeting minutes — `GET /v1/workspaces/{workspaceId}/meetings`
     @discardableResult
-    func listMeetings(workspaceId: String, projectId: String? = nil, q: String? = nil, limit: Int? = nil, page: Int? = nil) async throws -> MeetingMinutesPage {
-        return try await client.send("GET", "/v1/workspaces/\(seg(workspaceId))/meetings", query: [("projectId", qv(projectId)), ("q", qv(q)), ("limit", qv(limit)), ("page", qv(page))], body: nil as Empty?)
+    func listMeetings(workspaceId: String, projectId: String? = nil, scope: String? = nil, q: String? = nil, dateFrom: String? = nil, dateTo: String? = nil, module: String? = nil, unlinked: Bool? = nil, limit: Int? = nil, page: Int? = nil) async throws -> MeetingMinutesPage {
+        return try await client.send("GET", "/v1/workspaces/\(seg(workspaceId))/meetings", query: [("projectId", qv(projectId)), ("scope", qv(scope)), ("q", qv(q)), ("dateFrom", qv(dateFrom)), ("dateTo", qv(dateTo)), ("module", qv(module)), ("unlinked", qv(unlinked)), ("limit", qv(limit)), ("page", qv(page))], body: nil as Empty?)
     }
 
     /// Create meeting minutes — `POST /v1/workspaces/{workspaceId}/meetings`

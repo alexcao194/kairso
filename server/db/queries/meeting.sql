@@ -32,8 +32,18 @@ SELECT m.id, m.created_at, m.updated_at, m.workspace_id, m.project_id, m.title, 
 FROM meeting_minutes m
 LEFT JOIN users u ON u.id = m.created_by_id
 WHERE m.workspace_id = sqlc.arg(workspace_id)
-  AND m.project_id IS NOT DISTINCT FROM sqlc.narg(project_id)::uuid
-  AND (sqlc.narg(q)::text IS NULL OR m.title ILIKE '%' || sqlc.narg(q)::text || '%' OR m.items::text ILIKE '%' || sqlc.narg(q)::text || '%')
+  AND (sqlc.arg(any_project)::boolean OR m.project_id IS NOT DISTINCT FROM sqlc.narg(project_id)::uuid)
+  AND (sqlc.narg(q)::text IS NULL
+       OR unaccent(lower(m.title)) LIKE '%' || unaccent(lower(sqlc.narg(q)::text)) || '%'
+       OR unaccent(lower(m.items::text)) LIKE '%' || unaccent(lower(sqlc.narg(q)::text)) || '%')
+  AND (sqlc.narg(date_from)::date IS NULL OR m.meeting_date >= sqlc.narg(date_from)::date)
+  AND (sqlc.narg(date_to)::date IS NULL OR m.meeting_date <= sqlc.narg(date_to)::date)
+  AND (sqlc.narg(module)::text IS NULL OR EXISTS (
+      SELECT 1 FROM jsonb_array_elements(m.items) it
+      WHERE unaccent(lower(it->>'module')) LIKE '%' || unaccent(lower(sqlc.narg(module)::text)) || '%'))
+  AND (NOT sqlc.arg(unlinked_only)::boolean OR EXISTS (
+      SELECT 1 FROM jsonb_array_elements(m.items) it
+      WHERE it->>'section' = 'planned' AND COALESCE(it->'tasks', 'null') IN ('null', '[]')))
 ORDER BY m.meeting_date DESC, m.created_at DESC
 LIMIT sqlc.arg(row_limit) OFFSET sqlc.arg(row_offset);
 

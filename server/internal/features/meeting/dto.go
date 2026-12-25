@@ -89,7 +89,15 @@ type UpdateMeetingMinutesRequest struct {
 
 type ListMeetingMinutesFilter struct {
 	ProjectID string
-	Query     string
+	// AllProjects also returns the minutes of every project; ProjectID is then ignored.
+	AllProjects bool
+	Query       string
+	// DateFrom and DateTo are YYYY-MM-DD, both inclusive.
+	DateFrom, DateTo string
+	// Module keeps minutes with an item in a module whose name contains this text.
+	Module string
+	// UnlinkedOnly keeps minutes with a planned item that has no task yet.
+	UnlinkedOnly bool
 }
 
 type MeetingCreator struct {

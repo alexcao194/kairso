@@ -749,8 +749,8 @@ class KairsoApi(private val http: ApiClient) {
         http.sendUnit("DELETE", "/v1/workspaces/${http.seg(workspaceId)}/links/${http.seg(linkId)}", listOf(), null)
 
     /** List meeting minutes — `GET /v1/workspaces/{workspaceId}/meetings` */
-    suspend fun listMeetings(workspaceId: String, projectId: String? = null, q: String? = null, limit: Int? = null, page: Int? = null): MeetingMinutesPage =
-        http.send<MeetingMinutesPage>("GET", "/v1/workspaces/${http.seg(workspaceId)}/meetings", listOf("projectId" to projectId, "q" to q, "limit" to limit, "page" to page), null)
+    suspend fun listMeetings(workspaceId: String, projectId: String? = null, scope: String? = null, q: String? = null, dateFrom: String? = null, dateTo: String? = null, module: String? = null, unlinked: Boolean? = null, limit: Int? = null, page: Int? = null): MeetingMinutesPage =
+        http.send<MeetingMinutesPage>("GET", "/v1/workspaces/${http.seg(workspaceId)}/meetings", listOf("projectId" to projectId, "scope" to scope, "q" to q, "dateFrom" to dateFrom, "dateTo" to dateTo, "module" to module, "unlinked" to unlinked, "limit" to limit, "page" to page), null)
 
     /** Create meeting minutes — `POST /v1/workspaces/{workspaceId}/meetings` */
     suspend fun createMeeting(workspaceId: String, body: CreateMeetingMinutesRequest): MeetingMinutesResponse =

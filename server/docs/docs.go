@@ -9260,9 +9260,42 @@ const docTemplate = `{
                         "in": "query"
                     },
                     {
+                        "enum": [
+                            "all"
+                        ],
                         "type": "string",
-                        "description": "Search title and line items",
+                        "description": "all: minutes of every project and of the workspace; projectId is ignored",
+                        "name": "scope",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Search title and line items, ignoring accents",
                         "name": "q",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Meeting date from, YYYY-MM-DD",
+                        "name": "dateFrom",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Meeting date to, YYYY-MM-DD",
+                        "name": "dateTo",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Only minutes with an item in a module whose name contains this",
+                        "name": "module",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "Only minutes with a planned item that has no task",
+                        "name": "unlinked",
                         "in": "query"
                     },
                     {

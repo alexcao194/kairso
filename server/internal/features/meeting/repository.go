@@ -159,13 +159,27 @@ func (r *repository) List(ctx context.Context, workspaceID string, filter ListMe
 	if filter.Query != "" {
 		q = pgtype.Text{String: filter.Query, Valid: true}
 	}
-	rows, err := r.queries.ListMeetingMinutes(ctx, database.ListMeetingMinutesParams{
-		WorkspaceID: wid,
-		ProjectID:   pid,
-		Q:           q,
-		RowLimit:    int32(params.LimitWithMore()),
-		RowOffset:   int32(params.Offset()),
-	})
+	arg := database.ListMeetingMinutesParams{
+		WorkspaceID:  wid,
+		ProjectID:    pid,
+		AnyProject:   filter.AllProjects,
+		Q:            q,
+		Module:       pgtype.Text{String: filter.Module, Valid: filter.Module != ""},
+		UnlinkedOnly: filter.UnlinkedOnly,
+		RowLimit:     int32(params.LimitWithMore()),
+		RowOffset:    int32(params.Offset()),
+	}
+	if filter.DateFrom != "" {
+		if arg.DateFrom, err = parseDate(filter.DateFrom); err != nil {
+			return empty, err
+		}
+	}
+	if filter.DateTo != "" {
+		if arg.DateTo, err = parseDate(filter.DateTo); err != nil {
+			return empty, err
+		}
+	}
+	rows, err := r.queries.ListMeetingMinutes(ctx, arg)
 	if err != nil {
 		return empty, err
 	}

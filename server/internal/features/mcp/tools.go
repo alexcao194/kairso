@@ -64,11 +64,13 @@ func (h *Handler) call(ctx context.Context, t tool, raw json.RawMessage) map[str
 	if s, ok := out.(string); ok {
 		return textResult(s, false)
 	}
-	b, err := json.Marshal(out)
-	if err != nil {
+	var b strings.Builder
+	enc := json.NewEncoder(&b)
+	enc.SetEscapeHTML(false)
+	if err := enc.Encode(out); err != nil {
 		return textResult(err.Error(), true)
 	}
-	return textResult(string(b), false)
+	return textResult(strings.TrimSpace(b.String()), false)
 }
 
 func textResult(text string, isError bool) map[string]any {
@@ -308,11 +310,15 @@ func (a args) pageQuery(q url.Values, defaultLimit int) url.Values {
 var vnZone = time.FixedZone("ICT", 7*3600)
 
 // taskDate turns "YYYY-MM-DD" (Vietnam time) or an RFC 3339 timestamp into RFC 3339; "" clears.
-func taskDate(v string) (any, error) {
+// A start date is the first second of that day, an end date (endOfDay) the last, as on the web.
+func taskDate(v string, endOfDay bool) (any, error) {
 	if v == "" {
 		return nil, nil
 	}
 	if t, err := time.ParseInLocation(time.DateOnly, v, vnZone); err == nil {
+		if endOfDay {
+			t = t.Add(24*time.Hour - time.Second)
+		}
 		return t.Format(time.RFC3339), nil
 	}
 	if t, err := time.Parse(time.RFC3339, v); err == nil {
@@ -441,8 +447,8 @@ func coreTools() []tool {
 		},
 		{
 			name:        "search_tasks",
-			description: "Tasks of a project, optionally filtered by text, status, module or worker.",
-			schema: obj([]string{"projectId"}, withPage(map[string]any{
+			description: "Tasks of a project, optionally filtered by text, status, module or worker. Returns totals, then tab-separated rows under a header line (labels and workers are comma-separated).",
+			schema: obj([]string{"projectId"}, fieldProps(map[string]any{
 				"projectId": sProp("Project ID"),
 				"q":         sProp("Text to search in title/code"),
 				"status":    enumProp("Only this status", statuses...),
@@ -464,13 +470,13 @@ func coreTools() []tool {
 				if b, ok := a["archived"].(bool); ok {
 					q.Set("archived", strconv.FormatBool(b))
 				}
-				return c.do(http.MethodGet, "/v1/projects/"+p(pid)+"/tasks", a.pageQuery(q, 50), nil)
+				return taskTable(c, a, "/v1/projects/"+p(pid)+"/tasks", a.pageQuery(q, 50))
 			},
 		},
 		{
 			name:        "list_my_tasks",
-			description: "Tasks assigned to the user in a workspace, across projects.",
-			schema: obj([]string{"workspaceId"}, withPage(map[string]any{
+			description: "Tasks assigned to the user in a workspace, across projects, as a table like search_tasks.",
+			schema: obj([]string{"workspaceId"}, fieldProps(map[string]any{
 				"workspaceId": sProp("Workspace ID"),
 				"q":           sProp("Text to search"),
 				"status":      enumProp("Only this status", statuses...),
@@ -487,7 +493,7 @@ func coreTools() []tool {
 						q.Set(k, v)
 					}
 				}
-				return c.do(http.MethodGet, "/v1/workspaces/"+p(ws)+"/my-tasks", a.pageQuery(q, 50), nil)
+				return taskTable(c, a, "/v1/workspaces/"+p(ws)+"/my-tasks", a.pageQuery(q, 50), "projectId")
 			},
 		},
 		{
@@ -579,25 +585,13 @@ func coreTools() []tool {
 		},
 		{
 			name:        "list_meetings",
-			description: "Meeting minutes of a workspace, newest first.",
+			description: "Find meeting minutes in a workspace, newest first: title, date, number of items, and how many planned items have no task yet. get_meeting has the content.",
 			schema: obj([]string{"workspaceId"}, withPage(map[string]any{
 				"workspaceId": sProp("Workspace ID"),
-				"projectId":   sProp("Only minutes of this project"),
-				"q":           sProp("Text to search"),
+				"projectId":   sProp("Only minutes of this project; leave out for the whole workspace"),
+				"q":           sProp("Text to search in titles and items, accents ignored"),
 			})),
-			run: func(c *caller, a args) (any, error) {
-				ws, err := a.need("workspaceId")
-				if err != nil {
-					return nil, err
-				}
-				q := url.Values{}
-				for _, k := range []string{"q", "projectId"} {
-					if v := a.str(k); v != "" {
-						q.Set(k, v)
-					}
-				}
-				return c.do(http.MethodGet, "/v1/workspaces/"+p(ws)+"/meetings", a.pageQuery(q, 20), nil)
-			},
+			run: listMeetings,
 		},
 		{
 			name:        "get_meeting",
@@ -686,7 +680,7 @@ func createTask(c *caller, a args) (any, error) {
 		body["estimation"] = n
 	}
 	for _, k := range []string{"startDate", "endDate"} {
-		d, err := taskDate(a.str(k))
+		d, err := taskDate(a.str(k), k == "endDate")
 		if err != nil {
 			return nil, err
 		}
@@ -744,7 +738,7 @@ func updateTask(c *caller, a args) (any, error) {
 	}
 	for _, k := range []string{"startDate", "endDate"} {
 		if a.has(k) {
-			d, err := taskDate(a.str(k))
+			d, err := taskDate(a.str(k), k == "endDate")
 			if err != nil {
 				return nil, err
 			}
