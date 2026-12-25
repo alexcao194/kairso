@@ -569,7 +569,7 @@
     <string name="settings_theme_light">Sáng</string>
     <string name="settings_theme_dark">Tối</string>
     <string name="settings_language">Ngôn ngữ</string>
-    <string name="settings_language_hint">Ứng dụng theo ngôn ngữ của thiết bị (Tiếng Anh hoặc Tiếng Việt).</string>
+    <string name="settings_language_hint">Ứng dụng theo ngôn ngữ của thiết bị.</string>
     <string name="settings_notifications">Thông báo</string>
     <string name="settings_push_on">Thiết bị này đang nhận thông báo đẩy.</string>
     <string name="settings_push_off">Thông báo đẩy đang tắt. Hãy cho phép trong cài đặt hệ thống.</string>
@@ -797,4 +797,11 @@
     <string name="bank_branch">Chi nhánh</string>
     <string name="bank_primary">Tài khoản chính</string>
     <string name="bank_make_primary">Đặt làm tài khoản chính</string>
+    <string name="lang_code">vi</string>
+    <string name="file_meeting">Bien-ban-hop</string>
+    <string name="file_quote">Bao-gia</string>
+    <string name="file_kpi">Phieu-KPI</string>
+    <string name="permission_camera">Kairso dùng máy ảnh để đính kèm ảnh vào task và bình luận.</string>
+    <string name="permission_location">Kairso kiểm tra khoảng cách từ bạn đến văn phòng khi check-in hoặc check-out.</string>
+    <string name="permission_photos">Kairso đính kèm những ảnh bạn chọn vào task và bình luận.</string>
 </resources>

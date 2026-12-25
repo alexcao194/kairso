@@ -228,7 +228,7 @@ struct MeetingDetailView: View {
         Task { await app.run {
             let id = try await synced()
             let data = pdf ? try await app.api.exportMeetingPdf(meetingId: id) : try await app.api.exportMeeting(meetingId: id)
-            share = SharedFile(url: try app.exportFile(data, name: "\(title.isEmpty ? "meeting" : title).\(pdf ? "pdf" : "xlsx")"))
+            share = SharedFile(url: try app.exportFile(data, name: "\(title.isEmpty ? L("file_meeting") : title).\(pdf ? "pdf" : "xlsx")"))
         } }
     }
 }

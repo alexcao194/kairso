@@ -137,6 +137,7 @@ fun MeetingDetailScreen(meetingId: String) {
     val ws = LocalWorkspace.current
     val nav = LocalNav.current
     val ctx = LocalContext.current
+    val meetingFile = stringResource(R.string.file_meeting)
     val res = LocalResources.current
     val actions = rememberActions()
     val me = ws.me?.id.orEmpty()
@@ -176,11 +177,11 @@ fun MeetingDetailScreen(meetingId: String) {
                         IconButton(onClick = { exportMenu = true }) { Icon(Solar.Download, stringResource(R.string.meetings_export)) }
                         DropdownMenu(exportMenu, { exportMenu = false }) {
                             DropdownMenuItem(text = { Text(stringResource(R.string.common_export_pdf)) }, onClick = {
-                                exportMenu = false; actions.run { shareBytes(ctx, app.api.exportMeetingPdf(synced()), "${title.ifBlank { "meeting" }}.pdf", "application/pdf") }
+                                exportMenu = false; actions.run { shareBytes(ctx, app.api.exportMeetingPdf(synced()), "${title.ifBlank { meetingFile }}.pdf", "application/pdf") }
                             })
                             DropdownMenuItem(text = { Text(stringResource(R.string.common_export_excel)) }, onClick = {
                                 exportMenu = false
-                                actions.run { shareBytes(ctx, app.api.exportMeeting(synced()), "${title.ifBlank { "meeting" }}.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") }
+                                actions.run { shareBytes(ctx, app.api.exportMeeting(synced()), "${title.ifBlank { meetingFile }}.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") }
                             })
                         }
                         IconButton(onClick = { menu = true }) { Icon(Solar.MenuDots, stringResource(R.string.common_more)) }

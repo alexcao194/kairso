@@ -20,7 +20,6 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import java.net.URLEncoder
 import java.util.Base64
-import java.util.Locale
 
 /** An API call that failed; [message] is the server's error text when it sent one. */
 class ApiException(val status: Int, message: String) : Exception(message)
@@ -36,6 +35,8 @@ class ApiClient(
     val okHttp: OkHttpClient,
     val json: Json,
     private val connId: String,
+    /** The language on screen, so the server answers and names files in it. */
+    private val language: () -> String,
 ) {
     private val refreshLock = Mutex()
     private val jsonType = "application/json; charset=utf-8".toMediaType()
@@ -104,7 +105,7 @@ class ApiClient(
         val req = Request.Builder().url(url(path, query))
             .method(method, body?.toRequestBody(jsonType) ?: if (method in setOf("POST", "PUT", "PATCH")) "{}".toRequestBody(jsonType) else null)
             .header("Accept", "application/json")
-            .header("Accept-Language", Locale.getDefault().language)
+            .header("Accept-Language", language())
             .header("X-Conn-Id", connId)
             .apply { bearer?.let { header("Authorization", "Bearer $it") } }
             .build()

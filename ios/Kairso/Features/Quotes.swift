@@ -269,7 +269,7 @@ struct QuoteDetailView: View {
     private func export(pdf: Bool, _ q: QuoteResponse) {
         Task { await app.run {
             let data = pdf ? try await app.api.exportQuotePdf(workspaceId: ws.id, quoteId: quoteId) : try await app.api.exportQuote(workspaceId: ws.id, quoteId: quoteId)
-            share = SharedFile(url: try app.exportFile(data, name: "\(q.number ?? "quote").\(pdf ? "pdf" : "xlsx")"))
+            share = SharedFile(url: try app.exportFile(data, name: "\(q.number ?? L("file_quote")).\(pdf ? "pdf" : "xlsx")"))
         } }
     }
 }

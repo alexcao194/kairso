@@ -84,6 +84,7 @@ fun AnalyticsScreen(initialTab: String = "kpi") {
     val ws = LocalWorkspace.current
     val nav = LocalNav.current
     val ctx = LocalContext.current
+    val kpiFile = stringResource(R.string.file_kpi)
     val actions = rememberActions()
     var tab by rememberSaveable { mutableStateOf(initialTab) }
     var monthKey by rememberSaveable { mutableStateOf(YearMonth.now().toString()) }
@@ -94,10 +95,10 @@ fun AnalyticsScreen(initialTab: String = "kpi") {
             Column {
                 KTopBar(stringResource(R.string.analytics_title), onBack = { nav.back() }, actions = {
                     if (tab == "sheets") IconButton(onClick = {
-                        actions.run { shareBytes(ctx, app.api.exportKpiPdf(ws.id, monthKey), "KPI-$monthKey.pdf", "application/pdf") }
+                        actions.run { shareBytes(ctx, app.api.exportKpiPdf(ws.id, monthKey), "$kpiFile-$monthKey.pdf", "application/pdf") }
                     }) { Icon(Solar.Download, stringResource(R.string.common_export_pdf)) }
                     else if (ws.isAdmin) IconButton(onClick = {
-                        actions.run { shareBytes(ctx, app.api.exportKpi(ws.id, monthKey), "KPI-$monthKey.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") }
+                        actions.run { shareBytes(ctx, app.api.exportKpi(ws.id, monthKey), "$kpiFile-$monthKey.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") }
                     }) { Icon(Solar.Download, stringResource(R.string.common_export_excel)) }
                 })
                 PrimaryTabRow(selectedTabIndex = tabs.indexOfFirst { it.first == tab }, containerColor = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onSurface) {

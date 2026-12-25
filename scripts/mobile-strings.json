@@ -2257,8 +2257,8 @@
     "Ngôn ngữ"
   ],
   "settings_language_hint": [
-    "The app follows your device language (English or Vietnamese).",
-    "Ứng dụng theo ngôn ngữ của thiết bị (Tiếng Anh hoặc Tiếng Việt)."
+    "The app follows your device language.",
+    "Ứng dụng theo ngôn ngữ của thiết bị."
   ],
   "settings_notifications": [
     "Notifications",
@@ -3132,5 +3132,33 @@
   "bank_make_primary": [
     "Make primary",
     "Đặt làm tài khoản chính"
+  ],
+  "lang_code": [
+    "en",
+    "vi"
+  ],
+  "file_meeting": [
+    "Meeting-minutes",
+    "Bien-ban-hop"
+  ],
+  "file_quote": [
+    "Quote",
+    "Bao-gia"
+  ],
+  "file_kpi": [
+    "KPI-sheet",
+    "Phieu-KPI"
+  ],
+  "permission_camera": [
+    "Kairso uses the camera to attach photos to tasks and comments.",
+    "Kairso dùng máy ảnh để đính kèm ảnh vào task và bình luận."
+  ],
+  "permission_location": [
+    "Kairso checks your distance to the office when you check in or out.",
+    "Kairso kiểm tra khoảng cách từ bạn đến văn phòng khi check-in hoặc check-out."
+  ],
+  "permission_photos": [
+    "Kairso attaches photos you choose to tasks and comments.",
+    "Kairso đính kèm những ảnh bạn chọn vào task và bình luận."
   ]
 }

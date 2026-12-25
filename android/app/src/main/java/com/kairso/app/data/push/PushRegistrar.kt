@@ -26,7 +26,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
-import java.util.Locale
 
 /**
  * Registers this device's FCM token with `POST /v1/devices` so the server can
@@ -59,7 +58,7 @@ class PushRegistrar(private val context: Context, private val api: KairsoApi, pr
         lastToken = token
         if (!session.current.isSignedIn) return
         scope.launch {
-            runCatching { api.registerDevice(RegisterDeviceRequest(token = token, platform = "android", locale = Locale.getDefault().language)) }
+            runCatching { api.registerDevice(RegisterDeviceRequest(token = token, platform = "android", locale = context.getString(R.string.lang_code))) }
         }
     }
 

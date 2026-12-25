@@ -1,0 +1,237 @@
+{
+  "sourceLanguage": "en",
+  "version": "1.0",
+  "strings": {
+    "NSCameraUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kairso uses the camera to attach photos to tasks and comments."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kairso dùng máy ảnh để đính kèm ảnh vào task và bình luận."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kairso 使用相机为任务和评论附加照片。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kairso usa la cámara para adjuntar fotos a tareas y comentarios."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kairso utilise l’appareil photo pour joindre des photos aux tâches et aux commentaires."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kairso verwendet die Kamera, um Fotos an Aufgaben und Kommentare anzuhängen."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Kairso usa a câmera para anexar fotos a tarefas e comentários."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kairso использует камеру, чтобы прикреплять фото к задачам и комментариям."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タスクやコメントに写真を添付するため、カメラを使用します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kairso는 작업과 댓글에 사진을 첨부하기 위해 카메라를 사용합니다."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kairso memakai kamera untuk melampirkan foto ke tugas dan komentar."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "टास्क और कमेंट में फ़ोटो अटैच करने के लिए Kairso कैमरा इस्तेमाल करता है।"
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kairso checks your distance to the office when you check in or out."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kairso kiểm tra khoảng cách từ bạn đến văn phòng khi check-in hoặc check-out."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kairso 会在您上班或下班打卡时核对您与办公室的距离。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kairso comprueba tu distancia a la oficina cuando registras la entrada o la salida."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kairso vérifie votre distance au bureau lorsque vous pointez votre arrivée ou votre départ."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kairso prüft beim Ein- und Auschecken Ihre Entfernung zum Büro."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Kairso verifica sua distância até o escritório quando você registra a entrada ou a saída."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kairso проверяет расстояние до офиса, когда вы отмечаете приход или уход."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "出勤・退勤の打刻時に、オフィスからの距離を確認します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kairso는 출근 또는 퇴근할 때 사무실까지의 거리를 확인합니다."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kairso memeriksa jarak Anda ke kantor saat check-in atau check-out."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "चेक-इन या चेक-आउट के समय Kairso ऑफ़िस से आपकी दूरी जाँचता है।"
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kairso attaches photos you choose to tasks and comments."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kairso đính kèm những ảnh bạn chọn vào task và bình luận."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kairso 会将您选择的照片附加到任务和评论。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kairso adjunta a tareas y comentarios las fotos que elijas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kairso joint les photos que vous choisissez aux tâches et aux commentaires."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kairso hängt von Ihnen ausgewählte Fotos an Aufgaben und Kommentare an."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Kairso anexa as fotos que você escolher a tarefas e comentários."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kairso прикрепляет выбранные вами фото к задачам и комментариям."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選択した写真をタスクやコメントに添付します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kairso는 선택한 사진을 작업과 댓글에 첨부합니다."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kairso melampirkan foto yang Anda pilih ke tugas dan komentar."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपकी चुनी हुई फ़ोटो को Kairso टास्क और कमेंट में अटैच करता है।"
+          }
+        }
+      }
+    }
+  }
+}

@@ -195,6 +195,7 @@ fun QuoteDetailScreen(quoteId: String) {
     val ws = LocalWorkspace.current
     val nav = LocalNav.current
     val ctx = LocalContext.current
+    val quoteFile = stringResource(R.string.file_quote)
     val actions = rememberActions()
     val quote = rememberQuery(quoteId, topics = setOf(Topic.QUOTES)) { app.api.getQuote(ws.id, quoteId) }
     var menu by remember { mutableStateOf(false) }
@@ -231,9 +232,9 @@ fun QuoteDetailScreen(quoteId: String) {
                             val signed = q.signatures.orEmpty().any { it.role == "preparer" }
                             if (signed) item(R.string.sign_remove) { quote.set(app.api.unsignQuote(ws.id, quoteId, "preparer")) }()
                             else item(R.string.sign_preparer) { quote.set(app.api.signQuote(ws.id, quoteId, "preparer")) }()
-                            item(R.string.common_export_pdf) { shareBytes(ctx, app.api.exportQuotePdf(ws.id, quoteId), "${q.number ?: "quote"}.pdf", "application/pdf") }()
+                            item(R.string.common_export_pdf) { shareBytes(ctx, app.api.exportQuotePdf(ws.id, quoteId), "${q.number ?: quoteFile}.pdf", "application/pdf") }()
                             item(R.string.common_export_excel) {
-                                shareBytes(ctx, app.api.exportQuote(ws.id, quoteId), "${q.number ?: "quote"}.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+                                shareBytes(ctx, app.api.exportQuote(ws.id, quoteId), "${q.number ?: quoteFile}.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
                             }()
                             item(R.string.quote_duplicate) { nav.quote(app.api.duplicateQuote(ws.id, quoteId).id.orEmpty()) }()
                             if (q.status != "draft") item(R.string.quote_new_version) { nav.quote(app.api.createQuoteVersion(ws.id, quoteId).id.orEmpty()) }()

@@ -36,7 +36,7 @@ class AppContainer(context: Context) {
         .pingInterval(25, TimeUnit.SECONDS)
         .build()
     val session = SessionStore(context)
-    val client = ApiClient(session, okHttp, json, connId)
+    val client = ApiClient(session, okHttp, json, connId) { context.getString(R.string.lang_code) }
     val api = KairsoApi(client)
     val auth = AuthRepository(context, api, session, com.kairso.app.data.auth.FirebaseRest(okHttp))
     val realtime = Realtime(session, okHttp, connId)

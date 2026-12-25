@@ -119,6 +119,7 @@ fun KpiSheetScreen(memberId: String, initialMonth: String) {
     val ws = LocalWorkspace.current
     val nav = LocalNav.current
     val ctx = LocalContext.current
+    val kpiFile = stringResource(R.string.file_kpi)
     val actions = rememberActions()
     var monthKey by rememberSaveable { mutableStateOf(runCatching { YearMonth.parse(initialMonth) }.getOrDefault(YearMonth.now()).toString()) }
     val month = YearMonth.parse(monthKey)
@@ -129,7 +130,7 @@ fun KpiSheetScreen(memberId: String, initialMonth: String) {
         topBar = {
             KTopBar(sheet.data?.memberName ?: stringResource(R.string.kpi_sheet_title), subtitle = stringResource(R.string.kpi_sheet_title), onBack = { nav.back() }, actions = {
                 IconButton(onClick = {
-                    actions.run { shareBytes(ctx, app.api.exportKpiPdf(ws.id, monthKey, memberId), "KPI-${sheet.data?.memberAlias ?: memberId}-$monthKey.pdf", "application/pdf") }
+                    actions.run { shareBytes(ctx, app.api.exportKpiPdf(ws.id, monthKey, memberId), "$kpiFile-${sheet.data?.memberAlias ?: memberId}-$monthKey.pdf", "application/pdf") }
                 }, enabled = !actions.busy && sheet.data != null) { Icon(Solar.Download, stringResource(R.string.common_export_pdf)) }
             })
         },

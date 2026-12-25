@@ -125,7 +125,7 @@ struct KpiSheetView: View {
                 Button {
                     Task { await app.run {
                         let data = try await app.api.exportKpiPdf(workspaceId: ws.id, month: monthKeyValue, memberId: memberId)
-                        share = SharedFile(url: try app.exportFile(data, name: "KPI-\(sheet.data?.memberAlias ?? memberId)-\(monthKeyValue).pdf"))
+                        share = SharedFile(url: try app.exportFile(data, name: "\(L("file_kpi"))-\(sheet.data?.memberAlias ?? memberId)-\(monthKeyValue).pdf"))
                     } }
                 } label: { Image(systemName: "square.and.arrow.down") }
                     .accessibilityLabel(L("common_export_pdf"))

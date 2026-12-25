@@ -95,7 +95,7 @@ final class AppModel: ObservableObject {
     func registerPushToken(_ token: String) {
         pushToken = token
         guard isSignedIn else { return }
-        Task { try? await api.registerDevice(body: RegisterDeviceRequest(locale: Locale.current.languageCode, platform: "ios", token: token)) }
+        Task { try? await api.registerDevice(body: RegisterDeviceRequest(locale: L("lang_code"), platform: "ios", token: token)) }
     }
 
     func signOut() async {

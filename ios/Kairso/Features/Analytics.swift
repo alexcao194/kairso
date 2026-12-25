@@ -59,7 +59,7 @@ struct AnalyticsView: View {
                     Button {
                         Task { await app.run {
                             let data = try await app.api.exportKpiPdf(workspaceId: ws.id, month: monthKey(month))
-                            share = SharedFile(url: try app.exportFile(data, name: "KPI-\(monthKey(month)).pdf"))
+                            share = SharedFile(url: try app.exportFile(data, name: "\(L("file_kpi"))-\(monthKey(month)).pdf"))
                         } }
                     } label: { Image(systemName: "square.and.arrow.down") }.accessibilityLabel(L("common_export_pdf"))
                 }
@@ -68,7 +68,7 @@ struct AnalyticsView: View {
                     Button {
                         Task { await app.run {
                             let data = try await app.api.exportKpi(workspaceId: ws.id, month: monthKey(month))
-                            share = SharedFile(url: try app.exportFile(data, name: "KPI-\(monthKey(month)).xlsx"))
+                            share = SharedFile(url: try app.exportFile(data, name: "\(L("file_kpi"))-\(monthKey(month)).xlsx"))
                         } }
                     } label: { Image(systemName: "square.and.arrow.down") }.accessibilityLabel(L("common_export_excel"))
                 }

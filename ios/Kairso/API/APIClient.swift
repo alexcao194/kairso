@@ -153,7 +153,7 @@ final class APIClient: @unchecked Sendable {
         var req = URLRequest(url: url(path, query: query))
         req.httpMethod = method
         req.setValue("application/json", forHTTPHeaderField: "Accept")
-        req.setValue(Locale.current.languageCode ?? "en", forHTTPHeaderField: "Accept-Language")
+        req.setValue(L("lang_code"), forHTTPHeaderField: "Accept-Language")
         req.setValue(connId, forHTTPHeaderField: "X-Conn-Id")
         if let bearer { req.setValue("Bearer \(bearer)", forHTTPHeaderField: "Authorization") }
         if let body {
