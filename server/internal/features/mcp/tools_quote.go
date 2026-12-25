@@ -1,6 +1,8 @@
 package mcp
 
 import (
+	"github.com/alexcao194/kairso/internal/i18n"
+
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -22,7 +24,7 @@ var (
 		"title":           sProp("Subject (V/v)"),
 		"customerId":      sProp("Customer ID from list_customers; empty to clear"),
 		"currency":        sProp("ISO code, e.g. VND, USD"),
-		"language":        enumProp("Document language", "vi", "en"),
+		"language":        enumProp("Document language", i18n.Languages...),
 		"issueDate":       sProp("YYYY-MM-DD"),
 		"validUntil":      sProp("YYYY-MM-DD, empty for none"),
 		"discountType":    enumProp("Whole-quote discount kind (amount with 0 for none)", "percent", "amount"),
@@ -58,7 +60,7 @@ func quoteTools() []tool {
 	}
 	return []tool{
 		{
-			name:        "list_quotes",
+			name: "list_quotes",
 			description: "Quotes (báo giá) of a workspace, newest first, latest version of each only (older versions are " +
 				"listed in get_quote). Each quote belongs to a project module.",
 			schema: obj([]string{"workspaceId"}, withPage(map[string]any{

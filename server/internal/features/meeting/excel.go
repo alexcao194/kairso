@@ -9,6 +9,7 @@ import (
 	"github.com/alexcao194/kairso/internal/api/rest/middleware"
 	"github.com/alexcao194/kairso/internal/features/docexport"
 	"github.com/alexcao194/kairso/internal/features/docsign"
+	"github.com/alexcao194/kairso/internal/i18n"
 	_ "github.com/alexcao194/kairso/pkg/httpx" // swag resolves httpx.ErrorResponse through this file's imports
 )
 
@@ -28,34 +29,45 @@ func participantNames(list []MeetingParticipant) string {
 	return strings.Join(names, ", ")
 }
 
-// Export renders meeting minutes as an .xlsx sheet (Vietnamese, like the printed minutes).
+// tr returns the translator of a document's fixed texts.
+func tr(lang string) func(string, ...any) string {
+	return func(vi string, args ...any) string { return i18n.T(lang, vi, args...) }
+}
+
+// minutesFilename has no extension.
+func minutesFilename(m *MeetingMinutesResponse, lang string) string {
+	return docexport.SafeFilename(i18n.T(lang, "Bien-ban-hop") + "-" + strings.ReplaceAll(docexport.FormatDate(m.MeetingDate), "/", "-"))
+}
+
+// Export renders meeting minutes as an .xlsx sheet in the caller's language.
 func (s *service) Export(ctx context.Context, id, callerID string) (*ExportFile, error) {
 	m, err := s.Get(ctx, id, callerID)
 	if err != nil {
 		return nil, err
 	}
-	return meetingWorkbook(m)
+	return meetingWorkbook(m, i18n.FromContext(ctx))
 }
 
-func meetingWorkbook(m *MeetingMinutesResponse) (*ExportFile, error) {
+func meetingWorkbook(m *MeetingMinutesResponse, lang string) (*ExportFile, error) {
+	t := tr(lang)
 	// STT | Module | Content | Note | Tasks | Priority / status
-	b, err := docexport.New("Biên bản họp", []float64{6, 18, 42, 28, 16, 16}, 0)
+	b, err := docexport.New(t("Biên bản họp"), []float64{6, 18, 42, 28, 16, 16}, 0)
 	if err != nil {
 		return nil, err
 	}
 	date := docexport.FormatDate(m.MeetingDate)
-	b.Title("BIÊN BẢN HỌP")
+	b.Title(t("BIÊN BẢN HỌP"))
 	if m.Title != "" {
 		b.Subtitle(m.Title)
 	}
 	b.Blank()
-	b.Field("Thời gian", date)
-	b.Field("Địa điểm / hình thức", m.Location)
-	b.Field("Thành phần tham dự", participantNames(m.Attendees))
-	b.Field("Người ghi biên bản", participantNames(m.Recorders))
+	b.Field(t("Thời gian"), date)
+	b.Field(t("Địa điểm / hình thức"), m.Location)
+	b.Field(t("Thành phần tham dự"), participantNames(m.Attendees))
+	b.Field(t("Người ghi biên bản"), participantNames(m.Recorders))
 	if strings.TrimSpace(m.Summary) != "" {
 		b.Blank()
-		b.Bold("Nội dung cuộc họp")
+		b.Bold(t("Nội dung cuộc họp"))
 		b.Line(m.Summary)
 	}
 
@@ -70,7 +82,7 @@ func meetingWorkbook(m *MeetingMinutesResponse) (*ExportFile, error) {
 		if len(rows) == 0 && note == "" {
 			continue
 		}
-		title := sectionTitles[sec]
+		title := t(sectionTitles[sec])
 		if sec == SectionDeployed && len(rows) > 0 {
 			pending := true
 			for _, r := range rows {
@@ -79,7 +91,7 @@ func meetingWorkbook(m *MeetingMinutesResponse) (*ExportFile, error) {
 				}
 			}
 			if pending {
-				title = "Hạng mục đã triển khai, chờ cập nhật"
+				title = t("Hạng mục đã triển khai, chờ cập nhật")
 			}
 		}
 		b.Blank()
@@ -89,11 +101,11 @@ func meetingWorkbook(m *MeetingMinutesResponse) (*ExportFile, error) {
 			if sec == SectionDeployed {
 				content, last = "Nội dung", "Trạng thái"
 			}
-			b.Header("STT", "Module", content, "Ghi chú", "Task", last)
+			b.Header(t("STT"), t("Module"), t(content), t("Ghi chú"), t("Task"), t(last))
 			for i, r := range rows {
 				codes := make([]string, 0, len(r.Tasks))
-				for _, t := range r.Tasks {
-					codes = append(codes, t.Code)
+				for _, task := range r.Tasks {
+					codes = append(codes, task.Code)
 				}
 				flag := ""
 				switch {
@@ -104,11 +116,11 @@ func meetingWorkbook(m *MeetingMinutesResponse) (*ExportFile, error) {
 				case r.Priority:
 					flag = "Ưu tiên"
 				}
-				b.Row(i+1, r.Module, r.Content, r.Note, strings.Join(codes, ", "), docexport.Center(flag))
+				b.Row(i+1, r.Module, r.Content, r.Note, strings.Join(codes, ", "), docexport.Center(t(flag)))
 			}
 		}
 		if note != "" {
-			b.Italic("Ghi chú: " + note)
+			b.Italic(t("Ghi chú") + ": " + note)
 		}
 	}
 
@@ -123,7 +135,7 @@ func meetingWorkbook(m *MeetingMinutesResponse) (*ExportFile, error) {
 				b.Blank()
 				first = false
 			}
-			b.Line(fmt.Sprintf("%s: %s (%s)", r.label, sig.Name, sig.SignedAt.Format("02/01/2006")))
+			b.Line(fmt.Sprintf("%s: %s (%s)", t(r.label), sig.Name, sig.SignedAt.Format("02/01/2006")))
 		}
 	}
 
@@ -131,8 +143,7 @@ func meetingWorkbook(m *MeetingMinutesResponse) (*ExportFile, error) {
 	if err != nil {
 		return nil, err
 	}
-	name := "Bien-ban-hop-" + strings.ReplaceAll(date, "/", "-")
-	return &ExportFile{Filename: docexport.SafeFilename(name) + ".xlsx", Data: data}, nil
+	return &ExportFile{Filename: minutesFilename(m, lang) + ".xlsx", Data: data}, nil
 }
 
 // @Summary Export meeting minutes as an Excel workbook

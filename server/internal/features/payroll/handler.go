@@ -2,7 +2,6 @@ package payroll
 
 import (
 	"errors"
-	"fmt"
 	"net/http"
 	"strconv"
 
@@ -124,7 +123,7 @@ func (h *Handler) Export(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-	w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=%q", name))
+	httpx.SetAttachment(w, name)
 	w.Header().Set("Content-Length", strconv.Itoa(len(data)))
 	w.Header().Set("Cache-Control", "no-store")
 	_, _ = w.Write(data)

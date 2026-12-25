@@ -3,7 +3,7 @@ FROM golang:1.26-alpine
 WORKDIR /app
 
 # Install dependencies needed for air and build tools
-RUN apk add --no-cache git curl build-base font-liberation
+RUN apk add --no-cache git curl build-base font-liberation font-droid-nonlatin
 
 # Install air for hot reloading and goose for migrations
 RUN go install github.com/air-verse/air@latest && \

@@ -181,8 +181,12 @@ func capitalize(s string) string {
 }
 
 // amountInWords spells out an amount (in minor units) in the quote language.
+// Only vi and en are spelled out; "" for the other languages.
 // A non-zero fractional part is written as a fraction, e.g. "and 50/100".
 func amountInWords(amount int64, code, locale string) string {
+	if locale != "vi" && locale != "en" {
+		return ""
+	}
 	exp := currency.MinorUnits(code)
 	scale := int64(1)
 	for range exp {

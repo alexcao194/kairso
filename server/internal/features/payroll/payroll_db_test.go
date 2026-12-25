@@ -235,6 +235,7 @@ func TestPayroll(t *testing.T) {
 	}
 	f, err := excelize.OpenReader(bytes.NewReader(data))
 	must(err)
+	sheetName := f.GetSheetName(0)
 	want := *mine(month).Net
 	for cell, v := range map[string]string{"A2": "Staff", "B2": "3", "C1": "Số ngày đi làm", "C2": "1", "E2": "17000000", "K2": "0011002233", "M2": "Ghi chú"} {
 		if got, _ := f.GetCellValue(sheetName, cell, excelize.Options{RawCellValue: true}); got != v {

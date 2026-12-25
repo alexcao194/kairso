@@ -13,6 +13,7 @@ import (
 	"github.com/alexcao194/kairso/internal/features/docexport"
 	"github.com/alexcao194/kairso/internal/features/docpdf"
 	"github.com/alexcao194/kairso/internal/features/docsign"
+	"github.com/alexcao194/kairso/internal/i18n"
 	"github.com/alexcao194/kairso/pkg/httpx"
 	"github.com/alexcao194/kairso/pkg/vntime"
 )
@@ -57,8 +58,7 @@ func (h *Handler) ExportMeetingPDF(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, docpdf.Status(err), "Không thể tạo PDF biên bản họp: "+err.Error())
 		return
 	}
-	name := "Bien-ban-hop-" + strings.ReplaceAll(docexport.FormatDate(m.MeetingDate), "/", "-")
-	docpdf.Write(w, docexport.SafeFilename(name)+".pdf", data)
+	docpdf.Write(w, minutesFilename(m, i18n.FromContext(r.Context()))+".pdf", data)
 }
 
 type sectionRows struct {
@@ -68,7 +68,8 @@ type sectionRows struct {
 	note  string
 }
 
-func minutesSections(m *MeetingMinutesResponse) []sectionRows {
+func minutesSections(m *MeetingMinutesResponse, lang string) []sectionRows {
+	t := tr(lang)
 	var out []sectionRows
 	for _, sec := range []MeetingSection{SectionDeployed, SectionPlanned, SectionBacklog} {
 		var rows []MeetingItem
@@ -81,9 +82,9 @@ func minutesSections(m *MeetingMinutesResponse) []sectionRows {
 		if len(rows) == 0 && note == "" {
 			continue
 		}
-		title := sectionTitles[sec]
+		title := t(sectionTitles[sec])
 		if sec == SectionDeployed && len(rows) > 0 && !anyDone(rows) {
-			title = "Hạng mục đã triển khai, chờ cập nhật"
+			title = t("Hạng mục đã triển khai, chờ cập nhật")
 		}
 		out = append(out, sectionRows{sec, title, rows, note})
 	}
@@ -100,7 +101,8 @@ func anyDone(rows []MeetingItem) bool {
 }
 
 // meetingLead is the one-line overview of the print page ("Cuộc họp rà soát 3 hạng mục…").
-func meetingLead(m *MeetingMinutesResponse) string {
+func meetingLead(m *MeetingMinutesResponse, lang string) string {
+	t := tr(lang)
 	counts := map[MeetingSection]int{}
 	modules := map[string]bool{}
 	for _, it := range m.Items {
@@ -114,26 +116,25 @@ func meetingLead(m *MeetingMinutesResponse) string {
 	}
 	var parts []string
 	if n := counts[SectionDeployed]; n > 0 {
-		parts = append(parts, fmt.Sprintf("rà soát %d hạng mục đã triển khai", n))
+		parts = append(parts, t("rà soát %d hạng mục đã triển khai", n))
 	}
 	if n := counts[SectionPlanned]; n > 0 {
-		parts = append(parts, fmt.Sprintf("ghi nhận %d hạng mục cần triển khai", n))
+		parts = append(parts, t("ghi nhận %d hạng mục cần triển khai", n))
 	}
 	if n := counts[SectionBacklog]; n > 0 {
-		parts = append(parts, fmt.Sprintf("%d hạng mục backlog", n))
+		parts = append(parts, t("%d hạng mục backlog", n))
 	}
 	if len(parts) == 0 {
 		return ""
 	}
 	joined := parts[len(parts)-1]
 	if len(parts) > 1 {
-		joined = strings.Join(parts[:len(parts)-1], ", ") + " và " + joined
+		joined = t("%s và %s", strings.Join(parts[:len(parts)-1], ", "), joined)
 	}
-	s := "Cuộc họp " + joined
 	if len(modules) > 0 {
-		s += fmt.Sprintf(" trên %d phân hệ", len(modules))
+		return t("Cuộc họp %s trên %d phân hệ.", joined, len(modules))
 	}
-	return s + "."
+	return t("Cuộc họp %s.", joined)
 }
 
 func contentLabel(sec MeetingSection) string {
@@ -198,6 +199,8 @@ func (h *Handler) modernMinutesPDF(ctx context.Context, m *MeetingMinutesRespons
 	if err != nil {
 		return nil, err
 	}
+	lang := docpdf.Lang(ctx)
+	t := tr(lang)
 	d.Start()
 	px := docpdf.Px
 	left, width := d.Left(), d.Width()
@@ -206,7 +209,7 @@ func (h *Handler) modernMinutesPDF(ctx context.Context, m *MeetingMinutesRespons
 	d.Logo(left+width-15, y0, 15, ws.HasLogo)
 	d.Font("B", px(10), d.Brand)
 	d.P.SetXY(left, y0)
-	d.P.CellFormat(width-19, docpdf.LineH(px(10), 1.4), "BIÊN BẢN HỌP", "", 2, "L", false, 0, "")
+	d.P.CellFormat(width-19, docpdf.LineH(px(10), 1.4), t("BIÊN BẢN HỌP"), "", 2, "L", false, 0, "")
 	d.Gap(1)
 	d.Font("B", px(21), docpdf.Ink)
 	d.P.SetX(left)
@@ -233,9 +236,9 @@ func (h *Handler) modernMinutesPDF(ctx context.Context, m *MeetingMinutesRespons
 		w            float64
 		label, value string
 	}{
-		{unit, "Thời gian", docexport.FormatDate(m.MeetingDate)},
-		{unit * 1.6, "Địa điểm / hình thức", m.Location},
-		{unit * 1.2, "Người ghi biên bản", participantNames(m.Recorders)},
+		{unit, t("Thời gian"), docexport.FormatDate(m.MeetingDate)},
+		{unit * 1.6, t("Địa điểm / hình thức"), m.Location},
+		{unit * 1.2, t("Người ghi biên bản"), participantNames(m.Recorders)},
 	}
 	x, bottom := left, y
 	for _, c := range cols {
@@ -245,7 +248,7 @@ func (h *Handler) modernMinutesPDF(ctx context.Context, m *MeetingMinutesRespons
 		x += c.w
 	}
 	d.P.SetY(bottom + 2)
-	info(left, width, "Thành phần tham dự", participantNames(m.Attendees))
+	info(left, width, t("Thành phần tham dự"), participantNames(m.Attendees))
 	y = d.P.GetY() + 3
 	d.HLine(left, left+width, y, 0.25, docpdf.Line)
 	d.P.SetXY(left, y+4)
@@ -267,22 +270,22 @@ func (h *Handler) modernMinutesPDF(ctx context.Context, m *MeetingMinutesRespons
 		d.P.SetXY(left, y+2*r+2)
 	}
 	lh := docpdf.LineH(px(12), 1.5)
-	lead := meetingLead(m)
+	lead := meetingLead(m, lang)
 	if lead != "" || strings.TrimSpace(m.Summary) != "" {
-		heading("Thông tin chung")
+		heading(t("Thông tin chung"))
 		if lead != "" {
 			d.Font("", px(12), docpdf.Ink2)
 			d.Text(left, width, lead, "L", lh)
 		}
 		if s := strings.TrimSpace(m.Summary); s != "" {
 			d.Gap(1)
-			d.Runs(lh, 0, docpdf.Run{Text: "Nội dung: ", Style: "B", Size: px(12), Color: docpdf.Ink},
+			d.Runs(lh, 0, docpdf.Run{Text: t("Nội dung") + ": ", Style: "B", Size: px(12), Color: docpdf.Ink},
 				docpdf.Run{Text: s, Size: px(12), Color: docpdf.Ink2})
 		}
 		d.Gap(4)
 	}
 
-	for _, s := range minutesSections(m) {
+	for _, s := range minutesSections(m, lang) {
 		heading(s.title)
 		if len(s.rows) > 0 {
 			showStatus := s.sec == SectionDeployed && anyDone(s.rows)
@@ -295,22 +298,22 @@ func (h *Handler) modernMinutesPDF(ctx context.Context, m *MeetingMinutesRespons
 					}
 				}
 			}
-			cols := []docpdf.Col{{Head: "STT", W: 13}, {Head: "Phân hệ", W: 34}, {Head: contentLabel(s.sec)}}
+			cols := []docpdf.Col{{Head: t("STT"), W: 13}, {Head: t("Phân hệ"), W: 34}, {Head: t(contentLabel(s.sec))}}
 			if showDue {
-				cols = append(cols, docpdf.Col{Head: "Hạn", W: 24})
+				cols = append(cols, docpdf.Col{Head: t("Hạn"), W: 24})
 			}
 			if showStatus {
-				cols = append(cols, docpdf.Col{Head: "Trạng thái", W: 28})
+				cols = append(cols, docpdf.Col{Head: t("Trạng thái"), W: 28})
 			}
 			if withTasks {
-				cols = append(cols, docpdf.Col{Head: "Ưu tiên", W: 22})
+				cols = append(cols, docpdf.Col{Head: t("Ưu tiên"), W: 22})
 			}
 			brand := d.Brand
 			var rows [][]docpdf.Cell
 			for i, r := range s.rows {
 				codes := make([]string, 0, len(r.Tasks))
-				for _, t := range r.Tasks {
-					codes = append(codes, t.Code)
+				for _, task := range r.Tasks {
+					codes = append(codes, task.Code)
 				}
 				sub := docexport.Join(" · ", r.Note, strings.Join(codes, ", "))
 				row := []docpdf.Cell{{Text: strconv.Itoa(i + 1), Bold: true, Color: &brand}, {Text: r.Module, Bold: true}, {Text: r.Content, Sub: sub}}
@@ -318,12 +321,12 @@ func (h *Handler) modernMinutesPDF(ctx context.Context, m *MeetingMinutesRespons
 					row = append(row, docpdf.C(itemDue(r, due)))
 				}
 				if showStatus {
-					row = append(row, docpdf.C(statusLabel(r)))
+					row = append(row, docpdf.C(t(statusLabel(r))))
 				}
 				if withTasks {
 					pri := docpdf.Cell{}
 					if r.Priority {
-						pri = docpdf.Cell{Text: "Ưu tiên", Bold: true, Color: &brand}
+						pri = docpdf.Cell{Text: t("Ưu tiên"), Bold: true, Color: &brand}
 					}
 					row = append(row, pri)
 				}
@@ -334,7 +337,7 @@ func (h *Handler) modernMinutesPDF(ctx context.Context, m *MeetingMinutesRespons
 		if s.note != "" {
 			d.Gap(2.5)
 			y := d.P.GetY()
-			d.Runs(lh, 3, docpdf.Run{Text: "Ghi chú: ", Style: "B", Size: px(12), Color: docpdf.Ink},
+			d.Runs(lh, 3, docpdf.Run{Text: t("Ghi chú") + ": ", Style: "B", Size: px(12), Color: docpdf.Ink},
 				docpdf.Run{Text: s.note, Size: px(12), Color: docpdf.Ink2})
 			d.P.SetFillColor(d.Brand.R, d.Brand.G, d.Brand.B)
 			if d.P.GetY() > y {
@@ -347,7 +350,7 @@ func (h *Handler) modernMinutesPDF(ctx context.Context, m *MeetingMinutesRespons
 	var slots []docpdf.Slot
 	for _, role := range []struct{ role, label string }{{docsign.RolePreparer, "Người lập"}, {docsign.RoleController, "Người kiểm soát"}} {
 		name, at := signatureOf(m, role.role)
-		slots = append(slots, docpdf.Slot{Title: role.label, Hint: docpdf.HintSign, Name: name, SignedAt: at})
+		slots = append(slots, docpdf.Slot{Title: t(role.label), Hint: t(docpdf.HintSign), Name: name, SignedAt: at})
 	}
 	d.ModernSignatures(slots)
 	return d.Bytes()
@@ -355,7 +358,7 @@ func (h *Handler) modernMinutesPDF(ctx context.Context, m *MeetingMinutesRespons
 
 var roman = []string{"I", "II", "III", "IV", "V", "VI", "VII", "VIII"}
 
-// adminMinutesPDF mirrors AdminMeetingPrint: a Decree 30 "biên bản".
+// adminMinutesPDF mirrors AdminMeetingPrint: a Decree 30 "biên bản", always in Vietnamese.
 func (h *Handler) adminMinutesPDF(ctx context.Context, m *MeetingMinutesResponse, o docpdf.Options, due map[string]time.Time) ([]byte, error) {
 	d, ws, err := h.pdf.Begin(ctx, m.WorkspaceID, docpdf.AdminMargins())
 	if err != nil {
@@ -394,13 +397,13 @@ func (h *Handler) adminMinutesPDF(ctx context.Context, m *MeetingMinutesResponse
 	d.Runs(lh, 0, run("- "+or(participantNames(m.Attendees)), ""))
 	d.Runs(lh, 0, run("- Thư ký (người ghi biên bản): "+or(participantNames(m.Recorders)), ""))
 	heading(2, "Nội dung cuộc họp")
-	if lead := meetingLead(m); lead != "" {
+	if lead := meetingLead(m, i18n.Default); lead != "" {
 		d.Runs(lh, 10, run(lead, ""))
 	}
 	if s := strings.TrimSpace(m.Summary); s != "" {
 		d.Runs(lh, 10, run("Tóm tắt: ", "B"), run(s, ""))
 	}
-	for i, s := range minutesSections(m) {
+	for i, s := range minutesSections(m, i18n.Default) {
 		d.Ensure(lh * 3)
 		d.Gap(1)
 		d.Runs(lh, 0, run(fmt.Sprintf("%d. %s", i+1, s.title), "B"))

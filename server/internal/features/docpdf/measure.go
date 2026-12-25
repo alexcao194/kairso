@@ -29,7 +29,7 @@ func (e *Exporter) Look(ctx context.Context, workspaceID string) Workspace {
 // requests: loading the fonts costs ~5 ms, measuring is cheap.
 type Measurer struct {
 	mu sync.Mutex
-	p  *fpdf.Fpdf
+	p  *pen
 }
 
 // Measurer returns the shared text measurer with the server's document font, or nil without fonts.
@@ -43,7 +43,7 @@ func (e *Exporter) Measurer() *Measurer {
 			p.AddUTF8FontFromBytes(fontName, style, face)
 		}
 		p.SetCellMargin(0)
-		e.measure = &Measurer{p: p}
+		e.measure = &Measurer{p: &pen{Fpdf: p, fallback: e.fonts.cjk}}
 	})
 	return e.measure
 }

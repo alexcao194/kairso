@@ -12,6 +12,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/alexcao194/kairso/pkg/httpx"
 	"github.com/xuri/excelize/v2"
 )
 
@@ -261,7 +262,7 @@ func MinorToMajor(v int64, minorUnits int) Money {
 // Write sends a workbook as a download.
 func Write(w http.ResponseWriter, filename string, data []byte) {
 	w.Header().Set("Content-Type", ContentType)
-	w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=%q", filename))
+	httpx.SetAttachment(w, filename)
 	w.Header().Set("Content-Length", strconv.Itoa(len(data)))
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write(data)

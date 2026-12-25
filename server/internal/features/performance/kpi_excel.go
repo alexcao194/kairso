@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/alexcao194/kairso/internal/i18n"
 	"github.com/alexcao194/kairso/pkg/vntime"
 	"github.com/xuri/excelize/v2"
 )
@@ -93,7 +94,7 @@ func kpiNoteHeight(lines []string) float64 {
 	return float64(visual*15 + 6)
 }
 
-func buildKPIWorkbook(sheets []KPISheetResponse) ([]byte, error) {
+func buildKPIWorkbook(sheets []KPISheetResponse, lang string) ([]byte, error) {
 	f := excelize.NewFile()
 	defer func() { _ = f.Close() }()
 
@@ -115,7 +116,7 @@ func buildKPIWorkbook(sheets []KPISheetResponse) ([]byte, error) {
 		} else if _, err := f.NewSheet(name); err != nil {
 			return nil, err
 		}
-		if err := fillKPISheet(f, name, m); err != nil {
+		if err := fillKPISheet(f, name, m, lang); err != nil {
 			return nil, err
 		}
 	}
@@ -144,7 +145,8 @@ func cellName(col, row int) string {
 	return name
 }
 
-func fillKPISheet(f *excelize.File, sheet string, k KPISheetResponse) error {
+func fillKPISheet(f *excelize.File, sheet string, k KPISheetResponse, lang string) error {
+	t := func(vi string, args ...any) string { return i18n.T(lang, vi, args...) }
 	st, err := newKPIStyles(f)
 	if err != nil {
 		return err
@@ -159,12 +161,12 @@ func fillKPISheet(f *excelize.File, sheet string, k KPISheetResponse) error {
 	}
 
 	_ = f.MergeCell(sheet, "F1", "H1")
-	_ = f.SetCellValue(sheet, "F1", kpiFormCode)
+	_ = f.SetCellValue(sheet, "F1", t(kpiFormCode))
 	_ = f.SetCellStyle(sheet, "F1", "H1", st.formCode)
 	_ = f.SetRowHeight(sheet, 1, 16)
 
 	_ = f.MergeCell(sheet, "A2", "H2")
-	_ = f.SetCellValue(sheet, "A2", "BẢNG ĐÁNH GIÁ HIỆU QUẢ CÔNG VIỆC HÀNG THÁNG (KPI)")
+	_ = f.SetCellValue(sheet, "A2", t("BẢNG ĐÁNH GIÁ HIỆU QUẢ CÔNG VIỆC HÀNG THÁNG (KPI)"))
 	_ = f.SetCellStyle(sheet, "A2", "H2", st.title)
 	_ = f.SetRowHeight(sheet, 2, 26)
 
@@ -178,13 +180,13 @@ func fillKPISheet(f *excelize.File, sheet string, k KPISheetResponse) error {
 		_ = f.SetCellValue(sheet, cellName(7, row), valB)
 		_ = f.SetCellStyle(sheet, cellName(7, row), cellName(7, row), st.infoValue)
 	}
-	setInfo(4, "KPI Tháng:", k.monthLabel(), "Người phê duyệt:", k.signerName(KPIRoleApprover))
-	setInfo(5, "Người thực hiện:", k.MemberName, "Người kiểm soát:", k.signerName(KPIRoleController))
+	setInfo(4, t("KPI Tháng:"), k.monthLabel(), t("Người phê duyệt")+":", k.signerName(KPIRoleApprover))
+	setInfo(5, t("Người thực hiện")+":", k.MemberName, t("Người kiểm soát")+":", k.signerName(KPIRoleController))
 
-	_ = f.SetCellValue(sheet, "A6", "Kết quả đánh giá:")
+	_ = f.SetCellValue(sheet, "A6", t("Kết quả đánh giá:"))
 	_ = f.SetCellStyle(sheet, "A6", "A6", st.infoLabel)
 	_ = f.MergeCell(sheet, "C6", "H6")
-	_ = f.SetCellValue(sheet, "C6", kpiResultRule)
+	_ = f.SetCellValue(sheet, "C6", t(kpiResultRule))
 
 	const h1, h2 = 8, 9
 	_ = f.MergeCell(sheet, cellName(1, h1), cellName(1, h2))
@@ -193,14 +195,14 @@ func fillKPISheet(f *excelize.File, sheet string, k KPISheetResponse) error {
 	_ = f.MergeCell(sheet, cellName(5, h1), cellName(5, h2))
 	_ = f.MergeCell(sheet, cellName(6, h1), cellName(7, h1))
 	_ = f.MergeCell(sheet, cellName(8, h1), cellName(8, h2))
-	_ = f.SetCellValue(sheet, cellName(1, h1), "STT")
-	_ = f.SetCellValue(sheet, cellName(2, h1), "TIÊU CHÍ ĐÁNH GIÁ")
-	_ = f.SetCellValue(sheet, cellName(4, h1), "CÁCH THỰC HIỆN")
-	_ = f.SetCellValue(sheet, cellName(5, h1), "MÔ TẢ THỰC TẾ")
-	_ = f.SetCellValue(sheet, cellName(6, h1), "MỨC ĐỘ HOÀN THÀNH (%)")
-	_ = f.SetCellValue(sheet, cellName(8, h1), "GHI CHÚ")
-	_ = f.SetCellValue(sheet, cellName(6, h2), "Hệ số (%)")
-	_ = f.SetCellValue(sheet, cellName(7, h2), "Kết quả (%)")
+	_ = f.SetCellValue(sheet, cellName(1, h1), t("STT"))
+	_ = f.SetCellValue(sheet, cellName(2, h1), t("TIÊU CHÍ ĐÁNH GIÁ"))
+	_ = f.SetCellValue(sheet, cellName(4, h1), t("CÁCH THỰC HIỆN"))
+	_ = f.SetCellValue(sheet, cellName(5, h1), t("MÔ TẢ THỰC TẾ"))
+	_ = f.SetCellValue(sheet, cellName(6, h1), t("MỨC ĐỘ HOÀN THÀNH (%)"))
+	_ = f.SetCellValue(sheet, cellName(8, h1), t("GHI CHÚ"))
+	_ = f.SetCellValue(sheet, cellName(6, h2), t("Hệ số (%)"))
+	_ = f.SetCellValue(sheet, cellName(7, h2), t("Kết quả (%)"))
 	_ = f.SetCellStyle(sheet, cellName(1, h1), cellName(8, h2), st.header)
 	_ = f.SetRowHeight(sheet, h1, 20)
 	_ = f.SetRowHeight(sheet, h2, 20)
@@ -215,7 +217,7 @@ func fillKPISheet(f *excelize.File, sheet string, k KPISheetResponse) error {
 
 		_ = f.SetCellValue(sheet, cellName(1, sectionRow), g.Code)
 		_ = f.MergeCell(sheet, cellName(2, sectionRow), cellName(3, sectionRow))
-		_ = f.SetCellValue(sheet, cellName(2, sectionRow), g.Label)
+		_ = f.SetCellValue(sheet, cellName(2, sectionRow), t(g.Label))
 		_ = f.SetCellFormula(sheet, cellName(6, sectionRow), fmt.Sprintf("=SUM(%s:%s)", cellName(6, childFirst), cellName(6, childLast)))
 		_ = f.SetCellFormula(sheet, cellName(7, sectionRow), fmt.Sprintf("=SUM(%s:%s)", cellName(7, childFirst), cellName(7, childLast)))
 		styleKPIRow(f, sheet, sectionRow, true, st)
@@ -225,9 +227,9 @@ func fillKPISheet(f *excelize.File, sheet string, k KPISheetResponse) error {
 		for _, leaf := range g.Rows {
 			_ = f.SetCellValue(sheet, cellName(1, r), leaf.No)
 			_ = f.MergeCell(sheet, cellName(2, r), cellName(3, r))
-			_ = f.SetCellValue(sheet, cellName(2, r), leaf.Label)
+			_ = f.SetCellValue(sheet, cellName(2, r), t(leaf.Label))
 			if leaf.How != "" {
-				_ = f.SetCellValue(sheet, cellName(4, r), leaf.How)
+				_ = f.SetCellValue(sheet, cellName(4, r), t(leaf.How))
 			}
 			_ = f.SetCellValue(sheet, cellName(6, r), leaf.Weight/100)
 			_ = f.SetCellValue(sheet, cellName(7, r), leaf.Result/100)
@@ -250,7 +252,7 @@ func fillKPISheet(f *excelize.File, sheet string, k KPISheetResponse) error {
 
 	totalRow := r
 	_ = f.MergeCell(sheet, cellName(1, totalRow), cellName(5, totalRow))
-	_ = f.SetCellValue(sheet, cellName(1, totalRow), "TỔNG KPI")
+	_ = f.SetCellValue(sheet, cellName(1, totalRow), t("TỔNG KPI"))
 	_ = f.SetCellFormula(sheet, cellName(6, totalRow), sumOfRows(6, sectionRows))
 	if k.fixedTotal {
 		_ = f.SetCellValue(sheet, cellName(7, totalRow), k.TotalKPI/100)
@@ -266,7 +268,7 @@ func fillKPISheet(f *excelize.File, sheet string, k KPISheetResponse) error {
 	now := k.date()
 	dateRow := totalRow + 2
 	_ = f.MergeCell(sheet, cellName(6, dateRow), cellName(8, dateRow))
-	_ = f.SetCellValue(sheet, cellName(6, dateRow), fmt.Sprintf("Ngày %d Tháng %d Năm %d", now.Day(), int(now.Month()), now.Year()))
+	_ = f.SetCellValue(sheet, cellName(6, dateRow), t("Ngày %d Tháng %d Năm %d", now.Day(), int(now.Month()), now.Year()))
 	_ = f.SetCellStyle(sheet, cellName(6, dateRow), cellName(8, dateRow), st.dateCell)
 
 	signRow := dateRow + 2
@@ -277,9 +279,9 @@ func fillKPISheet(f *excelize.File, sheet string, k KPISheetResponse) error {
 			_ = f.SetCellValue(sheet, cellName(col, row), v)
 			_ = f.SetCellStyle(sheet, cellName(col, row), cellName(col+1, row), style)
 		}
-		cell(signRow, kpiRoleLabels[role], st.signLabel)
+		cell(signRow, t(kpiRoleLabels[role]), st.signLabel)
 		if sig := k.signature(role); sig != nil {
-			cell(signRow+2, "Đã ký "+sig.SignedAt.Format("02/01/2006"), st.dateCell)
+			cell(signRow+2, t("Đã ký %s", sig.SignedAt.Format("02/01/2006")), st.dateCell)
 			cell(signRow+4, sig.Name, st.signLabel)
 		}
 	}

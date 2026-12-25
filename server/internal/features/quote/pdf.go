@@ -14,6 +14,7 @@ import (
 	"github.com/alexcao194/kairso/internal/features/docexport"
 	"github.com/alexcao194/kairso/internal/features/docpdf"
 	"github.com/alexcao194/kairso/internal/features/docsign"
+	"github.com/alexcao194/kairso/internal/i18n"
 	"github.com/alexcao194/kairso/pkg/httpx"
 	"github.com/alexcao194/kairso/pkg/pgutil"
 )
@@ -89,11 +90,29 @@ var quotePDFLabels = map[string]pdfLabels{
 	},
 }
 
+// quoteLang is the language a quote is printed in; fpdf cannot shape Hindi, which gets English.
 func quoteLang(q *QuoteResponse) string {
-	if q.Language == "en" {
+	if q.Language == "hi" {
 		return "en"
 	}
-	return "vi"
+	return i18n.Normalize(q.Language)
+}
+
+// pdfLabelsIn are the labels in a language: written out for vi and en, translated for the rest.
+func pdfLabelsIn(lang string) pdfLabels {
+	if l, ok := quotePDFLabels[lang]; ok {
+		return l
+	}
+	l := quotePDFLabels[i18n.Default]
+	for _, s := range []*string{&l.docTitle, &l.number, &l.date, &l.validUntil, &l.to, &l.project, &l.module, &l.taxCode, &l.tel, &l.contact, &l.no, &l.item, &l.unit, &l.qty, &l.unitPrice, &l.discount, &l.amount, &l.subtotal, &l.discountTotal, &l.vat, &l.grand, &l.inWords, &l.notes, &l.terms, &l.bank, &l.preparer, &l.signHint, &l.draft} {
+		*s = i18n.T(lang, *s)
+	}
+	return l
+}
+
+// pointDecimal: the language writes 1,234.5 rather than 1.234,5.
+func pointDecimal(lang string) bool {
+	return lang == "en" || lang == "zh" || lang == "ja" || lang == "ko" || lang == "hi"
 }
 
 // formatNumber groups thousands like the print page (vi: 1.234,5 · en: 1,234.5).
@@ -104,8 +123,11 @@ func formatNumber(v float64, decimals int, fixed bool, lang string) string {
 		frac = strings.TrimRight(frac, "0")
 	}
 	thou, dec := ".", ","
-	if lang == "en" {
+	switch {
+	case pointDecimal(lang):
 		thou, dec = ",", "."
+	case lang == "fr" || lang == "ru":
+		thou = "\u00a0"
 	}
 	var b strings.Builder
 	for i, c := range intPart {
@@ -136,7 +158,7 @@ func formatMoney(minor int64, currency string, minorUnits int, lang string) stri
 	if !ok {
 		sym = [2]string{currency, currency + " "}
 	}
-	if lang == "en" {
+	if pointDecimal(lang) {
 		if strings.HasPrefix(n, "-") {
 			return "-" + sym[1] + n[1:]
 		}
@@ -198,7 +220,7 @@ func (h *Handler) modernQuotePDF(ctx context.Context, wsID string, q *QuoteRespo
 		return nil, err
 	}
 	lang := quoteLang(q)
-	l := quotePDFLabels[lang]
+	l := pdfLabelsIn(lang)
 	money := func(v int64) string { return formatMoney(v, q.Currency, q.MinorUnits, lang) }
 	if q.Status == "draft" {
 		d.Watermark(l.draft, d.Brand.Tint(0.82))

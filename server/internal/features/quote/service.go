@@ -12,6 +12,7 @@ import (
 	"github.com/alexcao194/kairso/internal/api/rest/middleware"
 	"github.com/alexcao194/kairso/internal/database"
 	"github.com/alexcao194/kairso/internal/features/docsign"
+	"github.com/alexcao194/kairso/internal/i18n"
 	"github.com/alexcao194/kairso/pkg/currency"
 	"github.com/alexcao194/kairso/pkg/pagination"
 	"github.com/alexcao194/kairso/pkg/pgutil"
@@ -457,8 +458,8 @@ func validateQuote(req *UpdateQuoteRequest) error {
 	switch {
 	case !currency.IsValid(req.Currency):
 		return invalid("Đơn vị tiền tệ không hợp lệ")
-	case req.Language != "vi" && req.Language != "en":
-		return invalid("Ngôn ngữ báo giá phải là vi hoặc en")
+	case !i18n.IsSupported(req.Language):
+		return invalid("Ngôn ngữ báo giá không được hỗ trợ")
 	case len(req.Title) > 255:
 		return invalid("Tiêu đề tối đa 255 ký tự")
 	case len(req.Notes) > maxTextLen || len(req.Terms) > maxTextLen:

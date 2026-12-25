@@ -55,7 +55,7 @@ type Margins struct {
 
 // Doc is one PDF being drawn. Lengths are millimetres, font sizes points.
 type Doc struct {
-	P      *fpdf.Fpdf
+	P      *pen
 	Brand  RGB
 	family string
 	m      Margins
@@ -76,7 +76,7 @@ func newDoc(fonts *Fonts, m Margins, brand RGB) *Doc {
 	p.SetAutoPageBreak(true, m.Bottom)
 	p.SetCellMargin(0)
 	p.SetCreator("Kairso", true)
-	d := &Doc{P: p, Brand: brand, family: fonts.Family, m: m}
+	d := &Doc{P: &pen{Fpdf: p, fallback: fonts.cjk}, Brand: brand, family: fonts.Family, m: m}
 	d.Font("", 12, Ink)
 	return d
 }

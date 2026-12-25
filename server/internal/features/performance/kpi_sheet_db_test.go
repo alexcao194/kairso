@@ -9,6 +9,7 @@ import (
 
 	"github.com/alexcao194/kairso/internal/database"
 	"github.com/alexcao194/kairso/internal/features/docpdf"
+	"github.com/alexcao194/kairso/internal/i18n"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -155,6 +156,21 @@ func TestKPISheetSigning(t *testing.T) {
 	if out := os.Getenv("KAIRSO_TEST_PDF_OUT"); out != "" {
 		one := []KPISheetResponse{*get(staff, staff)}
 		one[0].Groups[1].Rows[2].Notes = []string{"05/12 — Tự động hoá quy trình build và phát hành, giảm thời gian chờ (+2)", "12/12 — Gộp truy vấn (+1)"}
+		for _, lang := range i18n.Languages {
+			ctx := i18n.WithLocale(ctx, lang)
+			data, err := h.kpiPDF(ctx, ws, one, false)
+			if err != nil {
+				t.Fatal(err)
+			}
+			x, err := kpi.ExportKPIExcel(ctx, ws, boss, KPIFilter{Month: month})
+			if err != nil {
+				t.Fatal(err)
+			}
+			t.Log(x.Filename)
+			if err := errors.Join(os.WriteFile(out+"/kpi-"+lang+".pdf", data, 0o600), os.WriteFile(out+"/kpi-"+lang+".xlsx", x.Data, 0o600)); err != nil {
+				t.Fatal(err)
+			}
+		}
 		for name, v := range map[string][]KPISheetResponse{"one": one, "all": sheets} {
 			data, err := h.kpiPDF(ctx, ws, v, false)
 			if err != nil {

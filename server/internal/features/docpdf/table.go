@@ -46,6 +46,23 @@ func ModernTable() TableStyle {
 	return TableStyle{Size: 9, SubSize: 8, HeadSize: 7, PadX: 2, PadY: 1.4, SubColor: Ink2}
 }
 
+// headSize selects the largest size, up to size, at which no word of head is cut in a column of
+// width w: titles are longer in some languages.
+func (d *Doc) headSize(head string, w, size float64) float64 {
+	widest := func() (out float64) {
+		for _, word := range tokens(head) {
+			out = max(out, d.P.GetStringWidth(strings.TrimSpace(word)))
+		}
+		return out
+	}
+	d.Font("B", size, Black)
+	for least := size * 0.6; size > least && widest() > w; {
+		size -= 0.25
+		d.Font("B", size, Black)
+	}
+	return size
+}
+
 // Table draws a table at the current position across the page width. Rows never split: a
 // row that does not fit goes to the next page, under a repeated header.
 func (d *Doc) Table(cols []Col, rows [][]Cell, st TableStyle) {
@@ -70,18 +87,17 @@ func (d *Doc) Table(cols []Col, rows [][]Cell, st TableStyle) {
 	subLH := LineH(st.SubSize, 1.25)
 
 	header := func() {
-		d.Font("B", st.HeadSize, White)
 		h := 0.0
 		lines := make([][]string, len(cols))
+		sizes := make([]float64, len(cols))
 		for i, c := range cols {
 			head := c.Head
 			if !st.Admin {
 				head = strings.ToUpper(head)
-			} else {
-				d.Font("B", st.HeadSize, Black)
 			}
+			sizes[i] = d.headSize(head, widths[i]-2*st.PadX, st.HeadSize)
 			lines[i] = d.Wrap(head, widths[i]-2*st.PadX)
-			h = max(h, float64(len(lines[i]))*LineH(st.HeadSize, 1.2)+2*st.PadY)
+			h = max(h, float64(len(lines[i]))*LineH(sizes[i], 1.2)+2*st.PadY)
 		}
 		d.Ensure(h + lh + 2*st.PadY)
 		x, y := d.Left(), d.P.GetY()
@@ -99,15 +115,15 @@ func (d *Doc) Table(cols []Col, rows [][]Cell, st TableStyle) {
 				align = "L"
 			}
 			if st.Admin {
-				d.Font("B", st.HeadSize, Black)
+				d.Font("B", sizes[i], Black)
 			} else {
-				d.Font("B", st.HeadSize, White)
+				d.Font("B", sizes[i], White)
 			}
-			ty := y + (h-float64(len(lines[i]))*LineH(st.HeadSize, 1.2))/2
+			ty := y + (h-float64(len(lines[i]))*LineH(sizes[i], 1.2))/2
 			for _, l := range lines[i] {
 				d.P.SetXY(x+st.PadX, ty)
-				d.P.CellFormat(widths[i]-2*st.PadX, LineH(st.HeadSize, 1.2), l, "", 0, align, false, 0, "")
-				ty += LineH(st.HeadSize, 1.2)
+				d.P.CellFormat(widths[i]-2*st.PadX, LineH(sizes[i], 1.2), l, "", 0, align, false, 0, "")
+				ty += LineH(sizes[i], 1.2)
 			}
 			x += widths[i]
 		}

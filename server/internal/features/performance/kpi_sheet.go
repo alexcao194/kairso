@@ -15,6 +15,7 @@ import (
 	"github.com/alexcao194/kairso/internal/database"
 	"github.com/alexcao194/kairso/internal/features/access"
 	"github.com/alexcao194/kairso/internal/features/docpdf"
+	"github.com/alexcao194/kairso/internal/i18n"
 	"github.com/alexcao194/kairso/pkg/httpx"
 	"github.com/alexcao194/kairso/pkg/pgutil"
 	"github.com/alexcao194/kairso/pkg/vntime"
@@ -440,12 +441,13 @@ func (s KPISheetResponse) date() time.Time {
 	return d.In(vntime.Location)
 }
 
-func kpiFilename(sheets []KPISheetResponse, memberID string) string {
+func kpiFilename(sheets []KPISheetResponse, memberID, lang string) string {
+	kind := safeFilenamePart(i18n.T(lang, "Phieu-KPI"))
 	month := sheets[0].Month[5:] + "-" + sheets[0].Month[:4]
 	if memberID != "" {
-		return "KPI_" + safeFilenamePart(sheets[0].MemberAlias) + "_" + month
+		return kind + "_" + safeFilenamePart(sheets[0].MemberAlias) + "_" + month
 	}
-	return "KPI_" + month
+	return kind + "_" + month
 }
 
 func kpiPct(v float64) string {
@@ -458,19 +460,20 @@ func (h *Handler) kpiPDF(ctx context.Context, workspaceID string, sheets []KPISh
 	if err != nil {
 		return nil, err
 	}
+	t := func(vi string, args ...any) string { return i18n.T(docpdf.Lang(ctx), vi, args...) }
 	lh := docpdf.LineH(12, 1.35)
 	st := docpdf.AdminTable()
 	st.Size, st.SubSize, st.HeadSize = 10.5, 9.5, 10.5
 	cols := []docpdf.Col{
-		{Head: "STT", W: 12, Align: "C"}, {Head: "TIÊU CHÍ ĐÁNH GIÁ", W: 56}, {Head: "CÁCH THỰC HIỆN", W: 60},
-		{Head: "MÔ TẢ THỰC TẾ", W: 34}, {Head: "HỆ SỐ (%)", W: 20, Align: "C"}, {Head: "KẾT QUẢ (%)", W: 22, Align: "C"}, {Head: "GHI CHÚ"},
+		{Head: t("STT"), W: 12, Align: "C"}, {Head: t("TIÊU CHÍ ĐÁNH GIÁ"), W: 56}, {Head: t("CÁCH THỰC HIỆN"), W: 60},
+		{Head: t("MÔ TẢ THỰC TẾ"), W: 34}, {Head: t("HỆ SỐ (%)"), W: 20, Align: "C"}, {Head: t("KẾT QUẢ (%)"), W: 22, Align: "C"}, {Head: t("GHI CHÚ")},
 	}
 	for i := range sheets {
 		k := &sheets[i]
 		d.Start()
 		d.Font("I", 10, docpdf.Black)
-		d.Text(d.Left(), d.Width(), kpiFormCode, "R", docpdf.LineH(10, 1.3))
-		d.Centered("BẢNG ĐÁNH GIÁ HIỆU QUẢ CÔNG VIỆC HÀNG THÁNG (KPI)", "B", 15, docpdf.Black, docpdf.LineH(15, 1.4))
+		d.Text(d.Left(), d.Width(), t(kpiFormCode), "R", docpdf.LineH(10, 1.3))
+		d.Centered(t("BẢNG ĐÁNH GIÁ HIỆU QUẢ CÔNG VIỆC HÀNG THÁNG (KPI)"), "B", 15, docpdf.Black, docpdf.LineH(15, 1.4))
 		d.Gap(3)
 		half := d.Width() / 2
 		info := func(labelA, a, labelB, b string) {
@@ -490,11 +493,11 @@ func (h *Handler) kpiPDF(ctx context.Context, workspaceID string, sheets []KPISh
 			}
 			d.P.SetXY(d.Left(), end)
 		}
-		info("KPI Tháng:", k.monthLabel(), "Người phê duyệt:", k.signerName(KPIRoleApprover))
-		info("Người thực hiện:", k.MemberName, "Người kiểm soát:", k.signerName(KPIRoleController))
+		info(t("KPI Tháng:"), k.monthLabel(), t("Người phê duyệt")+":", k.signerName(KPIRoleApprover))
+		info(t("Người thực hiện")+":", k.MemberName, t("Người kiểm soát")+":", k.signerName(KPIRoleController))
 		d.Runs(lh, 0,
-			docpdf.Run{Text: "Kết quả đánh giá: ", Size: 12, Color: docpdf.Black},
-			docpdf.Run{Text: kpiResultRule, Style: "I", Size: 12, Color: docpdf.Black})
+			docpdf.Run{Text: t("Kết quả đánh giá:") + " ", Size: 12, Color: docpdf.Black},
+			docpdf.Run{Text: t(kpiResultRule), Style: "I", Size: 12, Color: docpdf.Black})
 		d.Gap(2)
 
 		var rows [][]docpdf.Cell
@@ -503,7 +506,7 @@ func (h *Handler) kpiPDF(ctx context.Context, workspaceID string, sheets []KPISh
 		for _, g := range k.Groups {
 			w, r := g.totals()
 			weight += w
-			rows = append(rows, []docpdf.Cell{bold(g.Code), bold(g.Label), {}, {}, bold(kpiPct(w)), bold(kpiPct(r)), {}})
+			rows = append(rows, []docpdf.Cell{bold(g.Code), bold(t(g.Label)), {}, {}, bold(kpiPct(w)), bold(kpiPct(r)), {}})
 			for _, row := range g.Rows {
 				notes := ""
 				for j, n := range row.Notes {
@@ -512,20 +515,20 @@ func (h *Handler) kpiPDF(ctx context.Context, workspaceID string, sheets []KPISh
 					}
 					notes += n
 				}
-				rows = append(rows, []docpdf.Cell{docpdf.C(strconv.Itoa(row.No)), docpdf.C(row.Label), docpdf.C(row.How), {}, docpdf.C(kpiPct(row.Weight)), docpdf.C(kpiPct(row.Result)), docpdf.C(notes)})
+				rows = append(rows, []docpdf.Cell{docpdf.C(strconv.Itoa(row.No)), docpdf.C(t(row.Label)), docpdf.C(t(row.How)), {}, docpdf.C(kpiPct(row.Weight)), docpdf.C(kpiPct(row.Result)), docpdf.C(notes)})
 			}
 		}
-		rows = append(rows, []docpdf.Cell{{Text: "TỔNG KPI", Bold: true, Span: 4, Align: "R"}, bold(kpiPct(weight)), bold(kpiPct(k.TotalKPI)), {}})
+		rows = append(rows, []docpdf.Cell{{Text: t("TỔNG KPI"), Bold: true, Span: 4, Align: "R"}, bold(kpiPct(weight)), bold(kpiPct(k.TotalKPI)), {}})
 		d.Table(cols, rows, st)
 
-		drawKPISignatures(d, k, wet)
+		drawKPISignatures(d, k, wet, t)
 	}
 	return d.Bytes()
 }
 
 // drawKPISignatures draws the date line and the three signature columns, low enough to keep a
 // usual sheet on one landscape page.
-func drawKPISignatures(d *docpdf.Doc, k *KPISheetResponse, wet bool) {
+func drawKPISignatures(d *docpdf.Doc, k *KPISheetResponse, wet bool, t func(string, ...any) string) {
 	const dateH, titleH, hintH, stampH, nameH = 5.5, 5.5, 4.5, 15.0, 5.5
 	d.Ensure(2 + dateH + titleH + hintH + stampH + nameH)
 	d.Gap(2)
@@ -537,12 +540,12 @@ func drawKPISignatures(d *docpdf.Doc, k *KPISheetResponse, wet bool) {
 	}
 	y := d.P.GetY()
 	date := k.date()
-	line(d.Left()+colW*2, y, dateH, "I", 11.5, fmt.Sprintf("Ngày %02d tháng %02d năm %d", date.Day(), int(date.Month()), date.Year()))
+	line(d.Left()+colW*2, y, dateH, "I", 11.5, t("Ngày %d Tháng %d Năm %d", date.Day(), int(date.Month()), date.Year()))
 	y += dateH
 	for i, role := range kpiSignRoles {
 		x := d.Left() + float64(i)*colW
-		line(x, y, titleH, "B", 12, kpiRoleLabels[role])
-		line(x, y+titleH, hintH, "I", 10, docpdf.HintSign)
+		line(x, y, titleH, "B", 12, t(kpiRoleLabels[role]))
+		line(x, y+titleH, hintH, "I", 10, t(docpdf.HintSign))
 		sig := k.signature(role)
 		if sig == nil {
 			continue
@@ -586,7 +589,7 @@ func (h *Handler) ExportKPIPDF(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, docpdf.Status(err), fmt.Sprintf("Không thể xuất phiếu KPI: %s", err.Error()))
 		return
 	}
-	docpdf.Write(w, kpiFilename(sheets, filter.MemberID)+".pdf", data)
+	docpdf.Write(w, kpiFilename(sheets, filter.MemberID, i18n.FromContext(r.Context()))+".pdf", data)
 }
 
 // @Summary List KPI sheets of a month and their signatures

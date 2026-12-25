@@ -15,6 +15,7 @@ type Fonts struct {
 	Family string
 	Source string
 	faces  map[string][]byte // "", "B", "I", "BI"
+	cjk    []byte            // Chinese, Japanese, Korean; nil when the server has no such font
 }
 
 // ErrNoFont means no Times New Roman (or Liberation Serif) font could be found.
@@ -41,6 +42,9 @@ var families = []family{
 		"BI": {"liberationserif-bolditalic.ttf"},
 	}},
 }
+
+// cjkFiles are fonts with Chinese, Japanese and Korean, in TrueType outlines (fpdf reads no other).
+var cjkFiles = []string{"droidsansfallback.ttf", "droidsansfallbacklegacy.ttf", "arial unicode.ttf", "arialuni.ttf"}
 
 // systemFontDirs are searched (recursively) after the configured directory.
 var systemFontDirs = []string{
@@ -79,6 +83,14 @@ func LoadFonts(dir string) (*Fonts, error) {
 					return nil, fmt.Errorf("đọc font %s: %w", path, err)
 				}
 				f.faces[style] = b
+			}
+			for _, index := range indexes {
+				if path := find(index, cjkFiles); path != "" {
+					if b, err := os.ReadFile(path); err == nil {
+						f.cjk = b
+						break
+					}
+				}
 			}
 			return f, nil
 		}

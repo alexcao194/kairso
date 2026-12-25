@@ -7,6 +7,7 @@ import (
 
 	"github.com/alexcao194/kairso/internal/features/docexport"
 	"github.com/alexcao194/kairso/internal/features/docsign"
+	"github.com/alexcao194/kairso/internal/i18n"
 )
 
 type excelLabels struct {
@@ -30,6 +31,18 @@ var quoteExcelLabels = map[string]excelLabels{
 		amount: "Amount", subtotal: "Subtotal", discountTotal: "Discount", vat: "VAT", grand: "GRAND TOTAL",
 		words: "In words", notes: "Notes", terms: "Terms & conditions", bank: "Bank details", preparer: "Prepared by",
 	},
+}
+
+// excelLabelsIn are the labels in a language: written out for vi and en, translated for the rest.
+func excelLabelsIn(lang string) excelLabels {
+	if l, ok := quoteExcelLabels[lang]; ok {
+		return l
+	}
+	l := quoteExcelLabels[i18n.Default]
+	for _, s := range []*string{&l.title, &l.number, &l.date, &l.validUntil, &l.about, &l.customer, &l.issuer, &l.taxCode, &l.tel, &l.contact, &l.no, &l.item, &l.desc, &l.unit, &l.qty, &l.unitPrice, &l.discount, &l.amount, &l.subtotal, &l.discountTotal, &l.vat, &l.grand, &l.words, &l.notes, &l.terms, &l.bank, &l.preparer} {
+		*s = i18n.T(lang, *s)
+	}
+	return l
 }
 
 func pct(v float64) string { return strconv.FormatFloat(v, 'f', -1, 64) }
@@ -65,10 +78,7 @@ func partyLines(b *docexport.Book, p PartyInfo, l excelLabels) {
 
 // quoteWorkbook renders a quote as a plain .xlsx sheet in the quote's language.
 func quoteWorkbook(q *QuoteResponse) (*ExportFile, error) {
-	l, ok := quoteExcelLabels[q.Language]
-	if !ok {
-		l = quoteExcelLabels["vi"]
-	}
+	l := excelLabelsIn(q.Language)
 	hasDiscount := false
 	for _, it := range q.Items {
 		if it.DiscountPercent > 0 {

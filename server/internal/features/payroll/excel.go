@@ -10,11 +10,11 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/alexcao194/kairso/internal/features/docexport"
+	"github.com/alexcao194/kairso/internal/i18n"
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/xuri/excelize/v2"
 )
-
-const sheetName = "Bảng lương CTV"
 
 // Export is the payroll workbook for the given members (none = everyone). Needs payroll.manage.
 func (s *Service) Export(ctx context.Context, workspaceID, callerID, month string, memberIDs []string) (string, []byte, error) {
@@ -32,13 +32,16 @@ func (s *Service) Export(ctx context.Context, workspaceID, callerID, month strin
 	if len(m.Rows) == 0 {
 		return "", nil, ErrNotFound
 	}
-	data, err := workbook(m)
-	return "Luong_CTV_thang_" + m.Month[5:] + "_" + m.Month[:4] + ".xlsx", data, err
+	lang := i18n.FromContext(ctx)
+	data, err := workbook(m, lang)
+	return docexport.SafeFilename(i18n.T(lang, "Luong_CTV_thang")+"_"+m.Month[5:]+"_"+m.Month[:4]) + ".xlsx", data, err
 }
 
 // workbook follows the company's payroll template, plus the days worked, with the same formulas, so
-// a figure changed in Excel still flows through.
-func workbook(m *PayrollMonthResponse) ([]byte, error) {
+// a figure changed in Excel still flows through. The titles are in lang.
+func workbook(m *PayrollMonthResponse, lang string) ([]byte, error) {
+	t := func(vi string) string { return i18n.T(lang, vi) }
+	sheetName := docexport.SafeSheetName(t("Bảng lương CTV"))
 	f := excelize.NewFile()
 	defer func() { _ = f.Close() }()
 	if err := f.SetSheetName("Sheet1", sheetName); err != nil {
@@ -97,7 +100,7 @@ func workbook(m *PayrollMonthResponse) ([]byte, error) {
 		if err := f.SetColWidth(sheetName, col, col, c.width); err != nil {
 			return nil, err
 		}
-		if err := f.SetCellValue(sheetName, col+"1", c.title); err != nil {
+		if err := f.SetCellValue(sheetName, col+"1", t(c.title)); err != nil {
 			return nil, err
 		}
 		_ = f.SetCellStyle(sheetName, col+"1", col+"1", h)

@@ -3,7 +3,6 @@ package docpdf
 import (
 	"context"
 	"errors"
-	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -14,6 +13,8 @@ import (
 	"unicode/utf8"
 
 	"github.com/alexcao194/kairso/internal/database"
+	"github.com/alexcao194/kairso/internal/i18n"
+	"github.com/alexcao194/kairso/pkg/httpx"
 	"github.com/alexcao194/kairso/pkg/pgutil"
 )
 
@@ -57,6 +58,14 @@ type Workspace struct {
 
 // LogoImage is the name the workspace logo is registered under in a Doc.
 const LogoImage = "logo"
+
+// Lang is the language to write a PDF in: fpdf cannot shape Devanagari, so Hindi gets English.
+func Lang(ctx context.Context) string {
+	if l := i18n.FromContext(ctx); l != "hi" {
+		return l
+	}
+	return "en"
+}
 
 // Begin starts a document for the workspace: fonts, margins, brand colour and logo.
 func (e *Exporter) Begin(ctx context.Context, workspaceID string, m Margins) (*Doc, Workspace, error) {
@@ -137,7 +146,7 @@ func ParseOptions(r *http.Request) Options {
 // Write sends a PDF as a download.
 func Write(w http.ResponseWriter, filename string, data []byte) {
 	w.Header().Set("Content-Type", ContentType)
-	w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=%q", filename))
+	httpx.SetAttachment(w, filename)
 	w.Header().Set("Content-Length", strconv.Itoa(len(data)))
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write(data)

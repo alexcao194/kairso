@@ -23,7 +23,7 @@ func moneyNumFmt(currency string, minorUnits int, lang string) string {
 	}
 	q := func(s string) string { return `"` + strings.ReplaceAll(s, `"`, "") + `"` }
 	pos := num + q(" "+sym[0])
-	if lang == "en" {
+	if pointDecimal(lang) {
 		pos = q(sym[1]) + num
 	}
 	return pos + ";" + q("− ") + pos

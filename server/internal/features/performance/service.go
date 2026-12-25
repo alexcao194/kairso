@@ -14,6 +14,7 @@ import (
 	"github.com/alexcao194/kairso/internal/database"
 	"github.com/alexcao194/kairso/internal/features/attendance"
 	"github.com/alexcao194/kairso/internal/features/workspace"
+	"github.com/alexcao194/kairso/internal/i18n"
 	"github.com/alexcao194/kairso/pkg/pagination"
 	"github.com/alexcao194/kairso/pkg/pgutil"
 	"github.com/alexcao194/kairso/pkg/realtime"
@@ -459,11 +460,11 @@ func (s *services) ExportKPIExcel(ctx context.Context, workspaceAlias, callerID 
 	if filter.Adjusted {
 		sheets = applyKPIAdjustments(sheets)
 	}
-	data, err := buildKPIWorkbook(sheets)
+	data, err := buildKPIWorkbook(sheets, i18n.FromContext(ctx))
 	if err != nil {
 		return nil, err
 	}
-	return &KPIExportFile{Filename: kpiFilename(sheets, filter.MemberID) + ".xlsx", Data: data}, nil
+	return &KPIExportFile{Filename: kpiFilename(sheets, filter.MemberID, i18n.FromContext(ctx)) + ".xlsx", Data: data}, nil
 }
 
 func (s *services) gatherKPINoteRecords(ctx context.Context, workspaceAlias, memberID string, from, to time.Time) (map[string]*kpiMemberRecords, error) {

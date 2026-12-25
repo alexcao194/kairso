@@ -37,7 +37,7 @@ RUN rm -f .env .env.production .env.local && npm run build
 FROM node:20-alpine
 # PDFs are set in Times New Roman from /data/fonts (PDF_FONT_DIR); Liberation Serif, which has the
 # same metrics, stands in when those files are not there.
-RUN apk add --no-cache nginx tzdata openssl font-liberation
+RUN apk add --no-cache nginx tzdata openssl font-liberation font-droid-nonlatin
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
 WORKDIR /opt/kairso
 
