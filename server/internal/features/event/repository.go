@@ -8,6 +8,7 @@ import (
 
 	"github.com/alexcao194/kairso/internal/database"
 	"github.com/alexcao194/kairso/internal/features/workspace"
+	"github.com/alexcao194/kairso/internal/i18n"
 	"github.com/alexcao194/kairso/pkg/pgutil"
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -130,7 +131,7 @@ func (r *repository) ListEvents(ctx context.Context, workspaceAlias string, filt
 		return nil, err
 	}
 
-	return eventsFromSources(schedules, records, birthdays, holidayRows, fromDate, toDate, hasFromDate, hasToDate), nil
+	return eventsFromSources(i18n.FromContext(ctx), schedules, records, birthdays, holidayRows, fromDate, toDate, hasFromDate, hasToDate), nil
 }
 
 func (r *repository) ListMembersEvents(ctx context.Context, workspaceAlias string, filter CalendarEventFilter) ([]MemberCalendarResponse, error) {

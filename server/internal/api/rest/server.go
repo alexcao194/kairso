@@ -315,7 +315,7 @@ func NewServer(cfg config.Config, db *pgxpool.Pool) *Server {
 	s.setupRoutes(mux)
 	s.http = &http.Server{
 		Addr:         ":8080",
-		Handler:      s.errorLogMid.Handle(mux),
+		Handler:      middleware.Locale(s.errorLogMid.Handle(mux)),
 		ReadTimeout:  15 * time.Second,
 		WriteTimeout: 15 * time.Second,
 		IdleTimeout:  60 * time.Second,

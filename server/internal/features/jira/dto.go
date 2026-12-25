@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/alexcao194/kairso/internal/database"
+	"github.com/alexcao194/kairso/internal/i18n"
 	"github.com/alexcao194/kairso/pkg/pgutil"
 )
 
@@ -100,7 +101,8 @@ type JiraImportListResponse struct {
 	CanImport bool                 `json:"canImport"`
 }
 
-func importResponseFromRow(row database.GetJiraImportRow) JiraImportResponse {
+// Errors and warnings are kept in Vietnamese and shown in lang.
+func importResponseFromRow(row database.GetJiraImportRow, lang string) JiraImportResponse {
 	resp := JiraImportResponse{
 		ID:        pgutil.UUIDToString(row.ID),
 		ProjectID: pgutil.UUIDToString(row.ProjectID),
@@ -111,7 +113,7 @@ func importResponseFromRow(row database.GetJiraImportRow) JiraImportResponse {
 		FileName:  row.FileName,
 		Progress:  int(row.Progress),
 		Total:     int(row.Total),
-		Error:     row.Error,
+		Error:     i18n.Translate(lang, row.Error),
 		CreatedAt: row.CreatedAt.Time,
 		UpdatedAt: row.UpdatedAt.Time,
 	}
@@ -121,6 +123,9 @@ func importResponseFromRow(row database.GetJiraImportRow) JiraImportResponse {
 	}
 	var res JiraImportResult
 	if row.Status == StatusDone && json.Unmarshal(row.Result, &res) == nil {
+		for i, w := range res.Warnings {
+			res.Warnings[i] = i18n.Translate(lang, w)
+		}
 		resp.Result = &res
 	}
 	return resp

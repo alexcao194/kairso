@@ -236,7 +236,7 @@ func (c *client) do(ctx context.Context, method, path string, body, out any) err
 				}
 				return &apiError{resp.StatusCode, "Jira từ chối truy cập: " + msg}
 			case http.StatusNotFound:
-				return &apiError{resp.StatusCode, "Không tìm thấy trên Jira (" + path + "). Kiểm tra lại địa chỉ"}
+				return &apiError{resp.StatusCode, fmt.Sprintf("Không tìm thấy trên Jira (%s). Kiểm tra lại địa chỉ", path)}
 			}
 			if msg == "" {
 				msg = http.StatusText(resp.StatusCode)

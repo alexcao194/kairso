@@ -13,6 +13,7 @@ import (
 
 	"github.com/alexcao194/kairso/internal/api/rest/middleware"
 	"github.com/alexcao194/kairso/internal/features/workspace"
+	"github.com/alexcao194/kairso/internal/i18n"
 	"github.com/alexcao194/kairso/pkg/pagination"
 	"github.com/alexcao194/kairso/pkg/realtime"
 	"github.com/alexcao194/kairso/pkg/vntime"
@@ -327,10 +328,10 @@ func (s *services) CheckStatus(ctx context.Context, workspaceAlias, callerID str
 	if settings.ValidationEnabled {
 		if !strings.EqualFold(req.WifiBSSID, settings.CompanyWifiBSSID) {
 			resp.Valid = false
-			resp.ValidationMsg = "BSSID Wi-Fi không khớp"
+			resp.ValidationMsg = i18n.T(i18n.FromContext(ctx), "BSSID Wi-Fi không khớp")
 		} else if distance > float64(settings.AllowedRadiusMeters) {
 			resp.Valid = false
-			resp.ValidationMsg = "Ngoài bán kính cho phép"
+			resp.ValidationMsg = i18n.T(i18n.FromContext(ctx), "Ngoài bán kính cho phép")
 		}
 	}
 	return resp, nil

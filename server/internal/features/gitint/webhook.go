@@ -150,7 +150,7 @@ func (s *Service) HandleWebhook(ctx context.Context, req WebhookRequest) (int, s
 		ev, err = decodeGitLab(req.Body)
 	}
 	if errors.Is(err, errNotAnEvent) {
-		return s.finish(ctx, conn, label, http.StatusBadRequest, "Nội dung không phải sự kiện "+providerName(conn.Provider), true)
+		return s.finish(ctx, conn, label, http.StatusBadRequest, fmt.Sprintf("Nội dung không phải sự kiện %s", providerName(conn.Provider)), true)
 	}
 	if err != nil {
 		return s.finish(ctx, conn, label, http.StatusBadRequest, "Không đọc được nội dung: "+err.Error(), true)
@@ -160,7 +160,7 @@ func (s *Service) HandleWebhook(ctx context.Context, req WebhookRequest) (int, s
 			fmt.Sprintf("Repo không khớp: nhận %s, dự án đang gắn %s", got, conn.RepoPath), true)
 	}
 	if ev.kind == "ping" {
-		return s.finish(ctx, conn, label, http.StatusOK, "Đã kết nối với "+providerName(conn.Provider), false)
+		return s.finish(ctx, conn, label, http.StatusOK, fmt.Sprintf("Đã kết nối với %s", providerName(conn.Provider)), false)
 	}
 
 	project, ok, err := s.repo.GetProject(ctx, conn.ProjectID)
@@ -178,7 +178,7 @@ func (s *Service) HandleWebhook(ctx context.Context, req WebhookRequest) (int, s
 	case ev.pipeline != nil:
 		msg, err = s.handlePipeline(ctx, call, *ev.pipeline)
 	default:
-		return s.finish(ctx, conn, label, http.StatusOK, "Bỏ qua sự kiện "+label, false)
+		return s.finish(ctx, conn, label, http.StatusOK, fmt.Sprintf("Bỏ qua sự kiện %s", label), false)
 	}
 	if err != nil {
 		slog.Error("git webhook failed", "connection", req.ConnectionID, "provider", conn.Provider, "kind", label, "error", err)
@@ -258,7 +258,7 @@ func (s *Service) handlePush(ctx context.Context, call webhookCall, p pushEvent)
 	}
 	branch := branchName(p.Ref)
 	if p.Deleted {
-		return "Nhánh " + branch + " đã bị xoá", nil
+		return fmt.Sprintf("Nhánh %s đã bị xoá", branch), nil
 	}
 	commits := p.Commits
 	if len(commits) > maxCommitsPerPush {
@@ -324,7 +324,7 @@ func (s *Service) handlePush(ctx context.Context, call webhookCall, p pushEvent)
 	}
 	msg := fmt.Sprintf("Push %d commit lên %s, gắn %d task", count, branch, len(uniqueIDs(taskIDs)))
 	if moved > 0 {
-		msg += fmt.Sprintf(", đổi trạng thái %d task", moved)
+		msg = fmt.Sprintf("%s, đổi trạng thái %d task", msg, moved)
 	}
 	return msg, nil
 }
@@ -427,7 +427,7 @@ func (s *Service) handleMergeRequest(ctx context.Context, call webhookCall, a mr
 	}
 	msg := fmt.Sprintf("%s %s, gắn %d task", call.mrRef(iid), verb, len(taskIDs))
 	if moved > 0 {
-		msg += fmt.Sprintf(", đổi trạng thái %d task", moved)
+		msg = fmt.Sprintf("%s, đổi trạng thái %d task", msg, moved)
 	}
 	return msg, nil
 }
@@ -514,7 +514,7 @@ func (s *Service) handlePipeline(ctx context.Context, call webhookCall, a pipeli
 	}
 	msg := fmt.Sprintf("%s %s, %d task liên quan", label, status, len(ids))
 	if notified > 0 {
-		msg += fmt.Sprintf(", đã báo %d người", notified)
+		msg = fmt.Sprintf("%s, đã báo %d người", msg, notified)
 	}
 	return msg, nil
 }

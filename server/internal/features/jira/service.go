@@ -17,6 +17,7 @@ import (
 
 	"github.com/alexcao194/kairso/internal/database"
 	"github.com/alexcao194/kairso/internal/features/task"
+	"github.com/alexcao194/kairso/internal/i18n"
 	storage "github.com/alexcao194/kairso/pkg/minio"
 	"github.com/alexcao194/kairso/pkg/pgutil"
 	"github.com/alexcao194/kairso/pkg/realtime"
@@ -176,7 +177,7 @@ func (s *Service) ListImports(ctx context.Context, workspaceID, projectID, calle
 		return nil, err
 	}
 	for _, r := range rows {
-		resp.Items = append(resp.Items, importResponseFromRow(r))
+		resp.Items = append(resp.Items, importResponseFromRow(r, i18n.FromContext(ctx)))
 	}
 	members, err := s.members(ctx, a.project.ID)
 	if err != nil {
@@ -195,7 +196,7 @@ func (s *Service) GetImport(ctx context.Context, workspaceID, projectID, callerI
 	if err != nil {
 		return nil, err
 	}
-	resp := importResponseFromRow(row)
+	resp := importResponseFromRow(row, i18n.FromContext(ctx))
 	return &resp, nil
 }
 
@@ -302,7 +303,7 @@ func (s *Service) CreateAPIImport(ctx context.Context, workspaceID, projectID, c
 			_ = s.repo.Fail(context.WithoutCancel(jobCtx), id, err.Error())
 		}
 	}()
-	resp := importResponseFromRow(row)
+	resp := importResponseFromRow(row, i18n.FromContext(ctx))
 	return &resp, nil
 }
 

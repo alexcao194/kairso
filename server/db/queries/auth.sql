@@ -4,8 +4,8 @@
 SELECT * FROM users WHERE lower(email) = lower(sqlc.arg(email)::text) AND deleted_at IS NULL LIMIT 1;
 
 -- name: InsertPasswordUser :one
-INSERT INTO users (name, alias, email, email_verified, firebase_provider)
-VALUES (sqlc.arg(name), sqlc.arg(alias), sqlc.arg(email), sqlc.arg(email_verified), 'kairso')
+INSERT INTO users (name, alias, email, email_verified, firebase_provider, locale)
+VALUES (sqlc.arg(name), sqlc.arg(alias), sqlc.arg(email), sqlc.arg(email_verified), 'kairso', sqlc.arg(locale))
 RETURNING *;
 
 -- name: GetUserCredentials :one

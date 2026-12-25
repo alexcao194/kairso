@@ -242,6 +242,6 @@ func (h *Handler) Export(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Type", "text/csv; charset=utf-8")
-	w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=%q", out.FileName))
+	httpx.SetAttachment(w, out.FileName)
 	_, _ = w.Write(out.Data)
 }

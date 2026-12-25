@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/alexcao194/kairso/internal/api/rest/middleware"
+	"github.com/alexcao194/kairso/internal/i18n"
 	"github.com/alexcao194/kairso/pkg/httpx"
 	"github.com/alexcao194/kairso/pkg/jwt"
 	"github.com/alexcao194/kairso/pkg/password"
@@ -228,11 +229,7 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 	if !decode(w, r, &req) {
 		return
 	}
-	locale := "vi"
-	if strings.HasPrefix(strings.ToLower(r.Header.Get("Accept-Language")), "en") {
-		locale = "en"
-	}
-	resp, err := h.svc.Register(r.Context(), req, locale)
+	resp, err := h.svc.Register(r.Context(), req, i18n.FromContext(r.Context()))
 	answer(w, resp, err)
 }
 

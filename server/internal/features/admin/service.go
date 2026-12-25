@@ -19,6 +19,7 @@ import (
 
 	"github.com/alexcao194/kairso/internal/config"
 	"github.com/alexcao194/kairso/internal/database"
+	"github.com/alexcao194/kairso/internal/i18n"
 	"github.com/alexcao194/kairso/pkg/buildinfo"
 	"github.com/alexcao194/kairso/pkg/httpx"
 	"github.com/alexcao194/kairso/pkg/logger"
@@ -793,6 +794,9 @@ func (s *service) System(ctx context.Context) (*AdminSystemResponse, error) {
 		adm.Detail = "ADMIN_EMAILS trống: người đăng nhập đầu tiên đã trở thành quản trị viên"
 	}
 	checks = append(checks, adm)
+	for i := range checks {
+		checks[i].Detail = i18n.Translate(i18n.FromContext(ctx), checks[i].Detail)
+	}
 
 	version, err := s.repo.MigrationVersion(ctx)
 	if err != nil {
@@ -803,7 +807,7 @@ func (s *service) System(ctx context.Context) (*AdminSystemResponse, error) {
 		MigrationVersion: version, Checks: checks, RecentLogs: s.recentLogs(100),
 	}
 	if latest, err := s.releases.latest(ctx); err != nil {
-		resp.UpdateError = err.Error()
+		resp.UpdateError = i18n.Translate(i18n.FromContext(ctx), err.Error())
 	} else {
 		resp.LatestVersion = latest
 		// A dev build has no version to compare against.

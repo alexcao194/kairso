@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"log/slog"
 	"strings"
+
+	"github.com/alexcao194/kairso/internal/i18n"
 )
 
 // Mailer sends the sign-in emails. Without one, admins hand out the links instead.
@@ -39,17 +41,16 @@ func (s *service) link(purpose, token string) string {
 
 // mail sends in the background, so response time doesn't reveal whether an account exists.
 func (s *service) mail(purpose, to, name, locale, token string) {
-	if locale != "en" {
-		locale = "vi"
-	}
-	ttl := fmt.Sprintf("%d giờ", int(tokenTTL[purpose].Hours()))
-	if locale == "en" {
-		ttl = fmt.Sprintf("%d hour(s)", int(tokenTTL[purpose].Hours()))
-	}
+	locale = i18n.Normalize(locale)
+	ttl := i18n.T(locale, "%d giờ", int(tokenTTL[purpose].Hours()))
 	if name == "" {
 		name = to
 	}
-	t := mailTexts[locale][purpose]
+	t, ok := mailTexts[locale][purpose]
+	if !ok {
+		t = mailTexts[i18n.Default][purpose]
+		t = mailText{i18n.T(locale, t.subject), i18n.T(locale, t.body)}
+	}
 	body := fmt.Sprintf(t.body, name, ttl, s.link(purpose, token))
 	go func() {
 		if err := s.mailer.Send(to, t.subject, body); err != nil {

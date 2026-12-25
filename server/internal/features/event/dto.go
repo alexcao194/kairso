@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/alexcao194/kairso/internal/database"
+	"github.com/alexcao194/kairso/internal/i18n"
 	"github.com/alexcao194/kairso/pkg/pgutil"
 	"github.com/alexcao194/kairso/pkg/vntime"
 	"github.com/jackc/pgx/v5/pgtype"
@@ -198,6 +199,7 @@ func getDaySessions(dateStr string, memberID string, records []attendanceRecord)
 }
 
 func eventsFromSources(
+	locale string,
 	schedules []workScheduleDay,
 	records []attendanceRecord,
 	birthdays []birthdayEventSource,
@@ -294,7 +296,7 @@ func eventsFromSources(
 					day.Events = append(day.Events, CalendarEventResponse{
 						ID:      fmt.Sprintf("birthday:%s:%s", b.MemberID, dateStr),
 						Type:    EventTypeBirthday,
-						Title:   fmt.Sprintf("Sinh nhật của %s", b.MemberName),
+						Title:   i18n.T(locale, "Sinh nhật của %s", b.MemberName),
 						StartAt: candidate,
 						EndAt:   &endAt,
 						Data: map[string]interface{}{
@@ -350,7 +352,7 @@ func eventsFromSources(
 				day.Events = append(day.Events, CalendarEventResponse{
 					ID:      fmt.Sprintf("holiday:%s:%s", pgutil.UUIDToString(h.ID), dateStr),
 					Type:    "holiday",
-					Title:   h.Name,
+					Title:   holidayName(locale, h),
 					StartAt: date,
 					EndAt:   &endAt,
 					Data: map[string]interface{}{

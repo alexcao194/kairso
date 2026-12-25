@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/alexcao194/kairso/internal/database"
+	"github.com/alexcao194/kairso/internal/i18n"
 	"github.com/alexcao194/kairso/pkg/pgutil"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -97,6 +98,7 @@ func (r *repository) InsertFirebaseUser(ctx context.Context, params FirebaseUser
 		Column5:          params.Email,
 		EmailVerified:    params.EmailVerified,
 		FirebaseProvider: params.Provider,
+		Locale:           i18n.FromContext(ctx),
 	})
 	if err != nil {
 		return nil, mapUniqueViolation(err)
@@ -146,7 +148,7 @@ func (r *repository) AliasTaken(ctx context.Context, alias string) (bool, error)
 
 func (r *repository) InsertPasswordUser(ctx context.Context, name, alias, email string, verified bool) (*AuthUser, error) {
 	return userOr(r.queries.InsertPasswordUser(ctx, database.InsertPasswordUserParams{
-		Name: name, Alias: alias, Email: pgutil.TextOrNull(email), EmailVerified: verified,
+		Name: name, Alias: alias, Email: pgutil.TextOrNull(email), EmailVerified: verified, Locale: i18n.FromContext(ctx),
 	}))
 }
 

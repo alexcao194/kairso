@@ -5,20 +5,36 @@
 // the recipient's device shows text the server produced.
 package i18n
 
+import (
+	"slices"
+	"strings"
+)
+
 // Default is the locale used when a user has none set or an unknown one.
 const Default = "vi"
 
-var supported = map[string]bool{"vi": true, "en": true}
+// Languages lists the supported locales. The Vietnamese text in the code is the message ID;
+// every other language has a file in locales/.
+var Languages = []string{"vi", "en", "zh", "es", "fr", "de", "pt", "ru", "ja", "ko", "id", "hi"}
 
 // IsSupported reports whether locale has a catalog.
-func IsSupported(locale string) bool { return supported[locale] }
+func IsSupported(locale string) bool { return slices.Contains(Languages, locale) }
 
-// Normalize returns locale if supported, otherwise Default.
+// Normalize returns the supported language of a locale ("pt-BR" → "pt"), otherwise Default.
 func Normalize(locale string) string {
-	if supported[locale] {
-		return locale
+	if l, ok := match(locale); ok {
+		return l
 	}
 	return Default
+}
+
+func match(locale string) (string, bool) {
+	l, _, _ := strings.Cut(strings.ToLower(strings.TrimSpace(locale)), "-")
+	l, _, _ = strings.Cut(l, "_")
+	if l == "in" { // Java's old code for Indonesian
+		l = "id"
+	}
+	return l, IsSupported(l)
 }
 
 var workspaceRole = map[string]map[string]string{
@@ -43,10 +59,12 @@ var taskStatus = map[string]map[string]string{
 }
 
 func lookup(table map[string]map[string]string, locale, key string) string {
-	if m, ok := table[Normalize(locale)]; ok {
-		if v, ok := m[key]; ok {
-			return v
-		}
+	locale = Normalize(locale)
+	if v, ok := table[locale][key]; ok {
+		return v
+	}
+	if v, ok := table[Default][key]; ok {
+		return T(locale, v)
 	}
 	return key
 }

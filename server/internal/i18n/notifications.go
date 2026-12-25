@@ -122,11 +122,18 @@ func RenderNotification(locale, ntype string, params map[string]string) (string,
 	if status, ok := p["status"]; ok {
 		p["status"] = TaskStatusLabel(locale, status)
 	}
+	// Phrases the server composed in the default language.
+	for _, k := range []string{"session", "registrant", "requester"} {
+		if v, ok := p[k]; ok {
+			p[k] = Translate(locale, v)
+		}
+	}
 	t, ok := notifCatalog[locale][ntype]
 	if !ok {
 		if t, ok = notifCatalog[Default][ntype]; !ok {
 			return "", ""
 		}
+		t = notifTmpl{T(locale, t.title), T(locale, t.body)}
 	}
 	return applyParams(t.title, p), applyParams(t.body, p)
 }

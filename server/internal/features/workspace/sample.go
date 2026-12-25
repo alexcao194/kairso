@@ -20,7 +20,7 @@ func (t sampleText) in(locale string) string {
 	if locale == "en" {
 		return t.en
 	}
-	return t.vi
+	return i18n.T(locale, t.vi)
 }
 
 type sampleLabel struct {

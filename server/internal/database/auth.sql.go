@@ -142,8 +142,8 @@ func (q *Queries) InsertAuthToken(ctx context.Context, arg InsertAuthTokenParams
 }
 
 const insertPasswordUser = `-- name: InsertPasswordUser :one
-INSERT INTO users (name, alias, email, email_verified, firebase_provider)
-VALUES ($1, $2, $3, $4, 'kairso')
+INSERT INTO users (name, alias, email, email_verified, firebase_provider, locale)
+VALUES ($1, $2, $3, $4, 'kairso', $5)
 RETURNING id, created_at, updated_at, deleted_at, name, alias, avatar, firebase_uid, email, email_verified, firebase_provider, last_sign_in_at, birthday, bio, phone, nickname, locale, is_instance_admin, disabled_at
 `
 
@@ -152,6 +152,7 @@ type InsertPasswordUserParams struct {
 	Alias         string      `json:"alias"`
 	Email         pgtype.Text `json:"email"`
 	EmailVerified bool        `json:"email_verified"`
+	Locale        string      `json:"locale"`
 }
 
 func (q *Queries) InsertPasswordUser(ctx context.Context, arg InsertPasswordUserParams) (User, error) {
@@ -160,6 +161,7 @@ func (q *Queries) InsertPasswordUser(ctx context.Context, arg InsertPasswordUser
 		arg.Alias,
 		arg.Email,
 		arg.EmailVerified,
+		arg.Locale,
 	)
 	var i User
 	err := row.Scan(

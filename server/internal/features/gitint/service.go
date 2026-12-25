@@ -8,6 +8,7 @@ import (
 
 	"github.com/alexcao194/kairso/internal/database"
 	"github.com/alexcao194/kairso/internal/features/task"
+	"github.com/alexcao194/kairso/internal/i18n"
 	"github.com/alexcao194/kairso/pkg/pagination"
 	"github.com/alexcao194/kairso/pkg/pgutil"
 	"github.com/alexcao194/kairso/pkg/randtoken"
@@ -122,6 +123,7 @@ func (s *Service) GetConnection(ctx context.Context, workspaceID, projectID, cal
 			RulePushInProgress: true, RuleMRClosedInProgress: true}, nil
 	}
 	resp := connectionResponse(c, prefix, a.canManage)
+	resp.LastError = i18n.Translate(i18n.FromContext(ctx), resp.LastError)
 	return &resp, nil
 }
 
@@ -264,7 +266,9 @@ func (s *Service) ListDeliveries(ctx context.Context, workspaceID, projectID, ca
 	}
 	out := make([]DeliveryResponse, 0, len(rows))
 	for _, d := range rows {
-		out = append(out, deliveryResponse(d))
+		resp := deliveryResponse(d)
+		resp.Message = i18n.Translate(i18n.FromContext(ctx), resp.Message) // kept in Vietnamese
+		out = append(out, resp)
 	}
 	return out, nil
 }
@@ -292,7 +296,9 @@ func (s *Service) ListConnections(ctx context.Context, workspaceID, callerID str
 	}
 	out := make([]ConnectionSummary, 0, len(rows))
 	for _, c := range rows {
-		out = append(out, connectionSummary(c))
+		resp := connectionSummary(c)
+		resp.LastError = i18n.Translate(i18n.FromContext(ctx), resp.LastError)
+		out = append(out, resp)
 	}
 	return out, nil
 }
