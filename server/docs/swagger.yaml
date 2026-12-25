@@ -2636,6 +2636,17 @@ definitions:
         description: Z orders items that overlap (higher is drawn on top).
         type: integer
     type: object
+  LinkMeetingItemTasksRequest:
+    properties:
+      add:
+        items:
+          type: string
+        type: array
+      remove:
+        items:
+          type: string
+        type: array
+    type: object
   LinkedTaskSummary:
     properties:
       code:
@@ -2713,6 +2724,22 @@ definitions:
         items:
           $ref: '#/definitions/MeetingTaskRef'
         type: array
+    type: object
+  MeetingItemResponse:
+    properties:
+      item:
+        $ref: '#/definitions/MeetingItem'
+      meetingDate:
+        format: date
+        type: string
+      meetingId:
+        type: string
+      meetingTitle:
+        type: string
+      projectId:
+        type: string
+      workspaceId:
+        type: string
     type: object
   MeetingItemStatus:
     enum:
@@ -7864,6 +7891,76 @@ paths:
       summary: Update late log
       tags:
       - Performance
+  /v1/meeting-items/{itemId}:
+    get:
+      parameters:
+      - description: Meeting item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/MeetingItemResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get one meeting item
+      tags:
+      - Meetings
+  /v1/meeting-items/{itemId}/tasks:
+    put:
+      consumes:
+      - application/json
+      description: Adds or removes linked tasks on one item; the rest of the minutes
+        and its signatures stay as they are.
+      parameters:
+      - description: Meeting item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: Task IDs
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/LinkMeetingItemTasksRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/MeetingItemResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Link tasks to a meeting item
+      tags:
+      - Meetings
   /v1/meetings/{meetingId}:
     delete:
       parameters:
@@ -15471,6 +15568,15 @@ paths:
         in: query
         name: workerId
         type: string
+      - description: Any of these statuses, comma-separated
+        in: query
+        name: statuses
+        type: string
+      - description: Changed at or after
+        format: date-time
+        in: query
+        name: updatedSince
+        type: string
       - description: Search title or description
         in: query
         name: q
@@ -15478,7 +15584,7 @@ paths:
       - description: 'Comma-separated sort fields, each optionally suffixed with :asc
           or :desc (default asc), e.g. ''status:asc,endDate:desc''. Defaults to status
           asc, endDate asc when omitted. Valid fields: title, project, status, priority,
-          estimation, module, returnCount, startDate, endDate'
+          estimation, module, returnCount, startDate, endDate, createdAt, updatedAt'
         in: query
         name: sort
         type: string

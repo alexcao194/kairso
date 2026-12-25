@@ -18,7 +18,7 @@ import (
 
 const (
 	serverName    = "kairso"
-	serverVersion = "1.2.0"
+	serverVersion = "1.3.0"
 	latestVersion = "2025-06-18"
 	maxBodyBytes  = 1 << 20
 )
@@ -28,10 +28,13 @@ var supportedVersions = []string{"2025-06-18", "2025-03-26", "2024-11-05"}
 const instructions = `Kairso is a project management workspace: tasks, modules and sprints, meeting minutes,
 quotes (báo giá) with customers, customer feedback and questions on each project's public board,
 and end-of-day reports.
-Typical flow: list_workspaces → list_projects (workspaceId) → list_modules / search_tasks / list_quotes ...
-IDs are UUIDs returned by the list tools. Task priority is 1..4 (4 = urgent). Task status is one
+Looking for something by name? Call find first: it covers the whole workspace in one call.
+Every ID argument also takes a name: workspace, project, module, label, role, floor and customer names,
+member aliases (e.g. "hoangns") or names, task codes (e.g. "ABC-12"), meeting titles. No match, or several,
+answers with suggestions, so there is no need to list things first. Task priority is 1..4 (4 = urgent). Task status is one
 of backlog, todo, in_progress, review, done, canceled. Dates are YYYY-MM-DD.
-Use list_members to find user IDs before assigning tasks or naming meeting attendees.
+Turning minutes into tasks: get_meeting, estimate_reference, then one create_tasks with assignees,
+estimation and meetingItemId (it links each task to its item and writes the description from it).
 Quotes: create_quote needs a module; money is in the currency's minor units (VND: đồng). Only drafts
 can be edited; send_quote locks a quote, new_quote_version reopens it as the next version.
 export_quote returns the PDF or Excel file.

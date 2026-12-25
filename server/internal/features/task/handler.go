@@ -264,8 +264,10 @@ func (h *Handler) CountThreads(w http.ResponseWriter, r *http.Request) {
 // @Param endDateTo query string false "End date to" format(date-time)
 // @Param labelId query string false "Label ID"
 // @Param workerId query string false "Worker ID"
+// @Param statuses query string false "Any of these statuses, comma-separated"
+// @Param updatedSince query string false "Changed at or after" format(date-time)
 // @Param q query string false "Search title or description"
-// @Param sort query string false "Comma-separated sort fields, each optionally suffixed with :asc or :desc (default asc), e.g. 'status:asc,endDate:desc'. Defaults to status asc, endDate asc when omitted. Valid fields: title, project, status, priority, estimation, module, returnCount, startDate, endDate"
+// @Param sort query string false "Comma-separated sort fields, each optionally suffixed with :asc or :desc (default asc), e.g. 'status:asc,endDate:desc'. Defaults to status asc, endDate asc when omitted. Valid fields: title, project, status, priority, estimation, module, returnCount, startDate, endDate, createdAt, updatedAt"
 // @Param request query pagination.Params false "Pagination"
 // @Success 200 {object} TaskListResponse
 // @Router /v1/workspaces/{workspaceId}/projects/{projectId}/tasks [get]

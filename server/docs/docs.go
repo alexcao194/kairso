@@ -2466,6 +2466,115 @@ const docTemplate = `{
                 }
             }
         },
+        "/v1/meeting-items/{itemId}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Meetings"
+                ],
+                "summary": "Get one meeting item",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Meeting item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/MeetingItemResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/meeting-items/{itemId}/tasks": {
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Adds or removes linked tasks on one item; the rest of the minutes and its signatures stay as they are.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Meetings"
+                ],
+                "summary": "Link tasks to a meeting item",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Meeting item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Task IDs",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/LinkMeetingItemTasksRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/MeetingItemResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/v1/meetings/{meetingId}": {
             "get": {
                 "security": [
@@ -14334,13 +14443,26 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
+                        "description": "Any of these statuses, comma-separated",
+                        "name": "statuses",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "Changed at or after",
+                        "name": "updatedSince",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
                         "description": "Search title or description",
                         "name": "q",
                         "in": "query"
                     },
                     {
                         "type": "string",
-                        "description": "Comma-separated sort fields, each optionally suffixed with :asc or :desc (default asc), e.g. 'status:asc,endDate:desc'. Defaults to status asc, endDate asc when omitted. Valid fields: title, project, status, priority, estimation, module, returnCount, startDate, endDate",
+                        "description": "Comma-separated sort fields, each optionally suffixed with :asc or :desc (default asc), e.g. 'status:asc,endDate:desc'. Defaults to status asc, endDate asc when omitted. Valid fields: title, project, status, priority, estimation, module, returnCount, startDate, endDate, createdAt, updatedAt",
                         "name": "sort",
                         "in": "query"
                     },
@@ -20712,6 +20834,23 @@ const docTemplate = `{
                 }
             }
         },
+        "LinkMeetingItemTasksRequest": {
+            "type": "object",
+            "properties": {
+                "add": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "remove": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
         "LinkedTaskSummary": {
             "type": "object",
             "properties": {
@@ -20832,6 +20971,30 @@ const docTemplate = `{
                     "items": {
                         "$ref": "#/definitions/MeetingTaskRef"
                     }
+                }
+            }
+        },
+        "MeetingItemResponse": {
+            "type": "object",
+            "properties": {
+                "item": {
+                    "$ref": "#/definitions/MeetingItem"
+                },
+                "meetingDate": {
+                    "type": "string",
+                    "format": "date"
+                },
+                "meetingId": {
+                    "type": "string"
+                },
+                "meetingTitle": {
+                    "type": "string"
+                },
+                "projectId": {
+                    "type": "string"
+                },
+                "workspaceId": {
+                    "type": "string"
                 }
             }
         },

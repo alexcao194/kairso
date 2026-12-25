@@ -216,6 +216,14 @@ class KairsoApi(private val http: ApiClient) {
     suspend fun updateLateLog(lateLogId: String, body: UpdateLateLogRequest): LateLogResponse =
         http.send<LateLogResponse>("PATCH", "/v1/late/logs/${http.seg(lateLogId)}", listOf(), http.encode(body))
 
+    /** Get one meeting item — `GET /v1/meeting-items/{itemId}` */
+    suspend fun getOneMeetingItem(itemId: String): MeetingItemResponse =
+        http.send<MeetingItemResponse>("GET", "/v1/meeting-items/${http.seg(itemId)}", listOf(), null)
+
+    /** Link tasks to a meeting item — `PUT /v1/meeting-items/{itemId}/tasks` */
+    suspend fun linkTasksToAMeetingItem(itemId: String, body: LinkMeetingItemTasksRequest): MeetingItemResponse =
+        http.send<MeetingItemResponse>("PUT", "/v1/meeting-items/${http.seg(itemId)}/tasks", listOf(), http.encode(body))
+
     /** Get meeting minutes — `GET /v1/meetings/{meetingId}` */
     suspend fun getMeeting(meetingId: String): MeetingMinutesResponse =
         http.send<MeetingMinutesResponse>("GET", "/v1/meetings/${http.seg(meetingId)}", listOf(), null)
@@ -1101,8 +1109,8 @@ class KairsoApi(private val http: ApiClient) {
         http.send<ProjectQuestionResponse>("POST", "/v1/workspaces/${http.seg(workspaceId)}/projects/${http.seg(projectId)}/questions", listOf(), http.encode(body))
 
     /** List Tasks — `GET /v1/workspaces/{workspaceId}/projects/{projectId}/tasks` */
-    suspend fun listTasks(workspaceId: String, projectId: String, moduleId: String? = null, status: String? = null, archived: Boolean? = null, parentId: String? = null, createdById: String? = null, priority: Int? = null, estimation: Int? = null, startDateFrom: String? = null, startDateTo: String? = null, endDateFrom: String? = null, endDateTo: String? = null, labelId: String? = null, workerId: String? = null, q: String? = null, sort: String? = null, limit: Int? = null, page: Int? = null): TaskListResponse =
-        http.send<TaskListResponse>("GET", "/v1/workspaces/${http.seg(workspaceId)}/projects/${http.seg(projectId)}/tasks", listOf("moduleId" to moduleId, "status" to status, "archived" to archived, "parentId" to parentId, "createdById" to createdById, "priority" to priority, "estimation" to estimation, "startDateFrom" to startDateFrom, "startDateTo" to startDateTo, "endDateFrom" to endDateFrom, "endDateTo" to endDateTo, "labelId" to labelId, "workerId" to workerId, "q" to q, "sort" to sort, "limit" to limit, "page" to page), null)
+    suspend fun listTasks(workspaceId: String, projectId: String, moduleId: String? = null, status: String? = null, archived: Boolean? = null, parentId: String? = null, createdById: String? = null, priority: Int? = null, estimation: Int? = null, startDateFrom: String? = null, startDateTo: String? = null, endDateFrom: String? = null, endDateTo: String? = null, labelId: String? = null, workerId: String? = null, statuses: String? = null, updatedSince: String? = null, q: String? = null, sort: String? = null, limit: Int? = null, page: Int? = null): TaskListResponse =
+        http.send<TaskListResponse>("GET", "/v1/workspaces/${http.seg(workspaceId)}/projects/${http.seg(projectId)}/tasks", listOf("moduleId" to moduleId, "status" to status, "archived" to archived, "parentId" to parentId, "createdById" to createdById, "priority" to priority, "estimation" to estimation, "startDateFrom" to startDateFrom, "startDateTo" to startDateTo, "endDateFrom" to endDateFrom, "endDateTo" to endDateTo, "labelId" to labelId, "workerId" to workerId, "statuses" to statuses, "updatedSince" to updatedSince, "q" to q, "sort" to sort, "limit" to limit, "page" to page), null)
 
     /** Create Task — `POST /v1/workspaces/{workspaceId}/projects/{projectId}/tasks` */
     suspend fun createTask(workspaceId: String, projectId: String, body: CreateTaskRequest): TaskResponse =

@@ -305,6 +305,18 @@ final class KairsoAPI: Sendable {
         return try await client.send("PATCH", "/v1/late/logs/\(seg(lateLogId))", query: [], body: body)
     }
 
+    /// Get one meeting item — `GET /v1/meeting-items/{itemId}`
+    @discardableResult
+    func getOneMeetingItem(itemId: String) async throws -> MeetingItemResponse {
+        return try await client.send("GET", "/v1/meeting-items/\(seg(itemId))", query: [], body: nil as Empty?)
+    }
+
+    /// Link tasks to a meeting item — `PUT /v1/meeting-items/{itemId}/tasks`
+    @discardableResult
+    func linkTasksToAMeetingItem(itemId: String, body: LinkMeetingItemTasksRequest) async throws -> MeetingItemResponse {
+        return try await client.send("PUT", "/v1/meeting-items/\(seg(itemId))/tasks", query: [], body: body)
+    }
+
     /// Get meeting minutes — `GET /v1/meetings/{meetingId}`
     @discardableResult
     func getMeeting(meetingId: String) async throws -> MeetingMinutesResponse {
@@ -1588,8 +1600,8 @@ final class KairsoAPI: Sendable {
 
     /// List Tasks — `GET /v1/workspaces/{workspaceId}/projects/{projectId}/tasks`
     @discardableResult
-    func listTasks(workspaceId: String, projectId: String, moduleId: String? = nil, status: String? = nil, archived: Bool? = nil, parentId: String? = nil, createdById: String? = nil, priority: Int? = nil, estimation: Int? = nil, startDateFrom: String? = nil, startDateTo: String? = nil, endDateFrom: String? = nil, endDateTo: String? = nil, labelId: String? = nil, workerId: String? = nil, q: String? = nil, sort: String? = nil, limit: Int? = nil, page: Int? = nil) async throws -> TaskListResponse {
-        return try await client.send("GET", "/v1/workspaces/\(seg(workspaceId))/projects/\(seg(projectId))/tasks", query: [("moduleId", qv(moduleId)), ("status", qv(status)), ("archived", qv(archived)), ("parentId", qv(parentId)), ("createdById", qv(createdById)), ("priority", qv(priority)), ("estimation", qv(estimation)), ("startDateFrom", qv(startDateFrom)), ("startDateTo", qv(startDateTo)), ("endDateFrom", qv(endDateFrom)), ("endDateTo", qv(endDateTo)), ("labelId", qv(labelId)), ("workerId", qv(workerId)), ("q", qv(q)), ("sort", qv(sort)), ("limit", qv(limit)), ("page", qv(page))], body: nil as Empty?)
+    func listTasks(workspaceId: String, projectId: String, moduleId: String? = nil, status: String? = nil, archived: Bool? = nil, parentId: String? = nil, createdById: String? = nil, priority: Int? = nil, estimation: Int? = nil, startDateFrom: String? = nil, startDateTo: String? = nil, endDateFrom: String? = nil, endDateTo: String? = nil, labelId: String? = nil, workerId: String? = nil, statuses: String? = nil, updatedSince: String? = nil, q: String? = nil, sort: String? = nil, limit: Int? = nil, page: Int? = nil) async throws -> TaskListResponse {
+        return try await client.send("GET", "/v1/workspaces/\(seg(workspaceId))/projects/\(seg(projectId))/tasks", query: [("moduleId", qv(moduleId)), ("status", qv(status)), ("archived", qv(archived)), ("parentId", qv(parentId)), ("createdById", qv(createdById)), ("priority", qv(priority)), ("estimation", qv(estimation)), ("startDateFrom", qv(startDateFrom)), ("startDateTo", qv(startDateTo)), ("endDateFrom", qv(endDateFrom)), ("endDateTo", qv(endDateTo)), ("labelId", qv(labelId)), ("workerId", qv(workerId)), ("statuses", qv(statuses)), ("updatedSince", qv(updatedSince)), ("q", qv(q)), ("sort", qv(sort)), ("limit", qv(limit)), ("page", qv(page))], body: nil as Empty?)
     }
 
     /// Create Task — `POST /v1/workspaces/{workspaceId}/projects/{projectId}/tasks`

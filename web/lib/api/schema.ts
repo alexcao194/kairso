@@ -1422,6 +1422,11 @@ export interface LayoutItem {
   z?: number;
 }
 
+export interface LinkMeetingItemTasksRequest {
+  add?: string[];
+  remove?: string[];
+}
+
 export interface LinkedTaskSummary {
   code: string;
   status: string;
@@ -1459,6 +1464,15 @@ export interface MeetingItem {
   section: "deployed" | "planned" | "backlog";
   status: "open" | "done";
   tasks: MeetingTaskRef[];
+}
+
+export interface MeetingItemResponse {
+  item: MeetingItem;
+  meetingDate: string;
+  meetingId: string;
+  meetingTitle: string;
+  projectId?: string;
+  workspaceId: string;
 }
 
 export type MeetingItemStatus = "open" | "done";

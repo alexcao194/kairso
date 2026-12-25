@@ -102,6 +102,8 @@ type ListTasksParams struct {
 	EndDateTo     string         `schema:"endDateTo"`
 	LabelID       string         `schema:"labelId"`
 	WorkerID      string         `schema:"workerId"`
+	Statuses      string         `schema:"statuses"`
+	UpdatedSince  string         `schema:"updatedSince"`
 	Query         string         `schema:"q"`
 	Sort          string         `schema:"sort"`
 	SortRules     []TaskSortRule `schema:"-"`
@@ -699,6 +701,17 @@ func (req *UpdateTaskRequest) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+// statusList splits the comma-separated statuses filter.
+func (params *ListTasksParams) statusList() []string {
+	var out []string
+	for _, s := range strings.Split(params.Statuses, ",") {
+		if s = strings.TrimSpace(s); s != "" {
+			out = append(out, s)
+		}
+	}
+	return out
+}
+
 func normalizeListTasksParams(params *ListTasksParams) error {
 	params.ModuleID = strings.TrimSpace(params.ModuleID)
 	params.Status = strings.TrimSpace(params.Status)
@@ -723,6 +736,11 @@ func normalizeListTasksParams(params *ListTasksParams) error {
 
 	if params.Status != "" && !TaskStatus(params.Status).Valid() {
 		return fmt.Errorf("Trạng thái phải là một trong: todo, in_progress, review, done, canceled")
+	}
+	for _, s := range params.statusList() {
+		if !TaskStatus(s).Valid() {
+			return fmt.Errorf("Trạng thái %q không hợp lệ", s)
+		}
 	}
 	if params.Archived != "" {
 		if _, err := strconv.ParseBool(params.Archived); err != nil {
@@ -769,6 +787,7 @@ func normalizeListTasksParams(params *ListTasksParams) error {
 		{name: "startDateTo", value: params.StartDateTo},
 		{name: "endDateFrom", value: params.EndDateFrom},
 		{name: "endDateTo", value: params.EndDateTo},
+		{name: "updatedSince", value: params.UpdatedSince},
 	} {
 		if item.value != "" {
 			if _, err := time.Parse(time.RFC3339, item.value); err != nil {

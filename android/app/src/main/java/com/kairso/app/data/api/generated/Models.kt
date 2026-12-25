@@ -1840,6 +1840,12 @@ data class LayoutItem(
 )
 
 @Serializable
+data class LinkMeetingItemTasksRequest(
+    val add: List<String>? = null,
+    val remove: List<String>? = null,
+)
+
+@Serializable
 data class LinkedTaskSummary(
     val code: String? = null,
     val status: String? = null,
@@ -1881,6 +1887,16 @@ data class MeetingItem(
     val section: MeetingSection? = null,
     val status: MeetingItemStatus? = null,
     val tasks: List<MeetingTaskRef>? = null,
+)
+
+@Serializable
+data class MeetingItemResponse(
+    val item: MeetingItem? = null,
+    val meetingDate: String? = null,
+    val meetingId: String? = null,
+    val meetingTitle: String? = null,
+    val projectId: String? = null,
+    val workspaceId: String? = null,
 )
 
 @Serializable

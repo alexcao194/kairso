@@ -27,6 +27,8 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux, authMid *middleware.AuthMid
 	mux.HandleFunc("GET /v1/meetings/{meetingId}", authMid.Handle(h.GetMeeting))
 	mux.HandleFunc("PATCH /v1/meetings/{meetingId}", authMid.Handle(h.UpdateMeeting))
 	mux.HandleFunc("DELETE /v1/meetings/{meetingId}", authMid.Handle(h.DeleteMeeting))
+	mux.HandleFunc("GET /v1/meeting-items/{itemId}", authMid.Handle(h.GetMeetingItem))
+	mux.HandleFunc("PUT /v1/meeting-items/{itemId}/tasks", authMid.Handle(h.LinkMeetingItemTasks))
 	mux.HandleFunc("GET /v1/meetings/{meetingId}/export", authMid.Handle(h.ExportMeeting))
 	mux.HandleFunc("GET /v1/meetings/{meetingId}/pdf", authMid.Handle(h.ExportMeetingPDF))
 	mux.HandleFunc("POST /v1/meetings/{meetingId}/signatures/{role}", authMid.Handle(h.SignMeeting))
@@ -132,6 +134,59 @@ func (h *Handler) GetMeeting(w http.ResponseWriter, r *http.Request) {
 	resp, err := h.svc.Get(r.Context(), r.PathValue("meetingId"), userID)
 	if err != nil {
 		writeServiceError(w, err, "Không thể lấy biên bản họp")
+		return
+	}
+	httpx.JSON(w, http.StatusOK, resp)
+}
+
+// @Summary Get one meeting item
+// @Tags Meetings
+// @Produce json
+// @Security BearerAuth
+// @Param itemId path string true "Meeting item ID"
+// @Success 200 {object} MeetingItemResponse
+// @Failure 401 {object} httpx.ErrorResponse
+// @Failure 404 {object} httpx.ErrorResponse
+// @Router /v1/meeting-items/{itemId} [get]
+func (h *Handler) GetMeetingItem(w http.ResponseWriter, r *http.Request) {
+	userID, ok := middleware.RequireUser(w, r)
+	if !ok {
+		return
+	}
+	resp, err := h.svc.GetItem(r.Context(), r.PathValue("itemId"), userID)
+	if err != nil {
+		writeServiceError(w, err, "Không thể lấy mục biên bản họp")
+		return
+	}
+	httpx.JSON(w, http.StatusOK, resp)
+}
+
+// @Summary Link tasks to a meeting item
+// @Description Adds or removes linked tasks on one item; the rest of the minutes and its signatures stay as they are.
+// @Tags Meetings
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param itemId path string true "Meeting item ID"
+// @Param request body LinkMeetingItemTasksRequest true "Task IDs"
+// @Success 200 {object} MeetingItemResponse
+// @Failure 400 {object} httpx.ErrorResponse
+// @Failure 401 {object} httpx.ErrorResponse
+// @Failure 404 {object} httpx.ErrorResponse
+// @Router /v1/meeting-items/{itemId}/tasks [put]
+func (h *Handler) LinkMeetingItemTasks(w http.ResponseWriter, r *http.Request) {
+	userID, ok := middleware.RequireUser(w, r)
+	if !ok {
+		return
+	}
+	var req LinkMeetingItemTasksRequest
+	if err := httpx.DecodeJSON(r, &req); err != nil {
+		httpx.Error(w, http.StatusBadRequest, fmt.Sprintf("Nội dung yêu cầu không hợp lệ: %s", err.Error()))
+		return
+	}
+	resp, err := h.svc.LinkItemTasks(r.Context(), r.PathValue("itemId"), userID, req)
+	if err != nil {
+		writeServiceError(w, err, "Không thể gắn task vào mục biên bản họp")
 		return
 	}
 	httpx.JSON(w, http.StatusOK, resp)

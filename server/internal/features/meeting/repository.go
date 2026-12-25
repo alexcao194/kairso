@@ -10,6 +10,7 @@ import (
 
 	"github.com/alexcao194/kairso/internal/database"
 	"github.com/alexcao194/kairso/internal/features/docsign"
+	"github.com/alexcao194/kairso/internal/features/task"
 	"github.com/alexcao194/kairso/pkg/pagination"
 	"github.com/alexcao194/kairso/pkg/pgutil"
 	"github.com/jackc/pgx/v5"
@@ -28,14 +29,18 @@ type Repository interface {
 	List(ctx context.Context, workspaceID string, filter ListMeetingMinutesFilter, params pagination.Params) (pagination.Response[MeetingMinutesResponse], error)
 	Update(ctx context.Context, id string, req UpdateMeetingMinutesRequest) (*MeetingMinutesResponse, error)
 	Delete(ctx context.Context, id string) error
+	FindByItem(ctx context.Context, itemID, callerID string) (string, error)
+	TaskRefs(ctx context.Context, workspaceID string, ids []string) (map[string]MeetingTaskRef, error)
+	EditItems(ctx context.Context, id string, edit func([]MeetingItem) ([]MeetingItem, error)) (*MeetingMinutesResponse, error)
 }
 
 type repository struct {
 	queries *database.Queries
+	db      *pgxpool.Pool
 }
 
 func NewRepository(pool *pgxpool.Pool) Repository {
-	return &repository{queries: database.New(pool)}
+	return &repository{queries: database.New(pool), db: pool}
 }
 
 func (r *repository) Signatures() *docsign.Store { return docsign.NewStore(r.queries) }
@@ -189,6 +194,84 @@ func (r *repository) List(ctx context.Context, workspaceID string, filter ListMe
 	}
 	hasMore := pagination.Process(&items, params.Limit)
 	return pagination.NewResponse(items, hasMore, params.Page, params.Limit), nil
+}
+
+// FindByItem returns the minutes holding an item, among the caller's workspaces.
+func (r *repository) FindByItem(ctx context.Context, itemID, callerID string) (string, error) {
+	uid, err := pgutil.ParseUUID(callerID)
+	if err != nil {
+		return "", err
+	}
+	id, err := r.queries.FindMeetingByItem(ctx, database.FindMeetingByItemParams{UserID: uid, ItemID: itemID})
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", ErrItemNotFound
+	}
+	return pgutil.UUIDToString(id), err
+}
+
+// TaskRefs returns the tasks among ids that belong to the workspace, by ID.
+func (r *repository) TaskRefs(ctx context.Context, workspaceID string, ids []string) (map[string]MeetingTaskRef, error) {
+	wid, err := pgutil.ParseUUID(workspaceID)
+	if err != nil {
+		return nil, err
+	}
+	uids := make([]pgtype.UUID, 0, len(ids))
+	for _, id := range ids {
+		if u, err := pgutil.ParseUUID(id); err == nil {
+			uids = append(uids, u)
+		}
+	}
+	rows, err := r.queries.ListTaskRefs(ctx, database.ListTaskRefsParams{Ids: uids, WorkspaceID: wid})
+	if err != nil {
+		return nil, err
+	}
+	out := make(map[string]MeetingTaskRef, len(rows))
+	for _, t := range rows {
+		id := pgutil.UUIDToString(t.ID)
+		out[id] = MeetingTaskRef{ID: id, Code: task.Code(t.ProjectName, int(t.SequenceNo))}
+	}
+	return out, nil
+}
+
+// EditItems changes the items of the minutes with the row locked, so two edits never lose each other.
+func (r *repository) EditItems(ctx context.Context, id string, edit func([]MeetingItem) ([]MeetingItem, error)) (*MeetingMinutesResponse, error) {
+	mid, err := pgutil.ParseUUID(id)
+	if err != nil {
+		return nil, ErrNotFound
+	}
+	tx, err := r.db.Begin(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+	q := r.queries.WithTx(tx)
+	raw, err := q.LockMeetingItems(ctx, mid)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, ErrNotFound
+		}
+		return nil, err
+	}
+	var items []MeetingItem
+	if err := json.Unmarshal(raw, &items); err != nil {
+		return nil, err
+	}
+	if items, err = edit(items); err != nil {
+		return nil, err
+	}
+	out, err := json.Marshal(items)
+	if err != nil {
+		return nil, err
+	}
+	row, err := q.UpdateMeetingMinutes(ctx, database.UpdateMeetingMinutesParams{ID: mid, Items: out})
+	if err != nil {
+		return nil, err
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return nil, err
+	}
+	resp := meetingResponseFromUpdateRow(row)
+	return &resp, nil
 }
 
 func (r *repository) Update(ctx context.Context, id string, req UpdateMeetingMinutesRequest) (*MeetingMinutesResponse, error) {

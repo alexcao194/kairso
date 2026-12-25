@@ -111,6 +111,27 @@ func (q *Queries) DeleteMeetingMinutes(ctx context.Context, id pgtype.UUID) erro
 	return err
 }
 
+const findMeetingByItem = `-- name: FindMeetingByItem :one
+SELECT m.id FROM meeting_minutes m
+JOIN workspace_users wu ON wu.workspace_id = m.workspace_id AND wu.user_id = $1
+WHERE m.items @> jsonb_build_array(jsonb_build_object('id', $2::text))
+ORDER BY m.created_at DESC
+LIMIT 1
+`
+
+type FindMeetingByItemParams struct {
+	UserID pgtype.UUID `json:"user_id"`
+	ItemID string      `json:"item_id"`
+}
+
+// The minutes holding an item, among the workspaces the caller belongs to.
+func (q *Queries) FindMeetingByItem(ctx context.Context, arg FindMeetingByItemParams) (pgtype.UUID, error) {
+	row := q.db.QueryRow(ctx, findMeetingByItem, arg.UserID, arg.ItemID)
+	var id pgtype.UUID
+	err := row.Scan(&id)
+	return id, err
+}
+
 const getMeetingMinutes = `-- name: GetMeetingMinutes :one
 SELECT m.id, m.created_at, m.updated_at, m.workspace_id, m.project_id, m.title, m.meeting_date,
        m.location, m.attendees, m.recorders, m.summary, m.items, m.section_notes, m.created_by_id,
@@ -298,6 +319,56 @@ func (q *Queries) ListTaskEndDates(ctx context.Context, ids []pgtype.UUID) ([]Li
 		return nil, err
 	}
 	return items, nil
+}
+
+const listTaskRefs = `-- name: ListTaskRefs :many
+SELECT t.id, t.sequence_no, p.name AS project_name
+FROM tasks t
+JOIN projects p ON p.id = t.project_id AND p.deleted_at IS NULL
+WHERE t.id = ANY($1::uuid[]) AND t.deleted_at IS NULL AND p.workspace_id = $2
+`
+
+type ListTaskRefsParams struct {
+	Ids         []pgtype.UUID `json:"ids"`
+	WorkspaceID pgtype.UUID   `json:"workspace_id"`
+}
+
+type ListTaskRefsRow struct {
+	ID          pgtype.UUID `json:"id"`
+	SequenceNo  int32       `json:"sequence_no"`
+	ProjectName string      `json:"project_name"`
+}
+
+// Tasks of one workspace, for linking them to meeting items.
+func (q *Queries) ListTaskRefs(ctx context.Context, arg ListTaskRefsParams) ([]ListTaskRefsRow, error) {
+	rows, err := q.db.Query(ctx, listTaskRefs, arg.Ids, arg.WorkspaceID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListTaskRefsRow{}
+	for rows.Next() {
+		var i ListTaskRefsRow
+		if err := rows.Scan(&i.ID, &i.SequenceNo, &i.ProjectName); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const lockMeetingItems = `-- name: LockMeetingItems :one
+SELECT items FROM meeting_minutes WHERE id = $1 FOR UPDATE
+`
+
+func (q *Queries) LockMeetingItems(ctx context.Context, id pgtype.UUID) ([]byte, error) {
+	row := q.db.QueryRow(ctx, lockMeetingItems, id)
+	var items []byte
+	err := row.Scan(&items)
+	return items, err
 }
 
 const projectBelongsToWorkspace = `-- name: ProjectBelongsToWorkspace :one

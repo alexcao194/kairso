@@ -309,10 +309,13 @@ func listMeetings(c *caller, a args) (any, error) {
 		return nil, err
 	}
 	q := url.Values{}
-	for _, k := range []string{"q", "projectId"} {
+	for _, k := range []string{"q", "projectId", "dateFrom", "dateTo", "module"} {
 		if v := a.str(k); v != "" {
 			q.Set(k, v)
 		}
+	}
+	if b, _ := a["hasUnlinkedItems"].(bool); b {
+		q.Set("unlinked", "true")
 	}
 	// Without a project the API lists only the minutes that belong to none.
 	if q.Get("projectId") == "" {

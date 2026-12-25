@@ -87,6 +87,23 @@ type UpdateMeetingMinutesRequest struct {
 	SectionNotes *map[string]string    `json:"sectionNotes,omitempty"`
 }
 
+// LinkMeetingItemTasksRequest links tasks to one item, or takes them off. The rest of the
+// minutes, signatures included, stays as it is.
+type LinkMeetingItemTasksRequest struct {
+	Add    []string `json:"add,omitempty"`
+	Remove []string `json:"remove,omitempty"`
+}
+
+// MeetingItemResponse is one item together with the minutes it belongs to.
+type MeetingItemResponse struct {
+	MeetingID    string      `json:"meetingId"`
+	MeetingTitle string      `json:"meetingTitle"`
+	MeetingDate  string      `json:"meetingDate" swaggertype:"string" format:"date"`
+	WorkspaceID  string      `json:"workspaceId"`
+	ProjectID    string      `json:"projectId,omitempty"`
+	Item         MeetingItem `json:"item"`
+}
+
 type ListMeetingMinutesFilter struct {
 	ProjectID string
 	// AllProjects also returns the minutes of every project; ProjectID is then ignored.

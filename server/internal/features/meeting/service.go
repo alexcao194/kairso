@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -21,6 +22,8 @@ var (
 	ErrForbidden = errors.New("Bạn không có quyền thực hiện thao tác này")
 	ErrNotFound  = errors.New("Không tìm thấy biên bản họp")
 	ErrInvalid   = errors.New("Dữ liệu biên bản họp không hợp lệ")
+	// ErrItemNotFound wraps ErrNotFound, so it answers 404 too.
+	ErrItemNotFound = fmt.Errorf("%w chứa mục này", ErrNotFound)
 )
 
 const (
@@ -36,6 +39,8 @@ type Service interface {
 	List(ctx context.Context, workspaceID, callerID string, filter ListMeetingMinutesFilter, params pagination.Params) (pagination.Response[MeetingMinutesResponse], error)
 	Update(ctx context.Context, id, callerID string, req UpdateMeetingMinutesRequest) (*MeetingMinutesResponse, error)
 	Delete(ctx context.Context, id, callerID string) error
+	GetItem(ctx context.Context, itemID, callerID string) (*MeetingItemResponse, error)
+	LinkItemTasks(ctx context.Context, itemID, callerID string, req LinkMeetingItemTasksRequest) (*MeetingItemResponse, error)
 	Sign(ctx context.Context, id, callerID, role string) (*MeetingMinutesResponse, error)
 	Unsign(ctx context.Context, id, callerID, role string) (*MeetingMinutesResponse, error)
 	Export(ctx context.Context, id, callerID string) (*ExportFile, error)
@@ -303,6 +308,81 @@ func (s *service) Update(ctx context.Context, id, callerID string, req UpdateMee
 	}
 	s.broadcast(ctx, resp.WorkspaceID, "meeting.updated", resp.ID, callerID, resp)
 	return resp, nil
+}
+
+func itemResponse(m *MeetingMinutesResponse, itemID string) (*MeetingItemResponse, error) {
+	for _, it := range m.Items {
+		if it.ID == itemID {
+			return &MeetingItemResponse{
+				MeetingID: m.ID, MeetingTitle: m.Title, MeetingDate: m.MeetingDate,
+				WorkspaceID: m.WorkspaceID, ProjectID: m.ProjectID, Item: it,
+			}, nil
+		}
+	}
+	return nil, ErrItemNotFound
+}
+
+func (s *service) GetItem(ctx context.Context, itemID, callerID string) (*MeetingItemResponse, error) {
+	id, err := s.repo.FindByItem(ctx, itemID, callerID)
+	if err != nil {
+		return nil, err
+	}
+	m, err := s.Get(ctx, id, callerID)
+	if err != nil {
+		return nil, err
+	}
+	return itemResponse(m, itemID)
+}
+
+// LinkItemTasks adds and removes the tasks linked to one item and touches nothing else, so it is
+// safe on signed minutes and while someone edits the other items.
+func (s *service) LinkItemTasks(ctx context.Context, itemID, callerID string, req LinkMeetingItemTasksRequest) (*MeetingItemResponse, error) {
+	if len(req.Add)+len(req.Remove) == 0 {
+		return nil, invalid("chưa có task nào để gắn hoặc gỡ")
+	}
+	found, err := s.GetItem(ctx, itemID, callerID)
+	if err != nil {
+		return nil, err
+	}
+	refs, err := s.repo.TaskRefs(ctx, found.WorkspaceID, req.Add)
+	if err != nil {
+		return nil, err
+	}
+	for _, id := range req.Add {
+		if _, ok := refs[id]; !ok {
+			return nil, invalid("không có task %s trong workspace này", id)
+		}
+	}
+	m, err := s.repo.EditItems(ctx, found.MeetingID, func(items []MeetingItem) ([]MeetingItem, error) {
+		i := slices.IndexFunc(items, func(it MeetingItem) bool { return it.ID == itemID })
+		if i < 0 {
+			return nil, ErrItemNotFound
+		}
+		tasks := []MeetingTaskRef{}
+		for _, t := range items[i].Tasks {
+			if !slices.Contains(req.Remove, t.ID) {
+				tasks = append(tasks, t)
+			}
+		}
+		for _, id := range req.Add {
+			if !slices.ContainsFunc(tasks, func(t MeetingTaskRef) bool { return t.ID == id }) {
+				tasks = append(tasks, refs[id])
+			}
+		}
+		if len(tasks) > maxTasksPerItem {
+			return nil, invalid("một mục gắn tối đa %d task", maxTasksPerItem)
+		}
+		items[i].Tasks = tasks
+		return items, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	if err := s.attachSignatures(ctx, m); err != nil {
+		return nil, err
+	}
+	s.broadcast(ctx, m.WorkspaceID, "meeting.updated", m.ID, callerID, m)
+	return itemResponse(m, itemID)
 }
 
 func (s *service) Delete(ctx context.Context, id, callerID string) error {

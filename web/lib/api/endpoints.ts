@@ -334,6 +334,17 @@ export const deleteLateLog = (lateLogId: string, opts?: RequestOptions): Promise
 export const patchLateLog = (lateLogId: string, body: S.UpdateLateLogRequest, opts?: RequestOptions): Promise<S.LateLogResponse> =>
   request<S.LateLogResponse>("PATCH", `/v1/late/logs/${enc(lateLogId)}`, { body, ...opts });
 
+/** GET /v1/meeting-items/{itemId}
+ * Get one meeting item */
+export const getMeetingItem = (itemId: string, opts?: RequestOptions): Promise<S.MeetingItemResponse> =>
+  request<S.MeetingItemResponse>("GET", `/v1/meeting-items/${enc(itemId)}`, { ...opts });
+
+/** PUT /v1/meeting-items/{itemId}/tasks
+ * Link tasks to a meeting item
+ * Adds or removes linked tasks on one item; the rest of the minutes and its signatures stay as they are. */
+export const putMeetingItemTasks = (itemId: string, body: S.LinkMeetingItemTasksRequest, opts?: RequestOptions): Promise<S.MeetingItemResponse> =>
+  request<S.MeetingItemResponse>("PUT", `/v1/meeting-items/${enc(itemId)}/tasks`, { body, ...opts });
+
 /** GET /v1/meetings/{meetingId}
  * Get meeting minutes */
 export const getMeeting = (meetingId: string, opts?: RequestOptions): Promise<S.MeetingMinutesResponse> =>
@@ -1904,9 +1915,13 @@ export interface GetWorkspaceProjectTasksQuery {
   labelId?: string;
   /** Worker ID */
   workerId?: string;
+  /** Any of these statuses, comma-separated */
+  statuses?: string;
+  /** Changed at or after */
+  updatedSince?: string;
   /** Search title or description */
   q?: string;
-  /** Comma-separated sort fields, each optionally suffixed with :asc or :desc (default asc), e.g. 'status:asc,endDate:desc'. Defaults to status asc, endDate asc when omitted. Valid fields: title, project, status, priority, estimation, module, returnCount, startDate, endDate */
+  /** Comma-separated sort fields, each optionally suffixed with :asc or :desc (default asc), e.g. 'status:asc,endDate:desc'. Defaults to status asc, endDate asc when omitted. Valid fields: title, project, status, priority, estimation, module, returnCount, startDate, endDate, createdAt, updatedAt */
   sort?: string;
   limit?: number;
   page?: number;

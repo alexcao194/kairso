@@ -78,3 +78,21 @@ SELECT EXISTS (SELECT 1 FROM projects WHERE id = sqlc.arg(project_id) AND worksp
 -- name: ListTaskEndDates :many
 -- Due dates of the tasks linked to meeting items (printed in the minutes).
 SELECT id, end_date FROM tasks WHERE id = ANY(sqlc.arg(ids)::uuid[]) AND deleted_at IS NULL;
+
+-- name: FindMeetingByItem :one
+-- The minutes holding an item, among the workspaces the caller belongs to.
+SELECT m.id FROM meeting_minutes m
+JOIN workspace_users wu ON wu.workspace_id = m.workspace_id AND wu.user_id = sqlc.arg(user_id)
+WHERE m.items @> jsonb_build_array(jsonb_build_object('id', sqlc.arg(item_id)::text))
+ORDER BY m.created_at DESC
+LIMIT 1;
+
+-- name: LockMeetingItems :one
+SELECT items FROM meeting_minutes WHERE id = $1 FOR UPDATE;
+
+-- name: ListTaskRefs :many
+-- Tasks of one workspace, for linking them to meeting items.
+SELECT t.id, t.sequence_no, p.name AS project_name
+FROM tasks t
+JOIN projects p ON p.id = t.project_id AND p.deleted_at IS NULL
+WHERE t.id = ANY(sqlc.arg(ids)::uuid[]) AND t.deleted_at IS NULL AND p.workspace_id = sqlc.arg(workspace_id);

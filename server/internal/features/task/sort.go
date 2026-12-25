@@ -15,10 +15,12 @@ var taskSortColumns = map[string]string{
 	"returnCount": "t.return_count",
 	"startDate":   "t.start_date",
 	"endDate":     "t.end_date",
+	"createdAt":   "t.created_at",
+	"updatedAt":   "t.updated_at",
 }
 
 var taskSortFieldNames = []string{
-	"title", "project", "module", "status", "priority", "estimation", "returnCount", "startDate", "endDate",
+	"title", "project", "module", "status", "priority", "estimation", "returnCount", "startDate", "endDate", "createdAt", "updatedAt",
 }
 
 var nullableSortColumns = map[string]bool{

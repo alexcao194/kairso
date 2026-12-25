@@ -3070,6 +3070,16 @@ struct LayoutItem: Codable, Hashable, Sendable {
     }
 }
 
+struct LinkMeetingItemTasksRequest: Codable, Hashable, Sendable {
+    var add: [String]?
+    var remove: [String]?
+
+    init(add: [String]? = nil, remove: [String]? = nil) {
+        self.add = add
+        self.remove = remove
+    }
+}
+
 struct LinkedTaskSummary: Codable, Hashable, Sendable {
     var code: String?
     var status: String?
@@ -3145,6 +3155,24 @@ struct MeetingItem: Codable, Hashable, Sendable {
         self.section = section
         self.status = status
         self.tasks = tasks
+    }
+}
+
+struct MeetingItemResponse: Codable, Hashable, Sendable {
+    var item: MeetingItem?
+    var meetingDate: String?
+    var meetingId: String?
+    var meetingTitle: String?
+    var projectId: String?
+    var workspaceId: String?
+
+    init(item: MeetingItem? = nil, meetingDate: String? = nil, meetingId: String? = nil, meetingTitle: String? = nil, projectId: String? = nil, workspaceId: String? = nil) {
+        self.item = item
+        self.meetingDate = meetingDate
+        self.meetingId = meetingId
+        self.meetingTitle = meetingTitle
+        self.projectId = projectId
+        self.workspaceId = workspaceId
     }
 }
 

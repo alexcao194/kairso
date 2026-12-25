@@ -45,7 +45,11 @@ func (h *Handler) call(ctx context.Context, t tool, raw json.RawMessage) map[str
 			return textResult("arguments must be a JSON object", true)
 		}
 	}
-	out, err := t.run(&caller{ctx: ctx, api: h.api}, a)
+	c := &caller{ctx: ctx, api: h.api}
+	if err := resolveIDs(c, a, t.readOnly); err != nil {
+		return textResult(err.Error(), true)
+	}
+	out, err := t.run(c, a)
 	if err != nil {
 		return textResult(err.Error(), true)
 	}
@@ -85,6 +89,8 @@ func textResult(text string, isError bool) map[string]any {
 type caller struct {
 	ctx context.Context
 	api http.Handler
+	// lists holds what names were looked up in, for this tool call only.
+	lists map[string][]named
 }
 
 type recorder struct {
@@ -382,13 +388,31 @@ func toolset() []tool {
 	all = append(all, reportTools()...)
 	all = append(all, orgTools()...)
 	for i, t := range all {
-		for _, prefix := range []string{"whoami", "list_", "get_", "search_", "export_"} {
+		for _, prefix := range []string{"whoami", "list_", "get_", "search_", "export_", "find", "estimate_"} {
 			if strings.HasPrefix(t.name, prefix) {
 				all[i].readOnly = true
 			}
 		}
+		props, _ := t.schema["properties"].(map[string]any)
+		for k, hint := range idHints {
+			if prop, ok := props[k].(map[string]any); ok {
+				desc, _ := prop["description"].(string)
+				props[k] = merge(prop, map[string]any{"description": withHint(desc, hint)})
+			}
+		}
 	}
 	return all
+}
+
+// withHint puts hint after the leading "… ID" of a description: "Project ID" → "Project ID or name".
+func withHint(desc, hint string) string {
+	for _, word := range []string{"IDs", "ID"} {
+		if i := strings.Index(desc, word); i >= 0 {
+			i += len(word)
+			return desc[:i] + " " + hint + desc[i:]
+		}
+	}
+	return desc + " (ID " + hint + ")"
 }
 
 func coreTools() []tool {
@@ -446,32 +470,21 @@ func coreTools() []tool {
 			},
 		},
 		{
+			name:        "find",
+			description: "Find tasks, meetings, projects and members by name across the whole workspace, best match first. Start here when you know what something is called.",
+			schema: obj([]string{"q"}, map[string]any{
+				"q":           sProp("Name, title, task code, or words from it; accents and case do not matter"),
+				"types":       arrProp("Only these kinds, default all", map[string]any{"type": "string", "enum": findTypes}),
+				"limit":       iProp("Default 20, up to 100"),
+				"workspaceId": sProp("Workspace ID, when there are several; default all"),
+			}),
+			run: find,
+		},
+		{
 			name:        "search_tasks",
-			description: "Tasks of a project, optionally filtered by text, status, module or worker. Returns totals, then tab-separated rows under a header line (labels and workers are comma-separated).",
-			schema: obj([]string{"projectId"}, fieldProps(map[string]any{
-				"projectId": sProp("Project ID"),
-				"q":         sProp("Text to search in title/code"),
-				"status":    enumProp("Only this status", statuses...),
-				"moduleId":  sProp("Only tasks of this module"),
-				"workerId":  sProp("Only tasks assigned to this user ID"),
-				"archived":  bProp("true to list archived tasks instead"),
-			})),
-			run: func(c *caller, a args) (any, error) {
-				pid, err := a.need("projectId")
-				if err != nil {
-					return nil, err
-				}
-				q := url.Values{}
-				for _, k := range []string{"q", "status", "moduleId", "workerId"} {
-					if v := a.str(k); v != "" {
-						q.Set(k, v)
-					}
-				}
-				if b, ok := a["archived"].(bool); ok {
-					q.Set("archived", strconv.FormatBool(b))
-				}
-				return taskTable(c, a, "/v1/projects/"+p(pid)+"/tasks", a.pageQuery(q, 50))
-			},
+			description: "Tasks of a project, filtered. Returns totals, then tab-separated rows under a header line (labels and workers are comma-separated). summary=true gives totals per module and worker instead.",
+			schema:      obj([]string{"projectId"}, fieldProps(merge(taskSearchProps, nil))),
+			run:         searchTasks,
 		},
 		{
 			name:        "list_my_tasks",
@@ -510,34 +523,44 @@ func coreTools() []tool {
 		},
 		{
 			name:        "create_task",
-			description: "Create a task in a project, optionally assigning it to members.",
-			schema: obj([]string{"projectId", "title"}, map[string]any{
-				"projectId":   sProp("Project ID"),
-				"title":       sProp("Task title"),
-				"description": sProp("Markdown description"),
-				"status":      enumProp("Initial status, default todo", statuses...),
-				"priority":    iProp("1 (low) .. 4 (urgent), default 2"),
-				"moduleId":    sProp("Module ID"),
-				"parentId":    sProp("Parent task ID, to create a subtask"),
-				"startDate":   sProp("YYYY-MM-DD"),
-				"endDate":     sProp("Deadline, YYYY-MM-DD"),
-				"estimation":  iProp("Estimate in hours"),
-				"assigneeIds": arrProp("User IDs to assign as workers", map[string]any{"type": "string"}),
+			description: "Create a task: assign it, label it and link it to a meeting item in the same call. For several tasks use create_tasks.",
+			schema:      obj([]string{"title"}, newTaskProps(nil)),
+			run:         createTask,
+		},
+		{
+			name: "create_tasks",
+			description: "Create up to 50 tasks in one call, each like create_task. Every name is checked first: when one is wrong " +
+				"nothing is created. Returns code, id and title of each.",
+			schema: obj([]string{"tasks"}, map[string]any{
+				"projectId": sProp("Project ID of the tasks that do not name their own"),
+				"tasks":     arrProp("The tasks", obj([]string{"title"}, newTaskProps(nil))),
 			}),
-			run: createTask,
+			run: createTasks,
+		},
+		{
+			name: "estimate_reference",
+			description: "Past work to estimate from: finished tasks like q with their estimate (hours) and the days they took, " +
+				"plus the averages of the module and the project.",
+			schema: obj([]string{"projectId"}, map[string]any{
+				"projectId": sProp("Project ID"),
+				"module":    sProp("Only this module (name or ID)"),
+				"q":         sProp("What the new task is about; without it, the latest finished tasks"),
+				"limit":     iProp("Default 5, up to 50"),
+			}),
+			run: estimateReference,
 		},
 		{
 			name:        "update_task",
-			description: "Change fields of a task. Only the given fields change; pass an empty string to clear moduleId, startDate or endDate.",
+			description: "Change fields of a task. Only the given fields change; pass an empty string to clear module, startDate or endDate.",
 			schema: obj([]string{"taskId"}, map[string]any{
 				"taskId":      sProp("Task ID"),
 				"title":       sProp("New title"),
 				"description": sProp("New markdown description"),
 				"status":      enumProp("New status", statuses...),
 				"priority":    iProp("1 (low) .. 4 (urgent)"),
-				"moduleId":    sProp("Module ID, empty to clear"),
+				"module":      sProp("Module (name or ID), empty to clear"),
 				"startDate":   sProp("YYYY-MM-DD, empty to clear"),
-				"endDate":     sProp("YYYY-MM-DD, empty to clear"),
+				"endDate":     sProp("YYYY-MM-DD (end of that day), empty to clear"),
 				"estimation":  iProp("Estimate in hours"),
 				"archived":    bProp("Archive or unarchive"),
 			}),
@@ -587,9 +610,13 @@ func coreTools() []tool {
 			name:        "list_meetings",
 			description: "Find meeting minutes in a workspace, newest first: title, date, number of items, and how many planned items have no task yet. get_meeting has the content.",
 			schema: obj([]string{"workspaceId"}, withPage(map[string]any{
-				"workspaceId": sProp("Workspace ID"),
-				"projectId":   sProp("Only minutes of this project; leave out for the whole workspace"),
-				"q":           sProp("Text to search in titles and items, accents ignored"),
+				"workspaceId":      sProp("Workspace ID"),
+				"projectId":        sProp("Only minutes of this project; leave out for the whole workspace"),
+				"q":                sProp("Text to search in titles and items, accents ignored"),
+				"dateFrom":         sProp("Held on or after, YYYY-MM-DD"),
+				"dateTo":           sProp("Held on or before, YYYY-MM-DD"),
+				"module":           sProp("Only minutes with an item in this module (part of its name)"),
+				"hasUnlinkedItems": bProp("true for only the minutes with a planned item that has no task yet"),
 			})),
 			run: listMeetings,
 		},
@@ -624,6 +651,17 @@ func coreTools() []tool {
 			run: createMeeting,
 		},
 		{
+			name: "link_meeting_item",
+			description: "Link tasks to one item of meeting minutes, or unlink them. Touches nothing else, so it is safe on signed minutes; " +
+				"never resend the items with update_meeting for this. New tasks can link themselves: create_task with meetingItemId.",
+			schema: obj([]string{"meetingItemId", "taskIds"}, map[string]any{
+				"meetingItemId": sProp("Item ID (get_meeting)"),
+				"taskIds":       arrProp("Task IDs", map[string]any{"type": "string"}),
+				"remove":        bProp("true to unlink them instead"),
+			}),
+			run: linkMeetingItem,
+		},
+		{
 			name: "update_meeting",
 			description: "Change meeting minutes. Only the given fields change. items REPLACES the whole list: " +
 				"call get_meeting first and send every item to keep (with its id). To only add rows use add_meeting_items.",
@@ -652,72 +690,6 @@ func coreTools() []tool {
 	}
 }
 
-func createTask(c *caller, a args) (any, error) {
-	pid, err := a.need("projectId")
-	if err != nil {
-		return nil, err
-	}
-	title, err := a.need("title")
-	if err != nil {
-		return nil, err
-	}
-	body := map[string]any{"title": title, "status": "todo", "priority": 2}
-	if v := a.str("status"); v != "" {
-		body["status"] = v
-	}
-	if v := a.str("description"); v != "" {
-		body["description"] = v
-	}
-	for _, k := range []string{"moduleId", "parentId"} {
-		if v := a.str(k); v != "" {
-			body[k] = v
-		}
-	}
-	if n, ok := a.num("priority"); ok {
-		body["priority"] = n
-	}
-	if n, ok := a.num("estimation"); ok {
-		body["estimation"] = n
-	}
-	for _, k := range []string{"startDate", "endDate"} {
-		d, err := taskDate(a.str(k), k == "endDate")
-		if err != nil {
-			return nil, err
-		}
-		if d != nil {
-			body[k] = d
-		}
-	}
-	created, err := c.do(http.MethodPost, "/v1/projects/"+p(pid)+"/tasks", nil, body)
-	if err != nil {
-		return nil, err
-	}
-	assignees := a.strs("assigneeIds")
-	if len(assignees) == 0 {
-		return created, nil
-	}
-	var t struct {
-		ID string `json:"id"`
-	}
-	if err := json.Unmarshal(created, &t); err != nil || t.ID == "" {
-		return created, nil
-	}
-	var failed []string
-	for _, uid := range assignees {
-		if _, err := c.do(http.MethodPut, "/v1/tasks/"+p(t.ID)+"/workers/"+p(uid), nil, map[string]any{"weight": 1}); err != nil {
-			failed = append(failed, fmt.Sprintf("%s (%v)", uid, err))
-		}
-	}
-	task, err := c.do(http.MethodGet, "/v1/tasks/"+p(t.ID), nil, nil)
-	if err != nil {
-		task = created
-	}
-	if len(failed) > 0 {
-		return map[string]any{"task": task, "assignErrors": failed}, nil
-	}
-	return task, nil
-}
-
 func updateTask(c *caller, a args) (any, error) {
 	id, err := a.need("taskId")
 	if err != nil {
@@ -729,11 +701,12 @@ func updateTask(c *caller, a args) (any, error) {
 			body[k] = a.str(k)
 		}
 	}
-	if a.has("moduleId") {
-		if v := a.str("moduleId"); v != "" {
-			body["moduleId"] = v
-		} else {
-			body["moduleId"] = nil
+	if a.has("module") || a.has("moduleId") {
+		body["moduleId"] = nil
+		if v := a.first("module", "moduleId"); v != "" {
+			if body["moduleId"], err = c.resolveID(a, "moduleId", v, false); err != nil {
+				return nil, err
+			}
 		}
 	}
 	for _, k := range []string{"startDate", "endDate"} {
@@ -756,7 +729,15 @@ func updateTask(c *caller, a args) (any, error) {
 	if len(body) == 0 {
 		return nil, errors.New("nothing to update: pass at least one field")
 	}
-	return c.do(http.MethodPatch, "/v1/tasks/"+p(id), nil, body)
+	raw, err := c.do(http.MethodPatch, "/v1/tasks/"+p(id), nil, body)
+	if err != nil {
+		return nil, err
+	}
+	var t apiTask
+	if err := json.Unmarshal(raw, &t); err != nil {
+		return nil, err
+	}
+	return briefTask(c, t, nil)
 }
 
 // meetingItems converts tool items (with taskIds) to the API shape (tasks: [{id, code}]),

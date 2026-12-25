@@ -198,6 +198,12 @@ func buildTaskListConditions(pid pgtype.UUID, filter ListTasksParams) (*sqlArgs,
 			WHERE tlt.task_id = t.id AND l.id = %s::uuid
 		)`, labelArg))
 	}
+	if list := filter.statusList(); len(list) > 0 {
+		conditions = append(conditions, fmt.Sprintf("t.status::text = ANY(%s::text[])", a.bind(list)))
+	}
+	if filter.UpdatedSince != "" {
+		conditions = append(conditions, fmt.Sprintf("t.updated_at >= %s::timestamptz", a.bind(filter.UpdatedSince)))
+	}
 	if filter.WorkerID != "" {
 		workerArg := a.bind(filter.WorkerID)
 		conditions = append(conditions, fmt.Sprintf(`EXISTS (
