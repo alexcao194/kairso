@@ -4,8 +4,8 @@ import { useMemo, useRef, useState, type DragEvent, type PointerEvent as ReactPo
 import type { LayoutItem, SeatResponse, WorkspaceMemberResponse } from "@/lib/api/schema";
 import { avatarColor, initials } from "@/lib/domain/format";
 import { tr } from "@/lib/i18n";
-import { CATALOG, isSeat, ItemShape, itemText, layerOf } from "./catalog";
-import { aabb, intersects, nearestFreeSeat, rotate, round1, snapBox, snapTo, union, type Box, type Guide } from "./geometry";
+import { CATALOG, isArea, isSeat, ItemShape, itemText, layerOf, outline } from "./catalog";
+import { aabb, cornersOf, intersects, nameCorner, nearestFreeSeat, resized, rotate, round1, snapBox, snapTo, union, withPoints, type Box, type Guide } from "./geometry";
 
 export const DND_ITEM = "application/x-kairso-item";
 export const DND_PERSON = "application/x-kairso-person";
@@ -19,6 +19,7 @@ type Drag =
   | { kind: "move"; ids: string[]; start: Pt; orig: Map<string, Pt>; others: Box[]; moved: boolean; clickedId: string; shift: boolean }
   | { kind: "resize"; id: string; handle: Handle; orig: LayoutItem }
   | { kind: "rotate"; id: string; orig: LayoutItem }
+  | { kind: "corner"; id: string; index: number; orig: LayoutItem }
   | { kind: "marquee"; start: Pt; cur: Pt; additive: boolean; base: string[] }
   | { kind: "pan"; startX: number; startY: number; left: number; top: number }
   | { kind: "seat"; userId: string; start: Pt; moved: boolean };
@@ -53,6 +54,7 @@ export function FloorCanvas({
   const t = tr().org;
   const svg = useRef<SVGSVGElement>(null);
   const drag = useRef<Drag | null>(null);
+  const lastCorner = useRef({ key: "", at: 0 });
   const [preview, setPreview] = useState<LayoutItem[] | null>(null);
   const [guides, setGuides] = useState<Guide[]>([]);
   const [marquee, setMarquee] = useState<Box | null>(null);
@@ -153,13 +155,19 @@ export function FloorCanvas({
       const h = d.handle.hy ? fit(Math.abs(local.y - ay)) : o.h;
       const lc = { x: d.handle.hx ? ax + (d.handle.hx * w) / 2 : 0, y: d.handle.hy ? ay + (d.handle.hy * h) / 2 : 0 };
       const wc = rotate(lc.x, lc.y, o.rotation);
-      setPreview(items.map((it) => (it.id === o.id ? { ...it, w: round1(w), h: round1(h), x: round1(o.x + wc.x), y: round1(o.y + wc.y) } : it)));
+      setPreview(items.map((it) => (it.id === o.id ? { ...resized(o, round1(w), round1(h)), x: round1(o.x + wc.x), y: round1(o.y + wc.y) } : it)));
     } else if (d.kind === "rotate") {
       const o = d.orig;
       let deg = (Math.atan2(p.y - o.y, p.x - o.x) * 180) / Math.PI + 90;
       if (!free) deg = Math.round(deg / 15) * 15;
       deg = ((deg % 360) + 360) % 360;
       setPreview(items.map((it) => (it.id === o.id ? { ...it, rotation: deg } : it)));
+    } else if (d.kind === "corner") {
+      const o = d.orig;
+      const step = free ? 0 : grid;
+      const at = rotate(snapTo(p.x, step) - o.x, snapTo(p.y, step) - o.y, -o.rotation);
+      const next = withPoints(o, cornersOf(o).map((c, i) => (i === d.index ? at : c)));
+      setPreview(items.map((it) => (it.id === o.id ? next : it)));
     } else if (d.kind === "marquee") {
       d.cur = p;
       const box = { minX: Math.min(d.start.x, p.x), minY: Math.min(d.start.y, p.y), maxX: Math.max(d.start.x, p.x), maxY: Math.max(d.start.y, p.y) };
@@ -177,8 +185,17 @@ export function FloorCanvas({
     const d = drag.current;
     drag.current = null;
     if (!d) return;
-    if ((d.kind === "move" || d.kind === "resize" || d.kind === "rotate") && preview) {
+    if ((d.kind === "move" || d.kind === "resize" || d.kind === "rotate" || d.kind === "corner") && preview) {
       if (d.kind !== "move" || d.moved) onChange(preview);
+    }
+    if (d.kind === "corner" && !preview) {
+      // The drag captures the pointer, so a double click on a corner is counted here.
+      const key = `${d.id}/${d.index}`, points = byId.get(d.id)?.points ?? [];
+      const twice = lastCorner.current.key === key && e.timeStamp - lastCorner.current.at < 400;
+      lastCorner.current = twice ? { key: "", at: 0 } : { key, at: e.timeStamp };
+      if (twice && points.length > 3 && d.orig.points?.length === points.length) {
+        onChange(items.map((it) => (it.id === d.id ? withPoints(it, points.filter((_, i) => i !== d.index)) : it)));
+      }
     }
     if (d.kind === "move" && !d.moved && !d.shift && selection.length > 1) onSelect([d.clickedId]);
     if (d.kind === "seat" && d.moved) {
@@ -269,7 +286,7 @@ export function FloorCanvas({
         >
           <ItemShape it={it} />
           {/* A transparent hit area keeps thin items (walls, doors) easy to grab. */}
-          {editing && <rect x={-it.w / 2 - 4 / scale} y={-it.h / 2 - 4 / scale} width={it.w + 8 / scale} height={it.h + 8 / scale} fill="transparent" />}
+          {editing && it.points?.length ? <polygon points={outline(it)} fill="transparent" /> : editing && <rect x={-it.w / 2 - 4 / scale} y={-it.h / 2 - 4 / scale} width={it.w + 8 / scale} height={it.h + 8 / scale} fill="transparent" />}
         </g>
       ))}
 
@@ -279,10 +296,10 @@ export function FloorCanvas({
           const text = itemText(it, typeLabel);
           if (!text) return null;
           const big = it.type === "room" || it.type === "zone" || it.type === "restroom" || it.type === "kitchen";
-          const box = aabb(it);
+          const corner = nameCorner(it);
           const size = it.type === "label" ? Math.max(10, it.h * 0.55) : big ? 18 : 13;
           // Rooms and zones hold furniture and people, so their name sits in the corner, out of the way.
-          const at = it.type === "room" || it.type === "zone" ? { x: box.minX + 12, y: box.minY + 12 + size / 2, anchor: "start" as const } : { x: it.x, y: it.y, anchor: "middle" as const };
+          const at = isArea(it) ? { x: corner.x + 12, y: corner.y + 12 + size / 2, anchor: "start" as const } : { x: it.x, y: it.y, anchor: "middle" as const };
           return (
             <text key={it.id} x={at.x} y={at.y} textAnchor={at.anchor} dominantBaseline="central" fontSize={size}
               fontWeight={big || it.type === "label" ? 600 : 500} fill={it.type === "label" ? "var(--ink)" : "var(--ink-muted)"}
@@ -307,7 +324,9 @@ export function FloorCanvas({
         if (!it) return null;
         return (
           <g key={`sel-${id}`} transform={`translate(${it.x} ${it.y}) rotate(${it.rotation})`} pointerEvents="none">
-            <rect x={-it.w / 2} y={-it.h / 2} width={it.w} height={it.h} fill="none" stroke="var(--accent)" strokeWidth={1.5 / scale} strokeDasharray={it.locked ? `${4 / scale} ${3 / scale}` : undefined} />
+            {it.points?.length
+              ? <polygon points={outline(it)} fill="none" stroke="var(--accent)" strokeWidth={1.5 / scale} strokeDasharray={it.locked ? `${4 / scale} ${3 / scale}` : undefined} />
+              : <rect x={-it.w / 2} y={-it.h / 2} width={it.w} height={it.h} fill="none" stroke="var(--accent)" strokeWidth={1.5 / scale} strokeDasharray={it.locked ? `${4 / scale} ${3 / scale}` : undefined} />}
           </g>
         );
       })}
@@ -319,7 +338,20 @@ export function FloorCanvas({
             style={{ cursor: "grab" }}
             onPointerDown={(e) => e.button === 0 && begin(e, { kind: "rotate", id: single.id, orig: single })}
           />
-          {([-1, 0, 1] as const).flatMap((hx) => ([-1, 0, 1] as const).map((hy) => {
+          {/* A free shape has its corners to pull instead: a dot on an edge makes a new one. */}
+          {single.points?.map((c, i, all) => {
+            const n = all[(i + 1) % all.length];
+            const mid = { x: (c.x + n.x) / 2, y: (c.y + n.y) / 2 };
+            return (
+              <circle key={`mid-${i}`} cx={mid.x} cy={mid.y} r={hs * 0.4} fill="var(--accent)" stroke="var(--surface)" strokeWidth={1 / scale} style={{ cursor: "copy" }}
+                onPointerDown={(e) => e.button === 0 && begin(e, { kind: "corner", id: single.id, index: i + 1, orig: { ...single, points: [...all.slice(0, i + 1), mid, ...all.slice(i + 1)] } })} />
+            );
+          })}
+          {single.points?.map((c, i, all) => (
+            <rect key={`corner-${i}`} x={c.x - hs / 2} y={c.y - hs / 2} width={hs} height={hs} rx={1.5 / scale} fill="var(--surface)" stroke="var(--accent)" strokeWidth={1.5 / scale} style={{ cursor: "move" }}
+              onPointerDown={(e) => e.button === 0 && begin(e, { kind: "corner", id: single.id, index: i, orig: single })} />
+          ))}
+          {!single.points?.length && ([-1, 0, 1] as const).flatMap((hx) => ([-1, 0, 1] as const).map((hy) => {
             if (!hx && !hy) return null;
             const cursor = hx && hy ? (hx === hy ? "nwse-resize" : "nesw-resize") : hx ? "ew-resize" : "ns-resize";
             return (

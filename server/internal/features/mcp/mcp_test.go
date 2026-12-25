@@ -173,3 +173,23 @@ func TestLayoutAnswerIsSmall(t *testing.T) {
 		t.Errorf("added %d of %d", len(l.Added), l.AddedCount)
 	}
 }
+
+func TestPointsRoundTrip(t *testing.T) {
+	it := map[string]any{"points": []any{
+		map[string]any{"x": 100.0, "y": 100.0}, map[string]any{"x": 500.0, "y": 100.0}, map[string]any{"x": 500.0, "y": 300.0},
+	}}
+	if err := framePoints(it); err != nil {
+		t.Fatal(err)
+	}
+	if it["x"] != 300.0 || it["y"] != 200.0 || it["w"] != 400.0 || it["h"] != 200.0 {
+		t.Errorf("box is %v", it)
+	}
+	scalePoints(it, map[string]any{"w": 800.0})
+	pts, _ := corners(it["points"])
+	if pts[0] != [2]float64{-400, -100} || pts[2] != [2]float64{400, 100} {
+		t.Errorf("points are %v", pts)
+	}
+	if framePoints(map[string]any{"points": []any{map[string]any{"x": 1.0}}}) == nil {
+		t.Error("a corner without y must be refused")
+	}
+}

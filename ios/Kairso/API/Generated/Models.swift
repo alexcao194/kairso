@@ -3045,6 +3045,8 @@ struct LayoutItem: Codable, Hashable, Sendable {
     var label: String?
     /// Locked items cannot be moved by dragging.
     var locked: Bool?
+    /// Points are the corners of a room or zone that is not a rectangle, in order around it. They are in the item's own frame (from its centre, before rotation) and always span exactly W × H.
+    var points: [LayoutPoint]?
     var rotation: Double?
     /// Type is one of LayoutTypes.
     var type: String?
@@ -3055,18 +3057,29 @@ struct LayoutItem: Codable, Hashable, Sendable {
     /// Z orders items that overlap (higher is drawn on top).
     var z: Int?
 
-    init(color: String? = nil, h: Double? = nil, id: String? = nil, label: String? = nil, locked: Bool? = nil, rotation: Double? = nil, type: String? = nil, w: Double? = nil, x: Double? = nil, y: Double? = nil, z: Int? = nil) {
+    init(color: String? = nil, h: Double? = nil, id: String? = nil, label: String? = nil, locked: Bool? = nil, points: [LayoutPoint]? = nil, rotation: Double? = nil, type: String? = nil, w: Double? = nil, x: Double? = nil, y: Double? = nil, z: Int? = nil) {
         self.color = color
         self.h = h
         self.id = id
         self.label = label
         self.locked = locked
+        self.points = points
         self.rotation = rotation
         self.type = type
         self.w = w
         self.x = x
         self.y = y
         self.z = z
+    }
+}
+
+struct LayoutPoint: Codable, Hashable, Sendable {
+    var x: Double?
+    var y: Double?
+
+    init(x: Double? = nil, y: Double? = nil) {
+        self.x = x
+        self.y = y
     }
 }
 

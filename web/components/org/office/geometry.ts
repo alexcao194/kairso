@@ -86,5 +86,38 @@ export function nearestFreeSeat(
   return best;
 }
 
+type Pt = { x: number; y: number };
+
+/** The corners of a room or zone in its own frame; a rectangle gives its four. */
+export const cornersOf = (it: LayoutItem): Pt[] =>
+  it.points?.length ? it.points : [{ x: -it.w / 2, y: -it.h / 2 }, { x: it.w / 2, y: -it.h / 2 }, { x: it.w / 2, y: it.h / 2 }, { x: -it.w / 2, y: it.h / 2 }];
+
+/** Gives the item these corners. Its box becomes the one they span, without the shape moving (server: fitPoints). */
+export function withPoints(it: LayoutItem, points: Pt[]): LayoutItem {
+  const xs = points.map((p) => p.x), ys = points.map((p) => p.y);
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+  const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+  const at = rotate(cx, cy, it.rotation);
+  return {
+    ...it, x: round1(it.x + at.x), y: round1(it.y + at.y), w: Math.max(1, round1(maxX - minX)), h: Math.max(1, round1(maxY - minY)),
+    points: points.map((p) => ({ x: round1(p.x - cx), y: round1(p.y - cy) })),
+  };
+}
+
+/** Changes the size of an item; its corners stretch with it. */
+export const resized = (it: LayoutItem, w: number, h: number): LayoutItem => ({
+  ...it, w, h, ...(it.points?.length ? { points: it.points.map((p) => ({ x: round1((p.x * w) / it.w), y: round1((p.y * h) / it.h) })) } : {}),
+});
+
+/** A corner on the floor near the top left, where the name of a room fits. */
+export function nameCorner(it: LayoutItem): Pt {
+  if (!it.points?.length) {
+    const box = aabb(it);
+    return { x: box.minX, y: box.minY };
+  }
+  const at = it.points.map((p) => rotate(p.x, p.y, it.rotation)).reduce((a, b) => (b.x + b.y < a.x + a.y ? b : a));
+  return { x: it.x + at.x, y: it.y + at.y };
+}
+
 let seq = 0;
 export const newItemId = () => `i${Date.now().toString(36)}${(seq++).toString(36)}${Math.random().toString(36).slice(2, 5)}`;

@@ -20,9 +20,13 @@ export const CATALOG: Record<string, { w: number; h: number; group: "structure" 
   sofa: { w: 180, h: 80, group: "furniture" },
   cabinet: { w: 100, h: 45, group: "furniture" },
   shelf: { w: 120, h: 35, group: "furniture" },
+  locker: { w: 120, h: 45, group: "furniture" },
+  bed: { w: 100, h: 200, group: "furniture" },
   printer: { w: 70, h: 55, group: "equipment" },
   tv: { w: 140, h: 12, group: "equipment" },
   whiteboard: { w: 180, h: 10, group: "equipment" },
+  fridge: { w: 70, h: 70, group: "equipment" },
+  server: { w: 60, h: 100, group: "equipment" },
   plant: { w: 45, h: 45, group: "other" },
   restroom: { w: 200, h: 200, group: "other" },
   kitchen: { w: 240, h: 160, group: "other" },
@@ -31,6 +35,8 @@ export const CATALOG: Record<string, { w: number; h: number; group: "structure" 
 
 export const GROUPS = ["structure", "furniture", "equipment", "other"] as const;
 export const SEAT_TYPES = ["chair"];
+/** Types whose outline may be a polygon (`points`). */
+export const isArea = (it: Pick<LayoutItem, "type">) => it.type === "room" || it.type === "zone";
 export const isSeat = (it: Pick<LayoutItem, "type">) => SEAT_TYPES.includes(it.type);
 
 /** Draw order: floor-level areas first, then furniture, then chairs, labels on top. */
@@ -45,6 +51,8 @@ function paint(it: LayoutItem): Paint {
   return { fill: `var(--${hue}-soft)`, stroke: `var(--${hue}-line)`, vivid: `var(--${hue}-vivid)`, soft: `var(--${hue}-soft)` };
 }
 
+export const outline = (it: LayoutItem) => (it.points ?? []).map((p) => `${p.x},${p.y}`).join(" ");
+
 /** The drawing of one item in its own frame: centred on 0,0, w × h, not rotated. */
 export function ItemShape({ it }: { it: LayoutItem }): ReactNode {
   const { w, h } = it;
@@ -55,8 +63,10 @@ export function ItemShape({ it }: { it: LayoutItem }): ReactNode {
     case "wall":
       return <rect x={x} y={y} width={w} height={h} fill={it.color ? p.vivid : "var(--ink-muted)"} />;
     case "room":
+      if (it.points?.length) return <polygon points={outline(it)} fill={it.color ? p.fill : "var(--surface-sunken)"} fillOpacity={0.55} stroke={it.color ? p.stroke : "var(--ink-faint)"} strokeWidth={4} strokeLinejoin="round" />;
       return <rect x={x} y={y} width={w} height={h} rx={2} fill={it.color ? p.fill : "var(--surface-sunken)"} fillOpacity={0.55} stroke={it.color ? p.stroke : "var(--ink-faint)"} strokeWidth={4} />;
     case "zone":
+      if (it.points?.length) return <polygon points={outline(it)} fill={it.color ? p.fill : "var(--accent-softer)"} stroke={it.color ? p.stroke : "var(--accent-border)"} strokeWidth={2} strokeDasharray="10 6" strokeLinejoin="round" />;
       return <rect x={x} y={y} width={w} height={h} rx={10} fill={it.color ? p.fill : "var(--accent-softer)"} stroke={it.color ? p.stroke : "var(--accent-border)"} strokeWidth={2} strokeDasharray="10 6" />;
     case "door":
       return (
@@ -141,6 +151,58 @@ export function ItemShape({ it }: { it: LayoutItem }): ReactNode {
           {[1, 2, 3].map((i) => <line key={i} x1={x + (w * i) / 4} x2={x + (w * i) / 4} y1={y} y2={y + h} strokeWidth={1} />)}
         </g>
       );
+    case "locker": {
+      const doors = Math.max(2, Math.round(w / 40));
+      return (
+        <g stroke={p.stroke} strokeWidth={sw}>
+          <rect x={x} y={y} width={w} height={h} rx={2} fill={p.fill} />
+          {Array.from({ length: doors }, (_, i) => {
+            const dw = w / doors, left = x + i * dw;
+            return (
+              <g key={i} strokeWidth={1}>
+                {i > 0 && <line x1={left} x2={left} y1={y} y2={y + h} />}
+                <line x1={left + dw * 0.3} x2={left + dw * 0.7} y1={y + h * 0.7} y2={y + h * 0.7} />
+                <line x1={left + dw * 0.3} x2={left + dw * 0.7} y1={y + h * 0.84} y2={y + h * 0.84} />
+              </g>
+            );
+          })}
+        </g>
+      );
+    }
+    case "bed":
+      return (
+        <g stroke={p.stroke} strokeWidth={sw}>
+          <rect x={x} y={y} width={w} height={h} rx={6} fill={p.fill} />
+          <rect x={x + w * 0.14} y={y + h * 0.05} width={w * 0.72} height={h * 0.16} rx={6} fill={p.soft} />
+          <path d={`M ${x} ${y + h * 0.36} H ${x + w} M ${x} ${y + h * 0.29} H ${x + w}`} fill="none" />
+        </g>
+      );
+    case "fridge":
+      return (
+        <g stroke={p.stroke} strokeWidth={sw}>
+          <rect x={x} y={y} width={w} height={h} rx={5} fill={p.fill} />
+          <line x1={x} x2={x + w} y1={y + h * 0.8} y2={y + h * 0.8} />
+          <line x1={x + w * 0.16} x2={x + w * 0.42} y1={y + h * 0.9} y2={y + h * 0.9} strokeWidth={3} strokeLinecap="round" />
+          <path d={`M 0 ${y + h * 0.2} V ${y + h * 0.6} M ${-w * 0.17} ${y + h * 0.3} L ${w * 0.17} ${y + h * 0.5} M ${w * 0.17} ${y + h * 0.3} L ${-w * 0.17} ${y + h * 0.5}`} fill="none" stroke="var(--blue-vivid)" />
+        </g>
+      );
+    case "server": {
+      const units = Math.max(3, Math.floor(h / 20));
+      return (
+        <g stroke={p.stroke} strokeWidth={sw}>
+          <rect x={x} y={y} width={w} height={h} rx={3} fill={p.fill} />
+          {Array.from({ length: units }, (_, i) => {
+            const uh = (h - 8) / units, top = y + 4 + i * uh;
+            return (
+              <g key={i}>
+                <rect x={x + 5} y={top + 1.5} width={w - 10} height={uh - 3} rx={1.5} fill={p.soft} strokeWidth={1} />
+                <circle cx={x + w - 12} cy={top + uh / 2} r={2} fill="var(--green-vivid)" stroke="none" />
+              </g>
+            );
+          })}
+        </g>
+      );
+    }
     case "printer":
       return (
         <g stroke={p.stroke} strokeWidth={sw}>

@@ -19,9 +19,9 @@ import {
   IconMore, IconPlus, IconRedo, IconRotate, IconSave, IconSettings, IconTrash, IconUndo,
 } from "@/components/icons";
 import { RoleChips, HuePicker } from "../RoleChips";
-import { CATALOG, GROUPS, isSeat, TypePreview } from "./catalog";
+import { CATALOG, GROUPS, isArea, isSeat, TypePreview } from "./catalog";
 import { DND_ITEM, DND_PERSON, FloorCanvas, type SeatDrop } from "./FloorCanvas";
-import { newItemId, round1, snapTo } from "./geometry";
+import { cornersOf, newItemId, resized, round1, snapTo } from "./geometry";
 import { tr } from "@/lib/i18n";
 
 const GRIDS = ["0", "5", "10", "20", "50"] as const;
@@ -617,10 +617,18 @@ function Properties({ items, onPatch, onRemove, onDuplicate, onFront, onBack }: 
       )}
       {one && (
         <div className="grid grid-cols-2 gap-2">
-          <NumberField label={t.width} value={one.w} min={4} onCommit={(w) => onPatch({ w })} />
-          <NumberField label={t.height} value={one.h} min={4} onCommit={(h) => onPatch({ h })} />
+          <NumberField label={t.width} value={one.w} min={4} onCommit={(w) => onPatch(resized(one, w, one.h))} />
+          <NumberField label={t.height} value={one.h} min={4} onCommit={(h) => onPatch(resized(one, one.w, h))} />
           <NumberField label="X" value={one.x} onCommit={(x) => onPatch({ x })} />
           <NumberField label="Y" value={one.y} onCommit={(y) => onPatch({ y })} />
+        </div>
+      )}
+      {one && isArea(one) && (
+        <div className="flex flex-col gap-1.5">
+          {one.points?.length
+            ? <Button size="sm" onClick={() => onPatch({ points: undefined })}>{t.toRectangle}</Button>
+            : <Button size="sm" onClick={() => onPatch({ points: cornersOf(one) })}>{t.editCorners}</Button>}
+          {!!one.points?.length && <p className="text-[11.5px] text-ink-faint">{t.cornersHint}</p>}
         </div>
       )}
       <div className="flex items-end gap-2">

@@ -649,15 +649,26 @@ private fun DrawScope.drawItem(it: LayoutItem, k: KColors, chair: ChairState?, m
             drawRoundRect(f, tl, sz, CornerRadius(r))
             drawRoundRect(s, tl, sz, CornerRadius(r), style = Stroke(width))
         }
+        // Rooms and zones may have corners of their own instead of the box.
+        val corners = it.points.orEmpty().map { p -> Offset((p.x ?: 0.0).toFloat(), (p.y ?: 0.0).toFloat()) }
+        fun area(r: Float) = androidx.compose.ui.graphics.Path().apply {
+            if (corners.size > 2) {
+                corners.forEachIndexed { i, p -> if (i == 0) moveTo(p.x, p.y) else lineTo(p.x, p.y) }
+                close()
+            } else addRoundRect(androidx.compose.ui.geometry.RoundRect(tl.x, tl.y, tl.x + w, tl.y + h, CornerRadius(r)))
+        }
+        fun at(fx: Float, fy: Float) = Offset(tl.x + w * fx, tl.y + h * fy)
         when (it.type) {
             "wall" -> drawRect(if (hue != null) vivid else k.inkMuted, tl, sz)
             "room" -> {
-                drawRoundRect((hue?.soft ?: k.surfaceSunken).copy(alpha = 0.55f), tl, sz, CornerRadius(2f))
-                drawRoundRect(hue?.line ?: k.inkFaint, tl, sz, CornerRadius(2f), style = Stroke(4f))
+                val p = area(2f)
+                drawPath(p, (hue?.soft ?: k.surfaceSunken).copy(alpha = 0.55f))
+                drawPath(p, hue?.line ?: k.inkFaint, style = Stroke(4f))
             }
             "zone" -> {
-                drawRoundRect(hue?.soft ?: k.accentSoft, tl, sz, CornerRadius(10f))
-                drawRoundRect(hue?.line ?: k.accent.copy(alpha = 0.5f), tl, sz, CornerRadius(10f), style = Stroke(2f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 6f))))
+                val p = area(10f)
+                drawPath(p, hue?.soft ?: k.accentSoft)
+                drawPath(p, hue?.line ?: k.accent.copy(alpha = 0.5f), style = Stroke(2f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 6f))))
             }
             "door" -> {
                 drawLine(k.inkMuted, tl, Offset(tl.x, tl.y + h), 2.5f)
@@ -701,6 +712,33 @@ private fun DrawScope.drawItem(it: LayoutItem, k: KColors, chair: ChairState?, m
                 drawRoundRect(cs, Offset(tl.x + w * 0.08f, tl.y + h * 0.18f), Size(w * 0.84f, h * 0.76f), CornerRadius(w * 0.18f), style = Stroke(if (chair == ChairState.Free) 2.5f else sw))
                 drawRoundRect(if (chair == ChairState.Free) k.green.vivid else if (hue != null) vivid else k.borderStrong, Offset(tl.x + w * 0.12f, tl.y), Size(w * 0.76f, h * 0.2f), CornerRadius(h * 0.08f))
             }
+            "locker" -> {
+                box(fill, stroke, 2f)
+                val doors = max(2, Math.round(w / 40))
+                for (i in 1 until doors) drawLine(stroke, at(i.toFloat() / doors, 0f), at(i.toFloat() / doors, 1f), 1f)
+            }
+            "bed" -> {
+                box(fill, stroke, 6f)
+                drawRoundRect(hue?.soft ?: k.surfaceSunken, at(0.14f, 0.05f), Size(w * 0.72f, h * 0.16f), CornerRadius(6f))
+                drawRoundRect(stroke, at(0.14f, 0.05f), Size(w * 0.72f, h * 0.16f), CornerRadius(6f), style = Stroke(sw))
+                drawLine(stroke, at(0f, 0.29f), at(1f, 0.29f), sw); drawLine(stroke, at(0f, 0.36f), at(1f, 0.36f), sw)
+            }
+            "fridge" -> {
+                box(fill, stroke, 5f)
+                drawLine(stroke, at(0f, 0.8f), at(1f, 0.8f), sw); drawLine(stroke, at(0.16f, 0.9f), at(0.42f, 0.9f), 3f)
+                val ice = k.blue.vivid
+                drawLine(ice, at(0.5f, 0.2f), at(0.5f, 0.6f), sw); drawLine(ice, at(0.33f, 0.3f), at(0.67f, 0.5f), sw); drawLine(ice, at(0.67f, 0.3f), at(0.33f, 0.5f), sw)
+            }
+            "server" -> {
+                box(fill, stroke, 3f)
+                val units = max(3, (h / 20).toInt())
+                val uh = (h - 8) / units
+                for (i in 0 until units) {
+                    val top = tl.y + 4 + i * uh
+                    drawRoundRect(stroke, Offset(tl.x + 5, top + 1.5f), Size(max(1f, w - 10), max(1f, uh - 3)), CornerRadius(1.5f), style = Stroke(1f))
+                    drawCircle(k.green.vivid, 2f, Offset(tl.x + w - 12, top + uh / 2))
+                }
+            }
             "label" -> {}
             "tv", "whiteboard" -> drawRect(if (it.type == "tv") k.ink else stroke, tl, sz)
             "restroom", "kitchen" -> box(hue?.soft ?: k.surfaceSunken, stroke, 6f, 2f)
@@ -716,7 +754,9 @@ private fun DrawScope.drawItem(it: LayoutItem, k: KColors, chair: ChairState?, m
                 maxLines = 2,
                 density = this,
             )
-            drawText(layout, topLeft = Offset(-layout.size.width / 2f, -layout.size.height / 2f))
+            // The middle of an L-shaped room may be outside it: its name goes by the top-left corner.
+            val corner = corners.takeIf { c -> c.size > 2 }?.minByOrNull { c -> c.x + c.y }
+            drawText(layout, topLeft = corner?.let { c -> Offset(c.x + 12, c.y + 12) } ?: Offset(-layout.size.width / 2f, -layout.size.height / 2f))
         }
     }
 }

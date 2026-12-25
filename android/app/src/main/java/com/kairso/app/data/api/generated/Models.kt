@@ -1828,6 +1828,8 @@ data class LayoutItem(
     val label: String? = null,
     /** Locked items cannot be moved by dragging. */
     val locked: Boolean? = null,
+    /** Points are the corners of a room or zone that is not a rectangle, in order around it. They are in the item's own frame (from its centre, before rotation) and always span exactly W × H. */
+    val points: List<LayoutPoint>? = null,
     val rotation: Double? = null,
     /** Type is one of LayoutTypes. */
     val type: String? = null,
@@ -1837,6 +1839,12 @@ data class LayoutItem(
     val y: Double? = null,
     /** Z orders items that overlap (higher is drawn on top). */
     val z: Int? = null,
+)
+
+@Serializable
+data class LayoutPoint(
+    val x: Double? = null,
+    val y: Double? = null,
 )
 
 @Serializable

@@ -20811,6 +20811,13 @@ const docTemplate = `{
                     "description": "Locked items cannot be moved by dragging.",
                     "type": "boolean"
                 },
+                "points": {
+                    "description": "Points are the corners of a room or zone that is not a rectangle, in order around it. They are\nin the item's own frame (from its centre, before rotation) and always span exactly W × H.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/LayoutPoint"
+                    }
+                },
                 "rotation": {
                     "type": "number"
                 },
@@ -20831,6 +20838,17 @@ const docTemplate = `{
                 "z": {
                     "description": "Z orders items that overlap (higher is drawn on top).",
                     "type": "integer"
+                }
+            }
+        },
+        "LayoutPoint": {
+            "type": "object",
+            "properties": {
+                "x": {
+                    "type": "number"
+                },
+                "y": {
+                    "type": "number"
                 }
             }
         },

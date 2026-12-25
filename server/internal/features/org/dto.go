@@ -229,6 +229,12 @@ type OfficeResponse struct {
 	Seats     []SeatResponse     `json:"seats"`
 }
 
+// LayoutPoint is a corner of a room or zone.
+type LayoutPoint struct {
+	X float64 `json:"x"`
+	Y float64 `json:"y"`
+}
+
 // LayoutItem is one piece of a floor plan: furniture, a wall, a room, a label...
 type LayoutItem struct {
 	ID string `json:"id"`
@@ -240,8 +246,11 @@ type LayoutItem struct {
 	W        float64 `json:"w"`
 	H        float64 `json:"h"`
 	Rotation float64 `json:"rotation"`
-	Label    string  `json:"label,omitempty"`
-	Color    string  `json:"color,omitempty"`
+	// Points are the corners of a room or zone that is not a rectangle, in order around it. They are
+	// in the item's own frame (from its centre, before rotation) and always span exactly W × H.
+	Points []LayoutPoint `json:"points,omitempty"`
+	Label  string        `json:"label,omitempty"`
+	Color  string        `json:"color,omitempty"`
 	// Z orders items that overlap (higher is drawn on top).
 	Z int `json:"z,omitempty"`
 	// Locked items cannot be moved by dragging.
@@ -305,7 +314,8 @@ type SetSeatRequest struct {
 var LayoutTypes = []string{
 	"wall", "room", "zone", "door", "window", "column", "stairs", "elevator",
 	"desk", "desk_l", "table_rect", "table_round", "chair", "sofa",
-	"cabinet", "shelf", "plant", "printer", "tv", "whiteboard", "restroom", "kitchen", "label",
+	"cabinet", "shelf", "locker", "bed", "plant", "printer", "tv", "whiteboard", "fridge", "server",
+	"restroom", "kitchen", "label",
 }
 
 // SeatTypes are the layout types people can sit on.
@@ -328,6 +338,49 @@ func finite(vs ...float64) bool {
 	return true
 }
 
+const maxLayoutPoints = 60
+
+// fitPoints checks the corners of an item and makes its box the one they span: X, Y moves to the
+// middle of the shape and W, H becomes its size, without the shape moving on the floor.
+func fitPoints(it *LayoutItem) error {
+	if len(it.Points) == 0 {
+		it.Points = nil
+		return nil
+	}
+	if it.Type != "room" && it.Type != "zone" {
+		return invalid("Chỉ phòng và khu vực mới có hình đa giác (đồ vật %q)", it.ID)
+	}
+	if len(it.Points) < 3 || len(it.Points) > maxLayoutPoints {
+		return invalid("Hình của %q phải có từ 3 đến %d góc", it.ID, maxLayoutPoints)
+	}
+	minX, minY, maxX, maxY := math.Inf(1), math.Inf(1), math.Inf(-1), math.Inf(-1)
+	area := 0.0
+	for i, p := range it.Points {
+		if !finite(p.X, p.Y) || math.Abs(p.X) > 2*float64(maxFloorSize) || math.Abs(p.Y) > 2*float64(maxFloorSize) {
+			return invalid("Toạ độ góc của %q không hợp lệ", it.ID)
+		}
+		minX, maxX = min(minX, p.X), max(maxX, p.X)
+		minY, maxY = min(minY, p.Y), max(maxY, p.Y)
+		q := it.Points[(i+1)%len(it.Points)]
+		area += p.X*q.Y - q.X*p.Y
+	}
+	if math.Abs(area) < 2 {
+		return invalid("Các góc của %q không tạo thành hình", it.ID)
+	}
+	cx, cy := (minX+maxX)/2, (minY+maxY)/2
+	pts := make([]LayoutPoint, len(it.Points))
+	for i, p := range it.Points {
+		pts[i] = LayoutPoint{X: round2(p.X - cx), Y: round2(p.Y - cy)}
+	}
+	sin, cos := math.Sincos(it.Rotation * math.Pi / 180)
+	it.X, it.Y = round2(it.X+cx*cos-cy*sin), round2(it.Y+cx*sin+cy*cos)
+	it.W, it.H = round2(maxX-minX), round2(maxY-minY)
+	it.Points = pts
+	return nil
+}
+
+func round2(v float64) float64 { return math.Round(v*100) / 100 }
+
 // validateLayout checks a layout sent by a client.
 func validateLayout(items []LayoutItem, width, height int) ([]LayoutItem, error) {
 	if len(items) > maxLayoutItems {
@@ -346,6 +399,9 @@ func validateLayout(items []LayoutItem, width, height int) ([]LayoutItem, error)
 		}
 		if !finite(it.X, it.Y, it.W, it.H, it.Rotation) {
 			return nil, invalid("Toạ độ đồ vật %q không hợp lệ", it.ID)
+		}
+		if err := fitPoints(&it); err != nil {
+			return nil, err
 		}
 		if it.W <= 0 || it.H <= 0 || it.W > float64(maxFloorSize) || it.H > float64(maxFloorSize) {
 			return nil, invalid("Kích thước đồ vật %q không hợp lệ", it.ID)

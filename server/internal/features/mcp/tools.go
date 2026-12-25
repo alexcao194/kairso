@@ -471,7 +471,7 @@ func coreTools() []tool {
 		},
 		{
 			name:        "find",
-			description: "Find tasks, meetings, projects and members by name across the whole workspace, best match first. Start here when you know what something is called.",
+			description: "Find (tìm kiếm) tasks, meetings, projects and members by name across the whole workspace, best match first. Start here when you know what something is called.",
 			schema: obj([]string{"q"}, map[string]any{
 				"q":           sProp("Name, title, task code, or words from it; accents and case do not matter"),
 				"types":       arrProp("Only these kinds, default all", map[string]any{"type": "string", "enum": findTypes}),
@@ -482,7 +482,7 @@ func coreTools() []tool {
 		},
 		{
 			name:        "search_tasks",
-			description: "Tasks of a project, filtered. Returns totals, then tab-separated rows under a header line (labels and workers are comma-separated). summary=true gives totals per module and worker instead.",
+			description: "Tasks (công việc, deadline) of a project, filtered. Returns totals, then tab-separated rows under a header line (labels and workers are comma-separated). summary=true gives totals per module and worker instead.",
 			schema:      obj([]string{"projectId"}, fieldProps(merge(taskSearchProps, nil))),
 			run:         searchTasks,
 		},
@@ -523,13 +523,13 @@ func coreTools() []tool {
 		},
 		{
 			name:        "create_task",
-			description: "Create a task: assign it, label it and link it to a meeting item in the same call. For several tasks use create_tasks.",
+			description: "Create a task (tạo công việc, giao việc, deadline): assign it, label it and link it to a meeting item in the same call. For several tasks use create_tasks.",
 			schema:      obj([]string{"title"}, newTaskProps(nil)),
 			run:         createTask,
 		},
 		{
 			name: "create_tasks",
-			description: "Create up to 50 tasks in one call, each like create_task. Every name is checked first: when one is wrong " +
+			description: "Create up to 50 tasks in one call (giao nhiều việc), each like create_task. Every name is checked first: when one is wrong " +
 				"nothing is created. Returns code, id and title of each.",
 			schema: obj([]string{"tasks"}, map[string]any{
 				"projectId": sProp("Project ID of the tasks that do not name their own"),
@@ -539,7 +539,7 @@ func coreTools() []tool {
 		},
 		{
 			name: "estimate_reference",
-			description: "Past work to estimate from: finished tasks like q with their estimate (hours) and the days they took, " +
+			description: "Past work to estimate from (ước lượng giờ): finished tasks like q with their estimate (hours) and the days they took, " +
 				"plus the averages of the module and the project.",
 			schema: obj([]string{"projectId"}, map[string]any{
 				"projectId": sProp("Project ID"),
@@ -551,7 +551,7 @@ func coreTools() []tool {
 		},
 		{
 			name:        "update_task",
-			description: "Change fields of a task. Only the given fields change; pass an empty string to clear module, startDate or endDate.",
+			description: "Change fields of a task (sửa công việc, trạng thái, deadline). Only the given fields change; pass an empty string to clear module, startDate or endDate.",
 			schema: obj([]string{"taskId"}, map[string]any{
 				"taskId":      sProp("Task ID"),
 				"title":       sProp("New title"),
@@ -608,7 +608,7 @@ func coreTools() []tool {
 		},
 		{
 			name:        "list_meetings",
-			description: "Find meeting minutes in a workspace, newest first: title, date, number of items, and how many planned items have no task yet. get_meeting has the content.",
+			description: "Find meeting minutes (biên bản họp, cuộc họp) in a workspace, newest first: title, date, number of items, and how many planned items have no task yet. get_meeting has the content.",
 			schema: obj([]string{"workspaceId"}, withPage(map[string]any{
 				"workspaceId":      sProp("Workspace ID"),
 				"projectId":        sProp("Only minutes of this project; leave out for the whole workspace"),
@@ -622,7 +622,7 @@ func coreTools() []tool {
 		},
 		{
 			name:        "get_meeting",
-			description: "Full meeting minutes, including items and their IDs.",
+			description: "Full meeting minutes (nội dung biên bản họp), including items and their IDs.",
 			schema:      obj([]string{"meetingId"}, map[string]any{"meetingId": sProp("Meeting minutes ID")}),
 			run: func(c *caller, a args) (any, error) {
 				id, err := a.need("meetingId")
@@ -652,7 +652,7 @@ func coreTools() []tool {
 		},
 		{
 			name: "link_meeting_item",
-			description: "Link tasks to one item of meeting minutes, or unlink them. Touches nothing else, so it is safe on signed minutes; " +
+			description: "Link tasks to one item of meeting minutes (gắn công việc vào biên bản họp), or unlink them. Touches nothing else, so it is safe on signed minutes; " +
 				"never resend the items with update_meeting for this. New tasks can link themselves: create_task with meetingItemId.",
 			schema: obj([]string{"meetingItemId", "taskIds"}, map[string]any{
 				"meetingItemId": sProp("Item ID (get_meeting)"),
@@ -663,7 +663,7 @@ func coreTools() []tool {
 		},
 		{
 			name: "update_meeting",
-			description: "Change meeting minutes. Only the given fields change. items REPLACES the whole list: " +
+			description: "Change meeting minutes (sửa biên bản họp). Only the given fields change. items REPLACES the whole list: " +
 				"call get_meeting first and send every item to keep (with its id). To only add rows use add_meeting_items.",
 			schema: obj([]string{"meetingId"}, map[string]any{
 				"meetingId":    sProp("Meeting minutes ID"),
@@ -680,7 +680,7 @@ func coreTools() []tool {
 		},
 		{
 			name:        "add_meeting_items",
-			description: "Append items to existing meeting minutes, keeping the current ones.",
+			description: "Append items to existing meeting minutes (biên bản họp), keeping the current ones.",
 			schema: obj([]string{"meetingId", "items"}, map[string]any{
 				"meetingId": sProp("Meeting minutes ID"),
 				"items":     arrProp("Items to add", meetingItem),

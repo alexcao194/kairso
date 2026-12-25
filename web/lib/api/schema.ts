@@ -1411,6 +1411,8 @@ export interface LayoutItem {
   label?: string;
   /** Locked items cannot be moved by dragging. */
   locked?: boolean;
+  /** Points are the corners of a room or zone that is not a rectangle, in order around it. They are */
+  points?: LayoutPoint[];
   rotation: number;
   /** Type is one of LayoutTypes. */
   type: string;
@@ -1420,6 +1422,11 @@ export interface LayoutItem {
   y: number;
   /** Z orders items that overlap (higher is drawn on top). */
   z?: number;
+}
+
+export interface LayoutPoint {
+  x: number;
+  y: number;
 }
 
 export interface LinkMeetingItemTasksRequest {

@@ -19,20 +19,25 @@ var (
 	layoutTypes = []string{
 		"wall", "room", "zone", "door", "window", "column", "stairs", "elevator",
 		"desk", "desk_l", "table_rect", "table_round", "chair", "sofa",
-		"cabinet", "shelf", "plant", "printer", "tv", "whiteboard", "restroom", "kitchen", "label",
+		"cabinet", "shelf", "locker", "bed", "plant", "printer", "tv", "whiteboard", "fridge", "server",
+		"restroom", "kitchen", "label",
 	}
 	layoutItem = obj(nil, map[string]any{
-		"id":       sProp("Item ID. Required for update/remove; optional for add (generated when left out)"),
-		"type":     enumProp("Kind of item (chair = a seat people can take)", layoutTypes...),
-		"x":        map[string]any{"type": "number", "description": "Centre X in layout units (1 unit ≈ 1 cm)"},
-		"y":        map[string]any{"type": "number", "description": "Centre Y in layout units"},
-		"w":        map[string]any{"type": "number", "description": "Width"},
-		"h":        map[string]any{"type": "number", "description": "Height"},
-		"rotation": map[string]any{"type": "number", "description": "Degrees, clockwise"},
-		"label":    sProp("Text shown on the item (room name, desk number, label text)"),
-		"color":    enumProp("Colour, or empty for the default", append([]string{""}, hues...)...),
-		"z":        iProp("Stacking order among overlapping items (higher on top)"),
-		"locked":   bProp("Locked items cannot be dragged on the web"),
+		"id":   sProp("Item ID. Required for update/remove; optional for add (generated when left out)"),
+		"type": enumProp("Kind of item (chair = a seat people can take)", layoutTypes...),
+		"x":    map[string]any{"type": "number", "description": "Centre X in layout units (1 unit ≈ 1 cm)"},
+		"y":    map[string]any{"type": "number", "description": "Centre Y in layout units"},
+		"w":    map[string]any{"type": "number", "description": "Width"},
+		"h":    map[string]any{"type": "number", "description": "Height"},
+		"rotation": map[string]any{"type": "number", "description": "Degrees, clockwise. The person on a chair faces up at 0, right at 90, down at 180, left at 270: " +
+			"a chair below its desk takes 0, one above it 180"},
+		"points": arrProp("room or zone only: its corners in order, in floor coordinates like x and y, for an L shape or a cut corner. "+
+			"x, y, w and h are then worked out from them. [] makes it a rectangle again",
+			obj([]string{"x", "y"}, map[string]any{"x": map[string]any{"type": "number"}, "y": map[string]any{"type": "number"}})),
+		"label":  sProp("Text shown on the item (room name, desk number, label text)"),
+		"color":  enumProp("Colour, or empty for the default", append([]string{""}, hues...)...),
+		"z":      iProp("Stacking order among overlapping items (higher on top)"),
+		"locked": bProp("Locked items cannot be dragged on the web"),
 	})
 )
 
@@ -49,7 +54,7 @@ func orgTools() []tool {
 		// ---- custom roles ----
 		{
 			name: "list_roles",
-			description: "Custom roles of a workspace (Accountant, Team lead…): name, colour, the permissions they add " +
+			description: "Custom roles (chức danh) of a workspace (Accountant, Team lead…): name, colour, the permissions they add " +
 				"and memberIds holding them. A person's role on the org chart is the custom roles they hold.",
 			schema: obj([]string{"workspaceId"}, ws(nil)),
 			run:    endpoint(http.MethodGet, wsPath+"/roles", nil, 0, nil),
@@ -97,7 +102,7 @@ func orgTools() []tool {
 		},
 		{
 			name: "set_member_roles",
-			description: "Set the custom roles a member holds; replaces the whole list (pass the current ones too to add one). " +
+			description: "Set the custom roles (chức danh) a member holds; replaces the whole list (pass the current ones too to add one). " +
 				"Needs Manage members, and only roles whose permissions the caller holds.",
 			schema: obj([]string{"workspaceId", "userId", "roleIds"}, ws(map[string]any{
 				"userId":  sProp("Member user ID (list_members)"),
@@ -115,14 +120,14 @@ func orgTools() []tool {
 		// ---- org chart ----
 		{
 			name: "get_org_chart",
-			description: "The org chart as a flat list of cards ordered by parent and position: units (departments, teams) " +
+			description: "The org chart (sơ đồ tổ chức, phòng ban, chức danh) as a flat list of cards ordered by parent and position: units (departments, teams) " +
 				"and people, with each person's name and roles filled in. parentId null = top level.",
 			schema: obj([]string{"workspaceId"}, ws(nil)),
 			run:    getOrgChart,
 		},
 		{
 			name:        "add_org_unit",
-			description: "Add a department or team to the org chart (needs Manage org & office).",
+			description: "Add a department or team (phòng ban) to the org chart (sơ đồ tổ chức; needs Manage org & office).",
 			schema: obj([]string{"workspaceId", "name"}, ws(map[string]any{
 				"name":            sProp("Unit name"),
 				"subtitle":        sProp("Short description"),
@@ -139,7 +144,7 @@ func orgTools() []tool {
 		},
 		{
 			name: "add_org_person",
-			description: "Put a member on the org chart (needs Manage org & office). A person appears once. Their role on the " +
+			description: "Put a member (nhân sự) on the org chart (sơ đồ tổ chức; needs Manage org & office). A person appears once. Their role on the " +
 				"chart is the custom roles they hold: use set_member_roles (create_role first if it does not exist).",
 			schema: obj([]string{"workspaceId", "userId"}, ws(map[string]any{
 				"userId":   sProp("Member user ID (list_members)"),
@@ -152,7 +157,7 @@ func orgTools() []tool {
 		},
 		{
 			name: "update_org_node",
-			description: "Edit or move an org chart card (needs Manage org & office). parentId \"\" moves it to the top level; " +
+			description: "Edit or move an org chart card (sơ đồ tổ chức; needs Manage org & office). parentId \"\" moves it to the top level; " +
 				"position puts it at that index among its siblings. A card cannot go under itself.",
 			schema: obj([]string{"workspaceId", "nodeId"}, ws(map[string]any{
 				"nodeId":          sProp("Card ID (get_org_chart)"),
@@ -188,20 +193,20 @@ func orgTools() []tool {
 		// ---- office map ----
 		{
 			name:        "get_office",
-			description: "Buildings, floors (without layouts) and where every member sits.",
+			description: "The office map (sơ đồ văn phòng, tầng, chỗ ngồi): buildings, floors (without layouts) and where every member sits.",
 			schema:      obj([]string{"workspaceId"}, ws(nil)),
 			run:         endpoint(http.MethodGet, wsPath+"/office", nil, 0, nil),
 		},
 		{
 			name: "get_floor",
-			description: "A floor with its layout (walls, rooms, desks, chairs… with id, type, centre x/y, size w/h, rotation, " +
+			description: "A floor (tầng, mặt bằng) with its layout (walls, rooms, desks, chairs… with id, type, centre x/y, size w/h, rotation, " +
 				"label) and the people seated on it. Chairs are seats; a seat with itemId sits on that chair.",
 			schema: obj([]string{"workspaceId", "floorId"}, ws(map[string]any{"floorId": sProp("Floor ID")})),
-			run:    endpoint(http.MethodGet, wsPath+"/office/floors/{floorId}", nil, 0, nil),
+			run:    getFloor,
 		},
 		{
 			name:        "create_building",
-			description: "Add a building to the office map (needs Manage org & office).",
+			description: "Add a building (toà nhà) to the office map (needs Manage org & office).",
 			schema:      obj([]string{"workspaceId", "name"}, ws(map[string]any{"name": sProp("Building name")})),
 			run: endpoint(http.MethodPost, wsPath+"/office/buildings", nil, 0, func(a args) (any, error) {
 				return a.fields(map[string]any{}, "name"), nil
@@ -226,7 +231,7 @@ func orgTools() []tool {
 		},
 		{
 			name: "create_floor",
-			description: "Add a floor to a building (needs Manage org & office). Size is in layout units (1 ≈ 1 cm), 200..20000, " +
+			description: "Add a floor (tầng) to a building (needs Manage org & office). Size is in layout units (1 ≈ 1 cm), 200..20000, " +
 				"default 1600×1000. copyFromId copies another floor's size and layout.",
 			schema: obj([]string{"workspaceId", "buildingId", "name"}, ws(map[string]any{
 				"buildingId": sProp("Building ID"), "name": sProp("Floor name, e.g. Tầng 3"),
@@ -249,7 +254,7 @@ func orgTools() []tool {
 		},
 		{
 			name: "edit_floor_layout",
-			description: "Change a floor plan (needs Manage org & office): add items, update items by id (only the fields given " +
+			description: "Change a floor plan (mặt bằng, bàn ghế, phòng, nội thất; needs Manage org & office): add items, update items by id (only the fields given " +
 				"change), remove items by id. Applied in that order to the current layout and saved in one step. " +
 				"People on a removed chair stay where it was. Read get_floor first for ids and positions. Answers with the new ids and counts only.",
 			schema: obj([]string{"workspaceId", "floorId"}, ws(map[string]any{
@@ -269,7 +274,7 @@ func orgTools() []tool {
 		},
 		{
 			name: "set_seat",
-			description: "Seat a member on a floor: on a chair (itemId of a chair from get_floor) or at a free spot (x, y). " +
+			description: "Seat a member (chỗ ngồi) on a floor: on a chair (itemId of a chair from get_floor) or at a free spot (x, y). " +
 				"Anyone may move themselves; seating others needs Manage org & office. A taken chair is refused.",
 			schema: obj([]string{"workspaceId", "userId", "floorId"}, ws(map[string]any{
 				"userId":  sProp("Member user ID (list_members, or whoami for yourself)"),
@@ -437,6 +442,9 @@ func editFloorLayout(c *caller, a args) (any, error) {
 		return nil, errors.New("nothing to change: give add, update or remove")
 	}
 	for _, it := range add {
+		if err := framePoints(it); err != nil {
+			return nil, err
+		}
 		for _, k := range []string{"type", "x", "y", "w", "h"} {
 			if _, ok := it[k]; !ok {
 				return nil, fmt.Errorf("a new item needs %s", k)
@@ -459,6 +467,12 @@ func editFloorLayout(c *caller, a args) (any, error) {
 		i := index(id)
 		if i < 0 {
 			return nil, fmt.Errorf("no item with id %q on this floor", id)
+		}
+		if err := framePoints(ch); err != nil {
+			return nil, err
+		}
+		if _, ok := ch["points"]; !ok {
+			scalePoints(items[i], ch)
 		}
 		for k, v := range ch {
 			items[i][k] = v

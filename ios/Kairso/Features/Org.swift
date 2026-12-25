@@ -638,14 +638,29 @@ private struct FloorCanvas: View {
             let p = Path(roundedRect: r, cornerRadius: radius)
             c.fill(p, with: .color(f)); c.stroke(p, with: .color(s), lineWidth: lw)
         }
+        // Rooms and zones may have corners of their own instead of the box.
+        let corners = (it.points ?? []).map { CGPoint(x: $0.x ?? 0, y: $0.y ?? 0) }
+        func area(_ radius: CGFloat) -> Path {
+            guard corners.count > 2 else { return Path(roundedRect: r, cornerRadius: radius) }
+            var p = Path()
+            p.addLines(corners)
+            p.closeSubpath()
+            return p
+        }
+        func lines(_ width: CGFloat, _ color: Color, _ pairs: [(CGPoint, CGPoint)]) {
+            var p = Path()
+            for (a, b) in pairs { p.move(to: a); p.addLine(to: b) }
+            c.stroke(p, with: .color(color), lineWidth: width)
+        }
+        func at(_ fx: CGFloat, _ fy: CGFloat) -> CGPoint { CGPoint(x: r.minX + w * fx, y: r.minY + h * fy) }
         switch it.type ?? "" {
         case "wall": c.fill(Path(r), with: .color(hue != nil ? vivid : K.inkMuted))
         case "room":
-            let p = Path(roundedRect: r, cornerRadius: 2)
+            let p = area(2)
             c.fill(p, with: .color((hue?.soft ?? K.surfaceSunken).opacity(0.55)))
             c.stroke(p, with: .color(hue?.line ?? K.inkFaint), lineWidth: 4)
         case "zone":
-            let p = Path(roundedRect: r, cornerRadius: 10)
+            let p = area(10)
             c.fill(p, with: .color(hue?.soft ?? K.accentSoft))
             c.stroke(p, with: .color(hue?.line ?? K.accent.opacity(0.5)), style: StrokeStyle(lineWidth: 2, dash: [10, 6]))
         case "door":
@@ -691,6 +706,29 @@ private struct FloorCanvas: View {
             c.fill(seat, with: .color(cf)); c.stroke(seat, with: .color(cs), lineWidth: chair == .free ? 2.5 : 1.5)
             c.fill(Path(roundedRect: CGRect(x: r.minX + w * 0.12, y: r.minY, width: w * 0.76, height: h * 0.2), cornerRadius: h * 0.08),
                    with: .color(chair == .free ? K.green.vivid : hue != nil ? vivid : K.borderStrong))
+        case "locker":
+            box(fill, stroke, 2)
+            let doors = max(2, Int((w / 40).rounded()))
+            lines(1, stroke, (1..<doors).map { i in (at(CGFloat(i) / CGFloat(doors), 0), at(CGFloat(i) / CGFloat(doors), 1)) })
+        case "bed":
+            box(fill, stroke, 6)
+            let pillow = Path(roundedRect: CGRect(x: r.minX + w * 0.14, y: r.minY + h * 0.05, width: w * 0.72, height: h * 0.16), cornerRadius: 6)
+            c.fill(pillow, with: .color(hue?.soft ?? K.surfaceSunken)); c.stroke(pillow, with: .color(stroke), lineWidth: 1.5)
+            lines(1.5, stroke, [(at(0, 0.29), at(1, 0.29)), (at(0, 0.36), at(1, 0.36))])
+        case "fridge":
+            box(fill, stroke, 5)
+            lines(1.5, stroke, [(at(0, 0.8), at(1, 0.8))])
+            lines(3, stroke, [(at(0.16, 0.9), at(0.42, 0.9))])
+            lines(1.5, K.blue.vivid, [(at(0.5, 0.2), at(0.5, 0.6)), (at(0.33, 0.3), at(0.67, 0.5)), (at(0.67, 0.3), at(0.33, 0.5))])
+        case "server":
+            box(fill, stroke, 3)
+            let units = max(3, Int(h / 20))
+            let uh = (h - 8) / CGFloat(units)
+            for i in 0..<units {
+                let top = r.minY + 4 + CGFloat(i) * uh
+                c.stroke(Path(roundedRect: CGRect(x: r.minX + 5, y: top + 1.5, width: max(1, w - 10), height: max(1, uh - 3)), cornerRadius: 1.5), with: .color(stroke), lineWidth: 1)
+                c.fill(Path(ellipseIn: CGRect(x: r.maxX - 14, y: top + uh / 2 - 2, width: 4, height: 4)), with: .color(K.green.vivid))
+            }
         case "label": break
         case "tv", "whiteboard": c.fill(Path(r), with: .color(it.type == "tv" ? K.ink : stroke))
         case "restroom", "kitchen": box(hue?.soft ?? K.surfaceSunken, stroke, 6, 2)
@@ -699,7 +737,12 @@ private struct FloorCanvas: View {
         if let label = it.label, !label.isEmpty {
             let size = it.type == "label" ? min(max(h * 0.55, 12), 64) : 18
             let text = Text(label).font(.system(size: size, weight: .medium)).foregroundColor(it.type == "label" ? (hue?.ink ?? K.ink) : K.inkMuted)
-            c.draw(c.resolve(text), at: .zero, anchor: .center)
+            // The middle of an L-shaped room may be outside it: its name goes by the top-left corner.
+            if let p = corners.min(by: { $0.x + $0.y < $1.x + $1.y }), corners.count > 2 {
+                c.draw(c.resolve(text), at: CGPoint(x: p.x + 12, y: p.y + 12), anchor: .topLeading)
+            } else {
+                c.draw(c.resolve(text), at: .zero, anchor: .center)
+            }
         }
     }
 }
