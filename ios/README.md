@@ -55,4 +55,4 @@ is newer, a yellow dot shows on the workspace avatar and the menu links to the A
 | `Core/` | Session (Keychain), auth (Kairso password; Firebase SDK / REST for Apple and Google), realtime, location, domain helpers |
 | `UI/` | Theme tokens, components, `Query`/`Paged` loaders, shell (tabs, routes, workspace menu) |
 | `Features/` | Screens, matching the Android app |
-| `Resources/Localizable.xcstrings` | **Generated** from `scripts/mobile-strings.json` (`make mobile-strings`) |
+| `Resources/Localizable.xcstrings`, `InfoPlist.xcstrings` | **Generated** from `scripts/mobile-strings.json` (`make mobile-strings`) |

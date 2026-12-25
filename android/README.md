@@ -82,4 +82,4 @@ keytool -list -v -keystore kairso-release.jks -alias kairso
 | `feature/*` | Screens: home, inbox, tasks, threads, calendar & attendance, projects, files, quotes, meetings, performance, analytics, settings |
 
 UI strings are generated from `scripts/mobile-strings.json` (`make mobile-strings`) into
-`res/values` (English) and `res/values-vi` (Vietnamese).
+`res/values` (English) and `res/values-<lang>` (the other 11 languages).

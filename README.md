@@ -1,6 +1,6 @@
 # Kairso
 
-**Kairso** is an open-source platform for teams to manage workspaces, projects, tasks, KPIs, attendance, workflows, meeting notes and quotes, with realtime updates and multilingual (vi/en) notifications.
+**Kairso** is an open-source platform for teams to manage workspaces, projects, tasks, KPIs, attendance, workflows, meeting notes and quotes, with realtime updates and an interface in 12 languages.
 
 - 💻 Source: **https://github.com/alexcao194/kairso**
 - 🌐 Website & docs: **https://kairso.com** ([Install & self-host guide](https://kairso.com/install))
@@ -36,6 +36,18 @@
 | [`deploy/dockerhub/`](deploy/dockerhub) | Docker Hub overview page |
 
 Both apps are versioned together: a `v*` tag builds and deploys both, and publishes one image, `kairso`, with that version.
+
+## Languages
+
+Vietnamese, English, Chinese (Simplified), Spanish, French, German, Portuguese (Brazil), Russian, Japanese, Korean, Indonesian and Hindi. Exported Excel and PDF files, their names, e-mails, notifications and API errors follow the reader's language.
+
+| Where | Texts | Adding one |
+|---|---|---|
+| Web | `web/lib/i18n/messages/<module>.ts` (vi, en), `web/lib/i18n/locales/<lang>/<module>.ts` (the rest) | TypeScript reports every language that misses a key |
+| Mobile | `scripts/mobile-strings.json` (en, vi), `scripts/mobile-strings/<lang>.json` (the rest) | `make mobile-strings` lists what is missing, then writes the Android and iOS resources |
+| Server | The Vietnamese text in the code is the key: `i18n.T(locale, "…")`; errors are translated on the way out. Translations: `server/internal/i18n/locales/<lang>.json` | `go test ./internal/i18n` lists what is missing |
+
+Two limits: Decree 30 documents are always in Vietnamese, and Hindi PDFs have English labels (the PDF library cannot shape Devanagari).
 
 ## Self-host
 
