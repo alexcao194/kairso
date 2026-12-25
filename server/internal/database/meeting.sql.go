@@ -300,15 +300,16 @@ const updateMeetingMinutes = `-- name: UpdateMeetingMinutes :one
 WITH updated AS (
     UPDATE meeting_minutes
     SET
-        title = COALESCE($1::text, meeting_minutes.title),
-        meeting_date = COALESCE($2::date, meeting_minutes.meeting_date),
-        location = COALESCE($3::text, meeting_minutes.location),
-        attendees = COALESCE($4::jsonb, meeting_minutes.attendees),
-        recorders = COALESCE($5::jsonb, meeting_minutes.recorders),
-        summary = COALESCE($6::text, meeting_minutes.summary),
-        items = COALESCE($7::jsonb, meeting_minutes.items),
-        section_notes = COALESCE($8::jsonb, meeting_minutes.section_notes)
-    WHERE meeting_minutes.id = $9
+        project_id = CASE WHEN $1::boolean THEN $2::uuid ELSE meeting_minutes.project_id END,
+        title = COALESCE($3::text, meeting_minutes.title),
+        meeting_date = COALESCE($4::date, meeting_minutes.meeting_date),
+        location = COALESCE($5::text, meeting_minutes.location),
+        attendees = COALESCE($6::jsonb, meeting_minutes.attendees),
+        recorders = COALESCE($7::jsonb, meeting_minutes.recorders),
+        summary = COALESCE($8::text, meeting_minutes.summary),
+        items = COALESCE($9::jsonb, meeting_minutes.items),
+        section_notes = COALESCE($10::jsonb, meeting_minutes.section_notes)
+    WHERE meeting_minutes.id = $11
     RETURNING id, created_at, updated_at, workspace_id, project_id, title, meeting_date, location, attendees, recorders, summary, items, section_notes, created_by_id
 )
 SELECT m.id, m.created_at, m.updated_at, m.workspace_id, m.project_id, m.title, m.meeting_date,
@@ -319,6 +320,8 @@ LEFT JOIN users u ON u.id = m.created_by_id
 `
 
 type UpdateMeetingMinutesParams struct {
+	SetProject   bool        `json:"set_project"`
+	ProjectID    pgtype.UUID `json:"project_id"`
 	Title        pgtype.Text `json:"title"`
 	MeetingDate  pgtype.Date `json:"meeting_date"`
 	Location     pgtype.Text `json:"location"`
@@ -352,6 +355,8 @@ type UpdateMeetingMinutesRow struct {
 
 func (q *Queries) UpdateMeetingMinutes(ctx context.Context, arg UpdateMeetingMinutesParams) (UpdateMeetingMinutesRow, error) {
 	row := q.db.QueryRow(ctx, updateMeetingMinutes,
+		arg.SetProject,
+		arg.ProjectID,
 		arg.Title,
 		arg.MeetingDate,
 		arg.Location,

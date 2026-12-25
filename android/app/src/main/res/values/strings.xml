@@ -506,6 +506,16 @@
     <string name="sign_preparer">Sign as preparer</string>
     <string name="sign_controller">Sign as reviewer</string>
     <string name="meeting_signatures">Signatures</string>
+    <string name="meeting_draft_saving">Saving…</string>
+    <string name="meeting_draft_saved">All changes saved</string>
+    <string name="meeting_draft_hint">Saves as you type</string>
+    <string name="meeting_draft_need_title">Draft kept on this device. Enter a title to save it to the server.</string>
+    <string name="meeting_draft_failed">Couldn\'t save yet. Your text is kept on this device.</string>
+    <string name="meeting_draft_signed">Signed minutes don\'t save by themselves. Press Save to keep the changes.</string>
+    <string name="meeting_draft_restored">Restored what you typed last time.</string>
+    <string name="meeting_draft_empty_row">Rows without content aren\'t saved to the server yet.</string>
+    <string name="meeting_draft_discard">Discard draft</string>
+    <string name="meeting_draft_discard_confirm">Discard text that hasn\'t been saved to the server?</string>
     <plurals name="meeting_items_count">
         <item quantity="one">%1$d item</item>
         <item quantity="other">%1$d items</item>

@@ -2308,6 +2308,8 @@ export interface UpdateMeetingMinutesRequest {
   items?: MeetingItem[];
   location?: string;
   meetingDate?: string;
+  /** ProjectID moves the minutes to another project of the workspace; "" makes them workspace-wide. */
+  projectId?: string;
   recorders?: MeetingParticipant[];
   sectionNotes?: Record<string, string>;
   summary?: string;

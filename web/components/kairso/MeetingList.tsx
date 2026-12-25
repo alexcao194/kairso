@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useMeeting, useMeetingMutations, useMeetings } from "@/lib/hooks/meetings";
 import type { ResourceScope } from "@/lib/hooks/resources";
 import { meetingSummary } from "@/lib/domain/meeting";
@@ -66,10 +67,14 @@ export function MeetingList({ scope }: { scope: ResourceScope }) {
 function MeetingDialog({ scope, id, onOpen, onClose }: { scope: ResourceScope; id: string | null; onOpen: (id: string) => void; onClose: () => void }) {
   const isNew = id === "new";
   const q = useMeeting(isNew ? null : id);
+  // New minutes get their id while being typed: keep the same editor on screen, focus included.
+  const [created, setCreated] = useState<string | null>(null);
+  if (!id && created) setCreated(null);
+  const editing = isNew || (!!created && id === created);
   return (
     <Modal open={!!id} onClose={onClose} title={isNew ? tr().meetingList.newTitle : q.data?.title ?? tr().meetingList.title} width={1180}>
-      {isNew ? (
-        <MeetingEditor scope={scope} meeting={null} onClose={onClose} onCreated={onOpen} />
+      {editing ? (
+        <MeetingEditor key="new" scope={scope} meeting={isNew ? null : (q.data ?? null)} onClose={onClose} onCreated={(m) => { setCreated(m); onOpen(m); }} />
       ) : q.isLoading ? (
         <Skeleton className="h-40" />
       ) : q.isError || !q.data ? (

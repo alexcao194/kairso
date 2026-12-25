@@ -504,6 +504,16 @@
     <string name="sign_preparer">Ký người lập</string>
     <string name="sign_controller">Ký người kiểm soát</string>
     <string name="meeting_signatures">Chữ ký</string>
+    <string name="meeting_draft_saving">Đang lưu…</string>
+    <string name="meeting_draft_saved">Đã lưu mọi thay đổi</string>
+    <string name="meeting_draft_hint">Tự lưu khi bạn nhập</string>
+    <string name="meeting_draft_need_title">Đang giữ nháp trên máy này. Nhập tiêu đề để lưu lên máy chủ.</string>
+    <string name="meeting_draft_failed">Chưa lưu được, nội dung vẫn giữ trên máy này.</string>
+    <string name="meeting_draft_signed">Biên bản đã ký nên không tự lưu. Bấm Lưu để ghi thay đổi.</string>
+    <string name="meeting_draft_restored">Đã khôi phục nội dung lần trước.</string>
+    <string name="meeting_draft_empty_row">Dòng chưa có nội dung sẽ chưa được lưu lên máy chủ.</string>
+    <string name="meeting_draft_discard">Bỏ nháp</string>
+    <string name="meeting_draft_discard_confirm">Bỏ phần nội dung chưa lưu lên máy chủ?</string>
     <plurals name="meeting_items_count">
         <item quantity="other">%1$d hạng mục</item>
     </plurals>

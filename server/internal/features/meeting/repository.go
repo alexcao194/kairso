@@ -188,6 +188,14 @@ func (r *repository) Update(ctx context.Context, id string, req UpdateMeetingMin
 		Location: textPtr(req.Location),
 		Summary:  textPtr(req.Summary),
 	}
+	if req.ProjectID != nil {
+		params.SetProject = true
+		if *req.ProjectID != "" {
+			if params.ProjectID, err = pgutil.ParseUUID(*req.ProjectID); err != nil {
+				return nil, ErrNotFound
+			}
+		}
+	}
 	if req.MeetingDate != nil {
 		if params.MeetingDate, err = parseDate(*req.MeetingDate); err != nil {
 			return nil, err

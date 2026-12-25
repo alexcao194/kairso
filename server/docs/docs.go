@@ -22831,6 +22831,10 @@ const docTemplate = `{
                     "type": "string",
                     "format": "date"
                 },
+                "projectId": {
+                    "description": "ProjectID moves the minutes to another project of the workspace; \"\" makes them workspace-wide.",
+                    "type": "string"
+                },
                 "recorders": {
                     "type": "array",
                     "items": {

@@ -41,6 +41,7 @@ LIMIT sqlc.arg(row_limit) OFFSET sqlc.arg(row_offset);
 WITH updated AS (
     UPDATE meeting_minutes
     SET
+        project_id = CASE WHEN sqlc.arg(set_project)::boolean THEN sqlc.narg(project_id)::uuid ELSE meeting_minutes.project_id END,
         title = COALESCE(sqlc.narg(title)::text, meeting_minutes.title),
         meeting_date = COALESCE(sqlc.narg(meeting_date)::date, meeting_minutes.meeting_date),
         location = COALESCE(sqlc.narg(location)::text, meeting_minutes.location),

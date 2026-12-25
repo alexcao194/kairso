@@ -75,6 +75,8 @@ type CreateMeetingMinutesRequest struct {
 }
 
 type UpdateMeetingMinutesRequest struct {
+	// ProjectID moves the minutes to another project of the workspace; "" makes them workspace-wide.
+	ProjectID    *string               `json:"projectId,omitempty"`
 	Title        *string               `json:"title,omitempty"`
 	MeetingDate  *string               `json:"meetingDate,omitempty" swaggertype:"string" format:"date"`
 	Location     *string               `json:"location,omitempty"`

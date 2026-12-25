@@ -248,6 +248,16 @@ func (s *service) Update(ctx context.Context, id, callerID string, req UpdateMee
 	if _, err := s.callerRole(ctx, m.WorkspaceID, callerID); err != nil {
 		return nil, err
 	}
+	trimPtr(req.ProjectID)
+	if req.ProjectID != nil && *req.ProjectID != "" {
+		ok, err := s.repo.ProjectBelongsToWorkspace(ctx, *req.ProjectID, m.WorkspaceID)
+		if err != nil {
+			return nil, err
+		}
+		if !ok {
+			return nil, ErrNotFound
+		}
+	}
 	trimPtr(req.Title)
 	trimPtr(req.Location)
 	trimPtr(req.Summary)

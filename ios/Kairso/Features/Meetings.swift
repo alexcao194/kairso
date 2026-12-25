@@ -43,55 +43,55 @@ struct MeetingDetailView: View {
     @StateObject private var meeting = Query<MeetingMinutesResponse?>()
     @StateObject private var projects = Query<[ProjectResponse]>()
     @StateObject private var members = Query<[WorkspaceMemberResponse]>()
-    @State private var title = ""
-    @State private var date = Date()
-    @State private var location = ""
-    @State private var summary = ""
-    @State private var projectId = ""
-    @State private var attendees: [MeetingParticipant] = []
-    @State private var recorders: [MeetingParticipant] = []
-    @State private var items: [MeetingItem] = []
-    @State private var loaded = false
+    @StateObject private var editing = MeetingEditing()
+    @Environment(\.scenePhase) private var scenePhase
     @State private var editingItem: SheetID?
     @State private var addingTo: SheetID?
     @State private var typingFor: String?
     @State private var share: SharedFile?
     @State private var confirmDelete = false
-    @State private var busy = false
+    @State private var confirmDiscard = false
 
-    private var isNew: Bool { meetingId == "new" }
+    private var isNew: Bool { editing.meetingId == nil }
+    private var title: String { editing.draft.title }
+    private var date: Binding<Date> {
+        Binding(get: { parseDate(editing.draft.date) ?? Date() }, set: { editing.draft.date = dayKey($0) })
+    }
 
     var body: some View {
         Form {
-            if !loaded { LoadingView() } else {
+            if !editing.loaded { LoadingView() } else {
                 Section {
-                    TextField(L("common_title"), text: $title)
-                    DatePicker(L("meeting_date"), selection: $date, displayedComponents: .date)
-                    TextField(L("meeting_location"), text: $location)
-                    Picker(L("meeting_project"), selection: $projectId) {
+                    TextField(L("common_title"), text: $editing.draft.title)
+                    DatePicker(L("meeting_date"), selection: date, displayedComponents: .date)
+                    TextField(L("meeting_location"), text: $editing.draft.location)
+                    Picker(L("meeting_project"), selection: $editing.draft.projectId) {
                         Text(L("common_none")).tag("")
                         ForEach(projects.data ?? [], id: \.id) { Text($0.name ?? "").tag($0.id ?? "") }
                     }
-                    .disabled(!isNew)
                 }
-                participants(L("meeting_attendees"), $attendees, key: "attendees")
-                participants(L("meeting_recorders"), $recorders, key: "recorders")
-                Section(L("meeting_summary")) { KMultiField(L("meeting_summary"), text: $summary, lines: 3...10) }
+                participants(L("meeting_attendees"), $editing.draft.attendees, key: "attendees")
+                participants(L("meeting_recorders"), $editing.draft.recorders, key: "recorders")
+                Section(L("meeting_summary")) { KMultiField(L("meeting_summary"), text: $editing.draft.summary, lines: 3...10) }
                 ForEach([MeetingSection.deployed, .planned, .backlog], id: \.self) { section in
                     itemsSection(section)
                 }
-                if let sigs = meeting.data??.signatures, !sigs.isEmpty {
+                if let sigs = editing.meeting?.signatures, !sigs.isEmpty {
                     Section(L("meeting_signatures")) {
                         ForEach(sigs, id: \.role) { s in KLabeled(s.name ?? "", value: signatureText(s)) }
                     }
                 }
             }
         }
+        .safeAreaInset(edge: .bottom) { if editing.loaded { statusBar } }
         .navigationTitle(isNew ? L("meetings_new") : (title.isEmpty ? L("meetings_title") : title))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button(L(isNew ? "common_create" : "common_save")) { save() }.disabled(title.isEmpty || !loaded || busy)
+                Button(L("common_save")) {
+                    Task { if await editing.save() { app.toast = L("common_saved") } else if let e = editing.error { app.toast = app.describe(e) } }
+                }
+                .disabled(!editing.pending || editing.state == .saving || title.trimmingCharacters(in: .whitespaces).isEmpty)
             }
             if !isNew {
                 ToolbarItem(placement: .primaryAction) {
@@ -99,10 +99,11 @@ struct MeetingDetailView: View {
                         Button(L("common_export_pdf")) { export(pdf: true) }
                         Button(L("common_export_excel")) { export(pdf: false) }
                         ForEach([("preparer", "sign_preparer"), ("controller", "sign_controller")], id: \.0) { role, label in
-                            let signed = (meeting.data??.signatures ?? []).contains { $0.role == role && $0.userId == ws.me?.id }
+                            let signed = (editing.meeting?.signatures ?? []).contains { $0.role == role && $0.userId == ws.me?.id }
                             Button(L(signed ? "sign_remove" : label)) {
                                 Task { await app.run {
-                                    meeting.data = signed ? try await app.api.unsignMeeting(meetingId: meetingId, role: role) : try await app.api.signMeeting(meetingId: meetingId, role: role)
+                                    let id = try await synced()
+                                    editing.receive(signed ? try await app.api.unsignMeeting(meetingId: id, role: role) : try await app.api.signMeeting(meetingId: id, role: role))
                                 } }
                             }
                         }
@@ -111,21 +112,56 @@ struct MeetingDetailView: View {
                 }
             }
         }
-        .query(meeting, id: meetingId, topics: [.meetings]) { isNew ? nil : try await app.api.getMeeting(meetingId: meetingId) }
+        .onAppear { editing.start(app: app, wsId: ws.id, userId: ws.me?.id ?? "", meetingId: meetingId == "new" ? nil : meetingId) }
+        .onDisappear { editing.leave() }
+        .onValueChange(of: scenePhase) { if $0 == .background { editing.flush() } }
+        .query(meeting, id: editing.meetingId, topics: [.meetings]) {
+            guard let id = editing.meetingId else { return nil }
+            return try await app.api.getMeeting(meetingId: id)
+        }
+        .onValueChange(of: meeting.data ?? nil) { if let m = $0 { editing.receive(m) } }
         .query(projects, id: ws.id) { try await app.api.allProjects(ws.id) }
         .query(members, id: ws.id) { try await app.api.allMembers(ws.id) }
-        .onValueChange(of: (meeting.data ?? nil)?.id) { _ in fill() }
-        .onAppear { if isNew { loaded = true } else { fill() } }
         .sheet(item: $share) { ShareSheet(items: [$0.url]) }
-        .sheet(item: $editingItem) { s in itemSheet(Int(s.id) ?? 0) }
+        .sheet(item: $editingItem) { s in itemSheet(s.id) }
         .sheet(item: $addingTo) { s in
             PickerSheet(title: L("meeting_add_person"), options: personOptions()) { id in addPerson(id, to: s.id) }
         }
         .confirmationDialog(L("common_confirm_delete"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(L("common_delete"), role: .destructive) {
-                Task { await app.run { try await app.api.deleteMeeting(meetingId: meetingId); app.realtime.invalidate(.meetings); router.back() } }
+                Task { await app.run { try await app.api.deleteMeeting(meetingId: editing.meetingId ?? ""); editing.forget(); app.realtime.invalidate(.meetings); router.back() } }
             }
         }
+    }
+
+    @ViewBuilder private var statusBar: some View {
+        let failed = editing.state == .failed
+        let key = failed ? "meeting_draft_failed"
+            : editing.pending && editing.signed ? "meeting_draft_signed"
+            : editing.pending && title.trimmingCharacters(in: .whitespaces).isEmpty ? "meeting_draft_need_title"
+            : editing.pending || editing.state == .saving ? "meeting_draft_saving"
+            : editing.draft.hasIncompleteRow ? "meeting_draft_empty_row"
+            : isNew ? "meeting_draft_hint" : "meeting_draft_saved"
+        HStack(spacing: 12) {
+            Text((editing.restored && editing.localOnly && !failed ? L("meeting_draft_restored") + " " : "") + L(key))
+                .font(.footnote).foregroundStyle(failed ? K.danger : K.inkMuted)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if editing.localOnly {
+                Button(L("meeting_draft_discard"), role: .destructive) { confirmDiscard = true }
+                    .font(.footnote)
+                    .confirmationDialog(L("meeting_draft_discard_confirm"), isPresented: $confirmDiscard, titleVisibility: .visible) {
+                        Button(L("meeting_draft_discard"), role: .destructive) { editing.discard() }
+                    }
+            }
+        }
+        .padding(.horizontal, 16).padding(.vertical, 8)
+        .background(.bar)
+    }
+
+    /// Exports and signatures work on what the server has.
+    private func synced() async throws -> String {
+        if !editing.signed, editing.pending, !(await editing.save()) { throw editing.error ?? CancellationError() }
+        return editing.meetingId ?? ""
     }
 
     private func personOptions() -> [Option<String>] {
@@ -143,22 +179,26 @@ struct MeetingDetailView: View {
         }
         let name = members.data?.first { $0.userId == id }?.userName
         let p = MeetingParticipant(kind: .user, name: name, userId: id)
-        if key == "attendees" { attendees.append(p) } else { recorders.append(p) }
+        if key == "attendees" { editing.draft.attendees.append(p) } else { editing.draft.recorders.append(p) }
     }
 
-    private func indexes(in section: MeetingSection) -> [Int] {
-        items.indices.filter { (items[$0].section ?? .planned) == section }
+    /// A row by its id, so an update from the server can never redirect an edit to another row.
+    private func row(_ id: String?) -> Binding<MeetingItem> {
+        Binding(
+            get: { editing.draft.items.first { $0.id == id } ?? MeetingItem() },
+            set: { v in if let i = editing.draft.items.firstIndex(where: { $0.id == id }) { editing.draft.items[i] = v } })
     }
 
     private func itemsSection(_ section: MeetingSection) -> some View {
         Section {
-            ForEach(indexes(in: section), id: \.self) { i in
-                MeetingItemRow(item: items[i], onToggle: { items[i].status = items[i].status == .done ? .open : .done }, onEdit: { editingItem = SheetID("\(i)") })
-                    .swipeActions { Button(L("common_delete"), role: .destructive) { items.remove(at: i) } }
+            ForEach(editing.draft.items.filter { ($0.section ?? .planned) == section }, id: \.id) { it in
+                MeetingItemRow(item: it, onToggle: { row(it.id).wrappedValue.status = it.status == .done ? .open : .done }, onEdit: { editingItem = SheetID(it.id ?? "") })
+                    .swipeActions { Button(L("common_delete"), role: .destructive) { editing.draft.items.removeAll { $0.id == it.id } } }
             }
             Button {
-                items.append(MeetingItem(section: section, status: .open))
-                editingItem = SheetID("\(items.count - 1)")
+                let id = UUID().uuidString.lowercased()
+                editing.draft.items.append(MeetingItem(id: id, section: section, status: .open))
+                editingItem = SheetID(id)
             } label: { Label(L("meeting_add_item"), systemImage: "plus") }
         } header: { Text(L("meeting_section_\(section.rawValue)")) }
     }
@@ -179,44 +219,15 @@ struct MeetingDetailView: View {
         }
     }
 
-    private func itemSheet(_ i: Int) -> some View {
-        let it = items.indices.contains(i) ? items[i] : MeetingItem()
-        return MeetingItemSheet(item: it) { updated in
-            if let updated { if items.indices.contains(i) { items[i] = updated } }
-            else if items.indices.contains(i) { items.remove(at: i) }
-        }
-    }
-
-    private func fill() {
-        guard let m = meeting.data ?? nil, !loaded || !isNew else { return }
-        title = m.title ?? ""; date = parseDate(m.meetingDate) ?? Date(); location = m.location ?? ""; summary = m.summary ?? ""
-        projectId = m.projectId ?? ""; attendees = m.attendees ?? []; recorders = m.recorders ?? []; items = m.items ?? []
-        loaded = true
-    }
-
-    private func save() {
-        busy = true
-        Task {
-            await app.run(success: L("common_saved")) {
-                if isNew {
-                    let created = try await app.api.createMeeting(workspaceId: ws.id, body: CreateMeetingMinutesRequest(
-                        attendees: attendees, items: items, location: location.isEmpty ? nil : location, meetingDate: dayKey(date),
-                        projectId: projectId.isEmpty ? nil : projectId, recorders: recorders, summary: summary.isEmpty ? nil : summary, title: title))
-                    app.realtime.invalidate(.meetings)
-                    router.back()
-                    router.go(.meeting(created.id ?? ""))
-                } else {
-                    meeting.data = try await app.api.updateMeeting(meetingId: meetingId, body: UpdateMeetingMinutesRequest(
-                        attendees: attendees, items: items, location: location, meetingDate: dayKey(date), recorders: recorders, summary: summary, title: title))
-                }
-            }
-            busy = false
-        }
+    private func itemSheet(_ id: String) -> some View {
+        MeetingItemSheet(item: row(id)) { editing.draft.items.removeAll { $0.id == id } }
+            .onDisappear { editing.draft.items.removeAll { $0.id == id && $0.isBlankRow } }
     }
 
     private func export(pdf: Bool) {
         Task { await app.run {
-            let data = pdf ? try await app.api.exportMeetingPdf(meetingId: meetingId) : try await app.api.exportMeeting(meetingId: meetingId)
+            let id = try await synced()
+            let data = pdf ? try await app.api.exportMeetingPdf(meetingId: id) : try await app.api.exportMeeting(meetingId: id)
             share = SharedFile(url: try app.exportFile(data, name: "\(title.isEmpty ? "meeting" : title).\(pdf ? "pdf" : "xlsx")"))
         } }
     }
@@ -261,37 +272,27 @@ private struct TextFieldInline: View {
     }
 }
 
+/// Edits a row in place: every keystroke goes into the minutes, so swiping the sheet away loses nothing.
 private struct MeetingItemSheet: View {
-    let item: MeetingItem
-    /// nil removes the item.
-    let onDone: (MeetingItem?) -> Void
-    @State private var content = ""
-    @State private var module = ""
-    @State private var note = ""
-    @State private var priority = false
+    @Binding var item: MeetingItem
+    let onDelete: () -> Void
     @Environment(\.dismiss) private var dismiss
+
+    private func text(_ k: WritableKeyPath<MeetingItem, String?>) -> Binding<String> {
+        Binding(get: { item[keyPath: k] ?? "" }, set: { item[keyPath: k] = $0 })
+    }
+
     var body: some View {
         KNavStack {
             Form {
-                KMultiField(L("common_content"), text: $content, lines: 2...8)
-                TextField(L("meeting_item_module"), text: $module)
-                KMultiField(L("common_note"), text: $note)
-                Toggle(L("meeting_item_priority"), isOn: $priority)
-                Button(L("common_delete"), role: .destructive) { onDone(nil); dismiss() }
+                KMultiField(L("common_content"), text: text(\.content), lines: 2...8)
+                TextField(L("meeting_item_module"), text: text(\.module))
+                KMultiField(L("common_note"), text: text(\.note))
+                Toggle(L("meeting_item_priority"), isOn: Binding(get: { item.priority == true }, set: { item.priority = $0 }))
+                Button(L("common_delete"), role: .destructive) { onDelete(); dismiss() }
             }
             .navigationTitle(L("meeting_items")).navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(L("common_cancel")) { if (item.content ?? "").isEmpty { onDone(nil) }; dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(L("common_save")) {
-                        var it = item
-                        it.content = content; it.module = module.isEmpty ? nil : module; it.note = note.isEmpty ? nil : note; it.priority = priority
-                        onDone(it); dismiss()
-                    }
-                    .disabled(content.trimmingCharacters(in: .whitespaces).isEmpty)
-                }
-            }
-            .onAppear { content = item.content ?? ""; module = item.module ?? ""; note = item.note ?? ""; priority = item.priority == true }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("common_done")) { dismiss() } } }
         }
     }
 }

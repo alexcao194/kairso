@@ -5028,16 +5028,19 @@ struct UpdateMeetingMinutesRequest: Codable, Hashable, Sendable {
     var items: [MeetingItem]?
     var location: String?
     var meetingDate: String?
+    /// ProjectID moves the minutes to another project of the workspace; "" makes them workspace-wide.
+    var projectId: String?
     var recorders: [MeetingParticipant]?
     var sectionNotes: [String: String]?
     var summary: String?
     var title: String?
 
-    init(attendees: [MeetingParticipant]? = nil, items: [MeetingItem]? = nil, location: String? = nil, meetingDate: String? = nil, recorders: [MeetingParticipant]? = nil, sectionNotes: [String: String]? = nil, summary: String? = nil, title: String? = nil) {
+    init(attendees: [MeetingParticipant]? = nil, items: [MeetingItem]? = nil, location: String? = nil, meetingDate: String? = nil, projectId: String? = nil, recorders: [MeetingParticipant]? = nil, sectionNotes: [String: String]? = nil, summary: String? = nil, title: String? = nil) {
         self.attendees = attendees
         self.items = items
         self.location = location
         self.meetingDate = meetingDate
+        self.projectId = projectId
         self.recorders = recorders
         self.sectionNotes = sectionNotes
         self.summary = summary

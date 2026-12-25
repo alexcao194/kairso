@@ -2920,6 +2920,8 @@ data class UpdateMeetingMinutesRequest(
     val items: List<MeetingItem>? = null,
     val location: String? = null,
     val meetingDate: String? = null,
+    /** ProjectID moves the minutes to another project of the workspace; "" makes them workspace-wide. */
+    val projectId: String? = null,
     val recorders: List<MeetingParticipant>? = null,
     val sectionNotes: Map<String, String>? = null,
     val summary: String? = null,

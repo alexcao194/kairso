@@ -4830,6 +4830,10 @@ definitions:
       meetingDate:
         format: date
         type: string
+      projectId:
+        description: ProjectID moves the minutes to another project of the workspace;
+          "" makes them workspace-wide.
+        type: string
       recorders:
         items:
           $ref: '#/definitions/MeetingParticipant'

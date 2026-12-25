@@ -1,11 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
-import type { MeetingItem, MeetingMinutesResponse, MeetingParticipant, TaskResponse } from "@/lib/api/schema";
-import { SECTION_META, SECTION_ORDER, isBlankItem, itemAssignment, meetingToMarkdown, newMeetingItem, toDateInput, todayKey, type MeetingSection } from "@/lib/domain/meeting";
+import type { MeetingItem, MeetingMinutesResponse, TaskResponse } from "@/lib/api/schema";
+import { SECTION_META, SECTION_ORDER, isBlankItem, itemAssignment, meetingToMarkdown, newMeetingItem, toDateInput, type MeetingSection } from "@/lib/domain/meeting";
 import { fmtDate, fmtRelative } from "@/lib/domain/format";
 import { useLinkedTasks, useMeetingMutations, useMeetings } from "@/lib/hooks/meetings";
+import { useMeetingDraft } from "@/lib/hooks/useMeetingDraft";
+import { ApiError } from "@/lib/api/http";
+import type { MeetingDraft } from "@/lib/domain/meetingDraft";
 import type { ResourceScope } from "@/lib/hooks/resources";
 import { useProjectModules } from "@/lib/hooks/tasks";
 import { useToast } from "@/lib/toast/ToastProvider";
@@ -24,28 +27,6 @@ import { useWorkspace } from "@/lib/workspace/WorkspaceContext";
 import { useConfirm } from "@/components/ui/Confirm";
 import { SignaturesPanel, type SignRole } from "@/components/kairso/DocSignatures";
 import { downloadFile } from "@/lib/download";
-
-interface Draft {
-  title: string;
-  meetingDate: string;
-  location: string;
-  attendees: MeetingParticipant[];
-  recorders: MeetingParticipant[];
-  summary: string;
-  items: MeetingItem[];
-  sectionNotes: Record<string, string>;
-}
-
-const fromServer = (m: MeetingMinutesResponse | null): Draft => ({
-  title: m?.title ?? "",
-  meetingDate: toDateInput(m?.meetingDate) || todayKey(),
-  location: m?.location ?? "",
-  attendees: m?.attendees ?? [],
-  recorders: m?.recorders ?? [],
-  summary: m?.summary ?? "",
-  items: (m?.items ?? []).map((i) => ({ ...i, tasks: i.tasks ?? [] })),
-  sectionNotes: { ...(m?.sectionNotes ?? {}) },
-});
 
 const cellText =
   "block w-full resize-y rounded-md border border-transparent bg-transparent px-1.5 py-1 text-[13px] leading-snug text-ink outline-none [field-sizing:content] placeholder:text-ink-placeholder hover:border-line-strong focus:border-accent focus:bg-surface focus:ring-1 focus:ring-accent";
@@ -67,49 +48,20 @@ export function MeetingEditor({ scope, meeting, onClose, onCreated }: { scope: R
     }
   };
   const { openCreateTask } = useDialogs();
-  const { create, update, sign, unsign } = useMeetingMutations(scope);
+  const { sign, unsign } = useMeetingMutations(scope);
   const { user } = useAuth();
   const { can } = useWorkspace();
   const canManageMeetings = can("meetings.manage");
   const confirm = useConfirm();
   const modules = useProjectModules(scope.ws, scope.projectId ?? "");
   const others = useMeetings(scope);
-  const [draft, setDraft] = useState<Draft>(() => fromServer(meeting));
+  const { draft, setDraft, state, error, pending, signed, restored, save, discard } = useMeetingDraft({ scope, meeting, userId: user?.id ?? "", onCreated });
   const [pickFor, setPickFor] = useState<string | null>(null);
-
-  const base = useMemo(() => JSON.stringify(fromServer(meeting)), [meeting]);
-  const dirty = JSON.stringify(draft) !== base;
-
-  // Re-sync when the server copy changes (e.g. a task was just created from an item and linked
-  // to it). `dirty` is already true in the render where `base` changes, so compare against the
-  // *previous* base instead: a draft that matched it had no unsaved edits and can follow the server.
-  const draftRef = useRef(draft);
-  draftRef.current = draft;
-  const lastBase = useRef(base);
-  useEffect(() => {
-    if (lastBase.current === base) return;
-    const prev = JSON.parse(lastBase.current) as Draft;
-    lastBase.current = base;
-    if (JSON.stringify(draftRef.current) === JSON.stringify(prev)) {
-      setDraft(fromServer(meeting));
-      return;
-    }
-    // Unsaved edits: keep them, but adopt task links the server added so saving won't drop them.
-    const next = fromServer(meeting);
-    setDraft((d) => ({
-      ...d,
-      items: d.items.map((it) => {
-        const before = prev.items.find((i) => i.id === it.id);
-        const after = next.items.find((i) => i.id === it.id);
-        return before && after && JSON.stringify(before.tasks) === JSON.stringify(it.tasks) ? { ...it, tasks: after.tasks } : it;
-      }),
-    }));
-  }, [base, meeting]);
 
   const taskIds = useMemo(() => [...new Set(draft.items.flatMap((i) => (i.tasks ?? []).map((t) => t.id)))], [draft.items]);
   const linked = useLinkedTasks(taskIds);
 
-  const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setDraft((d) => ({ ...d, [k]: v }));
+  const set = <K extends keyof MeetingDraft>(k: K, v: MeetingDraft[K]) => setDraft((d) => ({ ...d, [k]: v }));
   const setItem = (id: string, patch: Partial<MeetingItem>) => setDraft((d) => ({ ...d, items: d.items.map((i) => (i.id === id ? { ...i, ...patch } : i)) }));
   const addItem = (s: MeetingSection) => setDraft((d) => ({ ...d, items: [...d.items, newMeetingItem(s)] }));
   const removeItem = (id: string) => setDraft((d) => ({ ...d, items: d.items.filter((i) => i.id !== id) }));
@@ -132,23 +84,29 @@ export function MeetingEditor({ scope, meeting, onClose, onCreated }: { scope: R
   }, [others.data]);
 
   const missingContent = draft.items.some((i) => !isBlankItem(i) && !i.content.trim());
-  const canSave = !!draft.title.trim() && !!draft.meetingDate && !missingContent;
-  const busy = create.isPending || update.isPending;
-  const savedBlock = !meeting ? "new" : dirty ? "dirty" : null;
+  const canSave = !!draft.title.trim() && !!draft.meetingDate;
+  const savedBlock = !meeting ? "new" : pending ? "dirty" : null;
+  // Typed text that is only on this device: signed minutes, no title yet, or a failed save.
+  const localOnly = state === "error" || (pending && (signed || !meeting));
 
-  const save = () => {
+  const submit = async () => {
     if (!canSave) return;
-    const body = { ...draft, title: draft.title.trim(), items: draft.items.filter((i) => !isBlankItem(i)) };
-    if (!meeting)
-      create.mutate(body, {
-        onSuccess: (m) => {
-          toast.success(tr().meetingEd.created);
-          onCreated(m.id);
-        },
-        onError: (e) => toast.error(e),
-      });
-    else update.mutate({ id: meeting.id, body }, { onSuccess: () => toast.success(tr().meetingEd.saved), onError: (e) => toast.error(e) });
+    if (await save()) toast.success(tr().meetingEd.saved);
   };
+
+  const discardDraft = async () => {
+    if (await confirm({ title: tr().meetingEd.discardConfirm, message: tr().meetingEd.discardDesc, danger: true, confirmLabel: tr().meetingEd.discard })) discard();
+  };
+
+  const status =
+    state === "saving" ? tr().meetingEd.saving
+    : state === "error" ? `${tr().meetingEd.saveFailed}${error instanceof ApiError ? ` ${error.message}` : ""}`
+    : pending && signed ? tr().meetingEd.signedPending
+    : pending && !meeting ? (canSave ? tr().meetingEd.saving : tr().meetingEd.needTitle)
+    : pending ? tr().meetingEd.saving
+    : missingContent ? "" // the alert next to it says what isn't saved
+    : meeting ? tr().meetingEd.autoSaved
+    : tr().meetingEd.autoHint;
 
   const copyMarkdown = () =>
     navigator.clipboard.writeText(meetingToMarkdown({ ...draft, items: draft.items.filter((i) => !isBlankItem(i)) })).then(
@@ -161,9 +119,9 @@ export function MeetingEditor({ scope, meeting, onClose, onCreated }: { scope: R
   return (
     <>
     <form
-      onSubmit={(e) => (e.preventDefault(), save())}
+      onSubmit={(e) => (e.preventDefault(), void submit())}
       onKeyDown={(e) => {
-        if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) save();
+        if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) void submit();
       }}
       className="flex flex-col gap-5"
     >
@@ -223,7 +181,11 @@ export function MeetingEditor({ scope, meeting, onClose, onCreated }: { scope: R
               canRemove: !!sig && (sig.userId === user?.id || canManageMeetings),
             };
           })}
-          onSign={(role: SignRole) => sign.mutate({ id: meeting.id, role }, { onSuccess: () => toast.success(tr().docSign.signedOk), onError: (e) => toast.error(e) })}
+          onSign={async (role: SignRole) => {
+            // Sign what is on screen: unsaved text goes up first.
+            if (pending && !(await save())) return;
+            sign.mutate({ id: meeting.id, role }, { onSuccess: () => toast.success(tr().docSign.signedOk), onError: (e) => toast.error(e) });
+          }}
           onUnsign={async (role: SignRole) => {
             if (!(await confirm({ title: tr().docSign.unsignConfirm, message: tr().docSign.unsignDesc, danger: true, confirmLabel: tr().docSign.unsign }))) return;
             unsign.mutate({ id: meeting.id, role }, { onSuccess: () => toast.success(tr().docSign.unsignedOk), onError: (e) => toast.error(e) });
@@ -233,6 +195,10 @@ export function MeetingEditor({ scope, meeting, onClose, onCreated }: { scope: R
 
       <div className="sticky -bottom-4 z-10 -mx-5 -mb-4 flex flex-wrap items-center gap-2 border-t border-line bg-surface px-5 py-3">
         {meeting && <span className="text-[11.5px] text-ink-faint max-sm:hidden">{tr().meetingEd.editedAgo(meeting.createdBy?.name ?? "", fmtRelative(meeting.updatedAt))}</span>}
+        <span role="status" className={`text-[12px] ${state === "error" ? "text-danger" : "text-ink-muted"}`}>
+          {restored && localOnly && state !== "error" ? `${tr().meetingEd.restored} ` : ""}
+          {status}
+        </span>
         {missingContent && <span role="alert" className="text-[12px] text-danger">{tr().meetingEd.emptyRow}</span>}
         <span className="flex-1" />
         <Button size="sm" variant="ghost" onClick={copyMarkdown}><IconCopy size={13} /> Markdown</Button>
@@ -272,8 +238,9 @@ export function MeetingEditor({ scope, meeting, onClose, onCreated }: { scope: R
             <IconDownload size={13} /> {tr().meetingEd.exportExcel}
           </Button>
         )}
-        <Button onClick={onClose}>{dirty ? tr().meetingEd.cancel : tr().meetingEd.close}</Button>
-        <Button type="submit" variant="primary" loading={busy} disabled={!canSave || (!!meeting && !dirty)}>
+        {localOnly && <Button variant="ghost" onClick={() => void discardDraft()}>{tr().meetingEd.discard}</Button>}
+        <Button onClick={onClose}>{tr().meetingEd.close}</Button>
+        <Button type="submit" variant="primary" disabled={!canSave || !pending || state === "saving"}>
           {meeting ? tr().meetingEd.save : tr().meetingEd.create}
         </Button>
       </div>

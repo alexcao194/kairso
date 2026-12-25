@@ -8509,6 +8509,176 @@
         }
       }
     },
+    "meeting_draft_saving": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saving…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang lưu…"
+          }
+        }
+      }
+    },
+    "meeting_draft_saved": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All changes saved"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã lưu mọi thay đổi"
+          }
+        }
+      }
+    },
+    "meeting_draft_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saves as you type"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tự lưu khi bạn nhập"
+          }
+        }
+      }
+    },
+    "meeting_draft_need_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Draft kept on this device. Enter a title to save it to the server."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang giữ nháp trên máy này. Nhập tiêu đề để lưu lên máy chủ."
+          }
+        }
+      }
+    },
+    "meeting_draft_failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't save yet. Your text is kept on this device."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa lưu được, nội dung vẫn giữ trên máy này."
+          }
+        }
+      }
+    },
+    "meeting_draft_signed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signed minutes don't save by themselves. Press Save to keep the changes."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biên bản đã ký nên không tự lưu. Bấm Lưu để ghi thay đổi."
+          }
+        }
+      }
+    },
+    "meeting_draft_restored": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restored what you typed last time."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã khôi phục nội dung lần trước."
+          }
+        }
+      }
+    },
+    "meeting_draft_empty_row": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rows without content aren't saved to the server yet."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dòng chưa có nội dung sẽ chưa được lưu lên máy chủ."
+          }
+        }
+      }
+    },
+    "meeting_draft_discard": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard draft"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bỏ nháp"
+          }
+        }
+      }
+    },
+    "meeting_draft_discard_confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard text that hasn't been saved to the server?"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bỏ phần nội dung chưa lưu lên máy chủ?"
+          }
+        }
+      }
+    },
     "meeting_items_count": {
       "extractionState": "manual",
       "localizations": {
