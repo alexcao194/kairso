@@ -576,7 +576,7 @@ private val PERMISSIONS = listOf(
     "quotes.manage" to R.string.perm_quotes_manage, "meetings.manage" to R.string.perm_meetings_manage,
     "files.manage" to R.string.perm_files_manage, "webhooks.manage" to R.string.perm_webhooks_manage,
     "performance.manage" to R.string.perm_performance_manage, "kpi.settings" to R.string.perm_kpi_settings,
-    "org.manage" to R.string.perm_org_manage,
+    "org.manage" to R.string.perm_org_manage, "payroll.manage" to R.string.perm_payroll_manage,
 )
 
 /** The role × permission matrix (`roles` maps a role to its permission list). */

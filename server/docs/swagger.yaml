@@ -721,6 +721,21 @@ definitions:
       redirectUrl:
         type: string
     type: object
+  BankAccountResponse:
+    properties:
+      accountHolder:
+        type: string
+      accountNumber:
+        type: string
+      bankName:
+        type: string
+      branch:
+        type: string
+      id:
+        type: string
+      isPrimary:
+        type: boolean
+    type: object
   BeneficiaryRequest:
     properties:
       userId:
@@ -2781,6 +2796,15 @@ definitions:
       workspaceId:
         type: string
     type: object
+  MyPayResponse:
+    properties:
+      month:
+        type: string
+      pay:
+        $ref: '#/definitions/PayrollRowResponse'
+      settings:
+        $ref: '#/definitions/PayrollSettingsResponse'
+    type: object
   MyTaskStatisticsResponse:
     properties:
       backlog:
@@ -2966,6 +2990,108 @@ definitions:
         type: string
       password:
         type: string
+    type: object
+  PayrollMonthResponse:
+    properties:
+      month:
+        description: Month is YYYY-MM.
+        type: string
+      rows:
+        items:
+          $ref: '#/definitions/PayrollRowResponse'
+        type: array
+      settings:
+        $ref: '#/definitions/PayrollSettingsResponse'
+      totals:
+        $ref: '#/definitions/PayrollTotalsResponse'
+    type: object
+  PayrollRowResponse:
+    properties:
+      bank:
+        $ref: '#/definitions/BankAccountResponse'
+      gross:
+        type: integer
+      hourlyPay:
+        type: integer
+      hours:
+        description: Hours present within the approved work schedule.
+        type: number
+      kpi:
+        description: 'KPI is the figure used for pay: the adjusted one when there
+          is one.'
+        type: number
+      kpiAdjusted:
+        type: boolean
+      kpiClosed:
+        description: 'KPIClosed: the month''s KPI is stored and no longer follows
+          the live data.'
+        type: boolean
+      memberAlias:
+        type: string
+      memberAvatar:
+        type: string
+      memberId:
+        type: string
+      memberName:
+        type: string
+      net:
+        type: integer
+      note:
+        type: string
+      realKpi:
+        type: number
+      salary:
+        type: integer
+      salaryFrom:
+        description: SalaryFrom is the month (YYYY-MM) the salary has applied since.
+        type: string
+    type: object
+  PayrollSettingsResponse:
+    properties:
+      fromMonth:
+        description: FromMonth is the month (YYYY-MM) these values were set for; empty
+          = the defaults.
+        type: string
+      standardHours:
+        description: StandardHours is the full month of work the salary pays for ("công
+          chuẩn").
+        type: number
+      standardKpi:
+        description: StandardKPI is the KPI that pays 100%.
+        type: number
+      taxPercent:
+        type: number
+    type: object
+  PayrollTotalsResponse:
+    properties:
+      gross:
+        type: integer
+      hourlyPay:
+        type: integer
+      hours:
+        type: number
+      members:
+        type: integer
+      net:
+        type: integer
+      tax:
+        type: integer
+      withSalary:
+        type: integer
+      withoutBank:
+        type: integer
+    type: object
+  PayrollUpdateSettingsRequest:
+    properties:
+      month:
+        description: Month is the first month (YYYY-MM) the values apply to.
+        type: string
+      standardHours:
+        type: number
+      standardKpi:
+        type: number
+      taxPercent:
+        type: number
     type: object
   PingRequest:
     properties:
@@ -4246,6 +4372,31 @@ definitions:
           type: string
         type: object
     type: object
+  SalaryResponse:
+    properties:
+      amount:
+        type: integer
+      fromMonth:
+        description: FromMonth is YYYY-MM.
+        type: string
+      updatedAt:
+        type: string
+    type: object
+  SaveBankAccountRequest:
+    properties:
+      accountHolder:
+        type: string
+      accountNumber:
+        type: string
+      bankName:
+        type: string
+      branch:
+        type: string
+      isPrimary:
+        description: IsPrimary makes it the account salaries go to. The first account
+          always is.
+        type: boolean
+    type: object
   SaveKPIClosingMember:
     properties:
       memberId:
@@ -4309,6 +4460,13 @@ definitions:
           type: string
         type: array
     type: object
+  SetNoteRequest:
+    properties:
+      month:
+        type: string
+      note:
+        type: string
+    type: object
   SetPasswordRequest:
     properties:
       newPassword:
@@ -4319,6 +4477,15 @@ definitions:
   SetQuoteStatusRequest:
     properties:
       status:
+        type: string
+    type: object
+  SetSalaryRequest:
+    properties:
+      amount:
+        description: Amount is the monthly salary in đồng.
+        type: integer
+      fromMonth:
+        description: FromMonth is the first month (YYYY-MM) the salary applies to.
         type: string
     type: object
   SetSeatRequest:
@@ -9714,6 +9881,139 @@ paths:
       summary: Check attendance status
       tags:
       - Attendance
+  /v1/workspaces/{workspaceId}/bank-accounts:
+    get:
+      description: Kept per workspace. Primary first.
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/BankAccountResponse'
+            type: array
+      security:
+      - BearerAuth: []
+      summary: My bank accounts
+      tags:
+      - Payroll
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/SaveBankAccountRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/BankAccountResponse'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Add a bank account of mine
+      tags:
+      - Payroll
+  /v1/workspaces/{workspaceId}/bank-accounts/{accountId}:
+    delete:
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Account ID
+        in: path
+        name: accountId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/BankAccountResponse'
+            type: array
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Remove a bank account of mine
+      tags:
+      - Payroll
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Account ID
+        in: path
+        name: accountId
+        required: true
+        type: string
+      - description: Body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/SaveBankAccountRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/BankAccountResponse'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Change a bank account of mine
+      tags:
+      - Payroll
   /v1/workspaces/{workspaceId}/calendar/events:
     get:
       parameters:
@@ -12751,6 +13051,312 @@ paths:
       summary: Edit or move an org chart card
       tags:
       - Org
+  /v1/workspaces/{workspaceId}/payroll:
+    get:
+      description: Everyone's hours, salary, KPI, pay and primary bank account. Needs
+        payroll.manage.
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Month (YYYY-MM, defaults to the current month)
+        in: query
+        name: month
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/PayrollMonthResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Payroll of a month
+      tags:
+      - Payroll
+  /v1/workspaces/{workspaceId}/payroll/export:
+    get:
+      description: Follows the company's payroll template, formulas included. Needs
+        payroll.manage.
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Month (YYYY-MM, defaults to the current month)
+        in: query
+        name: month
+        type: string
+      - description: Only these members, comma separated
+        in: query
+        name: memberIds
+        type: string
+      produces:
+      - application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+      responses:
+        "200":
+          description: Payroll (.xlsx)
+          schema:
+            type: file
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Export the payroll as Excel
+      tags:
+      - Payroll
+  /v1/workspaces/{workspaceId}/payroll/me:
+    get:
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Month (YYYY-MM, defaults to the current month)
+        in: query
+        name: month
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/MyPayResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: My pay of a month
+      tags:
+      - Payroll
+  /v1/workspaces/{workspaceId}/payroll/members/{memberId}/bank-accounts:
+    get:
+      description: Needs payroll.manage, or be that member. Primary first.
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Member ID
+        in: path
+        name: memberId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/BankAccountResponse'
+            type: array
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: A member's bank accounts
+      tags:
+      - Payroll
+  /v1/workspaces/{workspaceId}/payroll/members/{memberId}/note:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Member ID
+        in: path
+        name: memberId
+        required: true
+        type: string
+      - description: Body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/SetNoteRequest'
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Set the payroll note of a member's month
+      tags:
+      - Payroll
+  /v1/workspaces/{workspaceId}/payroll/members/{memberId}/salaries:
+    get:
+      description: Their own, or anyone's with payroll.manage. Newest first.
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Member ID
+        in: path
+        name: memberId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/SalaryResponse'
+            type: array
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: A member's salary history
+      tags:
+      - Payroll
+    put:
+      consumes:
+      - application/json
+      description: Earlier months keep the salary they had. Needs payroll.manage.
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Member ID
+        in: path
+        name: memberId
+        required: true
+        type: string
+      - description: Body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/SetSalaryRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/SalaryResponse'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Set a member's salary from a month on
+      tags:
+      - Payroll
+  /v1/workspaces/{workspaceId}/payroll/members/{memberId}/salaries/{fromMonth}:
+    delete:
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Member ID
+        in: path
+        name: memberId
+        required: true
+        type: string
+      - description: Month (YYYY-MM)
+        in: path
+        name: fromMonth
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Remove one step of a member's salary history
+      tags:
+      - Payroll
+  /v1/workspaces/{workspaceId}/payroll/settings:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/PayrollUpdateSettingsRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/PayrollSettingsResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Set the payroll parameters from a month on
+      tags:
+      - Payroll
   /v1/workspaces/{workspaceId}/permissions:
     get:
       description: The permission matrix for admins and members (the holder has every

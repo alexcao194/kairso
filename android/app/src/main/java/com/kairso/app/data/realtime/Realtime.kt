@@ -46,6 +46,7 @@ object Topic {
     const val ROLES = "roles"
     const val ORG_CHART = "org-chart"
     const val OFFICE = "office"
+    const val PAYROLL = "payroll"
 }
 
 private val EVENT_TOPICS: List<Pair<String, Set<String>>> = listOf(
@@ -64,11 +65,12 @@ private val EVENT_TOPICS: List<Pair<String, Set<String>>> = listOf(
     "feedback." to setOf(Topic.PERFORMANCE),
     "attitude." to setOf(Topic.PERFORMANCE),
     "kpi_settings." to setOf(Topic.PERFORMANCE),
-    "kpi_sheet." to setOf(Topic.PERFORMANCE),
+    "kpi_sheet." to setOf(Topic.PERFORMANCE, Topic.PAYROLL),
+    "payroll." to setOf(Topic.PAYROLL),
     "attendance_correction_request." to setOf(Topic.ATTENDANCE),
     "attendance_settings." to setOf(Topic.ATTENDANCE),
-    "attendance." to setOf(Topic.ATTENDANCE),
-    "work_schedule." to setOf(Topic.SCHEDULES, Topic.ATTENDANCE),
+    "attendance." to setOf(Topic.ATTENDANCE, Topic.PAYROLL),
+    "work_schedule." to setOf(Topic.SCHEDULES, Topic.ATTENDANCE, Topic.PAYROLL),
     "work_week." to setOf(Topic.SCHEDULES),
     "notification." to setOf(Topic.NOTIFICATIONS),
     // Custom roles add permissions, so they also refresh what the user may do (ME) and member lists.

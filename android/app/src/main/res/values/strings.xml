@@ -785,4 +785,26 @@
     <string name="kpi_sheet_signatures">Signatures</string>
     <string name="org_kpi_controller">KPI reviewer: %1$s</string>
     <string name="org_kpi_approver">KPI approver: %1$s</string>
+    <string name="perm_payroll_manage">Manage payroll</string>
+    <string name="nav_payroll">Pay and bank accounts</string>
+    <string name="payroll_net">Take-home pay</string>
+    <string name="payroll_salary">Monthly salary</string>
+    <string name="payroll_hours">Hours present</string>
+    <string name="payroll_kpi">KPI</string>
+    <string name="payroll_kpi_adjusted">Adjusted, real figure %1$s</string>
+    <string name="payroll_hourly_pay">Pay for hours present</string>
+    <string name="payroll_gross">After KPI</string>
+    <string name="payroll_tax">Income tax (%1$s)</string>
+    <string name="payroll_provisional">Provisional. Hours and KPI still change until the month is closed.</string>
+    <string name="payroll_no_salary">No salary has been set for you yet. Ask whoever manages payroll.</string>
+    <string name="bank_accounts">Bank accounts</string>
+    <string name="bank_hint">Your pay goes to the primary account. Only you can edit these; payroll managers can see them.</string>
+    <string name="bank_empty">Add an account to be paid.</string>
+    <string name="bank_add">Add account</string>
+    <string name="bank_name">Bank</string>
+    <string name="bank_number">Account number</string>
+    <string name="bank_holder">Account holder</string>
+    <string name="bank_branch">Branch</string>
+    <string name="bank_primary">Primary</string>
+    <string name="bank_make_primary">Make primary</string>
 </resources>

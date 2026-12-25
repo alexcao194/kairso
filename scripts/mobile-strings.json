@@ -3044,5 +3044,93 @@
   "org_kpi_approver": [
     "KPI approver: %s",
     "KPI phê duyệt: %s"
+  ],
+  "perm_payroll_manage": [
+    "Manage payroll",
+    "Quản lý lương"
+  ],
+  "nav_payroll": [
+    "Pay and bank accounts",
+    "Lương và tài khoản"
+  ],
+  "payroll_net": [
+    "Take-home pay",
+    "Thực nhận"
+  ],
+  "payroll_salary": [
+    "Monthly salary",
+    "Mức lương tháng"
+  ],
+  "payroll_hours": [
+    "Hours present",
+    "Giờ có mặt"
+  ],
+  "payroll_kpi": [
+    "KPI",
+    "KPI"
+  ],
+  "payroll_kpi_adjusted": [
+    "Adjusted, real figure %s",
+    "Đã hiệu chỉnh, số thật %s"
+  ],
+  "payroll_hourly_pay": [
+    "Pay for hours present",
+    "Lương theo giờ có mặt"
+  ],
+  "payroll_gross": [
+    "After KPI",
+    "Sau khi nhân KPI"
+  ],
+  "payroll_tax": [
+    "Income tax (%s)",
+    "Thuế TNCN (%s)"
+  ],
+  "payroll_provisional": [
+    "Provisional. Hours and KPI still change until the month is closed.",
+    "Tạm tính. Giờ có mặt và KPI còn thay đổi đến khi chốt tháng."
+  ],
+  "payroll_no_salary": [
+    "No salary has been set for you yet. Ask whoever manages payroll.",
+    "Bạn chưa được đặt mức lương. Liên hệ người quản lý lương trong công ty."
+  ],
+  "bank_accounts": [
+    "Bank accounts",
+    "Tài khoản ngân hàng"
+  ],
+  "bank_hint": [
+    "Your pay goes to the primary account. Only you can edit these; payroll managers can see them.",
+    "Lương được chuyển vào tài khoản chính. Chỉ bạn sửa được, người quản lý lương xem được."
+  ],
+  "bank_empty": [
+    "Add an account to be paid.",
+    "Thêm tài khoản để nhận lương."
+  ],
+  "bank_add": [
+    "Add account",
+    "Thêm tài khoản"
+  ],
+  "bank_name": [
+    "Bank",
+    "Ngân hàng"
+  ],
+  "bank_number": [
+    "Account number",
+    "Số tài khoản"
+  ],
+  "bank_holder": [
+    "Account holder",
+    "Chủ tài khoản"
+  ],
+  "bank_branch": [
+    "Branch",
+    "Chi nhánh"
+  ],
+  "bank_primary": [
+    "Primary",
+    "Tài khoản chính"
+  ],
+  "bank_make_primary": [
+    "Make primary",
+    "Đặt làm tài khoản chính"
   ]
 }

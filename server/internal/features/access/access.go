@@ -51,6 +51,9 @@ const (
 	// OrgManage: edit the org chart and the office map (buildings, floors, furniture) and seat
 	// anyone. Every member may still move their own seat.
 	OrgManage Permission = "org.manage"
+	// PayrollManage: see and set everyone's salary, see their bank accounts, export the payroll.
+	// Confidential, so admins do not have it unless the holder grants it.
+	PayrollManage Permission = "payroll.manage"
 )
 
 // Roles of a workspace. They mirror workspace.WorkspaceRole, which imports this package.
@@ -63,7 +66,7 @@ const (
 // All lists every permission in display order.
 var All = []Permission{
 	WorkspaceSettings, MembersManage, AttendanceManage, AttendanceViewAll, QuotesManage,
-	MeetingsManage, FilesManage, WebhooksManage, PerformanceManage, KPISettings, OrgManage,
+	MeetingsManage, FilesManage, WebhooksManage, PerformanceManage, KPISettings, OrgManage, PayrollManage,
 }
 
 // EditableRoles are the roles whose permissions the matrix sets.
@@ -75,7 +78,7 @@ func Defaults(role string) []Permission {
 	case RoleHolder:
 		return slices.Clone(All)
 	case RoleAdmin:
-		return slices.DeleteFunc(slices.Clone(All), func(p Permission) bool { return p == KPISettings })
+		return slices.DeleteFunc(slices.Clone(All), func(p Permission) bool { return p == KPISettings || p == PayrollManage })
 	default:
 		return []Permission{}
 	}

@@ -300,6 +300,12 @@ export const IconFile = (p: Props) => (
     <path d="M14 3.5V8h4.5" />
   </Svg>
 );
+export const IconWallet = (p: Props) => (
+  <Svg {...p}>
+    <path d="M18 8V6a1.5 1.5 0 0 0-1.5-1.5h-10A2.5 2.5 0 0 0 4 7v10a2.5 2.5 0 0 0 2.5 2.5h12A1.5 1.5 0 0 0 20 18V9.5A1.5 1.5 0 0 0 18.5 8h-12A2.4 2.4 0 0 1 4 7" />
+    <path d="M16 13.75h.01" />
+  </Svg>
+);
 export const IconRefresh = (p: Props) => (
   <Svg {...p}>
     <path d="M20 11a8 8 0 0 0-14.3-4.3L4 8.5M4 4v4.5h4.5M4 13a8 8 0 0 0 14.3 4.3L20 15.5M20 20v-4.5h-4.5" />

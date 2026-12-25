@@ -1,6 +1,6 @@
 import SwiftUI
 
-private struct MonthSwitcher: View {
+struct MonthSwitcher: View {
     @Binding var month: Date
     var body: some View {
         HStack {
@@ -17,7 +17,7 @@ private struct MonthSwitcher: View {
     }
 }
 
-private func startOfMonth(_ d: Date) -> Date { Calendar.current.date(from: Calendar.current.dateComponents([.year, .month], from: d))! }
+func startOfMonth(_ d: Date) -> Date { Calendar.current.date(from: Calendar.current.dateComponents([.year, .month], from: d))! }
 
 extension KPIMemberResponse: Identifiable { var id: String { memberId ?? "" } }
 

@@ -388,6 +388,15 @@ export interface AuthorizeResponse {
   redirectUrl: string;
 }
 
+export interface BankAccountResponse {
+  accountHolder: string;
+  accountNumber: string;
+  bankName: string;
+  branch: string;
+  id: string;
+  isPrimary: boolean;
+}
+
 export interface BeneficiaryRequest {
   userId: string;
   weight: number;
@@ -1462,6 +1471,12 @@ export interface MyAttendanceStatisticsResponse {
   workspaceId?: string;
 }
 
+export interface MyPayResponse {
+  month: string;
+  pay: PayrollRowResponse;
+  settings: PayrollSettingsResponse;
+}
+
 export interface MyTaskStatisticsResponse {
   backlog: number;
   canceled: number;
@@ -1559,6 +1574,66 @@ export interface PartyInfo {
 export interface PasswordLoginRequest {
   email: string;
   password: string;
+}
+
+export interface PayrollMonthResponse {
+  /** Month is YYYY-MM. */
+  month: string;
+  rows: PayrollRowResponse[];
+  settings: PayrollSettingsResponse;
+  totals: PayrollTotalsResponse;
+}
+
+export interface PayrollRowResponse {
+  bank?: BankAccountResponse;
+  gross?: number;
+  hourlyPay?: number;
+  /** Hours present within the approved work schedule. */
+  hours: number;
+  /** KPI is the figure used for pay: the adjusted one when there is one. */
+  kpi: number;
+  kpiAdjusted: boolean;
+  /** KPIClosed: the month's KPI is stored and no longer follows the live data. */
+  kpiClosed: boolean;
+  memberAlias: string;
+  memberAvatar?: string;
+  memberId: string;
+  memberName: string;
+  net?: number;
+  note: string;
+  realKpi: number;
+  salary?: number;
+  /** SalaryFrom is the month (YYYY-MM) the salary has applied since. */
+  salaryFrom: string;
+}
+
+export interface PayrollSettingsResponse {
+  /** FromMonth is the month (YYYY-MM) these values were set for; empty = the defaults. */
+  fromMonth: string;
+  /** StandardHours is the full month of work the salary pays for ("công chuẩn"). */
+  standardHours: number;
+  /** StandardKPI is the KPI that pays 100%. */
+  standardKpi: number;
+  taxPercent: number;
+}
+
+export interface PayrollTotalsResponse {
+  gross: number;
+  hourlyPay: number;
+  hours: number;
+  members: number;
+  net: number;
+  tax: number;
+  withSalary: number;
+  withoutBank: number;
+}
+
+export interface PayrollUpdateSettingsRequest {
+  /** Month is the first month (YYYY-MM) the values apply to. */
+  month: string;
+  standardHours: number;
+  standardKpi: number;
+  taxPercent: number;
 }
 
 export interface PingRequest {
@@ -1995,6 +2070,22 @@ export interface RunJiraImportRequest {
   statuses?: Record<string, string>;
 }
 
+export interface SalaryResponse {
+  amount: number;
+  /** FromMonth is YYYY-MM. */
+  fromMonth: string;
+  updatedAt: string;
+}
+
+export interface SaveBankAccountRequest {
+  accountHolder: string;
+  accountNumber: string;
+  bankName: string;
+  branch?: string;
+  /** IsPrimary makes it the account salaries go to. The first account always is. */
+  isPrimary: boolean;
+}
+
 export interface SaveKPIClosingMember {
   memberId: string;
   note?: string;
@@ -2032,6 +2123,11 @@ export interface SetMemberRolesRequest {
   roleIds: string[];
 }
 
+export interface SetNoteRequest {
+  month: string;
+  note: string;
+}
+
 export interface SetPasswordRequest {
   newPassword: string;
   token: string;
@@ -2039,6 +2135,13 @@ export interface SetPasswordRequest {
 
 export interface SetQuoteStatusRequest {
   status: string;
+}
+
+export interface SetSalaryRequest {
+  /** Amount is the monthly salary in đồng. */
+  amount: number;
+  /** FromMonth is the first month (YYYY-MM) the salary applies to. */
+  fromMonth: string;
 }
 
 export interface SetSeatRequest {

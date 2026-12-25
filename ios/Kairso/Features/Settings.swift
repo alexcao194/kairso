@@ -458,7 +458,7 @@ private let permissionKeys: [(String, String)] = [
     ("workspace.settings", "perm_workspace_settings"), ("members.manage", "perm_members_manage"), ("attendance.manage", "perm_attendance_manage"),
     ("attendance.view_all", "perm_attendance_view_all"), ("quotes.manage", "perm_quotes_manage"), ("meetings.manage", "perm_meetings_manage"),
     ("files.manage", "perm_files_manage"), ("webhooks.manage", "perm_webhooks_manage"), ("performance.manage", "perm_performance_manage"), ("kpi.settings", "perm_kpi_settings"),
-    ("org.manage", "perm_org_manage"),
+    ("org.manage", "perm_org_manage"), ("payroll.manage", "perm_payroll_manage"),
 ]
 
 /// The role × permission matrix.

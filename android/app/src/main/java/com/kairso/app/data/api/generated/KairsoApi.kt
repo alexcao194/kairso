@@ -512,6 +512,22 @@ class KairsoApi(private val http: ApiClient) {
     suspend fun checkAttendanceStatus(workspaceId: String, body: AttendanceCheckRequest): AttendanceStatusResponse =
         http.send<AttendanceStatusResponse>("POST", "/v1/workspaces/${http.seg(workspaceId)}/attendance/status", listOf(), http.encode(body))
 
+    /** My bank accounts — `GET /v1/workspaces/{workspaceId}/bank-accounts` */
+    suspend fun myBankAccounts(workspaceId: String): List<BankAccountResponse> =
+        http.send<List<BankAccountResponse>>("GET", "/v1/workspaces/${http.seg(workspaceId)}/bank-accounts", listOf(), null)
+
+    /** Add a bank account of mine — `POST /v1/workspaces/{workspaceId}/bank-accounts` */
+    suspend fun addABankAccountOfMine(workspaceId: String, body: SaveBankAccountRequest): List<BankAccountResponse> =
+        http.send<List<BankAccountResponse>>("POST", "/v1/workspaces/${http.seg(workspaceId)}/bank-accounts", listOf(), http.encode(body))
+
+    /** Change a bank account of mine — `PUT /v1/workspaces/{workspaceId}/bank-accounts/{accountId}` */
+    suspend fun changeABankAccountOfMine(workspaceId: String, accountId: String, body: SaveBankAccountRequest): List<BankAccountResponse> =
+        http.send<List<BankAccountResponse>>("PUT", "/v1/workspaces/${http.seg(workspaceId)}/bank-accounts/${http.seg(accountId)}", listOf(), http.encode(body))
+
+    /** Remove a bank account of mine — `DELETE /v1/workspaces/{workspaceId}/bank-accounts/{accountId}` */
+    suspend fun removeABankAccountOfMine(workspaceId: String, accountId: String): List<BankAccountResponse> =
+        http.send<List<BankAccountResponse>>("DELETE", "/v1/workspaces/${http.seg(workspaceId)}/bank-accounts/${http.seg(accountId)}", listOf(), null)
+
     /** List calendar events (schedule, attendance + all members' birthdays + holidays) for a member or workspace — `GET /v1/workspaces/{workspaceId}/calendar/events` */
     suspend fun listCalendarEvents(workspaceId: String, memberId: String? = null, from: String? = null, to: String? = null): List<CalendarDayResponse> =
         http.send<List<CalendarDayResponse>>("GET", "/v1/workspaces/${http.seg(workspaceId)}/calendar/events", listOf("memberId" to memberId, "from" to from, "to" to to), null)
@@ -847,6 +863,42 @@ class KairsoApi(private val http: ApiClient) {
     /** Edit or move an org chart card — `PATCH /v1/workspaces/{workspaceId}/org-chart/nodes/{nodeId}` */
     suspend fun editOrMoveAnOrgChartCard(workspaceId: String, nodeId: String, body: UpdateOrgNodeRequest): OrgChartResponse =
         http.send<OrgChartResponse>("PATCH", "/v1/workspaces/${http.seg(workspaceId)}/org-chart/nodes/${http.seg(nodeId)}", listOf(), http.encode(body))
+
+    /** Payroll of a month — `GET /v1/workspaces/{workspaceId}/payroll` */
+    suspend fun payrollOfAMonth(workspaceId: String, month: String? = null): PayrollMonthResponse =
+        http.send<PayrollMonthResponse>("GET", "/v1/workspaces/${http.seg(workspaceId)}/payroll", listOf("month" to month), null)
+
+    /** Export the payroll as Excel — `GET /v1/workspaces/{workspaceId}/payroll/export` */
+    suspend fun exportThePayrollAsExcel(workspaceId: String, month: String? = null, memberIds: String? = null): ByteArray =
+        http.sendBytes("GET", "/v1/workspaces/${http.seg(workspaceId)}/payroll/export", listOf("month" to month, "memberIds" to memberIds), null)
+
+    /** My pay of a month — `GET /v1/workspaces/{workspaceId}/payroll/me` */
+    suspend fun myPayOfAMonth(workspaceId: String, month: String? = null): MyPayResponse =
+        http.send<MyPayResponse>("GET", "/v1/workspaces/${http.seg(workspaceId)}/payroll/me", listOf("month" to month), null)
+
+    /** A member's bank accounts — `GET /v1/workspaces/{workspaceId}/payroll/members/{memberId}/bank-accounts` */
+    suspend fun aMembersBankAccounts(workspaceId: String, memberId: String): List<BankAccountResponse> =
+        http.send<List<BankAccountResponse>>("GET", "/v1/workspaces/${http.seg(workspaceId)}/payroll/members/${http.seg(memberId)}/bank-accounts", listOf(), null)
+
+    /** Set the payroll note of a member's month — `PUT /v1/workspaces/{workspaceId}/payroll/members/{memberId}/note` */
+    suspend fun setThePayrollNoteOfAMembersMonth(workspaceId: String, memberId: String, body: SetNoteRequest): Unit =
+        http.sendUnit("PUT", "/v1/workspaces/${http.seg(workspaceId)}/payroll/members/${http.seg(memberId)}/note", listOf(), http.encode(body))
+
+    /** A member's salary history — `GET /v1/workspaces/{workspaceId}/payroll/members/{memberId}/salaries` */
+    suspend fun aMembersSalaryHistory(workspaceId: String, memberId: String): List<SalaryResponse> =
+        http.send<List<SalaryResponse>>("GET", "/v1/workspaces/${http.seg(workspaceId)}/payroll/members/${http.seg(memberId)}/salaries", listOf(), null)
+
+    /** Set a member's salary from a month on — `PUT /v1/workspaces/{workspaceId}/payroll/members/{memberId}/salaries` */
+    suspend fun setAMembersSalaryFromAMonthOn(workspaceId: String, memberId: String, body: SetSalaryRequest): List<SalaryResponse> =
+        http.send<List<SalaryResponse>>("PUT", "/v1/workspaces/${http.seg(workspaceId)}/payroll/members/${http.seg(memberId)}/salaries", listOf(), http.encode(body))
+
+    /** Remove one step of a member's salary history — `DELETE /v1/workspaces/{workspaceId}/payroll/members/{memberId}/salaries/{fromMonth}` */
+    suspend fun removeOneStepOfAMembersSalaryHistory(workspaceId: String, memberId: String, fromMonth: String): Unit =
+        http.sendUnit("DELETE", "/v1/workspaces/${http.seg(workspaceId)}/payroll/members/${http.seg(memberId)}/salaries/${http.seg(fromMonth)}", listOf(), null)
+
+    /** Set the payroll parameters from a month on — `PUT /v1/workspaces/{workspaceId}/payroll/settings` */
+    suspend fun setThePayrollParametersFromAMonthOn(workspaceId: String, body: PayrollUpdateSettingsRequest): PayrollSettingsResponse =
+        http.send<PayrollSettingsResponse>("PUT", "/v1/workspaces/${http.seg(workspaceId)}/payroll/settings", listOf(), http.encode(body))
 
     /** Get the workspace's role permissions — `GET /v1/workspaces/{workspaceId}/permissions` */
     suspend fun getPermissions(workspaceId: String): RolePermissionsResponse =

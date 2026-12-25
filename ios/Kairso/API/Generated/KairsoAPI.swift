@@ -731,6 +731,30 @@ final class KairsoAPI: Sendable {
         return try await client.send("POST", "/v1/workspaces/\(seg(workspaceId))/attendance/status", query: [], body: body)
     }
 
+    /// My bank accounts — `GET /v1/workspaces/{workspaceId}/bank-accounts`
+    @discardableResult
+    func myBankAccounts(workspaceId: String) async throws -> [BankAccountResponse] {
+        return try await client.send("GET", "/v1/workspaces/\(seg(workspaceId))/bank-accounts", query: [], body: nil as Empty?)
+    }
+
+    /// Add a bank account of mine — `POST /v1/workspaces/{workspaceId}/bank-accounts`
+    @discardableResult
+    func addABankAccountOfMine(workspaceId: String, body: SaveBankAccountRequest) async throws -> [BankAccountResponse] {
+        return try await client.send("POST", "/v1/workspaces/\(seg(workspaceId))/bank-accounts", query: [], body: body)
+    }
+
+    /// Change a bank account of mine — `PUT /v1/workspaces/{workspaceId}/bank-accounts/{accountId}`
+    @discardableResult
+    func changeABankAccountOfMine(workspaceId: String, accountId: String, body: SaveBankAccountRequest) async throws -> [BankAccountResponse] {
+        return try await client.send("PUT", "/v1/workspaces/\(seg(workspaceId))/bank-accounts/\(seg(accountId))", query: [], body: body)
+    }
+
+    /// Remove a bank account of mine — `DELETE /v1/workspaces/{workspaceId}/bank-accounts/{accountId}`
+    @discardableResult
+    func removeABankAccountOfMine(workspaceId: String, accountId: String) async throws -> [BankAccountResponse] {
+        return try await client.send("DELETE", "/v1/workspaces/\(seg(workspaceId))/bank-accounts/\(seg(accountId))", query: [], body: nil as Empty?)
+    }
+
     /// List calendar events (schedule, attendance + all members' birthdays + holidays) for a member or workspace — `GET /v1/workspaces/{workspaceId}/calendar/events`
     @discardableResult
     func listCalendarEvents(workspaceId: String, memberId: String? = nil, from: String? = nil, to: String? = nil) async throws -> [CalendarDayResponse] {
@@ -1217,6 +1241,57 @@ final class KairsoAPI: Sendable {
     @discardableResult
     func editOrMoveAnOrgChartCard(workspaceId: String, nodeId: String, body: UpdateOrgNodeRequest) async throws -> OrgChartResponse {
         return try await client.send("PATCH", "/v1/workspaces/\(seg(workspaceId))/org-chart/nodes/\(seg(nodeId))", query: [], body: body)
+    }
+
+    /// Payroll of a month — `GET /v1/workspaces/{workspaceId}/payroll`
+    @discardableResult
+    func payrollOfAMonth(workspaceId: String, month: String? = nil) async throws -> PayrollMonthResponse {
+        return try await client.send("GET", "/v1/workspaces/\(seg(workspaceId))/payroll", query: [("month", qv(month))], body: nil as Empty?)
+    }
+
+    /// Export the payroll as Excel — `GET /v1/workspaces/{workspaceId}/payroll/export`
+    func exportThePayrollAsExcel(workspaceId: String, month: String? = nil, memberIds: String? = nil) async throws -> Data {
+        return try await client.sendData("GET", "/v1/workspaces/\(seg(workspaceId))/payroll/export", query: [("month", qv(month)), ("memberIds", qv(memberIds))], body: nil as Empty?)
+    }
+
+    /// My pay of a month — `GET /v1/workspaces/{workspaceId}/payroll/me`
+    @discardableResult
+    func myPayOfAMonth(workspaceId: String, month: String? = nil) async throws -> MyPayResponse {
+        return try await client.send("GET", "/v1/workspaces/\(seg(workspaceId))/payroll/me", query: [("month", qv(month))], body: nil as Empty?)
+    }
+
+    /// A member's bank accounts — `GET /v1/workspaces/{workspaceId}/payroll/members/{memberId}/bank-accounts`
+    @discardableResult
+    func aMembersBankAccounts(workspaceId: String, memberId: String) async throws -> [BankAccountResponse] {
+        return try await client.send("GET", "/v1/workspaces/\(seg(workspaceId))/payroll/members/\(seg(memberId))/bank-accounts", query: [], body: nil as Empty?)
+    }
+
+    /// Set the payroll note of a member's month — `PUT /v1/workspaces/{workspaceId}/payroll/members/{memberId}/note`
+    func setThePayrollNoteOfAMembersMonth(workspaceId: String, memberId: String, body: SetNoteRequest) async throws {
+        try await client.sendVoid("PUT", "/v1/workspaces/\(seg(workspaceId))/payroll/members/\(seg(memberId))/note", query: [], body: body)
+    }
+
+    /// A member's salary history — `GET /v1/workspaces/{workspaceId}/payroll/members/{memberId}/salaries`
+    @discardableResult
+    func aMembersSalaryHistory(workspaceId: String, memberId: String) async throws -> [SalaryResponse] {
+        return try await client.send("GET", "/v1/workspaces/\(seg(workspaceId))/payroll/members/\(seg(memberId))/salaries", query: [], body: nil as Empty?)
+    }
+
+    /// Set a member's salary from a month on — `PUT /v1/workspaces/{workspaceId}/payroll/members/{memberId}/salaries`
+    @discardableResult
+    func setAMembersSalaryFromAMonthOn(workspaceId: String, memberId: String, body: SetSalaryRequest) async throws -> [SalaryResponse] {
+        return try await client.send("PUT", "/v1/workspaces/\(seg(workspaceId))/payroll/members/\(seg(memberId))/salaries", query: [], body: body)
+    }
+
+    /// Remove one step of a member's salary history — `DELETE /v1/workspaces/{workspaceId}/payroll/members/{memberId}/salaries/{fromMonth}`
+    func removeOneStepOfAMembersSalaryHistory(workspaceId: String, memberId: String, fromMonth: String) async throws {
+        try await client.sendVoid("DELETE", "/v1/workspaces/\(seg(workspaceId))/payroll/members/\(seg(memberId))/salaries/\(seg(fromMonth))", query: [], body: nil as Empty?)
+    }
+
+    /// Set the payroll parameters from a month on — `PUT /v1/workspaces/{workspaceId}/payroll/settings`
+    @discardableResult
+    func setThePayrollParametersFromAMonthOn(workspaceId: String, body: PayrollUpdateSettingsRequest) async throws -> PayrollSettingsResponse {
+        return try await client.send("PUT", "/v1/workspaces/\(seg(workspaceId))/payroll/settings", query: [], body: body)
     }
 
     /// Get the workspace's role permissions — `GET /v1/workspaces/{workspaceId}/permissions`

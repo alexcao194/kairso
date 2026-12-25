@@ -20,7 +20,7 @@ final class WorkspaceContext: ObservableObject {
 enum Route: Hashable {
     case task(String)
     case project(String, String)
-    case projects, files, quotes, customers, meetings, settings, whatsNew, workspaces
+    case projects, files, quotes, customers, meetings, settings, whatsNew, workspaces, payroll
     case quote(String)
     case meeting(String)
     case performance(String)
@@ -102,6 +102,7 @@ func destination(_ r: Route) -> some View {
     case .projects: ProjectsView()
     case .files: FilesView()
     case .quotes: QuotesView()
+    case .payroll: MyPayView()
     case .quote(let id): QuoteDetailView(quoteId: id)
     case .customers: CustomersView()
     case .meetings: MeetingsView()
@@ -277,7 +278,8 @@ struct WorkspaceMenu: View {
                 ])
                 section(L("nav_section_workspace"), [
                     Item(route: .performance("initiatives"), label: L("nav_initiatives"), icon: "lightbulb", hue: K.pink),
-                    Item(route: .analytics, label: L("nav_analytics"), icon: "chart.bar", hue: K.violet),
+                    Item(route: .analytics("kpi"), label: L("nav_analytics"), icon: "chart.bar", hue: K.violet),
+                    Item(route: .payroll, label: L("nav_payroll"), icon: "banknote", hue: K.green),
                     Item(route: .org("chart"), label: L("nav_org"), icon: "building.2", hue: K.teal),
                     Item(route: .settingsSection("members"), label: L("nav_members"), icon: "person.3", hue: K.orange),
                     Item(route: .settings, label: L("nav_settings"), icon: "gearshape", hue: K.blue),

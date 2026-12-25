@@ -220,7 +220,7 @@ class Spec:
         if t == "string":
             return "String"
         if t == "integer":
-            return "Long" if re.search(r"bytes|size|total|amount|price", field, re.I) else "Int"
+            return "Long" if re.search(r"bytes|size|total|amount|price|^(salary|hourlyPay|gross|net|tax)$", field, re.I) else "Int"
         if t == "number":
             return "Double"
         if t == "boolean":

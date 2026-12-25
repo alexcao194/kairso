@@ -6,7 +6,7 @@ import Foundation
 enum Topic: String {
     case tasks, comments, projects, modules, meetings, members, workspaces, resources, me
     case performance, attendance, schedules, notifications, labels, files, quotes, feedback, settings
-    case roles, orgChart, office
+    case roles, orgChart, office, payroll
 }
 
 private let eventTopics: [(String, Set<Topic>)] = [
@@ -25,11 +25,12 @@ private let eventTopics: [(String, Set<Topic>)] = [
     ("feedback.", [.performance]),
     ("attitude.", [.performance]),
     ("kpi_settings.", [.performance]),
-    ("kpi_sheet.", [.performance]),
+    ("kpi_sheet.", [.performance, .payroll]),
+    ("payroll.", [.payroll]),
     ("attendance_correction_request.", [.attendance]),
     ("attendance_settings.", [.attendance]),
-    ("attendance.", [.attendance]),
-    ("work_schedule.", [.schedules, .attendance]),
+    ("attendance.", [.attendance, .payroll]),
+    ("work_schedule.", [.schedules, .attendance, .payroll]),
     ("work_week.", [.schedules]),
     ("notification.", [.notifications]),
     // Custom roles add permissions, so they also refresh what the user may do (me) and member lists.

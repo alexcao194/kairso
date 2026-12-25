@@ -74,6 +74,7 @@ export const qk = {
   initiatives: (ws: string, params?: object) => ["initiatives", ws, params ?? {}] as const,
   lateLogs: (ws: string, params?: object) => ["late-logs", ws, params ?? {}] as const,
   feedbacks: (ws: string, params?: object) => ["feedbacks", ws, params ?? {}] as const,
+  payroll: (ws: string, scope: string, params?: object) => ["payroll", ws, scope, params ?? {}] as const,
   kpi: (ws: string, scope: string, params?: object) => ["kpi", ws, scope, params ?? {}] as const,
   projectFeedbacks: (ws: string, p: string, params?: object) => ["project-feedbacks", ws, p, params ?? {}] as const,
   feedbackSettings: (ws: string, p: string) => ["feedback-settings", ws, p] as const,

@@ -13,7 +13,7 @@ import {
   IconChevronDown,
   IconFile,
   IconFolder,
-  IconOrgChart,
+  IconOrgChart, IconWallet,
   IconChevronRight,
   IconHome,
   IconInbox,
@@ -259,6 +259,7 @@ export function Sidebar({
           <SidebarNavItem {...nav("/files")} hue={NAV_HUE.files} icon={<IconFolder />} label={tr.sidebar.files} />
           <SidebarNavItem {...nav("/quotes")} hue={NAV_HUE.quotes} icon={<IconFile />} label={tr.quotes.title} />
           <SidebarNavItem {...nav("/org")} hue={NAV_HUE.org} icon={<IconOrgChart />} label={tr.org.nav} />
+          <SidebarNavItem {...nav("/payroll")} hue={NAV_HUE.payroll} icon={<IconWallet />} label={tr.payroll.title} />
           {canViewTeam && <SidebarNavItem {...nav("/analytics")} hue={NAV_HUE.analytics} icon={<IconChart />} label={tr.sidebar.analytics} />}
           <SidebarNavItem {...nav("/settings")} hue={NAV_HUE.settings} icon={<IconUsers />} label={tr.sidebar.settings} />
         </nav>

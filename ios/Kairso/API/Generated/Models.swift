@@ -1000,6 +1000,24 @@ struct AuthorizeResponse: Codable, Hashable, Sendable {
     }
 }
 
+struct BankAccountResponse: Codable, Hashable, Sendable {
+    var accountHolder: String?
+    var accountNumber: String?
+    var bankName: String?
+    var branch: String?
+    var id: String?
+    var isPrimary: Bool?
+
+    init(accountHolder: String? = nil, accountNumber: String? = nil, bankName: String? = nil, branch: String? = nil, id: String? = nil, isPrimary: Bool? = nil) {
+        self.accountHolder = accountHolder
+        self.accountNumber = accountNumber
+        self.bankName = bankName
+        self.branch = branch
+        self.id = id
+        self.isPrimary = isPrimary
+    }
+}
+
 struct BeneficiaryRequest: Codable, Hashable, Sendable {
     var userId: String?
     var weight: Double?
@@ -3214,6 +3232,18 @@ struct MyAttendanceStatisticsResponse: Codable, Hashable, Sendable {
     }
 }
 
+struct MyPayResponse: Codable, Hashable, Sendable {
+    var month: String?
+    var pay: PayrollRowResponse?
+    var settings: PayrollSettingsResponse?
+
+    init(month: String? = nil, pay: PayrollRowResponse? = nil, settings: PayrollSettingsResponse? = nil) {
+        self.month = month
+        self.pay = pay
+        self.settings = settings
+    }
+}
+
 struct MyTaskStatisticsResponse: Codable, Hashable, Sendable {
     var backlog: Int?
     var canceled: Int?
@@ -3413,6 +3443,117 @@ struct PasswordLoginRequest: Codable, Hashable, Sendable {
     init(email: String? = nil, password: String? = nil) {
         self.email = email
         self.password = password
+    }
+}
+
+struct PayrollMonthResponse: Codable, Hashable, Sendable {
+    /// Month is YYYY-MM.
+    var month: String?
+    var rows: [PayrollRowResponse]?
+    var settings: PayrollSettingsResponse?
+    var totals: PayrollTotalsResponse?
+
+    init(month: String? = nil, rows: [PayrollRowResponse]? = nil, settings: PayrollSettingsResponse? = nil, totals: PayrollTotalsResponse? = nil) {
+        self.month = month
+        self.rows = rows
+        self.settings = settings
+        self.totals = totals
+    }
+}
+
+struct PayrollRowResponse: Codable, Hashable, Sendable {
+    var bank: BankAccountResponse?
+    var gross: Int?
+    var hourlyPay: Int?
+    /// Hours present within the approved work schedule.
+    var hours: Double?
+    /// KPI is the figure used for pay: the adjusted one when there is one.
+    var kpi: Double?
+    var kpiAdjusted: Bool?
+    /// KPIClosed: the month's KPI is stored and no longer follows the live data.
+    var kpiClosed: Bool?
+    var memberAlias: String?
+    var memberAvatar: String?
+    var memberId: String?
+    var memberName: String?
+    var net: Int?
+    var note: String?
+    var realKpi: Double?
+    var salary: Int?
+    /// SalaryFrom is the month (YYYY-MM) the salary has applied since.
+    var salaryFrom: String?
+
+    init(bank: BankAccountResponse? = nil, gross: Int? = nil, hourlyPay: Int? = nil, hours: Double? = nil, kpi: Double? = nil, kpiAdjusted: Bool? = nil, kpiClosed: Bool? = nil, memberAlias: String? = nil, memberAvatar: String? = nil, memberId: String? = nil, memberName: String? = nil, net: Int? = nil, note: String? = nil, realKpi: Double? = nil, salary: Int? = nil, salaryFrom: String? = nil) {
+        self.bank = bank
+        self.gross = gross
+        self.hourlyPay = hourlyPay
+        self.hours = hours
+        self.kpi = kpi
+        self.kpiAdjusted = kpiAdjusted
+        self.kpiClosed = kpiClosed
+        self.memberAlias = memberAlias
+        self.memberAvatar = memberAvatar
+        self.memberId = memberId
+        self.memberName = memberName
+        self.net = net
+        self.note = note
+        self.realKpi = realKpi
+        self.salary = salary
+        self.salaryFrom = salaryFrom
+    }
+}
+
+struct PayrollSettingsResponse: Codable, Hashable, Sendable {
+    /// FromMonth is the month (YYYY-MM) these values were set for; empty = the defaults.
+    var fromMonth: String?
+    /// StandardHours is the full month of work the salary pays for ("công chuẩn").
+    var standardHours: Double?
+    /// StandardKPI is the KPI that pays 100%.
+    var standardKpi: Double?
+    var taxPercent: Double?
+
+    init(fromMonth: String? = nil, standardHours: Double? = nil, standardKpi: Double? = nil, taxPercent: Double? = nil) {
+        self.fromMonth = fromMonth
+        self.standardHours = standardHours
+        self.standardKpi = standardKpi
+        self.taxPercent = taxPercent
+    }
+}
+
+struct PayrollTotalsResponse: Codable, Hashable, Sendable {
+    var gross: Int?
+    var hourlyPay: Int?
+    var hours: Double?
+    var members: Int?
+    var net: Int?
+    var tax: Int?
+    var withSalary: Int?
+    var withoutBank: Int?
+
+    init(gross: Int? = nil, hourlyPay: Int? = nil, hours: Double? = nil, members: Int? = nil, net: Int? = nil, tax: Int? = nil, withSalary: Int? = nil, withoutBank: Int? = nil) {
+        self.gross = gross
+        self.hourlyPay = hourlyPay
+        self.hours = hours
+        self.members = members
+        self.net = net
+        self.tax = tax
+        self.withSalary = withSalary
+        self.withoutBank = withoutBank
+    }
+}
+
+struct PayrollUpdateSettingsRequest: Codable, Hashable, Sendable {
+    /// Month is the first month (YYYY-MM) the values apply to.
+    var month: String?
+    var standardHours: Double?
+    var standardKpi: Double?
+    var taxPercent: Double?
+
+    init(month: String? = nil, standardHours: Double? = nil, standardKpi: Double? = nil, taxPercent: Double? = nil) {
+        self.month = month
+        self.standardHours = standardHours
+        self.standardKpi = standardKpi
+        self.taxPercent = taxPercent
     }
 }
 
@@ -4355,6 +4496,36 @@ struct RunJiraImportRequest: Codable, Hashable, Sendable {
     }
 }
 
+struct SalaryResponse: Codable, Hashable, Sendable {
+    var amount: Int?
+    /// FromMonth is YYYY-MM.
+    var fromMonth: String?
+    var updatedAt: String?
+
+    init(amount: Int? = nil, fromMonth: String? = nil, updatedAt: String? = nil) {
+        self.amount = amount
+        self.fromMonth = fromMonth
+        self.updatedAt = updatedAt
+    }
+}
+
+struct SaveBankAccountRequest: Codable, Hashable, Sendable {
+    var accountHolder: String?
+    var accountNumber: String?
+    var bankName: String?
+    var branch: String?
+    /// IsPrimary makes it the account salaries go to. The first account always is.
+    var isPrimary: Bool?
+
+    init(accountHolder: String? = nil, accountNumber: String? = nil, bankName: String? = nil, branch: String? = nil, isPrimary: Bool? = nil) {
+        self.accountHolder = accountHolder
+        self.accountNumber = accountNumber
+        self.bankName = bankName
+        self.branch = branch
+        self.isPrimary = isPrimary
+    }
+}
+
 struct SaveKPIClosingMember: Codable, Hashable, Sendable {
     var memberId: String?
     var note: String?
@@ -4425,6 +4596,16 @@ struct SetMemberRolesRequest: Codable, Hashable, Sendable {
     }
 }
 
+struct SetNoteRequest: Codable, Hashable, Sendable {
+    var month: String?
+    var note: String?
+
+    init(month: String? = nil, note: String? = nil) {
+        self.month = month
+        self.note = note
+    }
+}
+
 struct SetPasswordRequest: Codable, Hashable, Sendable {
     var newPassword: String?
     var token: String?
@@ -4440,6 +4621,18 @@ struct SetQuoteStatusRequest: Codable, Hashable, Sendable {
 
     init(status: String? = nil) {
         self.status = status
+    }
+}
+
+struct SetSalaryRequest: Codable, Hashable, Sendable {
+    /// Amount is the monthly salary in đồng.
+    var amount: Int?
+    /// FromMonth is the first month (YYYY-MM) the salary applies to.
+    var fromMonth: String?
+
+    init(amount: Int? = nil, fromMonth: String? = nil) {
+        self.amount = amount
+        self.fromMonth = fromMonth
     }
 }
 

@@ -931,6 +931,43 @@ func (s *services) GetMonthlySummary(ctx context.Context, workspaceAlias, caller
 	return summary, nil
 }
 
+// MonthAttendance is a member's attendance of one month.
+type MonthAttendance struct {
+	RegisteredHours, Hours   float64
+	LateDays, EarlyLeaveDays int
+}
+
+// MonthAttendance returns the approved schedule and the hours present within it, by member ID
+// (memberID "" = everyone). It checks no permission: the caller must.
+func (s *services) MonthAttendance(ctx context.Context, workspaceID, memberID, month string) (map[string]MonthAttendance, error) {
+	from, to, _, _, err := resolvePeriod(AttendanceStatisticsFilter{Month: month})
+	if err != nil {
+		return nil, err
+	}
+	schedules, err := s.repo.ListWorkspaceScheduleStats(ctx, workspaceID, from, to, memberID)
+	if err != nil {
+		return nil, err
+	}
+	records, err := s.repo.ListWorkspaceAttendanceStats(ctx, workspaceID, from, to, memberID)
+	if err != nil {
+		return nil, err
+	}
+	schedulesBy, recordsBy := map[string][]WorkScheduleDayResponse{}, map[string][]AttendanceRecordResponse{}
+	for _, d := range ApprovedSchedulesOnly(schedules) {
+		schedulesBy[d.MemberID] = append(schedulesBy[d.MemberID], d)
+	}
+	for _, r := range records {
+		recordsBy[r.MemberID] = append(recordsBy[r.MemberID], r)
+	}
+	out := map[string]MonthAttendance{}
+	for id, days := range schedulesBy {
+		m := MonthAttendance{RegisteredHours: registeredHours(days), Hours: attendanceHours(recordsBy[id], days)}
+		m.LateDays, m.EarlyLeaveDays = lateEarlyDays(days, recordsBy[id])
+		out[id] = m
+	}
+	return out, nil
+}
+
 func resolvePeriod(filter AttendanceStatisticsFilter) (from, to time.Time, period, label string, err error) {
 	now := time.Now().In(vntime.Location)
 	week := strings.TrimSpace(filter.Week)

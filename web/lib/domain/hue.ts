@@ -19,5 +19,6 @@ export const NAV_HUE = {
   files: "blue",
   quotes: "teal",
   org: "violet",
-  settings: "green",
+  payroll: "green",
+  settings: "cyan",
 } as const satisfies Record<string, Hue>;

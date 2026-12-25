@@ -797,6 +797,27 @@ export const getWorkspaceAttendanceStatisticsMe = (workspaceId: string, query?: 
 export const postWorkspaceAttendanceStatus = (workspaceId: string, body: S.AttendanceCheckRequest, opts?: RequestOptions): Promise<S.AttendanceStatusResponse> =>
   request<S.AttendanceStatusResponse>("POST", `/v1/workspaces/${enc(workspaceId)}/attendance/status`, { body, ...opts });
 
+/** GET /v1/workspaces/{workspaceId}/bank-accounts
+ * My bank accounts
+ * Kept per workspace. Primary first. */
+export const getWorkspaceBankAccounts = (workspaceId: string, opts?: RequestOptions): Promise<S.BankAccountResponse[]> =>
+  request<S.BankAccountResponse[]>("GET", `/v1/workspaces/${enc(workspaceId)}/bank-accounts`, { ...opts });
+
+/** POST /v1/workspaces/{workspaceId}/bank-accounts
+ * Add a bank account of mine */
+export const postWorkspaceBankAccounts = (workspaceId: string, body: S.SaveBankAccountRequest, opts?: RequestOptions): Promise<S.BankAccountResponse[]> =>
+  request<S.BankAccountResponse[]>("POST", `/v1/workspaces/${enc(workspaceId)}/bank-accounts`, { body, ...opts });
+
+/** PUT /v1/workspaces/{workspaceId}/bank-accounts/{accountId}
+ * Change a bank account of mine */
+export const putWorkspaceBankAccount = (workspaceId: string, accountId: string, body: S.SaveBankAccountRequest, opts?: RequestOptions): Promise<S.BankAccountResponse[]> =>
+  request<S.BankAccountResponse[]>("PUT", `/v1/workspaces/${enc(workspaceId)}/bank-accounts/${enc(accountId)}`, { body, ...opts });
+
+/** DELETE /v1/workspaces/{workspaceId}/bank-accounts/{accountId}
+ * Remove a bank account of mine */
+export const deleteWorkspaceBankAccount = (workspaceId: string, accountId: string, opts?: RequestOptions): Promise<S.BankAccountResponse[]> =>
+  request<S.BankAccountResponse[]>("DELETE", `/v1/workspaces/${enc(workspaceId)}/bank-accounts/${enc(accountId)}`, { ...opts });
+
 export interface GetWorkspaceCalendarEventsQuery {
   /** Member ID (optional, default to caller) */
   memberId?: string;
@@ -1438,6 +1459,70 @@ export const deleteWorkspaceOrgChartNode = (workspaceId: string, nodeId: string,
  * Needs org.manage. parentId "" moves the card to the root. Returns the whole chart. */
 export const patchWorkspaceOrgChartNode = (workspaceId: string, nodeId: string, body: S.UpdateOrgNodeRequest, opts?: RequestOptions): Promise<S.OrgChartResponse> =>
   request<S.OrgChartResponse>("PATCH", `/v1/workspaces/${enc(workspaceId)}/org-chart/nodes/${enc(nodeId)}`, { body, ...opts });
+
+export interface GetWorkspacePayrollQuery {
+  /** Month (YYYY-MM, defaults to the current month) */
+  month?: string;
+}
+/** GET /v1/workspaces/{workspaceId}/payroll
+ * Payroll of a month
+ * Everyone's hours, salary, KPI, pay and primary bank account. Needs payroll.manage. */
+export const getWorkspacePayroll = (workspaceId: string, query?: GetWorkspacePayrollQuery, opts?: RequestOptions): Promise<S.PayrollMonthResponse> =>
+  request<S.PayrollMonthResponse>("GET", `/v1/workspaces/${enc(workspaceId)}/payroll`, { query, ...opts });
+
+export interface GetWorkspacePayrollExportQuery {
+  /** Month (YYYY-MM, defaults to the current month) */
+  month?: string;
+  /** Only these members, comma separated */
+  memberIds?: string;
+}
+/** GET /v1/workspaces/{workspaceId}/payroll/export
+ * Export the payroll as Excel
+ * Follows the company's payroll template, formulas included. Needs payroll.manage. */
+export const getWorkspacePayrollExport = (workspaceId: string, query?: GetWorkspacePayrollExportQuery, opts?: RequestOptions): Promise<unknown> =>
+  request<unknown>("GET", `/v1/workspaces/${enc(workspaceId)}/payroll/export`, { query, ...opts });
+
+export interface GetWorkspacePayrollMeQuery {
+  /** Month (YYYY-MM, defaults to the current month) */
+  month?: string;
+}
+/** GET /v1/workspaces/{workspaceId}/payroll/me
+ * My pay of a month */
+export const getWorkspacePayrollMe = (workspaceId: string, query?: GetWorkspacePayrollMeQuery, opts?: RequestOptions): Promise<S.MyPayResponse> =>
+  request<S.MyPayResponse>("GET", `/v1/workspaces/${enc(workspaceId)}/payroll/me`, { query, ...opts });
+
+/** GET /v1/workspaces/{workspaceId}/payroll/members/{memberId}/bank-accounts
+ * A member's bank accounts
+ * Needs payroll.manage, or be that member. Primary first. */
+export const getWorkspacePayrollMemberBankAccounts = (workspaceId: string, memberId: string, opts?: RequestOptions): Promise<S.BankAccountResponse[]> =>
+  request<S.BankAccountResponse[]>("GET", `/v1/workspaces/${enc(workspaceId)}/payroll/members/${enc(memberId)}/bank-accounts`, { ...opts });
+
+/** PUT /v1/workspaces/{workspaceId}/payroll/members/{memberId}/note
+ * Set the payroll note of a member's month */
+export const putWorkspacePayrollMemberNote = (workspaceId: string, memberId: string, body: S.SetNoteRequest, opts?: RequestOptions): Promise<void> =>
+  request<void>("PUT", `/v1/workspaces/${enc(workspaceId)}/payroll/members/${enc(memberId)}/note`, { body, ...opts });
+
+/** GET /v1/workspaces/{workspaceId}/payroll/members/{memberId}/salaries
+ * A member's salary history
+ * Their own, or anyone's with payroll.manage. Newest first. */
+export const getWorkspacePayrollMemberSalaries = (workspaceId: string, memberId: string, opts?: RequestOptions): Promise<S.SalaryResponse[]> =>
+  request<S.SalaryResponse[]>("GET", `/v1/workspaces/${enc(workspaceId)}/payroll/members/${enc(memberId)}/salaries`, { ...opts });
+
+/** PUT /v1/workspaces/{workspaceId}/payroll/members/{memberId}/salaries
+ * Set a member's salary from a month on
+ * Earlier months keep the salary they had. Needs payroll.manage. */
+export const putWorkspacePayrollMemberSalaries = (workspaceId: string, memberId: string, body: S.SetSalaryRequest, opts?: RequestOptions): Promise<S.SalaryResponse[]> =>
+  request<S.SalaryResponse[]>("PUT", `/v1/workspaces/${enc(workspaceId)}/payroll/members/${enc(memberId)}/salaries`, { body, ...opts });
+
+/** DELETE /v1/workspaces/{workspaceId}/payroll/members/{memberId}/salaries/{fromMonth}
+ * Remove one step of a member's salary history */
+export const deleteWorkspacePayrollMemberSalary = (workspaceId: string, memberId: string, fromMonth: string, opts?: RequestOptions): Promise<void> =>
+  request<void>("DELETE", `/v1/workspaces/${enc(workspaceId)}/payroll/members/${enc(memberId)}/salaries/${enc(fromMonth)}`, { ...opts });
+
+/** PUT /v1/workspaces/{workspaceId}/payroll/settings
+ * Set the payroll parameters from a month on */
+export const putWorkspacePayrollSettings = (workspaceId: string, body: S.PayrollUpdateSettingsRequest, opts?: RequestOptions): Promise<S.PayrollSettingsResponse> =>
+  request<S.PayrollSettingsResponse>("PUT", `/v1/workspaces/${enc(workspaceId)}/payroll/settings`, { body, ...opts });
 
 /** GET /v1/workspaces/{workspaceId}/permissions
  * Get the workspace's role permissions

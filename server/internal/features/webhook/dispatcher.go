@@ -226,9 +226,9 @@ func (s *Service) Broadcast(event realtime.Event) {
 }
 
 // skipEvent filters per-user UI signals (unread counters) that are not
-// workspace business events.
+// workspace business events, and payroll changes, which are confidential.
 func skipEvent(eventType string) bool {
-	return strings.HasPrefix(eventType, "notification.") || strings.HasPrefix(eventType, "notifications.")
+	return strings.HasPrefix(eventType, "notification.") || strings.HasPrefix(eventType, "notifications.") || strings.HasPrefix(eventType, "payroll.")
 }
 
 func (s *Service) fanOut(ctx context.Context, ev realtime.Event) {

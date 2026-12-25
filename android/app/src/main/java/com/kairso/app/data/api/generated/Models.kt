@@ -661,6 +661,16 @@ data class AuthorizeResponse(
 )
 
 @Serializable
+data class BankAccountResponse(
+    val accountHolder: String? = null,
+    val accountNumber: String? = null,
+    val bankName: String? = null,
+    val branch: String? = null,
+    val id: String? = null,
+    val isPrimary: Boolean? = null,
+)
+
+@Serializable
 data class BeneficiaryRequest(
     val userId: String? = null,
     val weight: Double? = null,
@@ -1913,6 +1923,13 @@ data class MyAttendanceStatisticsResponse(
 )
 
 @Serializable
+data class MyPayResponse(
+    val month: String? = null,
+    val pay: PayrollRowResponse? = null,
+    val settings: PayrollSettingsResponse? = null,
+)
+
+@Serializable
 data class MyTaskStatisticsResponse(
     val backlog: Int? = null,
     val canceled: Int? = null,
@@ -2024,6 +2041,71 @@ data class PartyInfo(
 data class PasswordLoginRequest(
     val email: String? = null,
     val password: String? = null,
+)
+
+@Serializable
+data class PayrollMonthResponse(
+    /** Month is YYYY-MM. */
+    val month: String? = null,
+    val rows: List<PayrollRowResponse>? = null,
+    val settings: PayrollSettingsResponse? = null,
+    val totals: PayrollTotalsResponse? = null,
+)
+
+@Serializable
+data class PayrollRowResponse(
+    val bank: BankAccountResponse? = null,
+    val gross: Long? = null,
+    val hourlyPay: Long? = null,
+    /** Hours present within the approved work schedule. */
+    val hours: Double? = null,
+    /** KPI is the figure used for pay: the adjusted one when there is one. */
+    val kpi: Double? = null,
+    val kpiAdjusted: Boolean? = null,
+    /** KPIClosed: the month's KPI is stored and no longer follows the live data. */
+    val kpiClosed: Boolean? = null,
+    val memberAlias: String? = null,
+    val memberAvatar: String? = null,
+    val memberId: String? = null,
+    val memberName: String? = null,
+    val net: Long? = null,
+    val note: String? = null,
+    val realKpi: Double? = null,
+    val salary: Long? = null,
+    /** SalaryFrom is the month (YYYY-MM) the salary has applied since. */
+    val salaryFrom: String? = null,
+)
+
+@Serializable
+data class PayrollSettingsResponse(
+    /** FromMonth is the month (YYYY-MM) these values were set for; empty = the defaults. */
+    val fromMonth: String? = null,
+    /** StandardHours is the full month of work the salary pays for ("công chuẩn"). */
+    val standardHours: Double? = null,
+    /** StandardKPI is the KPI that pays 100%. */
+    val standardKpi: Double? = null,
+    val taxPercent: Double? = null,
+)
+
+@Serializable
+data class PayrollTotalsResponse(
+    val gross: Long? = null,
+    val hourlyPay: Long? = null,
+    val hours: Double? = null,
+    val members: Int? = null,
+    val net: Long? = null,
+    val tax: Long? = null,
+    val withSalary: Int? = null,
+    val withoutBank: Int? = null,
+)
+
+@Serializable
+data class PayrollUpdateSettingsRequest(
+    /** Month is the first month (YYYY-MM) the values apply to. */
+    val month: String? = null,
+    val standardHours: Double? = null,
+    val standardKpi: Double? = null,
+    val taxPercent: Double? = null,
 )
 
 @Serializable
@@ -2550,6 +2632,24 @@ data class RunJiraImportRequest(
 )
 
 @Serializable
+data class SalaryResponse(
+    val amount: Long? = null,
+    /** FromMonth is YYYY-MM. */
+    val fromMonth: String? = null,
+    val updatedAt: String? = null,
+)
+
+@Serializable
+data class SaveBankAccountRequest(
+    val accountHolder: String? = null,
+    val accountNumber: String? = null,
+    val bankName: String? = null,
+    val branch: String? = null,
+    /** IsPrimary makes it the account salaries go to. The first account always is. */
+    val isPrimary: Boolean? = null,
+)
+
+@Serializable
 data class SaveKPIClosingMember(
     val memberId: String? = null,
     val note: String? = null,
@@ -2592,6 +2692,12 @@ data class SetMemberRolesRequest(
 )
 
 @Serializable
+data class SetNoteRequest(
+    val month: String? = null,
+    val note: String? = null,
+)
+
+@Serializable
 data class SetPasswordRequest(
     val newPassword: String? = null,
     val token: String? = null,
@@ -2600,6 +2706,14 @@ data class SetPasswordRequest(
 @Serializable
 data class SetQuoteStatusRequest(
     val status: String? = null,
+)
+
+@Serializable
+data class SetSalaryRequest(
+    /** Amount is the monthly salary in đồng. */
+    val amount: Long? = null,
+    /** FromMonth is the first month (YYYY-MM) the salary applies to. */
+    val fromMonth: String? = null,
 )
 
 @Serializable

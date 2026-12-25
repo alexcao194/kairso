@@ -28,6 +28,7 @@ import (
 	"github.com/alexcao194/kairso/internal/features/notification"
 	"github.com/alexcao194/kairso/internal/features/oauth"
 	"github.com/alexcao194/kairso/internal/features/org"
+	"github.com/alexcao194/kairso/internal/features/payroll"
 	"github.com/alexcao194/kairso/internal/features/performance"
 	"github.com/alexcao194/kairso/internal/features/project"
 	"github.com/alexcao194/kairso/internal/features/projectfeedback"
@@ -63,6 +64,7 @@ type Server struct {
 	taskHandler      *task.Handler
 	attendance       *attendance.Handler
 	performance      *performance.Handler
+	payroll          *payroll.Handler
 	event            *event.Handler
 	files            *files.Handler
 	device           *device.Handler
@@ -224,6 +226,8 @@ func NewServer(cfg config.Config, db *pgxpool.Pool) *Server {
 	if db != nil {
 		performanceCoreSvc.Start(backgroundCtx)
 	}
+	payrollSvc := payroll.NewService(db, performanceCoreSvc, attendanceCoreSvc)
+	payrollSvc.SetRealtime(events)
 
 	eventRepo := event.NewRepository(db)
 	eventSvc := event.NewService(eventRepo)
@@ -270,6 +274,7 @@ func NewServer(cfg config.Config, db *pgxpool.Pool) *Server {
 		taskHandler:      task.NewHandler(taskSvc),
 		attendance:       attendance.NewHandler(attendanceSettingsSvc, attendanceSvc, workScheduleSvc, attendanceStatsSvc, taskStatsSvc, workWeekSvc, checkRequestSvc, dailyReportSvc),
 		performance:      performance.NewHandler(initiativeSvc, lateLogSvc, feedbackSvc, kpiSvc),
+		payroll:          payroll.NewHandler(payrollSvc),
 		event:            event.NewHandler(eventSvc),
 		files:            files.NewHandler(filesSvc),
 		device:           device.NewHandler(deviceSvc),
@@ -344,6 +349,7 @@ func (s *Server) setupRoutes(mux *http.ServeMux) {
 	s.taskHandler.RegisterRoutes(apiMux, s.authMid)
 	s.attendance.RegisterRoutes(apiMux, s.authMid)
 	s.performance.RegisterRoutes(apiMux, s.authMid)
+	s.payroll.RegisterRoutes(apiMux, s.authMid)
 	s.event.RegisterRoutes(apiMux, s.authMid)
 	s.files.RegisterRoutes(apiMux, s.authMid)
 	s.notification.RegisterRoutes(apiMux, s.authMid)
