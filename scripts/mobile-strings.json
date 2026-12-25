@@ -2944,5 +2944,105 @@
   "update_app_store": [
     "Tap to update in the App Store",
     "Chạm để cập nhật trên App Store"
+  ],
+  "analytics_tab_sheets": [
+    "KPI sheets",
+    "Phiếu KPI"
+  ],
+  "kpi_sheet_title": [
+    "KPI sheet",
+    "Phiếu KPI"
+  ],
+  "kpi_sheet_of": [
+    "KPI sheet · %s",
+    "Phiếu KPI · %s"
+  ],
+  "kpi_role_performer": [
+    "Employee",
+    "Người thực hiện"
+  ],
+  "kpi_role_controller": [
+    "Reviewer",
+    "Người kiểm soát"
+  ],
+  "kpi_role_approver": [
+    "Approver",
+    "Người phê duyệt"
+  ],
+  "kpi_sheet_waiting_you": [
+    "Waiting for you",
+    "Chờ bạn ký"
+  ],
+  "kpi_sheet_waiting_controller": [
+    "Waiting for the reviewer",
+    "Chờ người kiểm soát"
+  ],
+  "kpi_sheet_waiting_approver": [
+    "Waiting for the approver",
+    "Chờ người phê duyệt"
+  ],
+  "kpi_sheet_in_progress": [
+    "Being signed",
+    "Đang ký"
+  ],
+  "kpi_sheet_completed": [
+    "Approved",
+    "Đã phê duyệt"
+  ],
+  "kpi_sheet_unsigned": [
+    "Not signed",
+    "Chưa ký"
+  ],
+  "kpi_sheet_not_configured": [
+    "Not set",
+    "Chưa cấu hình"
+  ],
+  "kpi_sheet_configure_hint": [
+    "Set it on a unit of the org chart, on the web.",
+    "Đặt ở bộ phận trong sơ đồ tổ chức, trên bản web."
+  ],
+  "kpi_sheet_sign": [
+    "Sign",
+    "Ký"
+  ],
+  "kpi_sheet_sign_as": [
+    "Sign as %s",
+    "Ký với vai trò %s"
+  ],
+  "kpi_sheet_confirm_freeze": [
+    "The figures on the sheet are fixed from now on. Later changes to tasks, attendance or the attitude score do not change it.",
+    "Số liệu trên phiếu sẽ được chốt tại thời điểm này. Task, chấm công hay điểm thái độ thay đổi sau đó không làm đổi phiếu."
+  ],
+  "kpi_sheet_confirm_sign": [
+    "Your name and today's date are stamped on the sheet.",
+    "Tên bạn và ngày ký sẽ được đóng lên phiếu."
+  ],
+  "kpi_sheet_confirm_unsign": [
+    "Remove this signature? The signer is told. Once no signature is left, the figures follow the current data again.",
+    "Gỡ chữ ký này? Người đã ký sẽ được báo. Khi phiếu không còn chữ ký nào, số liệu được tính lại theo dữ liệu hiện tại."
+  ],
+  "kpi_sheet_live_differs": [
+    "Fixed at %s%%. With the current data it would be %s%%.",
+    "Phiếu đã chốt ở mức %s%%. Tính theo dữ liệu hiện tại là %s%%."
+  ],
+  "kpi_sheet_signed_on": [
+    "Signed on %s",
+    "Ký ngày %s"
+  ],
+  "kpi_sheet_weight": [
+    "weight %s%%",
+    "hệ số %s%%"
+  ],
+  "kpi_sheet_signatures": [
+    "Signatures",
+    "Chữ ký"
+  ],
+  "org_kpi_controller": [
+    "KPI reviewer: %s",
+    "KPI kiểm soát: %s"
+  ],
+  "org_kpi_approver": [
+    "KPI approver: %s",
+    "KPI phê duyệt: %s"
   ]
 }

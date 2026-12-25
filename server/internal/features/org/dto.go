@@ -124,6 +124,10 @@ type OrgNodeResponse struct {
 	UserID   *string `json:"userId"`
 	Color    string  `json:"color"`
 	Position int     `json:"position"`
+	// KPIControllerID and KPIApproverID (units only) sign the KPI sheets of the people below this
+	// unit, unless a nearer unit sets its own. Null = inherited.
+	KPIControllerID *string `json:"kpiControllerId"`
+	KPIApproverID   *string `json:"kpiApproverId"`
 }
 
 // OrgChartResponse is the whole tree as a flat list; children are ordered by position.
@@ -141,6 +145,10 @@ type CreateOrgNodeRequest struct {
 	UserID   *string `json:"userId,omitempty"`
 	Color    string  `json:"color"`
 	Position *int    `json:"position,omitempty"`
+	// KPIControllerID and KPIApproverID (units only) sign the KPI sheets of the people below this
+	// unit, unless a nearer unit sets its own.
+	KPIControllerID *string `json:"kpiControllerId,omitempty"`
+	KPIApproverID   *string `json:"kpiApproverId,omitempty"`
 }
 
 // UpdateOrgNodeRequest edits or moves a card; fields left out keep their value. ParentID ""
@@ -152,6 +160,10 @@ type UpdateOrgNodeRequest struct {
 	Title    *string `json:"title,omitempty"`
 	Color    *string `json:"color,omitempty"`
 	Position *int    `json:"position,omitempty"`
+	// KPIControllerID and KPIApproverID (units only) sign the KPI sheets of the people below this
+	// unit, unless a nearer unit sets its own. "" clears it.
+	KPIControllerID *string `json:"kpiControllerId,omitempty"`
+	KPIApproverID   *string `json:"kpiApproverId,omitempty"`
 }
 
 func uuidPtr(v pgtype.UUID) *string {
@@ -172,6 +184,9 @@ func toOrgNodeResponse(n database.OrgNode) OrgNodeResponse {
 		UserID:   uuidPtr(n.UserID),
 		Color:    n.Color,
 		Position: int(n.Position),
+
+		KPIControllerID: uuidPtr(n.KpiControllerID),
+		KPIApproverID:   uuidPtr(n.KpiApproverID),
 	}
 }
 

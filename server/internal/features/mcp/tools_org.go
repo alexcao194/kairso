@@ -124,14 +124,16 @@ func orgTools() []tool {
 			name:        "add_org_unit",
 			description: "Add a department or team to the org chart (needs Manage org & office).",
 			schema: obj([]string{"workspaceId", "name"}, ws(map[string]any{
-				"name":     sProp("Unit name"),
-				"subtitle": sProp("Short description"),
-				"color":    hue,
-				"parentId": sProp("Card to put it under; leave out for the top level"),
-				"position": iProp("Index among the parent's children; leave out to add at the end"),
+				"name":            sProp("Unit name"),
+				"subtitle":        sProp("Short description"),
+				"color":           hue,
+				"parentId":        sProp("Card to put it under; leave out for the top level"),
+				"position":        iProp("Index among the parent's children; leave out to add at the end"),
+				"kpiControllerId": sProp("Member user ID who controls (reviews) the KPI sheets of people under this unit; leave out to inherit from the nearest unit above"),
+				"kpiApproverId":   sProp("Member user ID who approves those KPI sheets; leave out to inherit"),
 			})),
 			run: endpoint(http.MethodPost, wsPath+"/org-chart/nodes", nil, 0, func(a args) (any, error) {
-				body := a.fields(map[string]any{"kind": "unit", "title": a.str("subtitle"), "color": "blue"}, "name", "color", "parentId", "position")
+				body := a.fields(map[string]any{"kind": "unit", "title": a.str("subtitle"), "color": "blue"}, "name", "color", "parentId", "position", "kpiControllerId", "kpiApproverId")
 				return body, nil
 			}),
 		},
@@ -153,20 +155,24 @@ func orgTools() []tool {
 			description: "Edit or move an org chart card (needs Manage org & office). parentId \"\" moves it to the top level; " +
 				"position puts it at that index among its siblings. A card cannot go under itself.",
 			schema: obj([]string{"workspaceId", "nodeId"}, ws(map[string]any{
-				"nodeId":   sProp("Card ID (get_org_chart)"),
-				"name":     sProp("New unit name (units only)"),
-				"subtitle": sProp("New short description (units only)"),
-				"color":    enumProp("Unit colour", append([]string{""}, hues...)...),
-				"parentId": sProp("New parent card ID, or \"\" for the top level"),
-				"position": iProp("Index among its siblings"),
+				"nodeId":          sProp("Card ID (get_org_chart)"),
+				"name":            sProp("New unit name (units only)"),
+				"subtitle":        sProp("New short description (units only)"),
+				"color":           enumProp("Unit colour", append([]string{""}, hues...)...),
+				"parentId":        sProp("New parent card ID, or \"\" for the top level"),
+				"position":        iProp("Index among its siblings"),
+				"kpiControllerId": sProp("Member user ID who controls (reviews) the KPI sheets of people under this unit (units only), or \"\" to inherit"),
+				"kpiApproverId":   sProp("Member user ID who approves those KPI sheets (units only), or \"\" to inherit"),
 			})),
 			run: endpoint(http.MethodPatch, wsPath+"/org-chart/nodes/{nodeId}", nil, 0, func(a args) (any, error) {
 				body := a.fields(map[string]any{}, "name", "color", "position")
 				if a.has("subtitle") {
 					body["title"] = a.str("subtitle")
 				}
-				if v, ok := a["parentId"].(string); ok {
-					body["parentId"] = strings.TrimSpace(v)
+				for _, k := range []string{"parentId", "kpiControllerId", "kpiApproverId"} {
+					if v, ok := a[k].(string); ok {
+						body[k] = strings.TrimSpace(v)
+					}
 				}
 				return body, nil
 			}),

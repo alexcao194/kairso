@@ -8012,6 +8012,67 @@
                 }
             }
         },
+        "/v1/workspaces/{workspaceId}/kpi/closing": {
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Stores the real figures of the given members and, next to them, what was changed by hand; the real figures are never overwritten by a change. Needs performance.manage.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Performance"
+                ],
+                "summary": "Close a month's KPI and store hand-made changes",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Workspace ID",
+                        "name": "workspaceId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Body",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/SaveKPIClosingRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/KPISheetResponse"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/v1/workspaces/{workspaceId}/kpi/export": {
             "get": {
                 "security": [
@@ -8044,6 +8105,12 @@
                         "type": "string",
                         "description": "Export one member only; omit for the whole group",
                         "name": "memberId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "Use the figures changed by hand; those sheets carry no signature",
+                        "name": "adjusted",
                         "in": "query"
                     }
                 ],
@@ -8113,6 +8180,86 @@
                     },
                     "403": {
                         "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/workspaces/{workspaceId}/kpi/pdf": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "A4 landscape, one sheet per page. Without memberId: every sheet the caller may see.",
+                "produces": [
+                    "application/pdf"
+                ],
+                "tags": [
+                    "Performance"
+                ],
+                "summary": "Export KPI sheets as a PDF",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Workspace ID",
+                        "name": "workspaceId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Month (YYYY-MM, defaults to current month)",
+                        "name": "month",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "One member only",
+                        "name": "memberId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "Print the figures changed by hand; those sheets carry no signature. Needs performance.manage",
+                        "name": "adjusted",
+                        "in": "query"
+                    },
+                    {
+                        "enum": [
+                            "digital",
+                            "wet"
+                        ],
+                        "type": "string",
+                        "description": "digital: stamp online signatures; wet: leave the boxes empty to sign by hand",
+                        "name": "sign",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "KPI sheets (.pdf)",
+                        "schema": {
+                            "type": "file"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "503": {
+                        "description": "Service Unavailable",
                         "schema": {
                             "$ref": "#/definitions/ErrorResponse"
                         }
@@ -8219,6 +8366,267 @@
                     },
                     "403": {
                         "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/workspaces/{workspaceId}/kpi/sheets": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "The caller's own sheet, those they control or approve by the org chart, and everyone's with the performance.manage permission.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Performance"
+                ],
+                "summary": "List KPI sheets of a month and their signatures",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Workspace ID",
+                        "name": "workspaceId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Month (YYYY-MM, defaults to current month)",
+                        "name": "month",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "Include the criteria of every sheet",
+                        "name": "detail",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/KPISheetResponse"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/workspaces/{workspaceId}/kpi/sheets/{memberId}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Performance"
+                ],
+                "summary": "Get one KPI sheet with its criteria",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Workspace ID",
+                        "name": "workspaceId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Member ID",
+                        "name": "memberId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Month (YYYY-MM, defaults to current month)",
+                        "name": "month",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/KPISheetResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/workspaces/{workspaceId}/kpi/sheets/{memberId}/signatures/{role}": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Signing order: performer (the member), controller, approver. The first signature freezes the sheet's figures.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Performance"
+                ],
+                "summary": "Sign a KPI sheet",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Workspace ID",
+                        "name": "workspaceId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Member ID",
+                        "name": "memberId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "enum": [
+                            "performer",
+                            "controller",
+                            "approver"
+                        ],
+                        "type": "string",
+                        "description": "Signature role",
+                        "name": "role",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Month (YYYY-MM)",
+                        "name": "month",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/KPISheetResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Signatures come off in reverse order. Allowed for the signer, the sheet's controller and approver, and members with performance.manage. Removing the last one unfreezes the sheet.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Performance"
+                ],
+                "summary": "Remove a KPI sheet signature",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Workspace ID",
+                        "name": "workspaceId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Member ID",
+                        "name": "memberId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "enum": [
+                            "performer",
+                            "controller",
+                            "approver"
+                        ],
+                        "type": "string",
+                        "description": "Signature role",
+                        "name": "role",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Month (YYYY-MM)",
+                        "name": "month",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/KPISheetResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
                         "schema": {
                             "$ref": "#/definitions/ErrorResponse"
                         }
@@ -17340,6 +17748,13 @@
                 "kind": {
                     "type": "string"
                 },
+                "kpiApproverId": {
+                    "type": "string"
+                },
+                "kpiControllerId": {
+                    "description": "KPIControllerID and KPIApproverID (units only) sign the KPI sheets of the people below this\nunit, unless a nearer unit sets its own.",
+                    "type": "string"
+                },
                 "name": {
                     "type": "string"
                 },
@@ -18699,11 +19114,49 @@
                 }
             }
         },
+        "KPIAdjustment": {
+            "type": "object",
+            "properties": {
+                "at": {
+                    "type": "string"
+                },
+                "by": {
+                    "type": "string"
+                },
+                "fixedTotal": {
+                    "description": "FixedTotal is the total when it was set by hand; null = the sum of the criteria.",
+                    "type": "number"
+                },
+                "note": {
+                    "type": "string"
+                },
+                "results": {
+                    "description": "Results are the changed criteria: section code and number (\"B1\") to a percentage.",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "number",
+                        "format": "float64"
+                    }
+                },
+                "totalKpi": {
+                    "description": "TotalKPI is the adjusted KPI.",
+                    "type": "number"
+                }
+            }
+        },
         "KPIMemberResponse": {
             "type": "object",
             "properties": {
+                "adjustedKpi": {
+                    "description": "AdjustedKPI is the total changed by hand, or null.",
+                    "type": "number"
+                },
                 "attitude": {
                     "$ref": "#/definitions/AttitudeKPIDetail"
+                },
+                "closedAt": {
+                    "description": "ClosedAt is when the month's figures were stored; null while it is open.",
+                    "type": "string"
                 },
                 "customer": {
                     "$ref": "#/definitions/CustomerKPIDetail"
@@ -18769,6 +19222,180 @@
                     "format": "date-time"
                 },
                 "workspaceId": {
+                    "type": "string"
+                }
+            }
+        },
+        "KPISheetGroup": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "string"
+                },
+                "label": {
+                    "type": "string"
+                },
+                "rows": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/KPISheetRow"
+                    }
+                }
+            }
+        },
+        "KPISheetPerson": {
+            "type": "object",
+            "properties": {
+                "avatar": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "KPISheetResponse": {
+            "type": "object",
+            "properties": {
+                "adjusted": {
+                    "description": "Adjusted holds the figures changed by hand; totalKpi stays the real one. Only the member\nand holders of performance.manage see it.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/KPIAdjustment"
+                        }
+                    ]
+                },
+                "approver": {
+                    "$ref": "#/definitions/KPISheetPerson"
+                },
+                "canSign": {
+                    "description": "CanSign: the caller may sign as nextRole.",
+                    "type": "boolean"
+                },
+                "canUnsign": {
+                    "description": "CanUnsign is the role whose signature the caller may remove (the last one), or empty.",
+                    "type": "string"
+                },
+                "closedAt": {
+                    "description": "ClosedAt is when the month's figures were stored; null while the month is still open.",
+                    "type": "string"
+                },
+                "closedBy": {
+                    "description": "ClosedBy names who closed it; empty when the server did, on the 5th of the next month.",
+                    "type": "string"
+                },
+                "controller": {
+                    "description": "Controller and Approver come from the org chart: the nearest unit above the member that\nsets one. Null when no unit does.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/KPISheetPerson"
+                        }
+                    ]
+                },
+                "frozen": {
+                    "description": "Frozen: the sheet carries a signature, so its figures are fixed.",
+                    "type": "boolean"
+                },
+                "groups": {
+                    "description": "Groups are the criteria; only on a single sheet, and in lists that ask for detail.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/KPISheetGroup"
+                    }
+                },
+                "liveTotalKpi": {
+                    "description": "LiveTotalKPI is what the KPI computes to now.",
+                    "type": "number"
+                },
+                "memberAlias": {
+                    "type": "string"
+                },
+                "memberAvatar": {
+                    "type": "string"
+                },
+                "memberId": {
+                    "type": "string"
+                },
+                "memberName": {
+                    "type": "string"
+                },
+                "month": {
+                    "description": "Month is YYYY-MM.",
+                    "type": "string"
+                },
+                "nextRole": {
+                    "description": "NextRole is whose signature is due; empty when nobody can sign next.",
+                    "type": "string"
+                },
+                "signatures": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/KPISignature"
+                    }
+                },
+                "status": {
+                    "description": "Status: unsigned, in_progress or completed (the approver signed).",
+                    "type": "string",
+                    "enum": [
+                        "unsigned",
+                        "in_progress",
+                        "completed"
+                    ]
+                },
+                "totalKpi": {
+                    "description": "TotalKPI is the figure on the sheet; once signed it no longer follows the live data.",
+                    "type": "number"
+                }
+            }
+        },
+        "KPISheetRow": {
+            "type": "object",
+            "properties": {
+                "how": {
+                    "type": "string"
+                },
+                "label": {
+                    "type": "string"
+                },
+                "no": {
+                    "type": "integer"
+                },
+                "notes": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "result": {
+                    "type": "number"
+                },
+                "weight": {
+                    "type": "number"
+                }
+            }
+        },
+        "KPISignature": {
+            "type": "object",
+            "properties": {
+                "name": {
+                    "type": "string"
+                },
+                "role": {
+                    "type": "string",
+                    "enum": [
+                        "performer",
+                        "controller",
+                        "approver"
+                    ]
+                },
+                "signedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                },
+                "userId": {
                     "type": "string"
                 }
             }
@@ -19700,6 +20327,13 @@
                 },
                 "kind": {
                     "description": "Kind is \"unit\" or \"person\".",
+                    "type": "string"
+                },
+                "kpiApproverId": {
+                    "type": "string"
+                },
+                "kpiControllerId": {
+                    "description": "KPIControllerID and KPIApproverID (units only) sign the KPI sheets of the people below this\nunit, unless a nearer unit sets its own. Null = inherited.",
                     "type": "string"
                 },
                 "name": {
@@ -21695,6 +22329,47 @@
                 }
             }
         },
+        "SaveKPIClosingMember": {
+            "type": "object",
+            "properties": {
+                "memberId": {
+                    "type": "string"
+                },
+                "note": {
+                    "type": "string"
+                },
+                "results": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "number",
+                        "format": "float64"
+                    }
+                },
+                "total": {
+                    "type": "number"
+                }
+            }
+        },
+        "SaveKPIClosingRequest": {
+            "type": "object",
+            "properties": {
+                "members": {
+                    "description": "Members to close; the others are left alone.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/SaveKPIClosingMember"
+                    }
+                },
+                "month": {
+                    "description": "Month is YYYY-MM.",
+                    "type": "string"
+                },
+                "refresh": {
+                    "description": "Refresh computes the real figures again for members already closed.",
+                    "type": "boolean"
+                }
+            }
+        },
         "SeatResponse": {
             "type": "object",
             "properties": {
@@ -22927,6 +23602,13 @@
             "type": "object",
             "properties": {
                 "color": {
+                    "type": "string"
+                },
+                "kpiApproverId": {
+                    "type": "string"
+                },
+                "kpiControllerId": {
+                    "description": "KPIControllerID and KPIApproverID (units only) sign the KPI sheets of the people below this\nunit, unless a nearer unit sets its own. \"\" clears it.",
                     "type": "string"
                 },
                 "name": {

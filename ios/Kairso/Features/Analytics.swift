@@ -24,14 +24,17 @@ extension KPIMemberResponse: Identifiable { var id: String { memberId ?? "" } }
 struct AnalyticsView: View {
     @EnvironmentObject private var app: AppModel
     @EnvironmentObject private var ws: WorkspaceContext
-    @State private var tab = "kpi"
+    @State private var tab: String
     @State private var month = startOfMonth(Date())
     @State private var share: SharedFile?
+
+    init(initialTab: String = "kpi") { _tab = State(initialValue: initialTab) }
 
     var body: some View {
         VStack(spacing: 0) {
             Picker("", selection: $tab) {
                 Text(L("analytics_tab_kpi")).tag("kpi")
+                Text(L("analytics_tab_sheets")).tag("sheets")
                 Text(L("analytics_tab_tasks")).tag("tasks")
                 Text(L("analytics_tab_attendance")).tag("attendance")
             }
@@ -39,6 +42,7 @@ struct AnalyticsView: View {
             MonthSwitcher(month: $month)
             Group {
                 switch tab {
+                case "sheets": KpiSheetsTab(month: monthKey(month))
                 case "tasks": TaskStatsTab(month: month)
                 case "attendance": AttendanceStatsTab(month: month)
                 default: KpiTab(month: month)
@@ -50,7 +54,16 @@ struct AnalyticsView: View {
         .navigationTitle(L("analytics_title"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if ws.isAdmin {
+            if tab == "sheets" {
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        Task { await app.run {
+                            let data = try await app.api.exportKpiPdf(workspaceId: ws.id, month: monthKey(month))
+                            share = SharedFile(url: try app.exportFile(data, name: "KPI-\(monthKey(month)).pdf"))
+                        } }
+                    } label: { Image(systemName: "square.and.arrow.down") }.accessibilityLabel(L("common_export_pdf"))
+                }
+            } else if ws.isAdmin {
                 ToolbarItem(placement: .primaryAction) {
                     Button {
                         Task { await app.run {

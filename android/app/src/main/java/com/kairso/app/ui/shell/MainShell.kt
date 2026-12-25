@@ -62,6 +62,7 @@ import androidx.navigation.navArgument
 import com.kairso.app.R
 import com.kairso.app.data.realtime.Topic
 import com.kairso.app.feature.analytics.AnalyticsScreen
+import com.kairso.app.feature.analytics.KpiSheetScreen
 import com.kairso.app.feature.analytics.MemberBreakdownScreen
 import com.kairso.app.feature.calendar.CalendarScreen
 import com.kairso.app.feature.files.FilesScreen
@@ -161,6 +162,7 @@ fun notificationRoute(d: Map<String, String>): String? {
         "initiative_created" -> "performance?tab=initiatives"
         "customer_feedback_created" -> "performance?tab=feedbacks"
         "project_feedback_created" -> if (projectId.isNotEmpty()) "project/$projectId?tab=feedback" else null
+        "kpi_sheet_to_sign", "kpi_sheet_completed", "kpi_sheet_returned" -> if (target.isNotEmpty()) "kpi-sheet/$target?month=${d["period"].orEmpty()}" else "analytics?tab=sheets"
         "late_log_created" -> "calendar?tab=late"
         "work_schedule_registration" -> "calendar?tab=team"
         "attendance_correction_request_submitted", "attendance_correction_request_approved", "attendance_correction_request_rejected" -> "calendar?tab=requests"
@@ -295,7 +297,13 @@ fun MainShell(workspaceId: String, pushData: Map<String, String>?, onPushHandled
                 composable("performance?tab={tab}", arguments = listOf(navArgument("tab") { type = NavType.StringType; defaultValue = "initiatives" })) {
                     PerformanceScreen(it.arguments?.getString("tab") ?: "initiatives")
                 }
-                composable("analytics") { AnalyticsScreen() }
+                composable("analytics?tab={tab}", arguments = listOf(navArgument("tab") { type = NavType.StringType; defaultValue = "kpi" })) {
+                    AnalyticsScreen(it.arguments?.getString("tab") ?: "kpi")
+                }
+                composable(
+                    "kpi-sheet/{memberId}?month={month}",
+                    arguments = listOf(navArgument("memberId") { type = NavType.StringType }, navArgument("month") { type = NavType.StringType; defaultValue = "" }),
+                ) { KpiSheetScreen(it.arguments?.getString("memberId").orEmpty(), it.arguments?.getString("month").orEmpty()) }
                 composable("org?tab={tab}", arguments = listOf(navArgument("tab") { type = NavType.StringType; defaultValue = "chart" })) {
                     OrgScreen(it.arguments?.getString("tab") ?: "chart")
                 }

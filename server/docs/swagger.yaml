@@ -1156,6 +1156,13 @@ definitions:
         type: string
       kind:
         type: string
+      kpiApproverId:
+        type: string
+      kpiControllerId:
+        description: |-
+          KPIControllerID and KPIApproverID (units only) sign the KPI sheets of the people below this
+          unit, unless a nearer unit sets its own.
+        type: string
       name:
         type: string
       parentId:
@@ -2073,10 +2080,40 @@ definitions:
         - canceled
         type: string
     type: object
+  KPIAdjustment:
+    properties:
+      at:
+        type: string
+      by:
+        type: string
+      fixedTotal:
+        description: FixedTotal is the total when it was set by hand; null = the sum
+          of the criteria.
+        type: number
+      note:
+        type: string
+      results:
+        additionalProperties:
+          format: float64
+          type: number
+        description: 'Results are the changed criteria: section code and number ("B1")
+          to a percentage.'
+        type: object
+      totalKpi:
+        description: TotalKPI is the adjusted KPI.
+        type: number
+    type: object
   KPIMemberResponse:
     properties:
+      adjustedKpi:
+        description: AdjustedKPI is the total changed by hand, or null.
+        type: number
       attitude:
         $ref: '#/definitions/AttitudeKPIDetail'
+      closedAt:
+        description: ClosedAt is when the month's figures were stored; null while
+          it is open.
+        type: string
       customer:
         $ref: '#/definitions/CustomerKPIDetail'
       initiative:
@@ -2120,6 +2157,133 @@ definitions:
         format: date-time
         type: string
       workspaceId:
+        type: string
+    type: object
+  KPISheetGroup:
+    properties:
+      code:
+        type: string
+      label:
+        type: string
+      rows:
+        items:
+          $ref: '#/definitions/KPISheetRow'
+        type: array
+    type: object
+  KPISheetPerson:
+    properties:
+      avatar:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  KPISheetResponse:
+    properties:
+      adjusted:
+        allOf:
+        - $ref: '#/definitions/KPIAdjustment'
+        description: |-
+          Adjusted holds the figures changed by hand; totalKpi stays the real one. Only the member
+          and holders of performance.manage see it.
+      approver:
+        $ref: '#/definitions/KPISheetPerson'
+      canSign:
+        description: 'CanSign: the caller may sign as nextRole.'
+        type: boolean
+      canUnsign:
+        description: CanUnsign is the role whose signature the caller may remove (the
+          last one), or empty.
+        type: string
+      closedAt:
+        description: ClosedAt is when the month's figures were stored; null while
+          the month is still open.
+        type: string
+      closedBy:
+        description: ClosedBy names who closed it; empty when the server did, on the
+          5th of the next month.
+        type: string
+      controller:
+        allOf:
+        - $ref: '#/definitions/KPISheetPerson'
+        description: |-
+          Controller and Approver come from the org chart: the nearest unit above the member that
+          sets one. Null when no unit does.
+      frozen:
+        description: 'Frozen: the sheet carries a signature, so its figures are fixed.'
+        type: boolean
+      groups:
+        description: Groups are the criteria; only on a single sheet, and in lists
+          that ask for detail.
+        items:
+          $ref: '#/definitions/KPISheetGroup'
+        type: array
+      liveTotalKpi:
+        description: LiveTotalKPI is what the KPI computes to now.
+        type: number
+      memberAlias:
+        type: string
+      memberAvatar:
+        type: string
+      memberId:
+        type: string
+      memberName:
+        type: string
+      month:
+        description: Month is YYYY-MM.
+        type: string
+      nextRole:
+        description: NextRole is whose signature is due; empty when nobody can sign
+          next.
+        type: string
+      signatures:
+        items:
+          $ref: '#/definitions/KPISignature'
+        type: array
+      status:
+        description: 'Status: unsigned, in_progress or completed (the approver signed).'
+        enum:
+        - unsigned
+        - in_progress
+        - completed
+        type: string
+      totalKpi:
+        description: TotalKPI is the figure on the sheet; once signed it no longer
+          follows the live data.
+        type: number
+    type: object
+  KPISheetRow:
+    properties:
+      how:
+        type: string
+      label:
+        type: string
+      "no":
+        type: integer
+      notes:
+        items:
+          type: string
+        type: array
+      result:
+        type: number
+      weight:
+        type: number
+    type: object
+  KPISignature:
+    properties:
+      name:
+        type: string
+      role:
+        enum:
+        - performer
+        - controller
+        - approver
+        type: string
+      signedAt:
+        format: date-time
+        type: string
+      userId:
         type: string
     type: object
   LateLogResponse:
@@ -2740,6 +2904,13 @@ definitions:
         type: string
       kind:
         description: Kind is "unit" or "person".
+        type: string
+      kpiApproverId:
+        type: string
+      kpiControllerId:
+        description: |-
+          KPIControllerID and KPIApproverID (units only) sign the KPI sheets of the people below this
+          unit, unless a nearer unit sets its own. Null = inherited.
         type: string
       name:
         description: 'Name of a unit (empty for a person: the UI shows the member''s
@@ -4075,6 +4246,34 @@ definitions:
           type: string
         type: object
     type: object
+  SaveKPIClosingMember:
+    properties:
+      memberId:
+        type: string
+      note:
+        type: string
+      results:
+        additionalProperties:
+          format: float64
+          type: number
+        type: object
+      total:
+        type: number
+    type: object
+  SaveKPIClosingRequest:
+    properties:
+      members:
+        description: Members to close; the others are left alone.
+        items:
+          $ref: '#/definitions/SaveKPIClosingMember'
+        type: array
+      month:
+        description: Month is YYYY-MM.
+        type: string
+      refresh:
+        description: Refresh computes the real figures again for members already closed.
+        type: boolean
+    type: object
   SeatResponse:
     properties:
       floorId:
@@ -4898,6 +5097,13 @@ definitions:
   UpdateOrgNodeRequest:
     properties:
       color:
+        type: string
+      kpiApproverId:
+        type: string
+      kpiControllerId:
+        description: |-
+          KPIControllerID and KPIApproverID (units only) sign the KPI sheets of the people below this
+          unit, unless a nearer unit sets its own. "" clears it.
         type: string
       name:
         type: string
@@ -10756,6 +10962,47 @@ paths:
       summary: Set work attitude score for a member (admin/holder only)
       tags:
       - Performance
+  /v1/workspaces/{workspaceId}/kpi/closing:
+    put:
+      consumes:
+      - application/json
+      description: Stores the real figures of the given members and, next to them,
+        what was changed by hand; the real figures are never overwritten by a change.
+        Needs performance.manage.
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/SaveKPIClosingRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/KPISheetResponse'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Close a month's KPI and store hand-made changes
+      tags:
+      - Performance
   /v1/workspaces/{workspaceId}/kpi/export:
     get:
       parameters:
@@ -10772,6 +11019,10 @@ paths:
         in: query
         name: memberId
         type: string
+      - description: Use the figures changed by hand; those sheets carry no signature
+        in: query
+        name: adjusted
+        type: boolean
       produces:
       - application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
       responses:
@@ -10823,6 +11074,61 @@ paths:
       security:
       - BearerAuth: []
       summary: Get my monthly KPI
+      tags:
+      - Performance
+  /v1/workspaces/{workspaceId}/kpi/pdf:
+    get:
+      description: 'A4 landscape, one sheet per page. Without memberId: every sheet
+        the caller may see.'
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Month (YYYY-MM, defaults to current month)
+        in: query
+        name: month
+        type: string
+      - description: One member only
+        in: query
+        name: memberId
+        type: string
+      - description: Print the figures changed by hand; those sheets carry no signature.
+          Needs performance.manage
+        in: query
+        name: adjusted
+        type: boolean
+      - description: 'digital: stamp online signatures; wet: leave the boxes empty
+          to sign by hand'
+        enum:
+        - digital
+        - wet
+        in: query
+        name: sign
+        type: string
+      produces:
+      - application/pdf
+      responses:
+        "200":
+          description: KPI sheets (.pdf)
+          schema:
+            type: file
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Export KPI sheets as a PDF
       tags:
       - Performance
   /v1/workspaces/{workspaceId}/kpi/settings:
@@ -10890,6 +11196,181 @@ paths:
       security:
       - BearerAuth: []
       summary: Configure workspace KPI weight settings (holder only)
+      tags:
+      - Performance
+  /v1/workspaces/{workspaceId}/kpi/sheets:
+    get:
+      description: The caller's own sheet, those they control or approve by the org
+        chart, and everyone's with the performance.manage permission.
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Month (YYYY-MM, defaults to current month)
+        in: query
+        name: month
+        type: string
+      - description: Include the criteria of every sheet
+        in: query
+        name: detail
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/KPISheetResponse'
+            type: array
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: List KPI sheets of a month and their signatures
+      tags:
+      - Performance
+  /v1/workspaces/{workspaceId}/kpi/sheets/{memberId}:
+    get:
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Member ID
+        in: path
+        name: memberId
+        required: true
+        type: string
+      - description: Month (YYYY-MM, defaults to current month)
+        in: query
+        name: month
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/KPISheetResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get one KPI sheet with its criteria
+      tags:
+      - Performance
+  /v1/workspaces/{workspaceId}/kpi/sheets/{memberId}/signatures/{role}:
+    delete:
+      description: Signatures come off in reverse order. Allowed for the signer, the
+        sheet's controller and approver, and members with performance.manage. Removing
+        the last one unfreezes the sheet.
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Member ID
+        in: path
+        name: memberId
+        required: true
+        type: string
+      - description: Signature role
+        enum:
+        - performer
+        - controller
+        - approver
+        in: path
+        name: role
+        required: true
+        type: string
+      - description: Month (YYYY-MM)
+        in: query
+        name: month
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/KPISheetResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Remove a KPI sheet signature
+      tags:
+      - Performance
+    post:
+      description: 'Signing order: performer (the member), controller, approver. The
+        first signature freezes the sheet''s figures.'
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Member ID
+        in: path
+        name: memberId
+        required: true
+        type: string
+      - description: Signature role
+        enum:
+        - performer
+        - controller
+        - approver
+        in: path
+        name: role
+        required: true
+        type: string
+      - description: Month (YYYY-MM)
+        in: query
+        name: month
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/KPISheetResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Sign a KPI sheet
       tags:
       - Performance
   /v1/workspaces/{workspaceId}/labels:

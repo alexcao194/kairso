@@ -141,11 +141,3 @@ WHERE w.id = sqlc.arg(workspace_id)::uuid
   AND COALESCE(t.end_date, t.start_date, t.created_at) >= sqlc.arg(from_time)::timestamptz
   AND COALESCE(t.start_date, t.end_date, t.created_at) <= sqlc.arg(to_time)::timestamptz
 ORDER BY t.end_date DESC NULLS LAST, t.created_at DESC;
-
--- name: GetWorkspaceHolderName :one
-SELECT u.name
-FROM workspace_users wu
-JOIN users u ON u.id = wu.user_id
-WHERE wu.workspace_id = sqlc.arg(workspace_id)::uuid
-  AND wu.role = 'holder'
-LIMIT 1;

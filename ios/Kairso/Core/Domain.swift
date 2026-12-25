@@ -193,6 +193,7 @@ func notificationKind(_ type: String?) -> NotificationKind {
     if type == "task_comment_added" || type == "task_mentioned" { return .comment }
     if type.hasPrefix("task_") { return .task }
     if type.hasPrefix("attendance") || type.hasPrefix("work_schedule") || type == "late_log_created" || type == "daily_report_reminder" { return .attendance }
+    if type.hasPrefix("kpi_sheet") { return .approval }
     if type.contains("member") || type == "workspace_invitation" { return .member }
     if type.contains("feedback") || type == "initiative_created" { return .feedback }
     return .other

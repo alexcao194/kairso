@@ -17,8 +17,9 @@ type kpiMemberRecords struct {
 }
 
 const (
-	kpiFormCode  = "Mẫu số: IT.KPI.001"
-	kpiNoteWidth = 50
+	kpiFormCode   = "Mẫu số: IT.KPI.001"
+	kpiNoteWidth  = 50
+	kpiResultRule = "85 điểm coi như hoàn thành công việc — từ 86 điểm trở lên coi như vượt chỉ tiêu"
 )
 
 func kpiFmtDay(t time.Time) string     { return t.In(vntime.Location).Format("02/01") }
@@ -92,28 +93,13 @@ func kpiNoteHeight(lines []string) float64 {
 	return float64(visual*15 + 6)
 }
 
-type kpiLeaf struct {
-	stt    int
-	label  string
-	how    string
-	weight float64
-	result float64
-	notes  []string
-}
-
-type kpiGroup struct {
-	stt      string
-	label    string
-	children []kpiLeaf
-}
-
-func buildKPIWorkbook(members []KPIMemberResponse, settings KPISettingsResponse, records map[string]*kpiMemberRecords, monthLabel, controllerName string) ([]byte, error) {
+func buildKPIWorkbook(sheets []KPISheetResponse) ([]byte, error) {
 	f := excelize.NewFile()
 	defer func() { _ = f.Close() }()
 
 	used := map[string]bool{}
 	firstSheet := ""
-	for idx, m := range members {
+	for idx, m := range sheets {
 		name := safeSheetName(firstNonEmpty(m.MemberAlias, m.MemberName))
 		base := name
 		for n := 1; used[name]; n++ {
@@ -129,7 +115,7 @@ func buildKPIWorkbook(members []KPIMemberResponse, settings KPISettingsResponse,
 		} else if _, err := f.NewSheet(name); err != nil {
 			return nil, err
 		}
-		if err := fillKPISheet(f, name, m, settings, records[m.MemberID], monthLabel, controllerName); err != nil {
+		if err := fillKPISheet(f, name, m); err != nil {
 			return nil, err
 		}
 	}
@@ -158,7 +144,7 @@ func cellName(col, row int) string {
 	return name
 }
 
-func fillKPISheet(f *excelize.File, sheet string, k KPIMemberResponse, settings KPISettingsResponse, rec *kpiMemberRecords, monthLabel, controllerName string) error {
+func fillKPISheet(f *excelize.File, sheet string, k KPISheetResponse) error {
 	st, err := newKPIStyles(f)
 	if err != nil {
 		return err
@@ -192,13 +178,13 @@ func fillKPISheet(f *excelize.File, sheet string, k KPIMemberResponse, settings 
 		_ = f.SetCellValue(sheet, cellName(7, row), valB)
 		_ = f.SetCellStyle(sheet, cellName(7, row), cellName(7, row), st.infoValue)
 	}
-	setInfo(4, "KPI Tháng:", monthLabel, "Người duyệt:", "")
-	setInfo(5, "Người thực hiện:", k.MemberName, "Người kiểm soát:", controllerName)
+	setInfo(4, "KPI Tháng:", k.monthLabel(), "Người phê duyệt:", k.signerName(KPIRoleApprover))
+	setInfo(5, "Người thực hiện:", k.MemberName, "Người kiểm soát:", k.signerName(KPIRoleController))
 
 	_ = f.SetCellValue(sheet, "A6", "Kết quả đánh giá:")
 	_ = f.SetCellStyle(sheet, "A6", "A6", st.infoLabel)
 	_ = f.MergeCell(sheet, "C6", "H6")
-	_ = f.SetCellValue(sheet, "C6", "85 điểm coi như hoàn thành công việc — từ 86 điểm trở lên coi như vượt chỉ tiêu")
+	_ = f.SetCellValue(sheet, "C6", kpiResultRule)
 
 	const h1, h2 = 8, 9
 	_ = f.MergeCell(sheet, cellName(1, h1), cellName(1, h2))
@@ -219,44 +205,42 @@ func fillKPISheet(f *excelize.File, sheet string, k KPIMemberResponse, settings 
 	_ = f.SetRowHeight(sheet, h1, 20)
 	_ = f.SetRowHeight(sheet, h2, 20)
 
-	groups := kpiGroupsFor(k, settings, rec)
-
 	r := h2 + 1
 	var sectionRows []int
-	for _, g := range groups {
+	for _, g := range k.Groups {
 		sectionRow := r
 		sectionRows = append(sectionRows, sectionRow)
 		childFirst := r + 1
-		childLast := r + len(g.children)
+		childLast := r + len(g.Rows)
 
-		_ = f.SetCellValue(sheet, cellName(1, sectionRow), g.stt)
+		_ = f.SetCellValue(sheet, cellName(1, sectionRow), g.Code)
 		_ = f.MergeCell(sheet, cellName(2, sectionRow), cellName(3, sectionRow))
-		_ = f.SetCellValue(sheet, cellName(2, sectionRow), g.label)
+		_ = f.SetCellValue(sheet, cellName(2, sectionRow), g.Label)
 		_ = f.SetCellFormula(sheet, cellName(6, sectionRow), fmt.Sprintf("=SUM(%s:%s)", cellName(6, childFirst), cellName(6, childLast)))
 		_ = f.SetCellFormula(sheet, cellName(7, sectionRow), fmt.Sprintf("=SUM(%s:%s)", cellName(7, childFirst), cellName(7, childLast)))
 		styleKPIRow(f, sheet, sectionRow, true, st)
 		_ = f.SetRowHeight(sheet, sectionRow, 18)
 		r++
 
-		for _, leaf := range g.children {
-			_ = f.SetCellValue(sheet, cellName(1, r), leaf.stt)
+		for _, leaf := range g.Rows {
+			_ = f.SetCellValue(sheet, cellName(1, r), leaf.No)
 			_ = f.MergeCell(sheet, cellName(2, r), cellName(3, r))
-			_ = f.SetCellValue(sheet, cellName(2, r), leaf.label)
-			if leaf.how != "" {
-				_ = f.SetCellValue(sheet, cellName(4, r), leaf.how)
+			_ = f.SetCellValue(sheet, cellName(2, r), leaf.Label)
+			if leaf.How != "" {
+				_ = f.SetCellValue(sheet, cellName(4, r), leaf.How)
 			}
-			_ = f.SetCellValue(sheet, cellName(6, r), leaf.weight)
-			_ = f.SetCellValue(sheet, cellName(7, r), leaf.result)
-			if len(leaf.notes) > 0 {
-				_ = f.SetCellValue(sheet, cellName(8, r), strings.Join(leaf.notes, "\n"))
+			_ = f.SetCellValue(sheet, cellName(6, r), leaf.Weight/100)
+			_ = f.SetCellValue(sheet, cellName(7, r), leaf.Result/100)
+			if len(leaf.Notes) > 0 {
+				_ = f.SetCellValue(sheet, cellName(8, r), strings.Join(leaf.Notes, "\n"))
 			}
 			styleKPIRow(f, sheet, r, false, st)
 
 			height := 18.0
-			if leaf.how != "" {
+			if leaf.How != "" {
 				height = 32
 			}
-			if nh := kpiNoteHeight(leaf.notes); len(leaf.notes) > 0 && nh > height {
+			if nh := kpiNoteHeight(leaf.Notes); len(leaf.Notes) > 0 && nh > height {
 				height = nh
 			}
 			_ = f.SetRowHeight(sheet, r, height)
@@ -268,28 +252,36 @@ func fillKPISheet(f *excelize.File, sheet string, k KPIMemberResponse, settings 
 	_ = f.MergeCell(sheet, cellName(1, totalRow), cellName(5, totalRow))
 	_ = f.SetCellValue(sheet, cellName(1, totalRow), "TỔNG KPI")
 	_ = f.SetCellFormula(sheet, cellName(6, totalRow), sumOfRows(6, sectionRows))
-	_ = f.SetCellFormula(sheet, cellName(7, totalRow), sumOfRows(7, sectionRows))
+	if k.fixedTotal {
+		_ = f.SetCellValue(sheet, cellName(7, totalRow), k.TotalKPI/100)
+	} else {
+		_ = f.SetCellFormula(sheet, cellName(7, totalRow), sumOfRows(7, sectionRows))
+	}
 	_ = f.SetCellStyle(sheet, cellName(1, totalRow), cellName(5, totalRow), st.totalLabel)
 	_ = f.SetCellStyle(sheet, cellName(6, totalRow), cellName(6, totalRow), st.totalPctWeight)
 	_ = f.SetCellStyle(sheet, cellName(7, totalRow), cellName(7, totalRow), st.totalPctResult)
 	_ = f.SetCellStyle(sheet, cellName(8, totalRow), cellName(8, totalRow), st.totalEmpty)
 	_ = f.SetRowHeight(sheet, totalRow, 20)
 
-	now := time.Now().In(vntime.Location)
+	now := k.date()
 	dateRow := totalRow + 2
 	_ = f.MergeCell(sheet, cellName(6, dateRow), cellName(8, dateRow))
 	_ = f.SetCellValue(sheet, cellName(6, dateRow), fmt.Sprintf("Ngày %d Tháng %d Năm %d", now.Day(), int(now.Month()), now.Year()))
 	_ = f.SetCellStyle(sheet, cellName(6, dateRow), cellName(8, dateRow), st.dateCell)
 
 	signRow := dateRow + 2
-	signs := []struct {
-		col   int
-		label string
-	}{{3, "Người thực hiện"}, {5, "Người kiểm soát"}, {7, "Người phê duyệt"}}
-	for _, s := range signs {
-		_ = f.MergeCell(sheet, cellName(s.col, signRow), cellName(s.col+1, signRow))
-		_ = f.SetCellValue(sheet, cellName(s.col, signRow), s.label)
-		_ = f.SetCellStyle(sheet, cellName(s.col, signRow), cellName(s.col+1, signRow), st.signLabel)
+	for i, role := range kpiSignRoles {
+		col := 3 + 2*i
+		cell := func(row int, v string, style int) {
+			_ = f.MergeCell(sheet, cellName(col, row), cellName(col+1, row))
+			_ = f.SetCellValue(sheet, cellName(col, row), v)
+			_ = f.SetCellStyle(sheet, cellName(col, row), cellName(col+1, row), style)
+		}
+		cell(signRow, kpiRoleLabels[role], st.signLabel)
+		if sig := k.signature(role); sig != nil {
+			cell(signRow+2, "Đã ký "+sig.SignedAt.Format("02/01/2006"), st.dateCell)
+			cell(signRow+4, sig.Name, st.signLabel)
+		}
 	}
 
 	landscape := "landscape"
@@ -300,7 +292,7 @@ func fillKPISheet(f *excelize.File, sheet string, k KPIMemberResponse, settings 
 	return nil
 }
 
-func kpiGroupsFor(k KPIMemberResponse, s KPISettingsResponse, rec *kpiMemberRecords) []kpiGroup {
+func kpiGroupsFor(k KPIMemberResponse, s KPISettingsResponse, rec *kpiMemberRecords) []KPISheetGroup {
 	var fb, iv, ll []string
 	if rec != nil {
 		fb = feedbackNoteLines(rec.feedbacks)
@@ -311,22 +303,30 @@ func kpiGroupsFor(k KPIMemberResponse, s KPISettingsResponse, rec *kpiMemberReco
 	if strings.TrimSpace(k.Attitude.Comment) != "" {
 		attNotes = []string{k.Attitude.Comment}
 	}
-	return []kpiGroup{
-		{"A", "ĐÁNH GIÁ TỪ KHÁCH HÀNG", []kpiLeaf{
-			{1, "Khách hàng có phản hồi tích cực", "Từ cấp độ trưởng phòng, trong biên bản nghiệm thu", s.CustomerWeight * 0.7 / 100, k.Customer.KPI / 100, fb},
-			{2, "Không phản hồi", "", s.CustomerWeight * 0.3 / 100, 0, nil},
+	groups := []KPISheetGroup{
+		{"A", "ĐÁNH GIÁ TỪ KHÁCH HÀNG", []KPISheetRow{
+			{1, "Khách hàng có phản hồi tích cực", "Từ cấp độ trưởng phòng, trong biên bản nghiệm thu", s.CustomerWeight * 0.7, k.Customer.KPI, fb},
+			{2, "Không phản hồi", "", s.CustomerWeight * 0.3, 0, nil},
 			{3, "Claim", "", 0, 0, nil},
 		}},
-		{"B", "CÔNG VIỆC", []kpiLeaf{
-			{1, "Tiến độ (Đúng hạn)", "Đo lường mức độ hoàn thành dựa trên khối lượng công việc.", s.ProgressWeight / 100, k.Progress.KPI / 100, nil},
-			{2, "Chất lượng (Rework)", "Đo lường số khối lượng bị QA/Tester trả về.", s.QualityWeight / 100, k.Quality.KPI / 100, nil},
-			{3, "Sáng kiến / Giải pháp", "Đếm số giải pháp tối ưu/tái cấu trúc được áp dụng.", s.InitiativeWeight / 100, k.Initiative.KPI / 100, iv},
+		{"B", "CÔNG VIỆC", []KPISheetRow{
+			{1, "Tiến độ (Đúng hạn)", "Đo lường mức độ hoàn thành dựa trên khối lượng công việc.", s.ProgressWeight, k.Progress.KPI, nil},
+			{2, "Chất lượng (Rework)", "Đo lường số khối lượng bị QA/Tester trả về.", s.QualityWeight, k.Quality.KPI, nil},
+			{3, "Sáng kiến / Giải pháp", "Đếm số giải pháp tối ưu/tái cấu trúc được áp dụng.", s.InitiativeWeight, k.Initiative.KPI, iv},
 		}},
-		{"C", "KỶ LUẬT LAO ĐỘNG", []kpiLeaf{
-			{1, "Đi sớm về muộn", "Theo bảng theo dõi hằng ngày.", s.PunctualityWeight / 100, k.Punctuality.KPI / 100, ll},
-			{2, "Thái độ công việc, cố gắng", "Theo đánh giá của trưởng bộ phận.", s.AttitudeWeight / 100, k.Attitude.KPI / 100, attNotes},
+		{"C", "KỶ LUẬT LAO ĐỘNG", []KPISheetRow{
+			{1, "Đi sớm về muộn", "Theo bảng theo dõi hằng ngày.", s.PunctualityWeight, k.Punctuality.KPI, ll},
+			{2, "Thái độ công việc, cố gắng", "Theo đánh giá của trưởng bộ phận.", s.AttitudeWeight, k.Attitude.KPI, attNotes},
 		}},
 	}
+	for _, g := range groups {
+		for i := range g.Rows {
+			if g.Rows[i].Notes == nil {
+				g.Rows[i].Notes = []string{}
+			}
+		}
+	}
+	return groups
 }
 
 func sumOfRows(col int, rows []int) string {

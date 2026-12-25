@@ -41,6 +41,10 @@ export function notificationHref(n: Pick<NotificationResponse, "data" | "workspa
       return withWs("/");
     case "initiative_created":
       return withWs("/initiatives");
+    case "kpi_sheet_to_sign":
+    case "kpi_sheet_completed":
+    case "kpi_sheet_returned":
+      return withWs(`/analytics?tab=sheets&month=${d.period ?? ""}&sheet=${target}`);
     case "late_log_created":
       return withWs("/calendar?tab=late");
     case "project_feedback_created":
@@ -69,6 +73,7 @@ export function notificationKind(type?: string): NotificationKind {
   if (!type) return "other";
   if (type === "task_comment_added") return "comment";
   if (type.startsWith("task_")) return "task";
+  if (type.startsWith("kpi_sheet")) return "approval";
   if (type.startsWith("attendance") || type.startsWith("work_schedule") || type === "late_log_created") return "attendance";
   if (type.includes("member") || type === "workspace_invitation") return "member";
   if (type.includes("feedback") || type === "initiative_created") return "feedback";

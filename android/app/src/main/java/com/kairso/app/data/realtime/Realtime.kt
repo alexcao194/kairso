@@ -64,6 +64,7 @@ private val EVENT_TOPICS: List<Pair<String, Set<String>>> = listOf(
     "feedback." to setOf(Topic.PERFORMANCE),
     "attitude." to setOf(Topic.PERFORMANCE),
     "kpi_settings." to setOf(Topic.PERFORMANCE),
+    "kpi_sheet." to setOf(Topic.PERFORMANCE),
     "attendance_correction_request." to setOf(Topic.ATTENDANCE),
     "attendance_settings." to setOf(Topic.ATTENDANCE),
     "attendance." to setOf(Topic.ATTENDANCE),
@@ -72,7 +73,7 @@ private val EVENT_TOPICS: List<Pair<String, Set<String>>> = listOf(
     "notification." to setOf(Topic.NOTIFICATIONS),
     // Custom roles add permissions, so they also refresh what the user may do (ME) and member lists.
     "org.role" to setOf(Topic.ROLES, Topic.MEMBERS, Topic.ME),
-    "org.chart" to setOf(Topic.ORG_CHART),
+    "org.chart" to setOf(Topic.ORG_CHART, Topic.PERFORMANCE),
     "office." to setOf(Topic.OFFICE),
 )
 

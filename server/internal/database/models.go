@@ -587,6 +587,35 @@ type JiraIssueLink struct {
 	CreatedAt pgtype.Timestamptz `json:"created_at"`
 }
 
+type KpiClosing struct {
+	WorkspaceID pgtype.UUID        `json:"workspace_id"`
+	MemberID    pgtype.UUID        `json:"member_id"`
+	Month       pgtype.Date        `json:"month"`
+	Snapshot    []byte             `json:"snapshot"`
+	ClosedAt    pgtype.Timestamptz `json:"closed_at"`
+	ClosedBy    pgtype.UUID        `json:"closed_by"`
+	Adjusted    []byte             `json:"adjusted"`
+	AdjustedAt  pgtype.Timestamptz `json:"adjusted_at"`
+	AdjustedBy  pgtype.UUID        `json:"adjusted_by"`
+}
+
+type KpiSheet struct {
+	ID          pgtype.UUID        `json:"id"`
+	WorkspaceID pgtype.UUID        `json:"workspace_id"`
+	MemberID    pgtype.UUID        `json:"member_id"`
+	Month       pgtype.Date        `json:"month"`
+	Snapshot    []byte             `json:"snapshot"`
+	CreatedAt   pgtype.Timestamptz `json:"created_at"`
+}
+
+type KpiSheetSignature struct {
+	SheetID  pgtype.UUID        `json:"sheet_id"`
+	Role     string             `json:"role"`
+	UserID   pgtype.UUID        `json:"user_id"`
+	Name     string             `json:"name"`
+	SignedAt pgtype.Timestamptz `json:"signed_at"`
+}
+
 type LateLog struct {
 	ID          pgtype.UUID        `json:"id"`
 	CreatedAt   pgtype.Timestamptz `json:"created_at"`
@@ -614,6 +643,28 @@ type MeetingMinute struct {
 	Items        []byte             `json:"items"`
 	SectionNotes []byte             `json:"section_notes"`
 	CreatedByID  pgtype.UUID        `json:"created_by_id"`
+}
+
+type MemberBankAccount struct {
+	ID            pgtype.UUID        `json:"id"`
+	CreatedAt     pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt     pgtype.Timestamptz `json:"updated_at"`
+	WorkspaceID   pgtype.UUID        `json:"workspace_id"`
+	MemberID      pgtype.UUID        `json:"member_id"`
+	BankName      string             `json:"bank_name"`
+	AccountNumber string             `json:"account_number"`
+	AccountHolder string             `json:"account_holder"`
+	Branch        string             `json:"branch"`
+	IsPrimary     bool               `json:"is_primary"`
+}
+
+type MemberSalary struct {
+	WorkspaceID pgtype.UUID        `json:"workspace_id"`
+	MemberID    pgtype.UUID        `json:"member_id"`
+	FromMonth   pgtype.Date        `json:"from_month"`
+	Amount      int64              `json:"amount"`
+	UpdatedAt   pgtype.Timestamptz `json:"updated_at"`
+	UpdatedBy   pgtype.UUID        `json:"updated_by"`
 }
 
 type MemberWorkDay struct {
@@ -724,17 +775,36 @@ type OfficeSeat struct {
 }
 
 type OrgNode struct {
-	ID          pgtype.UUID        `json:"id"`
-	WorkspaceID pgtype.UUID        `json:"workspace_id"`
-	ParentID    pgtype.UUID        `json:"parent_id"`
-	Kind        string             `json:"kind"`
-	Name        string             `json:"name"`
-	Title       string             `json:"title"`
-	UserID      pgtype.UUID        `json:"user_id"`
-	Color       string             `json:"color"`
-	Position    int32              `json:"position"`
-	CreatedAt   pgtype.Timestamptz `json:"created_at"`
-	UpdatedAt   pgtype.Timestamptz `json:"updated_at"`
+	ID              pgtype.UUID        `json:"id"`
+	WorkspaceID     pgtype.UUID        `json:"workspace_id"`
+	ParentID        pgtype.UUID        `json:"parent_id"`
+	Kind            string             `json:"kind"`
+	Name            string             `json:"name"`
+	Title           string             `json:"title"`
+	UserID          pgtype.UUID        `json:"user_id"`
+	Color           string             `json:"color"`
+	Position        int32              `json:"position"`
+	CreatedAt       pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt       pgtype.Timestamptz `json:"updated_at"`
+	KpiControllerID pgtype.UUID        `json:"kpi_controller_id"`
+	KpiApproverID   pgtype.UUID        `json:"kpi_approver_id"`
+}
+
+type PayrollNote struct {
+	WorkspaceID pgtype.UUID `json:"workspace_id"`
+	MemberID    pgtype.UUID `json:"member_id"`
+	Month       pgtype.Date `json:"month"`
+	Note        string      `json:"note"`
+}
+
+type PayrollSetting struct {
+	WorkspaceID   pgtype.UUID        `json:"workspace_id"`
+	FromMonth     pgtype.Date        `json:"from_month"`
+	StandardHours float64            `json:"standard_hours"`
+	StandardKpi   float64            `json:"standard_kpi"`
+	TaxPercent    float64            `json:"tax_percent"`
+	UpdatedAt     pgtype.Timestamptz `json:"updated_at"`
+	UpdatedBy     pgtype.UUID        `json:"updated_by"`
 }
 
 type Project struct {

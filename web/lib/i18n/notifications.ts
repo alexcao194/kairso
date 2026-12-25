@@ -56,6 +56,9 @@ const CATALOG: Record<Lang, Record<string, Tmpl>> = {
     late_log_created: { title: "Có ghi nhận đi muộn mới", body: "Một ghi nhận đi muộn mới vừa được thêm" },
     customer_feedback_created: { title: "Có feedback khách hàng mới", body: "Một feedback khách hàng mới vừa được thêm" },
     project_feedback_created: { title: "Phản hồi mới", body: "{submitter} gửi phản hồi về \"{featureName}\" trong {projectName}" },
+    kpi_sheet_to_sign: { title: "Phiếu KPI chờ bạn ký", body: "Phiếu KPI tháng {month} của {member} đang chờ bạn ký" },
+    kpi_sheet_completed: { title: "Phiếu KPI đã được phê duyệt", body: "Phiếu KPI tháng {month} của bạn đã được phê duyệt" },
+    kpi_sheet_returned: { title: "Chữ ký trên phiếu KPI đã bị gỡ", body: "{caller} đã gỡ chữ ký của bạn trên phiếu KPI tháng {month} của {member}" },
     workspace_performance_updated: { title: "Cập nhật hiệu suất workspace", body: "Một bản ghi hiệu suất workspace vừa được tạo" },
   },
   en: {
@@ -94,6 +97,9 @@ const CATALOG: Record<Lang, Record<string, Tmpl>> = {
     late_log_created: { title: "New late arrival log", body: "A new late arrival log was added" },
     customer_feedback_created: { title: "New customer feedback", body: "New customer feedback was added" },
     project_feedback_created: { title: "New feedback", body: "{submitter} sent feedback on \"{featureName}\" in {projectName}" },
+    kpi_sheet_to_sign: { title: "KPI sheet to sign", body: "The {month} KPI sheet of {member} is waiting for your signature" },
+    kpi_sheet_completed: { title: "KPI sheet approved", body: "Your {month} KPI sheet was approved" },
+    kpi_sheet_returned: { title: "KPI sheet signature removed", body: "{caller} removed your signature from the {month} KPI sheet of {member}" },
     workspace_performance_updated: { title: "Workspace performance updated", body: "A workspace performance record was created" },
   },
 };

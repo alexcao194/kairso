@@ -628,6 +628,9 @@ export interface CreateModuleSprintRequest {
 export interface CreateOrgNodeRequest {
   color: string;
   kind: string;
+  kpiApproverId?: string;
+  /** KPIControllerID and KPIApproverID (units only) sign the KPI sheets of the people below this */
+  kpiControllerId?: string;
   name: string;
   parentId?: string;
   position?: number;
@@ -1118,8 +1121,24 @@ export interface JiraStatusCount {
   suggested: "backlog" | "todo" | "in_progress" | "review" | "done" | "canceled";
 }
 
+export interface KPIAdjustment {
+  at: string;
+  by: string;
+  /** FixedTotal is the total when it was set by hand; null = the sum of the criteria. */
+  fixedTotal?: number;
+  note: string;
+  /** Results are the changed criteria: section code and number ("B1") to a percentage. */
+  results: Record<string, number>;
+  /** TotalKPI is the adjusted KPI. */
+  totalKpi: number;
+}
+
 export interface KPIMemberResponse {
+  /** AdjustedKPI is the total changed by hand, or null. */
+  adjustedKpi?: number;
   attitude: AttitudeKPIDetail;
+  /** ClosedAt is when the month's figures were stored; null while it is open. */
+  closedAt?: string;
   customer: CustomerKPIDetail;
   initiative: InitiativeKPIDetail;
   label: string;
@@ -1143,6 +1162,69 @@ export interface KPISettingsResponse {
   qualityWeight: number;
   updatedAt: string;
   workspaceId: string;
+}
+
+export interface KPISheetGroup {
+  code: string;
+  label: string;
+  rows: KPISheetRow[];
+}
+
+export interface KPISheetPerson {
+  avatar?: string;
+  id: string;
+  name: string;
+}
+
+export interface KPISheetResponse {
+  /** Adjusted holds the figures changed by hand; totalKpi stays the real one. Only the member */
+  adjusted?: KPIAdjustment;
+  approver?: KPISheetPerson;
+  /** CanSign: the caller may sign as nextRole. */
+  canSign: boolean;
+  /** CanUnsign is the role whose signature the caller may remove (the last one), or empty. */
+  canUnsign: string;
+  /** ClosedAt is when the month's figures were stored; null while the month is still open. */
+  closedAt?: string;
+  /** ClosedBy names who closed it; empty when the server did, on the 5th of the next month. */
+  closedBy: string;
+  /** Controller and Approver come from the org chart: the nearest unit above the member that */
+  controller?: KPISheetPerson;
+  /** Frozen: the sheet carries a signature, so its figures are fixed. */
+  frozen: boolean;
+  /** Groups are the criteria; only on a single sheet, and in lists that ask for detail. */
+  groups?: KPISheetGroup[];
+  /** LiveTotalKPI is what the KPI computes to now. */
+  liveTotalKpi: number;
+  memberAlias: string;
+  memberAvatar?: string;
+  memberId: string;
+  memberName: string;
+  /** Month is YYYY-MM. */
+  month: string;
+  /** NextRole is whose signature is due; empty when nobody can sign next. */
+  nextRole: string;
+  signatures: KPISignature[];
+  /** Status: unsigned, in_progress or completed (the approver signed). */
+  status: "unsigned" | "in_progress" | "completed";
+  /** TotalKPI is the figure on the sheet; once signed it no longer follows the live data. */
+  totalKpi: number;
+}
+
+export interface KPISheetRow {
+  how: string;
+  label: string;
+  no: number;
+  notes: string[];
+  result: number;
+  weight: number;
+}
+
+export interface KPISignature {
+  name: string;
+  role: "performer" | "controller" | "approver";
+  signedAt: string;
+  userId: string;
 }
 
 export interface LateLogResponse {
@@ -1445,6 +1527,9 @@ export interface OrgNodeResponse {
   id: string;
   /** Kind is "unit" or "person". */
   kind: string;
+  kpiApproverId?: string;
+  /** KPIControllerID and KPIApproverID (units only) sign the KPI sheets of the people below this */
+  kpiControllerId?: string;
   /** Name of a unit (empty for a person: the UI shows the member's name). */
   name: string;
   /** ParentID is null for a root card. */
@@ -1910,6 +1995,22 @@ export interface RunJiraImportRequest {
   statuses?: Record<string, string>;
 }
 
+export interface SaveKPIClosingMember {
+  memberId: string;
+  note?: string;
+  results?: Record<string, number>;
+  total?: number;
+}
+
+export interface SaveKPIClosingRequest {
+  /** Members to close; the others are left alone. */
+  members: SaveKPIClosingMember[];
+  /** Month is YYYY-MM. */
+  month: string;
+  /** Refresh computes the real figures again for members already closed. */
+  refresh?: boolean;
+}
+
 export interface SeatResponse {
   floorId: string;
   /** ItemID is the chair the member sits on, or null for a free spot. */
@@ -2339,6 +2440,9 @@ export interface UpdateModuleSprintRequest {
 
 export interface UpdateOrgNodeRequest {
   color?: string;
+  kpiApproverId?: string;
+  /** KPIControllerID and KPIApproverID (units only) sign the KPI sheets of the people below this */
+  kpiControllerId?: string;
   name?: string;
   parentId?: string;
   position?: number;

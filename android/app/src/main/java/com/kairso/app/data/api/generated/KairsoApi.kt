@@ -664,13 +664,21 @@ class KairsoApi(private val http: ApiClient) {
     suspend fun setAttitude(workspaceId: String, body: SetAttitudeRequest): AttitudeResponse =
         http.send<AttitudeResponse>("PUT", "/v1/workspaces/${http.seg(workspaceId)}/kpi/attitude", listOf(), http.encode(body))
 
+    /** Close a month's KPI and store hand-made changes — `PUT /v1/workspaces/{workspaceId}/kpi/closing` */
+    suspend fun closeAMonthsKPIAndStoreHandMadeChanges(workspaceId: String, body: SaveKPIClosingRequest): List<KPISheetResponse> =
+        http.send<List<KPISheetResponse>>("PUT", "/v1/workspaces/${http.seg(workspaceId)}/kpi/closing", listOf(), http.encode(body))
+
     /** Export monthly KPI appraisal sheets as an Excel workbook (admin/holder only) — `GET /v1/workspaces/{workspaceId}/kpi/export` */
-    suspend fun exportKpi(workspaceId: String, month: String? = null, memberId: String? = null): ByteArray =
-        http.sendBytes("GET", "/v1/workspaces/${http.seg(workspaceId)}/kpi/export", listOf("month" to month, "memberId" to memberId), null)
+    suspend fun exportKpi(workspaceId: String, month: String? = null, memberId: String? = null, adjusted: Boolean? = null): ByteArray =
+        http.sendBytes("GET", "/v1/workspaces/${http.seg(workspaceId)}/kpi/export", listOf("month" to month, "memberId" to memberId, "adjusted" to adjusted), null)
 
     /** Get my monthly KPI — `GET /v1/workspaces/{workspaceId}/kpi/me` */
     suspend fun getMyKpi(workspaceId: String, month: String? = null): KPIMemberResponse =
         http.send<KPIMemberResponse>("GET", "/v1/workspaces/${http.seg(workspaceId)}/kpi/me", listOf("month" to month), null)
+
+    /** Export KPI sheets as a PDF — `GET /v1/workspaces/{workspaceId}/kpi/pdf` */
+    suspend fun exportKpiPdf(workspaceId: String, month: String? = null, memberId: String? = null, adjusted: Boolean? = null, sign: String? = null): ByteArray =
+        http.sendBytes("GET", "/v1/workspaces/${http.seg(workspaceId)}/kpi/pdf", listOf("month" to month, "memberId" to memberId, "adjusted" to adjusted, "sign" to sign), null)
 
     /** Get workspace KPI weight settings (holder only) — `GET /v1/workspaces/{workspaceId}/kpi/settings` */
     suspend fun getKpiSettings(workspaceId: String): KPISettingsResponse =
@@ -679,6 +687,22 @@ class KairsoApi(private val http: ApiClient) {
     /** Configure workspace KPI weight settings (holder only) — `PUT /v1/workspaces/{workspaceId}/kpi/settings` */
     suspend fun updateKpiSettings(workspaceId: String, body: UpsertKPISettingsRequest): KPISettingsResponse =
         http.send<KPISettingsResponse>("PUT", "/v1/workspaces/${http.seg(workspaceId)}/kpi/settings", listOf(), http.encode(body))
+
+    /** List KPI sheets of a month and their signatures — `GET /v1/workspaces/{workspaceId}/kpi/sheets` */
+    suspend fun listKpiSheets(workspaceId: String, month: String? = null, detail: Boolean? = null): List<KPISheetResponse> =
+        http.send<List<KPISheetResponse>>("GET", "/v1/workspaces/${http.seg(workspaceId)}/kpi/sheets", listOf("month" to month, "detail" to detail), null)
+
+    /** Get one KPI sheet with its criteria — `GET /v1/workspaces/{workspaceId}/kpi/sheets/{memberId}` */
+    suspend fun getKpiSheet(workspaceId: String, memberId: String, month: String? = null): KPISheetResponse =
+        http.send<KPISheetResponse>("GET", "/v1/workspaces/${http.seg(workspaceId)}/kpi/sheets/${http.seg(memberId)}", listOf("month" to month), null)
+
+    /** Sign a KPI sheet — `POST /v1/workspaces/{workspaceId}/kpi/sheets/{memberId}/signatures/{role}` */
+    suspend fun signKpiSheet(workspaceId: String, memberId: String, role: String, month: String? = null): KPISheetResponse =
+        http.send<KPISheetResponse>("POST", "/v1/workspaces/${http.seg(workspaceId)}/kpi/sheets/${http.seg(memberId)}/signatures/${http.seg(role)}", listOf("month" to month), null)
+
+    /** Remove a KPI sheet signature — `DELETE /v1/workspaces/{workspaceId}/kpi/sheets/{memberId}/signatures/{role}` */
+    suspend fun unsignKpiSheet(workspaceId: String, memberId: String, role: String, month: String? = null): KPISheetResponse =
+        http.send<KPISheetResponse>("DELETE", "/v1/workspaces/${http.seg(workspaceId)}/kpi/sheets/${http.seg(memberId)}/signatures/${http.seg(role)}", listOf("month" to month), null)
 
     /** List Task Labels Across Projects — `GET /v1/workspaces/{workspaceId}/labels` */
     suspend fun listTaskLabelsAcrossProjects(workspaceId: String, projectIds: String? = null): TaskLabelsByProjectIDsResponse =

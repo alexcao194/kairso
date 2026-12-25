@@ -952,15 +952,26 @@ final class KairsoAPI: Sendable {
         return try await client.send("PUT", "/v1/workspaces/\(seg(workspaceId))/kpi/attitude", query: [], body: body)
     }
 
+    /// Close a month's KPI and store hand-made changes — `PUT /v1/workspaces/{workspaceId}/kpi/closing`
+    @discardableResult
+    func closeAMonthsKPIAndStoreHandMadeChanges(workspaceId: String, body: SaveKPIClosingRequest) async throws -> [KPISheetResponse] {
+        return try await client.send("PUT", "/v1/workspaces/\(seg(workspaceId))/kpi/closing", query: [], body: body)
+    }
+
     /// Export monthly KPI appraisal sheets as an Excel workbook (admin/holder only) — `GET /v1/workspaces/{workspaceId}/kpi/export`
-    func exportKpi(workspaceId: String, month: String? = nil, memberId: String? = nil) async throws -> Data {
-        return try await client.sendData("GET", "/v1/workspaces/\(seg(workspaceId))/kpi/export", query: [("month", qv(month)), ("memberId", qv(memberId))], body: nil as Empty?)
+    func exportKpi(workspaceId: String, month: String? = nil, memberId: String? = nil, adjusted: Bool? = nil) async throws -> Data {
+        return try await client.sendData("GET", "/v1/workspaces/\(seg(workspaceId))/kpi/export", query: [("month", qv(month)), ("memberId", qv(memberId)), ("adjusted", qv(adjusted))], body: nil as Empty?)
     }
 
     /// Get my monthly KPI — `GET /v1/workspaces/{workspaceId}/kpi/me`
     @discardableResult
     func getMyKpi(workspaceId: String, month: String? = nil) async throws -> KPIMemberResponse {
         return try await client.send("GET", "/v1/workspaces/\(seg(workspaceId))/kpi/me", query: [("month", qv(month))], body: nil as Empty?)
+    }
+
+    /// Export KPI sheets as a PDF — `GET /v1/workspaces/{workspaceId}/kpi/pdf`
+    func exportKpiPdf(workspaceId: String, month: String? = nil, memberId: String? = nil, adjusted: Bool? = nil, sign: String? = nil) async throws -> Data {
+        return try await client.sendData("GET", "/v1/workspaces/\(seg(workspaceId))/kpi/pdf", query: [("month", qv(month)), ("memberId", qv(memberId)), ("adjusted", qv(adjusted)), ("sign", qv(sign))], body: nil as Empty?)
     }
 
     /// Get workspace KPI weight settings (holder only) — `GET /v1/workspaces/{workspaceId}/kpi/settings`
@@ -973,6 +984,30 @@ final class KairsoAPI: Sendable {
     @discardableResult
     func updateKpiSettings(workspaceId: String, body: UpsertKPISettingsRequest) async throws -> KPISettingsResponse {
         return try await client.send("PUT", "/v1/workspaces/\(seg(workspaceId))/kpi/settings", query: [], body: body)
+    }
+
+    /// List KPI sheets of a month and their signatures — `GET /v1/workspaces/{workspaceId}/kpi/sheets`
+    @discardableResult
+    func listKpiSheets(workspaceId: String, month: String? = nil, detail: Bool? = nil) async throws -> [KPISheetResponse] {
+        return try await client.send("GET", "/v1/workspaces/\(seg(workspaceId))/kpi/sheets", query: [("month", qv(month)), ("detail", qv(detail))], body: nil as Empty?)
+    }
+
+    /// Get one KPI sheet with its criteria — `GET /v1/workspaces/{workspaceId}/kpi/sheets/{memberId}`
+    @discardableResult
+    func getKpiSheet(workspaceId: String, memberId: String, month: String? = nil) async throws -> KPISheetResponse {
+        return try await client.send("GET", "/v1/workspaces/\(seg(workspaceId))/kpi/sheets/\(seg(memberId))", query: [("month", qv(month))], body: nil as Empty?)
+    }
+
+    /// Sign a KPI sheet — `POST /v1/workspaces/{workspaceId}/kpi/sheets/{memberId}/signatures/{role}`
+    @discardableResult
+    func signKpiSheet(workspaceId: String, memberId: String, role: String, month: String? = nil) async throws -> KPISheetResponse {
+        return try await client.send("POST", "/v1/workspaces/\(seg(workspaceId))/kpi/sheets/\(seg(memberId))/signatures/\(seg(role))", query: [("month", qv(month))], body: nil as Empty?)
+    }
+
+    /// Remove a KPI sheet signature — `DELETE /v1/workspaces/{workspaceId}/kpi/sheets/{memberId}/signatures/{role}`
+    @discardableResult
+    func unsignKpiSheet(workspaceId: String, memberId: String, role: String, month: String? = nil) async throws -> KPISheetResponse {
+        return try await client.send("DELETE", "/v1/workspaces/\(seg(workspaceId))/kpi/sheets/\(seg(memberId))/signatures/\(seg(role))", query: [("month", qv(month))], body: nil as Empty?)
     }
 
     /// List Task Labels Across Projects — `GET /v1/workspaces/{workspaceId}/labels`

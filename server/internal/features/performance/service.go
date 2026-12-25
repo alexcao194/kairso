@@ -18,12 +18,14 @@ import (
 	"github.com/alexcao194/kairso/pkg/pgutil"
 	"github.com/alexcao194/kairso/pkg/realtime"
 	"github.com/alexcao194/kairso/pkg/vntime"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 var (
 	ErrForbidden = errors.New("Bạn không có quyền thực hiện thao tác này")
 	ErrNotFound  = errors.New("Không tìm thấy dữ liệu")
 	ErrInvalid   = errors.New("Dữ liệu không hợp lệ")
+	ErrConflict  = errors.New("Không thực hiện được")
 )
 
 type InitiativeService interface {
@@ -55,6 +57,12 @@ type KPIService interface {
 	UpsertKPISettings(ctx context.Context, workspaceAlias, callerID string, req UpsertKPISettingsRequest) (*KPISettingsResponse, error)
 	GetMemberTaskBreakdown(ctx context.Context, workspaceAlias, callerID, memberID, month string) (*MemberTaskBreakdownResponse, error)
 	ExportKPIExcel(ctx context.Context, workspaceAlias, callerID string, filter KPIFilter) (*KPIExportFile, error)
+	ListKPISheets(ctx context.Context, workspaceID, callerID, month string, detail bool) ([]KPISheetResponse, error)
+	SaveKPIClosing(ctx context.Context, workspaceID, callerID string, req SaveKPIClosingRequest) ([]KPISheetResponse, error)
+	GetKPISheet(ctx context.Context, workspaceID, callerID, memberID, month string) (*KPISheetResponse, error)
+	KPISheetsForPDF(ctx context.Context, workspaceID, callerID string, filter KPIFilter) ([]KPISheetResponse, error)
+	SignKPISheet(ctx context.Context, workspaceID, callerID, memberID, month, role string) (*KPISheetResponse, error)
+	UnsignKPISheet(ctx context.Context, workspaceID, callerID, memberID, month, role string) (*KPISheetResponse, error)
 }
 
 type Repository interface {
@@ -92,7 +100,19 @@ type Repository interface {
 	SetAttitude(ctx context.Context, workspaceAlias, callerID string, req SetAttitudeRequest) (*AttitudeResponse, error)
 	GetKPISettings(ctx context.Context, workspaceAlias string) (*KPISettingsResponse, error)
 	UpsertKPISettings(ctx context.Context, workspaceAlias string, req UpsertKPISettingsRequest) (*KPISettingsResponse, error)
-	GetWorkspaceHolderName(ctx context.Context, workspaceAlias string) (string, error)
+
+	ExecTx(ctx context.Context, fn func(Repository) error) error
+	ListOrgNodes(ctx context.Context, workspaceID string) ([]database.OrgNode, error)
+	ListKPISheets(ctx context.Context, workspaceID, memberID string, month time.Time) (map[string]kpiSignedSheet, error)
+	CreateKPISheet(ctx context.Context, workspaceID, memberID string, month time.Time, snap kpiSnapshot) error
+	LockKPISheet(ctx context.Context, workspaceID, memberID string, month time.Time) (pgtype.UUID, []KPISignature, error)
+	InsertKPISignature(ctx context.Context, sheetID pgtype.UUID, role, userID string) error
+	DeleteKPISignature(ctx context.Context, sheetID pgtype.UUID, role string) error
+	DeleteKPISheet(ctx context.Context, sheetID pgtype.UUID) error
+	ListKPIClosings(ctx context.Context, workspaceID, memberID string, month time.Time) (map[string]kpiClosing, error)
+	CloseKPI(ctx context.Context, workspaceID, memberID string, month time.Time, snap kpiSnapshot, closedBy string) error
+	AdjustKPI(ctx context.Context, workspaceID, memberID string, month time.Time, adj *kpiAdjusted, userID string) error
+	ListWorkspacesToCloseKPI(ctx context.Context, month, monthEnd time.Time) ([]string, error)
 
 	ListWorkspaceScheduleStats(ctx context.Context, workspaceAlias string, from, to time.Time, memberID string) ([]attendance.WorkScheduleDayResponse, error)
 	ListWorkspaceAttendanceStats(ctx context.Context, workspaceAlias string, from, to time.Time, memberID string) ([]attendance.AttendanceRecordResponse, error)
@@ -364,7 +384,11 @@ func (s *services) GetKPI(ctx context.Context, workspaceAlias, callerID string, 
 	if !role.Can(access.PerformanceManage) {
 		memberID = callerID
 	}
-	return s.computeKPI(ctx, workspaceAlias, memberID, filter)
+	rows, err := s.computeKPI(ctx, workspaceAlias, memberID, filter)
+	if err != nil {
+		return nil, err
+	}
+	return rows, s.useClosedKPI(ctx, workspaceAlias, memberID, filter.Month, rows)
 }
 
 func (s *services) GetMemberTaskBreakdown(ctx context.Context, workspaceAlias, callerID, memberID, month string) (*MemberTaskBreakdownResponse, error) {
@@ -425,43 +449,21 @@ func (s *services) ExportKPIExcel(ctx context.Context, workspaceAlias, callerID 
 		return nil, fmt.Errorf("%w: bạn không có quyền xuất phiếu KPI", ErrForbidden)
 	}
 
-	members, err := s.computeKPI(ctx, workspaceAlias, filter.MemberID, filter)
+	sheets, err := s.kpiSheets(ctx, workspaceAlias, callerID, role, filter.MemberID, filter.Month, true)
 	if err != nil {
 		return nil, err
 	}
-	if len(members) == 0 {
+	if len(sheets) == 0 {
 		return nil, ErrNotFound
 	}
-
-	settings, err := s.repo.GetKPISettings(ctx, workspaceAlias)
+	if filter.Adjusted {
+		sheets = applyKPIAdjustments(sheets)
+	}
+	data, err := buildKPIWorkbook(sheets)
 	if err != nil {
 		return nil, err
 	}
-	controllerName, err := s.repo.GetWorkspaceHolderName(ctx, workspaceAlias)
-	if err != nil {
-		return nil, err
-	}
-
-	from, to, err := resolveKPIPeriod(filter.Month)
-	if err != nil {
-		return nil, err
-	}
-	records, err := s.gatherKPINoteRecords(ctx, workspaceAlias, filter.MemberID, from, to)
-	if err != nil {
-		return nil, err
-	}
-
-	monthLabel := from.Format("01/2006")
-	data, err := buildKPIWorkbook(members, *settings, records, monthLabel, controllerName)
-	if err != nil {
-		return nil, err
-	}
-
-	filename := "KPI_" + from.Format("01-2006") + ".xlsx"
-	if filter.MemberID != "" {
-		filename = "KPI_" + safeFilenamePart(members[0].MemberAlias) + "_" + from.Format("01-2006") + ".xlsx"
-	}
-	return &KPIExportFile{Filename: filename, Data: data}, nil
+	return &KPIExportFile{Filename: kpiFilename(sheets, filter.MemberID) + ".xlsx", Data: data}, nil
 }
 
 func (s *services) gatherKPINoteRecords(ctx context.Context, workspaceAlias, memberID string, from, to time.Time) (map[string]*kpiMemberRecords, error) {
@@ -556,6 +558,9 @@ func (s *services) GetMyKPI(ctx context.Context, workspaceAlias, callerID string
 	if len(rows) == 0 {
 		return nil, ErrNotFound
 	}
+	if err := s.useClosedKPI(ctx, workspaceAlias, callerID, filter.Month, rows); err != nil {
+		return nil, err
+	}
 	return &rows[0], nil
 }
 
@@ -573,12 +578,29 @@ func (s *services) SetAttitude(ctx context.Context, workspaceAlias, callerID str
 	if req.Month == "" {
 		return nil, fmt.Errorf("%w: month là bắt buộc (YYYY-MM)", ErrInvalid)
 	}
+	month, _, err := resolveKPIPeriod(req.Month)
+	if err != nil {
+		return nil, err
+	}
+	if signed, err := s.repo.ListKPISheets(ctx, workspaceAlias, req.MemberID, month); err != nil {
+		return nil, err
+	} else if len(signed) > 0 {
+		return nil, fmt.Errorf("%w: phiếu KPI tháng này đã có chữ ký, gỡ chữ ký trước khi chấm lại", ErrConflict)
+	}
 	resp, err := s.repo.SetAttitude(ctx, workspaceAlias, callerID, req)
 	if err != nil {
 		return nil, err
 	}
 	if workspaceID, wErr := s.repo.GetWorkspaceID(ctx, workspaceAlias); wErr == nil {
 		s.broadcast(ctx, workspaceID, "attitude.updated", req.MemberID, callerID, nil)
+	}
+	// A rating given after the month was closed is stored with it.
+	if closings, err := s.repo.ListKPIClosings(ctx, workspaceAlias, req.MemberID, month); err != nil {
+		return nil, err
+	} else if c, ok := closings[req.MemberID]; ok && c.final(month) {
+		if err := s.closeKPI(ctx, workspaceAlias, callerID, req.MemberID, month, true); err != nil {
+			return nil, err
+		}
 	}
 	return resp, nil
 }

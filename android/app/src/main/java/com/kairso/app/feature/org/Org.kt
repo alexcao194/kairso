@@ -266,6 +266,10 @@ private fun ChartTab(
                     member = byUser[n.userId], roles = held[n.userId].orEmpty(),
                     people = if (n.kind == "unit") tree.people(id) else 0,
                     reports = tree.kids(id).size,
+                    signers = listOfNotNull(
+                        byUser[n.kpiControllerId]?.userName?.let { stringResource(R.string.org_kpi_controller, it) },
+                        byUser[n.kpiApproverId]?.userName?.let { stringResource(R.string.org_kpi_approver, it) },
+                    ),
                     path = if (search.isNotBlank()) tree.path(id).joinToString(" › ") else null,
                     expanded = if (row.hasKids) id !in collapsed else null,
                     onToggle = { collapsed = if (id in collapsed) collapsed - id else collapsed + id },
@@ -293,7 +297,7 @@ private fun ChartTab(
 @Composable
 private fun ChartNodeRow(
     node: OrgNodeResponse, depth: Int, name: String, member: WorkspaceMemberResponse?, roles: List<RoleResponse>,
-    people: Int, reports: Int, path: String?, expanded: Boolean?, onToggle: () -> Unit, onClick: () -> Unit,
+    people: Int, reports: Int, signers: List<String>, path: String?, expanded: Boolean?, onToggle: () -> Unit, onClick: () -> Unit,
 ) {
     val hue = hueNamed(K.colors, node.color)
     val unit = node.kind == "unit"
@@ -331,6 +335,7 @@ private fun ChartNodeRow(
                     path?.takeIf { it.isNotBlank() },
                 ).joinToString(" · ")
                 if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.bodySmall, color = K.colors.inkFaint, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                signers.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = K.colors.inkFaint, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 if (!unit) RoleChips(roles, max = 3, modifier = Modifier.padding(top = 2.dp))
             }
         }

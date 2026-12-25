@@ -221,6 +221,9 @@ func NewServer(cfg config.Config, db *pgxpool.Pool) *Server {
 	performanceRepo := performance.NewRepository(db)
 	performanceCoreSvc, initiativeSvc, lateLogSvc, feedbackSvc, kpiSvc := performance.NewServices(performanceRepo, performance.NewNotificationPublisher(notificationSvc))
 	performanceCoreSvc.SetRealtime(events)
+	if db != nil {
+		performanceCoreSvc.Start(backgroundCtx)
+	}
 
 	eventRepo := event.NewRepository(db)
 	eventSvc := event.NewService(eventRepo)
@@ -299,6 +302,7 @@ func NewServer(cfg config.Config, db *pgxpool.Pool) *Server {
 	pdf := docpdf.New(cfg.PDF.FontDir, database.New(db))
 	s.quote.SetPDF(pdf)
 	s.meeting.SetPDF(pdf)
+	s.performance.SetPDF(pdf)
 	mux := http.NewServeMux()
 	s.setupRoutes(mux)
 	s.http = &http.Server{

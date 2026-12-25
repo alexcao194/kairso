@@ -930,6 +930,9 @@ data class CreateModuleSprintRequest(
 data class CreateOrgNodeRequest(
     val color: String? = null,
     val kind: String? = null,
+    val kpiApproverId: String? = null,
+    /** KPIControllerID and KPIApproverID (units only) sign the KPI sheets of the people below this unit, unless a nearer unit sets its own. */
+    val kpiControllerId: String? = null,
     val name: String? = null,
     val parentId: String? = null,
     val position: Int? = null,
@@ -1505,8 +1508,25 @@ data class JiraStatusCount(
 )
 
 @Serializable
+data class KPIAdjustment(
+    val at: String? = null,
+    val by: String? = null,
+    /** FixedTotal is the total when it was set by hand; null = the sum of the criteria. */
+    val fixedTotal: Double? = null,
+    val note: String? = null,
+    /** Results are the changed criteria: section code and number ("B1") to a percentage. */
+    val results: Map<String, Double>? = null,
+    /** TotalKPI is the adjusted KPI. */
+    val totalKpi: Double? = null,
+)
+
+@Serializable
 data class KPIMemberResponse(
+    /** AdjustedKPI is the total changed by hand, or null. */
+    val adjustedKpi: Double? = null,
     val attitude: AttitudeKPIDetail? = null,
+    /** ClosedAt is when the month's figures were stored; null while it is open. */
+    val closedAt: String? = null,
     val customer: CustomerKPIDetail? = null,
     val initiative: InitiativeKPIDetail? = null,
     val label: String? = null,
@@ -1531,6 +1551,74 @@ data class KPISettingsResponse(
     val qualityWeight: Double? = null,
     val updatedAt: String? = null,
     val workspaceId: String? = null,
+)
+
+@Serializable
+data class KPISheetGroup(
+    val code: String? = null,
+    val label: String? = null,
+    val rows: List<KPISheetRow>? = null,
+)
+
+@Serializable
+data class KPISheetPerson(
+    val avatar: String? = null,
+    val id: String? = null,
+    val name: String? = null,
+)
+
+@Serializable
+data class KPISheetResponse(
+    /** Adjusted holds the figures changed by hand; totalKpi stays the real one. Only the member and holders of performance.manage see it. */
+    val adjusted: KPIAdjustment? = null,
+    val approver: KPISheetPerson? = null,
+    /** CanSign: the caller may sign as nextRole. */
+    val canSign: Boolean? = null,
+    /** CanUnsign is the role whose signature the caller may remove (the last one), or empty. */
+    val canUnsign: String? = null,
+    /** ClosedAt is when the month's figures were stored; null while the month is still open. */
+    val closedAt: String? = null,
+    /** ClosedBy names who closed it; empty when the server did, on the 5th of the next month. */
+    val closedBy: String? = null,
+    /** Controller and Approver come from the org chart: the nearest unit above the member that sets one. Null when no unit does. */
+    val controller: KPISheetPerson? = null,
+    /** Frozen: the sheet carries a signature, so its figures are fixed. */
+    val frozen: Boolean? = null,
+    /** Groups are the criteria; only on a single sheet, and in lists that ask for detail. */
+    val groups: List<KPISheetGroup>? = null,
+    /** LiveTotalKPI is what the KPI computes to now. */
+    val liveTotalKpi: Double? = null,
+    val memberAlias: String? = null,
+    val memberAvatar: String? = null,
+    val memberId: String? = null,
+    val memberName: String? = null,
+    /** Month is YYYY-MM. */
+    val month: String? = null,
+    /** NextRole is whose signature is due; empty when nobody can sign next. */
+    val nextRole: String? = null,
+    val signatures: List<KPISignature>? = null,
+    /** Status: unsigned, in_progress or completed (the approver signed). */
+    val status: String? = null,
+    /** TotalKPI is the figure on the sheet; once signed it no longer follows the live data. */
+    val totalKpi: Double? = null,
+)
+
+@Serializable
+data class KPISheetRow(
+    val how: String? = null,
+    val label: String? = null,
+    val no: Int? = null,
+    val notes: List<String>? = null,
+    val result: Double? = null,
+    val weight: Double? = null,
+)
+
+@Serializable
+data class KPISignature(
+    val name: String? = null,
+    val role: String? = null,
+    val signedAt: String? = null,
+    val userId: String? = null,
 )
 
 @Serializable
@@ -1904,6 +1992,9 @@ data class OrgNodeResponse(
     val id: String? = null,
     /** Kind is "unit" or "person". */
     val kind: String? = null,
+    val kpiApproverId: String? = null,
+    /** KPIControllerID and KPIApproverID (units only) sign the KPI sheets of the people below this unit, unless a nearer unit sets its own. Null = inherited. */
+    val kpiControllerId: String? = null,
     /** Name of a unit (empty for a person: the UI shows the member's name). */
     val name: String? = null,
     /** ParentID is null for a root card. */
@@ -2459,6 +2550,24 @@ data class RunJiraImportRequest(
 )
 
 @Serializable
+data class SaveKPIClosingMember(
+    val memberId: String? = null,
+    val note: String? = null,
+    val results: Map<String, Double>? = null,
+    val total: Double? = null,
+)
+
+@Serializable
+data class SaveKPIClosingRequest(
+    /** Members to close; the others are left alone. */
+    val members: List<SaveKPIClosingMember>? = null,
+    /** Month is YYYY-MM. */
+    val month: String? = null,
+    /** Refresh computes the real figures again for members already closed. */
+    val refresh: Boolean? = null,
+)
+
+@Serializable
 data class SeatResponse(
     val floorId: String? = null,
     /** ItemID is the chair the member sits on, or null for a free spot. */
@@ -2955,6 +3064,9 @@ data class UpdateModuleSprintRequest(
 @Serializable
 data class UpdateOrgNodeRequest(
     val color: String? = null,
+    val kpiApproverId: String? = null,
+    /** KPIControllerID and KPIApproverID (units only) sign the KPI sheets of the people below this unit, unless a nearer unit sets its own. "" clears it. */
+    val kpiControllerId: String? = null,
     val name: String? = null,
     val parentId: String? = null,
     val position: Int? = null,

@@ -44,6 +44,9 @@ var notifCatalog = map[string]map[string]notifTmpl{
 		"late_log_created":              {"Có ghi nhận đi muộn mới", "Một ghi nhận đi muộn mới vừa được thêm"},
 		"customer_feedback_created":     {"Có feedback khách hàng mới", "Một feedback khách hàng mới vừa được thêm"},
 		"project_feedback_created":      {"Phản hồi mới", "{submitter} gửi phản hồi về \"{featureName}\" trong {projectName}"},
+		"kpi_sheet_to_sign":             {"Phiếu KPI chờ bạn ký", "Phiếu KPI tháng {month} của {member} đang chờ bạn ký"},
+		"kpi_sheet_completed":           {"Phiếu KPI đã được phê duyệt", "Phiếu KPI tháng {month} của bạn đã được phê duyệt"},
+		"kpi_sheet_returned":            {"Chữ ký trên phiếu KPI đã bị gỡ", "{caller} đã gỡ chữ ký của bạn trên phiếu KPI tháng {month} của {member}"},
 		"workspace_performance_updated": {"Cập nhật hiệu suất workspace", "Một bản ghi hiệu suất workspace vừa được tạo"},
 	},
 	"en": {
@@ -82,6 +85,9 @@ var notifCatalog = map[string]map[string]notifTmpl{
 		"late_log_created":              {"New late arrival log", "A new late arrival log was added"},
 		"customer_feedback_created":     {"New customer feedback", "New customer feedback was added"},
 		"project_feedback_created":      {"New feedback", "{submitter} sent feedback on \"{featureName}\" in {projectName}"},
+		"kpi_sheet_to_sign":             {"KPI sheet to sign", "The {month} KPI sheet of {member} is waiting for your signature"},
+		"kpi_sheet_completed":           {"KPI sheet approved", "Your {month} KPI sheet was approved"},
+		"kpi_sheet_returned":            {"KPI sheet signature removed", "{caller} removed your signature from the {month} KPI sheet of {member}"},
 		"workspace_performance_updated": {"Workspace performance updated", "A workspace performance record was created"},
 	},
 }

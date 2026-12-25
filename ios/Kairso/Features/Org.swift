@@ -196,6 +196,10 @@ private struct ChartTab: View {
                     ChartNodeRow(
                         node: n, depth: row.depth, name: name(n), member: byUser[n.userId ?? ""], roles: held[n.userId ?? ""] ?? [],
                         people: n.kind == "unit" ? tree.people(id) : 0, reports: tree.kids(id).count,
+                        signers: [
+                            byUser[n.kpiControllerId ?? ""]?.userName.map { L("org_kpi_controller", $0) },
+                            byUser[n.kpiApproverId ?? ""]?.userName.map { L("org_kpi_approver", $0) },
+                        ].compactMap { $0 },
                         path: search.isEmpty ? nil : tree.path(id).joined(separator: " › "),
                         expanded: row.hasKids ? !collapsed.contains(id) : nil,
                         onToggle: { toggle(id) }
@@ -234,6 +238,7 @@ private struct ChartNodeRow: View {
     let roles: [RoleResponse]
     let people: Int
     let reports: Int
+    let signers: [String]
     let path: String?
     let expanded: Bool?
     let onToggle: () -> Void
@@ -267,6 +272,7 @@ private struct ChartNodeRow: View {
                         path.flatMap { $0.isEmpty ? nil : $0 },
                     ].compactMap { $0 }.joined(separator: " · ")
                     if !sub.isEmpty { Text(sub).font(.caption).foregroundStyle(K.inkFaint).lineLimit(2) }
+                    ForEach(signers, id: \.self) { Text($0).font(.caption).foregroundStyle(K.inkFaint).lineLimit(1) }
                     if !unit && !roles.isEmpty { RoleChips(held: roles).padding(.top, 2) }
                 }
                 Spacer(minLength: 0)

@@ -142,20 +142,22 @@ func (q *Queries) CreateOfficeFloor(ctx context.Context, arg CreateOfficeFloorPa
 }
 
 const createOrgNode = `-- name: CreateOrgNode :one
-INSERT INTO org_nodes (workspace_id, parent_id, kind, name, title, user_id, color, position)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-RETURNING id, workspace_id, parent_id, kind, name, title, user_id, color, position, created_at, updated_at
+INSERT INTO org_nodes (workspace_id, parent_id, kind, name, title, user_id, color, position, kpi_controller_id, kpi_approver_id)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+RETURNING id, workspace_id, parent_id, kind, name, title, user_id, color, position, created_at, updated_at, kpi_controller_id, kpi_approver_id
 `
 
 type CreateOrgNodeParams struct {
-	WorkspaceID pgtype.UUID `json:"workspace_id"`
-	ParentID    pgtype.UUID `json:"parent_id"`
-	Kind        string      `json:"kind"`
-	Name        string      `json:"name"`
-	Title       string      `json:"title"`
-	UserID      pgtype.UUID `json:"user_id"`
-	Color       string      `json:"color"`
-	Position    int32       `json:"position"`
+	WorkspaceID     pgtype.UUID `json:"workspace_id"`
+	ParentID        pgtype.UUID `json:"parent_id"`
+	Kind            string      `json:"kind"`
+	Name            string      `json:"name"`
+	Title           string      `json:"title"`
+	UserID          pgtype.UUID `json:"user_id"`
+	Color           string      `json:"color"`
+	Position        int32       `json:"position"`
+	KpiControllerID pgtype.UUID `json:"kpi_controller_id"`
+	KpiApproverID   pgtype.UUID `json:"kpi_approver_id"`
 }
 
 func (q *Queries) CreateOrgNode(ctx context.Context, arg CreateOrgNodeParams) (OrgNode, error) {
@@ -168,6 +170,8 @@ func (q *Queries) CreateOrgNode(ctx context.Context, arg CreateOrgNodeParams) (O
 		arg.UserID,
 		arg.Color,
 		arg.Position,
+		arg.KpiControllerID,
+		arg.KpiApproverID,
 	)
 	var i OrgNode
 	err := row.Scan(
@@ -182,6 +186,8 @@ func (q *Queries) CreateOrgNode(ctx context.Context, arg CreateOrgNodeParams) (O
 		&i.Position,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.KpiControllerID,
+		&i.KpiApproverID,
 	)
 	return i, err
 }
@@ -364,7 +370,7 @@ func (q *Queries) GetOfficeFloor(ctx context.Context, arg GetOfficeFloorParams) 
 }
 
 const getOrgNode = `-- name: GetOrgNode :one
-SELECT id, workspace_id, parent_id, kind, name, title, user_id, color, position, created_at, updated_at FROM org_nodes WHERE id = $1 AND workspace_id = $2
+SELECT id, workspace_id, parent_id, kind, name, title, user_id, color, position, created_at, updated_at, kpi_controller_id, kpi_approver_id FROM org_nodes WHERE id = $1 AND workspace_id = $2
 `
 
 type GetOrgNodeParams struct {
@@ -387,6 +393,8 @@ func (q *Queries) GetOrgNode(ctx context.Context, arg GetOrgNodeParams) (OrgNode
 		&i.Position,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.KpiControllerID,
+		&i.KpiApproverID,
 	)
 	return i, err
 }
@@ -674,7 +682,7 @@ func (q *Queries) ListOfficeSeats(ctx context.Context, workspaceID pgtype.UUID) 
 
 const listOrgNodes = `-- name: ListOrgNodes :many
 
-SELECT id, workspace_id, parent_id, kind, name, title, user_id, color, position, created_at, updated_at FROM org_nodes WHERE workspace_id = $1 ORDER BY position, created_at
+SELECT id, workspace_id, parent_id, kind, name, title, user_id, color, position, created_at, updated_at, kpi_controller_id, kpi_approver_id FROM org_nodes WHERE workspace_id = $1 ORDER BY position, created_at
 `
 
 // ---- Org chart ----
@@ -699,6 +707,8 @@ func (q *Queries) ListOrgNodes(ctx context.Context, workspaceID pgtype.UUID) ([]
 			&i.Position,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			&i.KpiControllerID,
+			&i.KpiApproverID,
 		); err != nil {
 			return nil, err
 		}
@@ -925,19 +935,21 @@ func (q *Queries) UpdateOfficeFloor(ctx context.Context, arg UpdateOfficeFloorPa
 
 const updateOrgNode = `-- name: UpdateOrgNode :one
 UPDATE org_nodes
-SET parent_id = $3, name = $4, title = $5, color = $6, position = $7
+SET parent_id = $3, name = $4, title = $5, color = $6, position = $7, kpi_controller_id = $8, kpi_approver_id = $9
 WHERE id = $1 AND workspace_id = $2
-RETURNING id, workspace_id, parent_id, kind, name, title, user_id, color, position, created_at, updated_at
+RETURNING id, workspace_id, parent_id, kind, name, title, user_id, color, position, created_at, updated_at, kpi_controller_id, kpi_approver_id
 `
 
 type UpdateOrgNodeParams struct {
-	ID          pgtype.UUID `json:"id"`
-	WorkspaceID pgtype.UUID `json:"workspace_id"`
-	ParentID    pgtype.UUID `json:"parent_id"`
-	Name        string      `json:"name"`
-	Title       string      `json:"title"`
-	Color       string      `json:"color"`
-	Position    int32       `json:"position"`
+	ID              pgtype.UUID `json:"id"`
+	WorkspaceID     pgtype.UUID `json:"workspace_id"`
+	ParentID        pgtype.UUID `json:"parent_id"`
+	Name            string      `json:"name"`
+	Title           string      `json:"title"`
+	Color           string      `json:"color"`
+	Position        int32       `json:"position"`
+	KpiControllerID pgtype.UUID `json:"kpi_controller_id"`
+	KpiApproverID   pgtype.UUID `json:"kpi_approver_id"`
 }
 
 func (q *Queries) UpdateOrgNode(ctx context.Context, arg UpdateOrgNodeParams) (OrgNode, error) {
@@ -949,6 +961,8 @@ func (q *Queries) UpdateOrgNode(ctx context.Context, arg UpdateOrgNodeParams) (O
 		arg.Title,
 		arg.Color,
 		arg.Position,
+		arg.KpiControllerID,
+		arg.KpiApproverID,
 	)
 	var i OrgNode
 	err := row.Scan(
@@ -963,6 +977,8 @@ func (q *Queries) UpdateOrgNode(ctx context.Context, arg UpdateOrgNodeParams) (O
 		&i.Position,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.KpiControllerID,
+		&i.KpiApproverID,
 	)
 	return i, err
 }

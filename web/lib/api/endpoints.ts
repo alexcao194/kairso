@@ -1074,11 +1074,19 @@ export const getWorkspaceKpi = (workspaceId: string, query?: GetWorkspaceKpiQuer
 export const putWorkspaceKpiAttitude = (workspaceId: string, body: S.SetAttitudeRequest, opts?: RequestOptions): Promise<S.AttitudeResponse> =>
   request<S.AttitudeResponse>("PUT", `/v1/workspaces/${enc(workspaceId)}/kpi/attitude`, { body, ...opts });
 
+/** PUT /v1/workspaces/{workspaceId}/kpi/closing
+ * Close a month's KPI and store hand-made changes
+ * Stores the real figures of the given members and, next to them, what was changed by hand; the real figures are never overwritten by a change. Needs performance.manage. */
+export const putWorkspaceKpiClosing = (workspaceId: string, body: S.SaveKPIClosingRequest, opts?: RequestOptions): Promise<S.KPISheetResponse[]> =>
+  request<S.KPISheetResponse[]>("PUT", `/v1/workspaces/${enc(workspaceId)}/kpi/closing`, { body, ...opts });
+
 export interface GetWorkspaceKpiExportQuery {
   /** Month (YYYY-MM, defaults to current month) */
   month?: string;
   /** Export one member only; omit for the whole group */
   memberId?: string;
+  /** Use the figures changed by hand; those sheets carry no signature */
+  adjusted?: boolean;
 }
 /** GET /v1/workspaces/{workspaceId}/kpi/export
  * Export monthly KPI appraisal sheets as an Excel workbook (admin/holder only) */
@@ -1094,6 +1102,22 @@ export interface GetWorkspaceKpiMeQuery {
 export const getWorkspaceKpiMe = (workspaceId: string, query?: GetWorkspaceKpiMeQuery, opts?: RequestOptions): Promise<S.KPIMemberResponse> =>
   request<S.KPIMemberResponse>("GET", `/v1/workspaces/${enc(workspaceId)}/kpi/me`, { query, ...opts });
 
+export interface GetWorkspaceKpiPdfQuery {
+  /** Month (YYYY-MM, defaults to current month) */
+  month?: string;
+  /** One member only */
+  memberId?: string;
+  /** Print the figures changed by hand; those sheets carry no signature. Needs performance.manage */
+  adjusted?: boolean;
+  /** digital: stamp online signatures; wet: leave the boxes empty to sign by hand */
+  sign?: "digital" | "wet";
+}
+/** GET /v1/workspaces/{workspaceId}/kpi/pdf
+ * Export KPI sheets as a PDF
+ * A4 landscape, one sheet per page. Without memberId: every sheet the caller may see. */
+export const getWorkspaceKpiPdf = (workspaceId: string, query?: GetWorkspaceKpiPdfQuery, opts?: RequestOptions): Promise<unknown> =>
+  request<unknown>("GET", `/v1/workspaces/${enc(workspaceId)}/kpi/pdf`, { query, ...opts });
+
 /** GET /v1/workspaces/{workspaceId}/kpi/settings
  * Get workspace KPI weight settings (holder only) */
 export const getWorkspaceKpiSettings = (workspaceId: string, opts?: RequestOptions): Promise<S.KPISettingsResponse> =>
@@ -1103,6 +1127,47 @@ export const getWorkspaceKpiSettings = (workspaceId: string, opts?: RequestOptio
  * Configure workspace KPI weight settings (holder only) */
 export const putWorkspaceKpiSettings = (workspaceId: string, body: S.UpsertKPISettingsRequest, opts?: RequestOptions): Promise<S.KPISettingsResponse> =>
   request<S.KPISettingsResponse>("PUT", `/v1/workspaces/${enc(workspaceId)}/kpi/settings`, { body, ...opts });
+
+export interface GetWorkspaceKpiSheetsQuery {
+  /** Month (YYYY-MM, defaults to current month) */
+  month?: string;
+  /** Include the criteria of every sheet */
+  detail?: boolean;
+}
+/** GET /v1/workspaces/{workspaceId}/kpi/sheets
+ * List KPI sheets of a month and their signatures
+ * The caller's own sheet, those they control or approve by the org chart, and everyone's with the performance.manage permission. */
+export const getWorkspaceKpiSheets = (workspaceId: string, query?: GetWorkspaceKpiSheetsQuery, opts?: RequestOptions): Promise<S.KPISheetResponse[]> =>
+  request<S.KPISheetResponse[]>("GET", `/v1/workspaces/${enc(workspaceId)}/kpi/sheets`, { query, ...opts });
+
+export interface GetWorkspaceKpiSheetQuery {
+  /** Month (YYYY-MM, defaults to current month) */
+  month?: string;
+}
+/** GET /v1/workspaces/{workspaceId}/kpi/sheets/{memberId}
+ * Get one KPI sheet with its criteria */
+export const getWorkspaceKpiSheet = (workspaceId: string, memberId: string, query?: GetWorkspaceKpiSheetQuery, opts?: RequestOptions): Promise<S.KPISheetResponse> =>
+  request<S.KPISheetResponse>("GET", `/v1/workspaces/${enc(workspaceId)}/kpi/sheets/${enc(memberId)}`, { query, ...opts });
+
+export interface PostWorkspaceKpiSheetSignatureQuery {
+  /** Month (YYYY-MM) */
+  month: string;
+}
+/** POST /v1/workspaces/{workspaceId}/kpi/sheets/{memberId}/signatures/{role}
+ * Sign a KPI sheet
+ * Signing order: performer (the member), controller, approver. The first signature freezes the sheet's figures. */
+export const postWorkspaceKpiSheetSignature = (workspaceId: string, memberId: string, role: string, query: PostWorkspaceKpiSheetSignatureQuery, opts?: RequestOptions): Promise<S.KPISheetResponse> =>
+  request<S.KPISheetResponse>("POST", `/v1/workspaces/${enc(workspaceId)}/kpi/sheets/${enc(memberId)}/signatures/${enc(role)}`, { query, ...opts });
+
+export interface DeleteWorkspaceKpiSheetSignatureQuery {
+  /** Month (YYYY-MM) */
+  month: string;
+}
+/** DELETE /v1/workspaces/{workspaceId}/kpi/sheets/{memberId}/signatures/{role}
+ * Remove a KPI sheet signature
+ * Signatures come off in reverse order. Allowed for the signer, the sheet's controller and approver, and members with performance.manage. Removing the last one unfreezes the sheet. */
+export const deleteWorkspaceKpiSheetSignature = (workspaceId: string, memberId: string, role: string, query: DeleteWorkspaceKpiSheetSignatureQuery, opts?: RequestOptions): Promise<S.KPISheetResponse> =>
+  request<S.KPISheetResponse>("DELETE", `/v1/workspaces/${enc(workspaceId)}/kpi/sheets/${enc(memberId)}/signatures/${enc(role)}`, { query, ...opts });
 
 export interface GetWorkspaceLabelsQuery {
   /** Comma-separated project IDs */

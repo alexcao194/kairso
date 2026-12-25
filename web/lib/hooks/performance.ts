@@ -6,6 +6,7 @@ import type {
   CreateFeedbackRequest,
   CreateInitiativeRequest,
   CreateLateLogRequest,
+  SaveKPIClosingRequest,
   SetAttitudeRequest,
   UpdateFeedbackRequest,
   UpdateInitiativeRequest,
@@ -29,6 +30,15 @@ export const useMemberBreakdown = (ws: string, memberId: string, month: string) 
   useQuery({ queryKey: qk.kpi(ws, "breakdown", { memberId, month }), queryFn: () => api.getWorkspaceMemberBreakdown(ws, memberId, { month }), enabled: !!ws && !!memberId });
 export const useKpiSettings = (ws: string, enabled: boolean) => useQuery({ queryKey: qk.kpi(ws, "settings"), queryFn: () => api.getWorkspaceKpiSettings(ws), enabled: enabled && !!ws });
 
+/** The same with every criterion, for editing the figures before downloading. */
+export const useKpiSheetsDetail = (ws: string, month: string) =>
+  useQuery({ queryKey: qk.kpi(ws, "sheets", { month, detail: true }), queryFn: () => api.getWorkspaceKpiSheets(ws, { month, detail: true }), enabled: !!ws });
+/** Sheets of a month the caller may see: own, controlled, approved, or all for managers. */
+export const useKpiSheets = (ws: string, month: string) =>
+  useQuery({ queryKey: qk.kpi(ws, "sheets", { month }), queryFn: () => api.getWorkspaceKpiSheets(ws, { month }), enabled: !!ws });
+export const useKpiSheet = (ws: string, memberId: string, month: string) =>
+  useQuery({ queryKey: qk.kpi(ws, "sheet", { memberId, month }), queryFn: () => api.getWorkspaceKpiSheet(ws, memberId, { month }), enabled: !!ws && !!memberId });
+
 export function usePerformanceMutations(ws: string) {
   const qc = useQueryClient();
   const inv = (...roots: string[]) => () => roots.forEach((r) => qc.invalidateQueries({ queryKey: [r] }));
@@ -43,6 +53,11 @@ export function usePerformanceMutations(ws: string) {
     updateFeedback: useMutation({ mutationFn: ({ id, body }: { id: string; body: UpdateFeedbackRequest }) => api.patchFeedback(id, body), onSuccess: inv("feedbacks", "kpi") }),
     deleteFeedback: useMutation({ mutationFn: (id: string) => api.deleteFeedback(id), onSuccess: inv("feedbacks", "kpi") }),
     setAttitude: useMutation({ mutationFn: (b: SetAttitudeRequest) => api.putWorkspaceKpiAttitude(ws, b), onSuccess: inv("kpi") }),
+    // A refused signature usually means someone else just signed: refresh either way.
+    signSheet: useMutation({ mutationFn: (v: { memberId: string; month: string; role: string }) => api.postWorkspaceKpiSheetSignature(ws, v.memberId, v.role, { month: v.month }), onSettled: inv("kpi") }),
+    unsignSheet: useMutation({ mutationFn: (v: { memberId: string; month: string; role: string }) => api.deleteWorkspaceKpiSheetSignature(ws, v.memberId, v.role, { month: v.month }), onSettled: inv("kpi") }),
+    /** Stores the month: the real figures stay, the edited ones are kept beside them. */
+    closeKpi: useMutation({ mutationFn: (b: SaveKPIClosingRequest) => api.putWorkspaceKpiClosing(ws, b), onSuccess: inv("kpi", "payroll", "stats") }),
     saveKpiSettings: useMutation({ mutationFn: (b: UpsertKPISettingsRequest) => api.putWorkspaceKpiSettings(ws, b), onSuccess: inv("kpi") }),
   };
 }

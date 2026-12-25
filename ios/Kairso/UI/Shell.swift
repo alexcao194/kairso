@@ -20,11 +20,13 @@ final class WorkspaceContext: ObservableObject {
 enum Route: Hashable {
     case task(String)
     case project(String, String)
-    case projects, files, quotes, customers, meetings, analytics, settings, whatsNew, workspaces
+    case projects, files, quotes, customers, meetings, settings, whatsNew, workspaces
     case quote(String)
     case meeting(String)
     case performance(String)
     case member(String)
+    case analytics(String)
+    case kpiSheet(String, String)
     case settingsSection(String)
     case calendar(String)
     case org(String)
@@ -82,6 +84,7 @@ func notificationRoute(_ d: [String: String]) -> Route? {
     case "initiative_created": return .performance("initiatives")
     case "customer_feedback_created": return .performance("feedbacks")
     case "project_feedback_created": return projectId.isEmpty ? nil : .project(projectId, "feedback")
+    case "kpi_sheet_to_sign", "kpi_sheet_completed", "kpi_sheet_returned": return target.isEmpty ? .analytics("sheets") : .kpiSheet(target, d["period"] ?? monthKey(Date()))
     case "late_log_created": return .calendar("late")
     case "work_schedule_registration": return .calendar("team")
     case "attendance_correction_request_submitted", "attendance_correction_request_approved", "attendance_correction_request_rejected": return .calendar("requests")
@@ -104,7 +107,8 @@ func destination(_ r: Route) -> some View {
     case .meetings: MeetingsView()
     case .meeting(let id): MeetingDetailView(meetingId: id)
     case .performance(let tab): PerformanceView(initialTab: tab)
-    case .analytics: AnalyticsView()
+    case .analytics(let tab): AnalyticsView(initialTab: tab)
+    case .kpiSheet(let id, let month): KpiSheetView(memberId: id, monthKeyValue: month)
     case .member(let id): MemberBreakdownView(memberId: id)
     case .settings: SettingsView()
     case .settingsSection(let s): SettingsSectionView(section: s)

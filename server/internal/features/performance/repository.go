@@ -2,6 +2,7 @@ package performance
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"time"
 
@@ -13,6 +14,7 @@ import (
 	"github.com/alexcao194/kairso/internal/features/workspace"
 	"github.com/alexcao194/kairso/pkg/pagination"
 	"github.com/alexcao194/kairso/pkg/pgutil"
+	"github.com/alexcao194/kairso/pkg/vntime"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -64,21 +66,6 @@ func (r *repository) GetWorkspaceAliasByID(ctx context.Context, workspaceID stri
 		return "", err
 	}
 	return pgutil.UUIDToString(wid), nil
-}
-
-func (r *repository) GetWorkspaceHolderName(ctx context.Context, workspaceAlias string) (string, error) {
-	wid, err := pgutil.ParseUUID(workspaceAlias)
-	if err != nil {
-		return "", err
-	}
-	name, err := r.queries.GetWorkspaceHolderName(ctx, wid)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return "", nil
-	}
-	if err != nil {
-		return "", err
-	}
-	return name, nil
 }
 
 func (r *repository) ListWorkspaceMembersForStatistics(ctx context.Context, workspaceAlias, memberID string) ([]database.ListWorkspaceMembersForStatisticsRow, error) {
@@ -914,4 +901,210 @@ func (r *repository) ListMemberTaskBreakdown(ctx context.Context, workspaceAlias
 // GetCallerAccess returns what the caller may do in the workspace (zero Grant for a non-member).
 func (r *repository) GetCallerAccess(ctx context.Context, workspaceID, callerID string) (access.Grant, error) {
 	return access.Load(ctx, r.queries, workspaceID, callerID)
+}
+
+func (r *repository) ExecTx(ctx context.Context, fn func(Repository) error) error {
+	tx, err := r.db.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	if err := fn(&repository{queries: r.queries.WithTx(tx), db: r.db}); err != nil {
+		_ = tx.Rollback(ctx)
+		return err
+	}
+	return tx.Commit(ctx)
+}
+
+func (r *repository) ListOrgNodes(ctx context.Context, workspaceID string) ([]database.OrgNode, error) {
+	wid, err := pgutil.ParseUUID(workspaceID)
+	if err != nil {
+		return nil, err
+	}
+	return r.queries.ListOrgNodes(ctx, wid)
+}
+
+// ListKPISheets returns the signed sheets of a month by member ID (memberID "" = everyone).
+func (r *repository) ListKPISheets(ctx context.Context, workspaceID, memberID string, month time.Time) (map[string]kpiSignedSheet, error) {
+	wid, err := pgutil.ParseUUID(workspaceID)
+	if err != nil {
+		return nil, err
+	}
+	arg := database.ListKPISheetsParams{WorkspaceID: wid, Month: pgDateOf(month)}
+	if memberID != "" {
+		if arg.MemberID, err = pgutil.ParseUUID(memberID); err != nil {
+			return nil, ErrNotFound
+		}
+	}
+	rows, err := r.queries.ListKPISheets(ctx, arg)
+	if err != nil || len(rows) == 0 {
+		return nil, err
+	}
+	ids := make([]pgtype.UUID, 0, len(rows))
+	for _, row := range rows {
+		ids = append(ids, row.ID)
+	}
+	sigs, err := r.queries.ListKPISheetSignatures(ctx, ids)
+	if err != nil {
+		return nil, err
+	}
+	bySheet := map[pgtype.UUID][]KPISignature{}
+	for _, sig := range sigs {
+		bySheet[sig.SheetID] = append(bySheet[sig.SheetID], kpiSignatureFromRow(sig))
+	}
+	out := make(map[string]kpiSignedSheet, len(rows))
+	for _, row := range rows {
+		sheet := kpiSignedSheet{signatures: bySheet[row.ID]}
+		if err := json.Unmarshal(row.Snapshot, &sheet.snapshot); err != nil {
+			return nil, err
+		}
+		out[pgutil.UUIDToString(row.MemberID)] = sheet
+	}
+	return out, nil
+}
+
+func (r *repository) CreateKPISheet(ctx context.Context, workspaceID, memberID string, month time.Time, snap kpiSnapshot) error {
+	wid, err := pgutil.ParseUUID(workspaceID)
+	if err != nil {
+		return err
+	}
+	mid, err := pgutil.ParseUUID(memberID)
+	if err != nil {
+		return err
+	}
+	raw, err := json.Marshal(snap)
+	if err != nil {
+		return err
+	}
+	return r.queries.CreateKPISheet(ctx, database.CreateKPISheetParams{WorkspaceID: wid, MemberID: mid, Month: pgDateOf(month), Snapshot: raw})
+}
+
+// LockKPISheet locks a signed sheet and reads its current signatures. ErrNotFound when unsigned.
+func (r *repository) LockKPISheet(ctx context.Context, workspaceID, memberID string, month time.Time) (pgtype.UUID, []KPISignature, error) {
+	wid, err := pgutil.ParseUUID(workspaceID)
+	if err != nil {
+		return wid, nil, err
+	}
+	mid, err := pgutil.ParseUUID(memberID)
+	if err != nil {
+		return mid, nil, err
+	}
+	id, err := r.queries.LockKPISheet(ctx, database.LockKPISheetParams{WorkspaceID: wid, MemberID: mid, Month: pgDateOf(month)})
+	if errors.Is(err, pgx.ErrNoRows) {
+		return id, nil, ErrNotFound
+	}
+	if err != nil {
+		return id, nil, err
+	}
+	rows, err := r.queries.ListKPISheetSignatures(ctx, []pgtype.UUID{id})
+	if err != nil {
+		return id, nil, err
+	}
+	sigs := make([]KPISignature, 0, len(rows))
+	for _, row := range rows {
+		sigs = append(sigs, kpiSignatureFromRow(row))
+	}
+	return id, sigs, nil
+}
+
+func (r *repository) InsertKPISignature(ctx context.Context, sheetID pgtype.UUID, role, userID string) error {
+	uid, err := pgutil.ParseUUID(userID)
+	if err != nil {
+		return err
+	}
+	return r.queries.InsertKPISheetSignature(ctx, database.InsertKPISheetSignatureParams{SheetID: sheetID, Role: role, UserID: uid})
+}
+
+func (r *repository) DeleteKPISignature(ctx context.Context, sheetID pgtype.UUID, role string) error {
+	return r.queries.DeleteKPISheetSignature(ctx, database.DeleteKPISheetSignatureParams{SheetID: sheetID, Role: role})
+}
+
+func (r *repository) DeleteKPISheet(ctx context.Context, sheetID pgtype.UUID) error {
+	return r.queries.DeleteKPISheet(ctx, sheetID)
+}
+
+// ListKPIClosings returns the closed or adjusted months by member ID (memberID "" = everyone).
+func (r *repository) ListKPIClosings(ctx context.Context, workspaceID, memberID string, month time.Time) (map[string]kpiClosing, error) {
+	wid, err := pgutil.ParseUUID(workspaceID)
+	if err != nil {
+		return nil, err
+	}
+	mid, err := pgUUIDOrNullStr(memberID)
+	if err != nil {
+		return nil, ErrNotFound
+	}
+	rows, err := r.queries.ListKPIClosings(ctx, database.ListKPIClosingsParams{WorkspaceID: wid, Month: pgDateOf(month), MemberID: mid})
+	if err != nil {
+		return nil, err
+	}
+	out := make(map[string]kpiClosing, len(rows))
+	for _, row := range rows {
+		c := kpiClosing{closedAt: row.ClosedAt.Time.In(vntime.Location), closedBy: row.ClosedByName, adjustedBy: row.AdjustedByName}
+		if err := json.Unmarshal(row.Snapshot, &c.snapshot); err != nil {
+			return nil, err
+		}
+		if len(row.Adjusted) > 0 {
+			c.adjusted = &kpiAdjusted{}
+			if err := json.Unmarshal(row.Adjusted, c.adjusted); err != nil {
+				return nil, err
+			}
+			c.adjustedAt = row.AdjustedAt.Time.In(vntime.Location)
+		}
+		out[pgutil.UUIDToString(row.MemberID)] = c
+	}
+	return out, nil
+}
+
+func (r *repository) CloseKPI(ctx context.Context, workspaceID, memberID string, month time.Time, snap kpiSnapshot, closedBy string) error {
+	wid, err := pgutil.ParseUUID(workspaceID)
+	if err != nil {
+		return err
+	}
+	mid, err := pgutil.ParseUUID(memberID)
+	if err != nil {
+		return err
+	}
+	by, err := pgUUIDOrNullStr(closedBy)
+	if err != nil {
+		return err
+	}
+	raw, err := json.Marshal(snap)
+	if err != nil {
+		return err
+	}
+	return r.queries.CloseKPI(ctx, database.CloseKPIParams{WorkspaceID: wid, MemberID: mid, Month: pgDateOf(month), Snapshot: raw, ClosedBy: by})
+}
+
+// AdjustKPI sets (or, with nil, removes) the hand-made changes of a stored month.
+func (r *repository) AdjustKPI(ctx context.Context, workspaceID, memberID string, month time.Time, adj *kpiAdjusted, userID string) error {
+	wid, err := pgutil.ParseUUID(workspaceID)
+	if err != nil {
+		return err
+	}
+	mid, err := pgutil.ParseUUID(memberID)
+	if err != nil {
+		return err
+	}
+	uid, err := pgutil.ParseUUID(userID)
+	if err != nil {
+		return err
+	}
+	var raw []byte
+	if adj != nil {
+		if raw, err = json.Marshal(adj); err != nil {
+			return err
+		}
+	}
+	return r.queries.AdjustKPI(ctx, database.AdjustKPIParams{WorkspaceID: wid, MemberID: mid, Month: pgDateOf(month), Adjusted: raw, UserID: uid})
+}
+
+func (r *repository) ListWorkspacesToCloseKPI(ctx context.Context, month, monthEnd time.Time) ([]string, error) {
+	ids, err := r.queries.ListWorkspacesToCloseKPI(ctx, database.ListWorkspacesToCloseKPIParams{Month: pgDateOf(month), MonthEnd: pgtype.Timestamptz{Time: monthEnd, Valid: true}})
+	if err != nil {
+		return nil, err
+	}
+	out := make([]string, 0, len(ids))
+	for _, id := range ids {
+		out = append(out, pgutil.UUIDToString(id))
+	}
+	return out, nil
 }

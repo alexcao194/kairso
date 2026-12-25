@@ -25,6 +25,7 @@ private let eventTopics: [(String, Set<Topic>)] = [
     ("feedback.", [.performance]),
     ("attitude.", [.performance]),
     ("kpi_settings.", [.performance]),
+    ("kpi_sheet.", [.performance]),
     ("attendance_correction_request.", [.attendance]),
     ("attendance_settings.", [.attendance]),
     ("attendance.", [.attendance]),
@@ -33,7 +34,7 @@ private let eventTopics: [(String, Set<Topic>)] = [
     ("notification.", [.notifications]),
     // Custom roles add permissions, so they also refresh what the user may do (me) and member lists.
     ("org.role", [.roles, .members, .me]),
-    ("org.chart", [.orgChart]),
+    ("org.chart", [.orgChart, .performance]),
     ("office.", [.office]),
 ]
 

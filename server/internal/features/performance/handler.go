@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/alexcao194/kairso/internal/api/rest/middleware"
+	"github.com/alexcao194/kairso/internal/features/docpdf"
 	"github.com/alexcao194/kairso/pkg/httpx"
 	"github.com/alexcao194/kairso/pkg/pagination"
 )
@@ -17,7 +18,11 @@ type Handler struct {
 	lateLogs    LateLogService
 	feedbacks   FeedbackService
 	kpi         KPIService
+	pdf         *docpdf.Exporter
 }
+
+// SetPDF enables PDF export.
+func (h *Handler) SetPDF(e *docpdf.Exporter) { h.pdf = e }
 
 func NewHandler(initiatives InitiativeService, lateLogs LateLogService, feedbacks FeedbackService, kpi KPIService) *Handler {
 	return &Handler{initiatives: initiatives, lateLogs: lateLogs, feedbacks: feedbacks, kpi: kpi}
@@ -41,6 +46,12 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux, authMid *middleware.AuthMid
 
 	mux.HandleFunc("GET /v1/workspaces/{workspaceId}/kpi", authMid.Handle(h.GetKPI))
 	mux.HandleFunc("GET /v1/workspaces/{workspaceId}/kpi/export", authMid.Handle(h.ExportKPI))
+	mux.HandleFunc("GET /v1/workspaces/{workspaceId}/kpi/pdf", authMid.Handle(h.ExportKPIPDF))
+	mux.HandleFunc("PUT /v1/workspaces/{workspaceId}/kpi/closing", authMid.Handle(h.SaveKPIClosing))
+	mux.HandleFunc("GET /v1/workspaces/{workspaceId}/kpi/sheets", authMid.Handle(h.ListKPISheets))
+	mux.HandleFunc("GET /v1/workspaces/{workspaceId}/kpi/sheets/{memberId}", authMid.Handle(h.GetKPISheet))
+	mux.HandleFunc("POST /v1/workspaces/{workspaceId}/kpi/sheets/{memberId}/signatures/{role}", authMid.Handle(h.SignKPISheet))
+	mux.HandleFunc("DELETE /v1/workspaces/{workspaceId}/kpi/sheets/{memberId}/signatures/{role}", authMid.Handle(h.UnsignKPISheet))
 	mux.HandleFunc("GET /v1/workspaces/{workspaceId}/kpi/me", authMid.Handle(h.GetMyKPI))
 	mux.HandleFunc("GET /v1/workspaces/{workspaceId}/members/{memberId}/breakdown", authMid.Handle(h.GetMemberTaskBreakdown))
 	mux.HandleFunc("PUT /v1/workspaces/{workspaceId}/kpi/attitude", authMid.Handle(h.SetAttitude))
@@ -54,6 +65,8 @@ func writeServiceError(w http.ResponseWriter, err error, fallback string) {
 		httpx.Error(w, http.StatusForbidden, err.Error())
 	case errors.Is(err, ErrNotFound):
 		httpx.Error(w, http.StatusNotFound, err.Error())
+	case errors.Is(err, ErrConflict):
+		httpx.Error(w, http.StatusConflict, strings.TrimPrefix(err.Error(), ErrConflict.Error()+": "))
 	case errors.Is(err, ErrInvalid):
 		httpx.Error(w, http.StatusBadRequest, strings.TrimPrefix(err.Error(), ErrInvalid.Error()+": "))
 	default:
@@ -438,6 +451,7 @@ func (h *Handler) GetKPI(w http.ResponseWriter, r *http.Request) {
 // @Param workspaceId path string true "Workspace ID"
 // @Param month query string false "Month (YYYY-MM, defaults to current month)"
 // @Param memberId query string false "Export one member only; omit for the whole group"
+// @Param adjusted query bool false "Use the figures changed by hand; those sheets carry no signature"
 // @Success 200 {file} binary "KPI workbook (.xlsx)"
 // @Failure 401 {object} httpx.ErrorResponse
 // @Failure 403 {object} httpx.ErrorResponse

@@ -48,6 +48,23 @@ function descendants(tree: Tree, id: string): Set<string> {
   return out;
 }
 
+function unitSigners(n: OrgNodeResponse, memberById: Map<string, WorkspaceMemberResponse>): string[] {
+  const c = memberById.get(n.kpiControllerId ?? "")?.userName;
+  const a = memberById.get(n.kpiApproverId ?? "")?.userName;
+  return [...(c ? [tr().kpiSheet.cardController(c)] : []), ...(a ? [tr().kpiSheet.cardApprover(a)] : [])];
+}
+
+/** The KPI signer a card would take from the units above it, starting at parentId. */
+function inheritedSigner(tree: Tree, parentId: string, key: "kpiControllerId" | "kpiApproverId"): { userId: string; unit: string } | null {
+  const seen = new Set<string>();
+  for (let n = tree.byId.get(parentId); n && !seen.has(n.id); n = tree.byId.get(n.parentId ?? "")) {
+    seen.add(n.id);
+    const userId = n[key];
+    if (userId) return { userId, unit: n.name };
+  }
+  return null;
+}
+
 function countPeople(tree: Tree, id: string): number {
   let n = 0;
   for (const c of tree.children.get(id) ?? []) n += (c.kind === "person" ? 1 : 0) + countPeople(tree, c.id);
@@ -135,6 +152,7 @@ export function OrgChart() {
         <Card
           node={n}
           member={n.userId ? memberById.get(n.userId) : undefined}
+          signers={unitSigners(n, memberById)}
           roles={roles}
           held={n.userId ? heldBy.get(n.userId) : undefined}
           peopleCount={n.kind === "unit" ? countPeople(tree, n.id) : kids.length}
@@ -264,10 +282,12 @@ function RootDrop({ active, onDrop, children, big }: { active: boolean; onDrop: 
 }
 
 function Card({
-  node, member, roles, held, peopleCount, canEdit, highlighted, dragging, forbidden, onDragStart, onDragEnd, onDrop, onEdit, onAdd, onDelete,
+  node, member, signers, roles, held, peopleCount, canEdit, highlighted, dragging, forbidden, onDragStart, onDragEnd, onDrop, onEdit, onAdd, onDelete,
 }: {
   node: OrgNodeResponse;
   member?: WorkspaceMemberResponse;
+  /** The unit's own KPI signers, when it sets any. */
+  signers?: string[];
   roles: RoleResponse[];
   held?: string[];
   peopleCount: number;
@@ -328,6 +348,7 @@ function Card({
               <span className="block truncate text-[13px] font-semibold text-ink">{name}</span>
               {node.title && <span className="block truncate text-[11.5px] text-ink-muted">{node.title}</span>}
               <span className="block text-[11px] text-ink-faint">{t.people(peopleCount)}</span>
+              {signers?.map((x) => <span key={x} className="block truncate text-[11px] text-ink-faint" title={x}>{x}</span>)}
             </span>
           </div>
         </div>
@@ -408,6 +429,8 @@ function AddNodeModal({ kind, parentId, tree, memberById, roles, heldBy, unplace
   const [title, setTitle] = useState("");
   const [color, setColor] = useState(kind === "unit" ? "blue" : "");
   const [parent, setParent] = useState(parentId ?? "");
+  const [controller, setController] = useState("");
+  const [approver, setApprover] = useState("");
   const [creating, setCreating] = useState(false);
   const [userId, setUserId] = useState(unplaced[0]?.userId ?? "");
   const [picked, setPicked] = useState<string[] | null>(null); // null: unchanged
@@ -416,7 +439,7 @@ function AddNodeModal({ kind, parentId, tree, memberById, roles, heldBy, unplace
   const valid = kind === "unit" ? !!name.trim() : !!userId;
   const submit = () =>
     m.create.mutate(
-      { kind, name: name.trim(), title: kind === "unit" ? title.trim() : "", color, parentId: parent || undefined, userId: kind === "person" ? userId : undefined },
+      { kind, name: name.trim(), title: kind === "unit" ? title.trim() : "", color, parentId: parent || undefined, userId: kind === "person" ? userId : undefined, kpiControllerId: controller || undefined, kpiApproverId: approver || undefined },
       {
         onSuccess: () => {
           if (kind === "person" && picked && !sameIds(picked, held)) roleM.assign.mutate({ userId, roleIds: picked });
@@ -450,6 +473,7 @@ function AddNodeModal({ kind, parentId, tree, memberById, roles, heldBy, unplace
           userId && <PersonRolesField target={memberById.get(userId)} roles={roles} value={chosen} onChange={setPicked} onCreate={() => setCreating(true)} />
         )}
         <Field label={t.parent}>{(p) => <ParentSelect id={p.id} value={parent} onChange={setParent} tree={tree} memberById={memberById} />}</Field>
+        {kind === "unit" && <KpiSignersFields tree={tree} parentId={parent} memberById={memberById} controller={controller} approver={approver} onController={setController} onApprover={setApprover} />}
         {kind === "unit" && (
           <div className="flex flex-col gap-1.5"><span className="text-[12px] font-medium text-ink-2">{t.color}</span><HuePicker value={color} onChange={setColor} label={t.color} /></div>
         )}
@@ -479,13 +503,15 @@ function EditNodeModal({ node, tree, memberById, roles, heldBy, onClose }: {
   const [name, setName] = useState(node.name);
   const [title, setTitle] = useState(node.title);
   const [color, setColor] = useState(node.color);
+  const [controller, setController] = useState(node.kpiControllerId ?? "");
+  const [approver, setApprover] = useState(node.kpiApproverId ?? "");
   const currentParent = node.parentId && tree.byId.has(node.parentId) ? node.parentId : "";
   const [parent, setParent] = useState(currentParent);
   const exclude = useMemo(() => descendants(tree, node.id), [tree, node.id]);
   const valid = !isUnit || !!name.trim();
   const submit = () =>
     m.update.mutate(
-      { id: node.id, body: { name: isUnit ? name.trim() : undefined, title: isUnit ? title.trim() : undefined, color, parentId: parent !== currentParent ? parent : undefined } },
+      { id: node.id, body: { name: isUnit ? name.trim() : undefined, title: isUnit ? title.trim() : undefined, color, parentId: parent !== currentParent ? parent : undefined, kpiControllerId: isUnit ? controller : undefined, kpiApproverId: isUnit ? approver : undefined } },
       {
         onSuccess: () => {
           if (node.userId && picked && !sameIds(picked, held)) roleM.assign.mutate({ userId: node.userId, roleIds: picked });
@@ -516,6 +542,7 @@ function EditNodeModal({ node, tree, memberById, roles, heldBy, onClose }: {
           <PersonRolesField target={member} roles={roles} value={chosen} onChange={setPicked} onCreate={() => setCreating(true)} />
         )}
         <Field label={t.parent}>{(p) => <ParentSelect id={p.id} value={parent} onChange={setParent} tree={tree} memberById={memberById} exclude={exclude} />}</Field>
+        {isUnit && <KpiSignersFields tree={tree} parentId={parent} memberById={memberById} controller={controller} approver={approver} onController={setController} onApprover={setApprover} />}
         {isUnit && (
           <div className="flex flex-col gap-1.5"><span className="text-[12px] font-medium text-ink-2">{t.color}</span><HuePicker value={color} onChange={setColor} label={t.color} /></div>
         )}
@@ -526,6 +553,44 @@ function EditNodeModal({ node, tree, memberById, roles, heldBy, onClose }: {
 }
 
 const sameIds = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x));
+
+/** Who controls and approves the KPI sheets of the people below a unit. */
+function KpiSignersFields({ tree, parentId, memberById, controller, approver, onController, onApprover }: {
+  tree: Tree;
+  parentId: string;
+  memberById: Map<string, WorkspaceMemberResponse>;
+  controller: string;
+  approver: string;
+  onController: (id: string) => void;
+  onApprover: (id: string) => void;
+}) {
+  const t = tr().kpiSheet;
+  const members = [...memberById.values()].sort((a, b) => a.userName.localeCompare(b.userName));
+  const field = (label: string, key: "kpiControllerId" | "kpiApproverId", value: string, onChange: (id: string) => void) => {
+    const from = inheritedSigner(tree, parentId, key);
+    const name = from && memberById.get(from.userId)?.userName;
+    return (
+      <Field label={label}>
+        {(p) => (
+          <Select {...p} value={value} onChange={(e) => onChange(e.target.value)}>
+            <option value="">{name ? t.inheritFrom(name, from.unit) : t.inheritNone}</option>
+            {members.map((x) => <option key={x.userId} value={x.userId}>{x.userName} (@{x.userAlias})</option>)}
+          </Select>
+        )}
+      </Field>
+    );
+  };
+  return (
+    <fieldset className="flex flex-col gap-2 rounded-md border border-line p-3">
+      <legend className="px-1 text-[12px] font-medium text-ink-2">{t.orgTitle}</legend>
+      <div className="flex flex-col gap-3">
+        {field(t.orgController, "kpiControllerId", controller, onController)}
+        {field(t.orgApprover, "kpiApproverId", approver, onApprover)}
+      </div>
+      <p className="text-[12px] text-ink-faint">{t.orgHint}</p>
+    </fieldset>
+  );
+}
 
 /**
  * A person's role on the chart: the custom roles they hold, picked from the workspace's roles (no

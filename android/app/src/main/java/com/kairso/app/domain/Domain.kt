@@ -348,6 +348,7 @@ fun notificationKind(type: String?): NotificationKind = when {
     type == "task_comment_added" || type == "task_mentioned" -> NotificationKind.Comment
     type.startsWith("task_") -> NotificationKind.Task
     type.startsWith("attendance") || type.startsWith("work_schedule") || type == "late_log_created" || type == "daily_report_reminder" -> NotificationKind.Attendance
+    type.startsWith("kpi_sheet") -> NotificationKind.Approval
     type.contains("member") || type == "workspace_invitation" -> NotificationKind.Member
     type.contains("feedback") || type == "initiative_created" -> NotificationKind.Feedback
     else -> NotificationKind.Other

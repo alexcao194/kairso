@@ -24,6 +24,7 @@ const EVENT_ROOTS: Array<[prefix: string, roots: string[]]> = [
   ["feedback.", ["feedbacks", "kpi"]],
   ["attitude.", ["kpi"]],
   ["kpi_settings.", ["kpi"]],
+  ["kpi_sheet.", ["kpi"]],
   ["attendance_correction_request.", ["check-requests", "att-records", "calendar"]],
   ["attendance_settings.", ["att-settings", "att-status"]],
   ["attendance.", ["att-records", "att-status", "att-stats", "calendar"]],
@@ -33,7 +34,7 @@ const EVENT_ROOTS: Array<[prefix: string, roots: string[]]> = [
   ["git.", ["git-connections", "git-events", "git-links"]],
   // Custom roles change permissions, which live under the "members" root.
   ["org.role", ["members"]],
-  ["org.chart", ["org-chart"]],
+  ["org.chart", ["org-chart", "kpi"]],
   ["office.", ["office"]],
 ];
 

@@ -1473,6 +1473,9 @@ struct CreateModuleSprintRequest: Codable, Hashable, Sendable {
 struct CreateOrgNodeRequest: Codable, Hashable, Sendable {
     var color: String?
     var kind: String?
+    var kpiApproverId: String?
+    /// KPIControllerID and KPIApproverID (units only) sign the KPI sheets of the people below this unit, unless a nearer unit sets its own.
+    var kpiControllerId: String?
     var name: String?
     var parentId: String?
     var position: Int?
@@ -1480,9 +1483,11 @@ struct CreateOrgNodeRequest: Codable, Hashable, Sendable {
     var title: String?
     var userId: String?
 
-    init(color: String? = nil, kind: String? = nil, name: String? = nil, parentId: String? = nil, position: Int? = nil, title: String? = nil, userId: String? = nil) {
+    init(color: String? = nil, kind: String? = nil, kpiApproverId: String? = nil, kpiControllerId: String? = nil, name: String? = nil, parentId: String? = nil, position: Int? = nil, title: String? = nil, userId: String? = nil) {
         self.color = color
         self.kind = kind
+        self.kpiApproverId = kpiApproverId
+        self.kpiControllerId = kpiControllerId
         self.name = name
         self.parentId = parentId
         self.position = position
@@ -2491,8 +2496,33 @@ struct JiraStatusCount: Codable, Hashable, Sendable {
     }
 }
 
+struct KPIAdjustment: Codable, Hashable, Sendable {
+    var at: String?
+    var by: String?
+    /// FixedTotal is the total when it was set by hand; null = the sum of the criteria.
+    var fixedTotal: Double?
+    var note: String?
+    /// Results are the changed criteria: section code and number ("B1") to a percentage.
+    var results: [String: Double]?
+    /// TotalKPI is the adjusted KPI.
+    var totalKpi: Double?
+
+    init(at: String? = nil, by: String? = nil, fixedTotal: Double? = nil, note: String? = nil, results: [String: Double]? = nil, totalKpi: Double? = nil) {
+        self.at = at
+        self.by = by
+        self.fixedTotal = fixedTotal
+        self.note = note
+        self.results = results
+        self.totalKpi = totalKpi
+    }
+}
+
 struct KPIMemberResponse: Codable, Hashable, Sendable {
+    /// AdjustedKPI is the total changed by hand, or null.
+    var adjustedKpi: Double?
     var attitude: AttitudeKPIDetail?
+    /// ClosedAt is when the month's figures were stored; null while it is open.
+    var closedAt: String?
     var customer: CustomerKPIDetail?
     var initiative: InitiativeKPIDetail?
     var label: String?
@@ -2506,8 +2536,10 @@ struct KPIMemberResponse: Codable, Hashable, Sendable {
     var quality: QualityKPIDetail?
     var totalKpi: Double?
 
-    init(attitude: AttitudeKPIDetail? = nil, customer: CustomerKPIDetail? = nil, initiative: InitiativeKPIDetail? = nil, label: String? = nil, memberAlias: String? = nil, memberAvatar: String? = nil, memberId: String? = nil, memberName: String? = nil, period: String? = nil, progress: ProgressKPIDetail? = nil, punctuality: PunctualityKPIDetail? = nil, quality: QualityKPIDetail? = nil, totalKpi: Double? = nil) {
+    init(adjustedKpi: Double? = nil, attitude: AttitudeKPIDetail? = nil, closedAt: String? = nil, customer: CustomerKPIDetail? = nil, initiative: InitiativeKPIDetail? = nil, label: String? = nil, memberAlias: String? = nil, memberAvatar: String? = nil, memberId: String? = nil, memberName: String? = nil, period: String? = nil, progress: ProgressKPIDetail? = nil, punctuality: PunctualityKPIDetail? = nil, quality: QualityKPIDetail? = nil, totalKpi: Double? = nil) {
+        self.adjustedKpi = adjustedKpi
         self.attitude = attitude
+        self.closedAt = closedAt
         self.customer = customer
         self.initiative = initiative
         self.label = label
@@ -2542,6 +2574,119 @@ struct KPISettingsResponse: Codable, Hashable, Sendable {
         self.qualityWeight = qualityWeight
         self.updatedAt = updatedAt
         self.workspaceId = workspaceId
+    }
+}
+
+struct KPISheetGroup: Codable, Hashable, Sendable {
+    var code: String?
+    var label: String?
+    var rows: [KPISheetRow]?
+
+    init(code: String? = nil, label: String? = nil, rows: [KPISheetRow]? = nil) {
+        self.code = code
+        self.label = label
+        self.rows = rows
+    }
+}
+
+struct KPISheetPerson: Codable, Hashable, Sendable {
+    var avatar: String?
+    var id: String?
+    var name: String?
+
+    init(avatar: String? = nil, id: String? = nil, name: String? = nil) {
+        self.avatar = avatar
+        self.id = id
+        self.name = name
+    }
+}
+
+struct KPISheetResponse: Codable, Hashable, Sendable {
+    /// Adjusted holds the figures changed by hand; totalKpi stays the real one. Only the member and holders of performance.manage see it.
+    var adjusted: KPIAdjustment?
+    var approver: KPISheetPerson?
+    /// CanSign: the caller may sign as nextRole.
+    var canSign: Bool?
+    /// CanUnsign is the role whose signature the caller may remove (the last one), or empty.
+    var canUnsign: String?
+    /// ClosedAt is when the month's figures were stored; null while the month is still open.
+    var closedAt: String?
+    /// ClosedBy names who closed it; empty when the server did, on the 5th of the next month.
+    var closedBy: String?
+    /// Controller and Approver come from the org chart: the nearest unit above the member that sets one. Null when no unit does.
+    var controller: KPISheetPerson?
+    /// Frozen: the sheet carries a signature, so its figures are fixed.
+    var frozen: Bool?
+    /// Groups are the criteria; only on a single sheet, and in lists that ask for detail.
+    var groups: [KPISheetGroup]?
+    /// LiveTotalKPI is what the KPI computes to now.
+    var liveTotalKpi: Double?
+    var memberAlias: String?
+    var memberAvatar: String?
+    var memberId: String?
+    var memberName: String?
+    /// Month is YYYY-MM.
+    var month: String?
+    /// NextRole is whose signature is due; empty when nobody can sign next.
+    var nextRole: String?
+    var signatures: [KPISignature]?
+    /// Status: unsigned, in_progress or completed (the approver signed).
+    var status: String?
+    /// TotalKPI is the figure on the sheet; once signed it no longer follows the live data.
+    var totalKpi: Double?
+
+    init(adjusted: KPIAdjustment? = nil, approver: KPISheetPerson? = nil, canSign: Bool? = nil, canUnsign: String? = nil, closedAt: String? = nil, closedBy: String? = nil, controller: KPISheetPerson? = nil, frozen: Bool? = nil, groups: [KPISheetGroup]? = nil, liveTotalKpi: Double? = nil, memberAlias: String? = nil, memberAvatar: String? = nil, memberId: String? = nil, memberName: String? = nil, month: String? = nil, nextRole: String? = nil, signatures: [KPISignature]? = nil, status: String? = nil, totalKpi: Double? = nil) {
+        self.adjusted = adjusted
+        self.approver = approver
+        self.canSign = canSign
+        self.canUnsign = canUnsign
+        self.closedAt = closedAt
+        self.closedBy = closedBy
+        self.controller = controller
+        self.frozen = frozen
+        self.groups = groups
+        self.liveTotalKpi = liveTotalKpi
+        self.memberAlias = memberAlias
+        self.memberAvatar = memberAvatar
+        self.memberId = memberId
+        self.memberName = memberName
+        self.month = month
+        self.nextRole = nextRole
+        self.signatures = signatures
+        self.status = status
+        self.totalKpi = totalKpi
+    }
+}
+
+struct KPISheetRow: Codable, Hashable, Sendable {
+    var how: String?
+    var label: String?
+    var no: Int?
+    var notes: [String]?
+    var result: Double?
+    var weight: Double?
+
+    init(how: String? = nil, label: String? = nil, no: Int? = nil, notes: [String]? = nil, result: Double? = nil, weight: Double? = nil) {
+        self.how = how
+        self.label = label
+        self.no = no
+        self.notes = notes
+        self.result = result
+        self.weight = weight
+    }
+}
+
+struct KPISignature: Codable, Hashable, Sendable {
+    var name: String?
+    var role: String?
+    var signedAt: String?
+    var userId: String?
+
+    init(name: String? = nil, role: String? = nil, signedAt: String? = nil, userId: String? = nil) {
+        self.name = name
+        self.role = role
+        self.signedAt = signedAt
+        self.userId = userId
     }
 }
 
@@ -3208,6 +3353,9 @@ struct OrgNodeResponse: Codable, Hashable, Sendable {
     var id: String?
     /// Kind is "unit" or "person".
     var kind: String?
+    var kpiApproverId: String?
+    /// KPIControllerID and KPIApproverID (units only) sign the KPI sheets of the people below this unit, unless a nearer unit sets its own. Null = inherited.
+    var kpiControllerId: String?
     /// Name of a unit (empty for a person: the UI shows the member's name).
     var name: String?
     /// ParentID is null for a root card.
@@ -3218,10 +3366,12 @@ struct OrgNodeResponse: Codable, Hashable, Sendable {
     /// UserID is set for a person.
     var userId: String?
 
-    init(color: String? = nil, id: String? = nil, kind: String? = nil, name: String? = nil, parentId: String? = nil, position: Int? = nil, title: String? = nil, userId: String? = nil) {
+    init(color: String? = nil, id: String? = nil, kind: String? = nil, kpiApproverId: String? = nil, kpiControllerId: String? = nil, name: String? = nil, parentId: String? = nil, position: Int? = nil, title: String? = nil, userId: String? = nil) {
         self.color = color
         self.id = id
         self.kind = kind
+        self.kpiApproverId = kpiApproverId
+        self.kpiControllerId = kpiControllerId
         self.name = name
         self.parentId = parentId
         self.position = position
@@ -4205,6 +4355,35 @@ struct RunJiraImportRequest: Codable, Hashable, Sendable {
     }
 }
 
+struct SaveKPIClosingMember: Codable, Hashable, Sendable {
+    var memberId: String?
+    var note: String?
+    var results: [String: Double]?
+    var total: Double?
+
+    init(memberId: String? = nil, note: String? = nil, results: [String: Double]? = nil, total: Double? = nil) {
+        self.memberId = memberId
+        self.note = note
+        self.results = results
+        self.total = total
+    }
+}
+
+struct SaveKPIClosingRequest: Codable, Hashable, Sendable {
+    /// Members to close; the others are left alone.
+    var members: [SaveKPIClosingMember]?
+    /// Month is YYYY-MM.
+    var month: String?
+    /// Refresh computes the real figures again for members already closed.
+    var refresh: Bool?
+
+    init(members: [SaveKPIClosingMember]? = nil, month: String? = nil, refresh: Bool? = nil) {
+        self.members = members
+        self.month = month
+        self.refresh = refresh
+    }
+}
+
 struct SeatResponse: Codable, Hashable, Sendable {
     var floorId: String?
     /// ItemID is the chair the member sits on, or null for a free spot.
@@ -5092,14 +5271,19 @@ struct UpdateModuleSprintRequest: Codable, Hashable, Sendable {
 
 struct UpdateOrgNodeRequest: Codable, Hashable, Sendable {
     var color: String?
+    var kpiApproverId: String?
+    /// KPIControllerID and KPIApproverID (units only) sign the KPI sheets of the people below this unit, unless a nearer unit sets its own. "" clears it.
+    var kpiControllerId: String?
     var name: String?
     var parentId: String?
     var position: Int?
     /// Title is the subtitle of a unit; ignored for a person (assign custom roles instead).
     var title: String?
 
-    init(color: String? = nil, name: String? = nil, parentId: String? = nil, position: Int? = nil, title: String? = nil) {
+    init(color: String? = nil, kpiApproverId: String? = nil, kpiControllerId: String? = nil, name: String? = nil, parentId: String? = nil, position: Int? = nil, title: String? = nil) {
         self.color = color
+        self.kpiApproverId = kpiApproverId
+        self.kpiControllerId = kpiControllerId
         self.name = name
         self.parentId = parentId
         self.position = position

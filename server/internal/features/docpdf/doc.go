@@ -47,7 +47,11 @@ func (c RGB) Tint(f float64) RGB {
 }
 
 // Margins of the page in millimetres.
-type Margins struct{ Top, Right, Bottom, Left float64 }
+type Margins struct {
+	Top, Right, Bottom, Left float64
+	// Landscape turns the page sideways.
+	Landscape bool
+}
 
 // Doc is one PDF being drawn. Lengths are millimetres, font sizes points.
 type Doc struct {
@@ -60,7 +64,11 @@ type Doc struct {
 const fontName = "doc"
 
 func newDoc(fonts *Fonts, m Margins, brand RGB) *Doc {
-	p := fpdf.New("P", "mm", "A4", "")
+	orientation := "P"
+	if m.Landscape {
+		orientation = "L"
+	}
+	p := fpdf.New(orientation, "mm", "A4", "")
 	for style, face := range fonts.faces {
 		p.AddUTF8FontFromBytes(fontName, style, face)
 	}

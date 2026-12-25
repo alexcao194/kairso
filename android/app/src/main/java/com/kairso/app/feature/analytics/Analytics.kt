@@ -70,7 +70,7 @@ import com.kairso.app.ui.theme.K
 import java.time.YearMonth
 
 @Composable
-private fun MonthSwitcher(month: YearMonth, onChange: (YearMonth) -> Unit) {
+internal fun MonthSwitcher(month: YearMonth, onChange: (YearMonth) -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = { onChange(month.minusMonths(1)) }) { Icon(Solar.AltArrowLeft, null) }
         Text("%02d/%d".format(month.monthValue, month.year), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
@@ -79,21 +79,24 @@ private fun MonthSwitcher(month: YearMonth, onChange: (YearMonth) -> Unit) {
 }
 
 @Composable
-fun AnalyticsScreen() {
+fun AnalyticsScreen(initialTab: String = "kpi") {
     val app = LocalApp.current
     val ws = LocalWorkspace.current
     val nav = LocalNav.current
     val ctx = LocalContext.current
     val actions = rememberActions()
-    var tab by rememberSaveable { mutableStateOf("kpi") }
+    var tab by rememberSaveable { mutableStateOf(initialTab) }
     var monthKey by rememberSaveable { mutableStateOf(YearMonth.now().toString()) }
     val month = YearMonth.parse(monthKey)
-    val tabs = listOf("kpi" to R.string.analytics_tab_kpi, "tasks" to R.string.analytics_tab_tasks, "attendance" to R.string.analytics_tab_attendance)
+    val tabs = listOf("kpi" to R.string.analytics_tab_kpi, "sheets" to R.string.analytics_tab_sheets, "tasks" to R.string.analytics_tab_tasks, "attendance" to R.string.analytics_tab_attendance)
     Scaffold(
         topBar = {
             Column {
                 KTopBar(stringResource(R.string.analytics_title), onBack = { nav.back() }, actions = {
-                    if (ws.isAdmin) IconButton(onClick = {
+                    if (tab == "sheets") IconButton(onClick = {
+                        actions.run { shareBytes(ctx, app.api.exportKpiPdf(ws.id, monthKey), "KPI-$monthKey.pdf", "application/pdf") }
+                    }) { Icon(Solar.Download, stringResource(R.string.common_export_pdf)) }
+                    else if (ws.isAdmin) IconButton(onClick = {
                         actions.run { shareBytes(ctx, app.api.exportKpi(ws.id, monthKey), "KPI-$monthKey.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") }
                     }) { Icon(Solar.Download, stringResource(R.string.common_export_excel)) }
                 })
@@ -106,6 +109,7 @@ fun AnalyticsScreen() {
     ) { pad ->
         Box(Modifier.padding(pad).fillMaxSize()) {
             when (tab) {
+                "sheets" -> KpiSheetsTab(month) { monthKey = it.toString() }
                 "tasks" -> TaskStatsTab(month) { monthKey = it.toString() }
                 "attendance" -> AttendanceStatsTab(month) { monthKey = it.toString() }
                 else -> KpiTab(month) { monthKey = it.toString() }

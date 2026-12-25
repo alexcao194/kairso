@@ -60,6 +60,25 @@ func (s *Service) parent(ctx context.Context, ws pgtype.UUID, raw *string) (pgty
 	return id, nil
 }
 
+// kpiSigner parses an optional member ID ("" or nil = not set) of a unit's KPI signer.
+func (s *Service) kpiSigner(ctx context.Context, ws pgtype.UUID, raw *string, field string) (pgtype.UUID, error) {
+	if raw == nil || *raw == "" {
+		return pgtype.UUID{}, nil
+	}
+	id, err := parseID(*raw, field)
+	if err != nil {
+		return id, err
+	}
+	ok, err := s.isMember(ctx, ws, id)
+	if err != nil {
+		return id, err
+	}
+	if !ok {
+		return id, invalid("Người này không thuộc workspace")
+	}
+	return id, nil
+}
+
 // CreateNode adds a unit or a person to the chart. Needs org.manage.
 func (s *Service) CreateNode(ctx context.Context, workspaceID, callerID string, req CreateOrgNodeRequest) (*OrgChartResponse, error) {
 	c, err := s.require(ctx, workspaceID, callerID, access.OrgManage)
@@ -81,6 +100,12 @@ func (s *Service) CreateNode(ctx context.Context, workspaceID, callerID string, 
 	case KindUnit:
 		if arg.Name == "" {
 			return nil, invalid("Tên phòng ban là bắt buộc")
+		}
+		if arg.KpiControllerID, err = s.kpiSigner(ctx, c.ws, req.KPIControllerID, "kpiControllerId"); err != nil {
+			return nil, err
+		}
+		if arg.KpiApproverID, err = s.kpiSigner(ctx, c.ws, req.KPIApproverID, "kpiApproverId"); err != nil {
+			return nil, err
 		}
 	case KindPerson:
 		if req.UserID == nil {
@@ -148,6 +173,17 @@ func (s *Service) UpdateNode(ctx context.Context, workspaceID, callerID, nodeID 
 	arg := database.UpdateOrgNodeParams{
 		ID: id, WorkspaceID: c.ws, ParentID: node.ParentID, Name: node.Name, Title: node.Title,
 		Color: node.Color, Position: node.Position,
+		KpiControllerID: node.KpiControllerID, KpiApproverID: node.KpiApproverID,
+	}
+	if req.KPIControllerID != nil && node.Kind == KindUnit {
+		if arg.KpiControllerID, err = s.kpiSigner(ctx, c.ws, req.KPIControllerID, "kpiControllerId"); err != nil {
+			return nil, err
+		}
+	}
+	if req.KPIApproverID != nil && node.Kind == KindUnit {
+		if arg.KpiApproverID, err = s.kpiSigner(ctx, c.ws, req.KPIApproverID, "kpiApproverId"); err != nil {
+			return nil, err
+		}
 	}
 	if req.Name != nil && node.Kind == KindUnit {
 		if arg.Name, err = cleanText(*req.Name, 128, "Tên"); err != nil {

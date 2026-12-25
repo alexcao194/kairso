@@ -211,22 +211,6 @@ func (q *Queries) GetKPITaskStats(ctx context.Context, arg GetKPITaskStatsParams
 	return items, nil
 }
 
-const getWorkspaceHolderName = `-- name: GetWorkspaceHolderName :one
-SELECT u.name
-FROM workspace_users wu
-JOIN users u ON u.id = wu.user_id
-WHERE wu.workspace_id = $1::uuid
-  AND wu.role = 'holder'
-LIMIT 1
-`
-
-func (q *Queries) GetWorkspaceHolderName(ctx context.Context, workspaceID pgtype.UUID) (string, error) {
-	row := q.db.QueryRow(ctx, getWorkspaceHolderName, workspaceID)
-	var name string
-	err := row.Scan(&name)
-	return name, err
-}
-
 const listMemberTaskBreakdown = `-- name: ListMemberTaskBreakdown :many
 SELECT t.id, t.title, t.project_id, p.name AS project_name, t.sequence_no,
        t.status, t.priority, t.start_date, t.end_date, t.first_completed_at,

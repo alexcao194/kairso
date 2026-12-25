@@ -54,13 +54,13 @@ SELECT * FROM org_nodes WHERE workspace_id = $1 ORDER BY position, created_at;
 SELECT * FROM org_nodes WHERE id = $1 AND workspace_id = $2;
 
 -- name: CreateOrgNode :one
-INSERT INTO org_nodes (workspace_id, parent_id, kind, name, title, user_id, color, position)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+INSERT INTO org_nodes (workspace_id, parent_id, kind, name, title, user_id, color, position, kpi_controller_id, kpi_approver_id)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
 RETURNING *;
 
 -- name: UpdateOrgNode :one
 UPDATE org_nodes
-SET parent_id = $3, name = $4, title = $5, color = $6, position = $7
+SET parent_id = $3, name = $4, title = $5, color = $6, position = $7, kpi_controller_id = $8, kpi_approver_id = $9
 WHERE id = $1 AND workspace_id = $2
 RETURNING *;
 

@@ -8,6 +8,7 @@ import (
 	"github.com/alexcao194/kairso/internal/features/notification"
 	"github.com/alexcao194/kairso/internal/i18n"
 	"github.com/alexcao194/kairso/pkg/pgutil"
+	"github.com/alexcao194/kairso/pkg/vntime"
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
@@ -22,6 +23,9 @@ const (
 	NotificationTypeInitiativeCreated = "initiative_created"
 	NotificationTypeLateLogCreated    = "late_log_created"
 	NotificationTypeFeedbackCreated   = "customer_feedback_created"
+	NotificationTypeKPISheetToSign    = "kpi_sheet_to_sign"
+	NotificationTypeKPISheetCompleted = "kpi_sheet_completed"
+	NotificationTypeKPISheetReturned  = "kpi_sheet_returned"
 )
 
 func (s InitiativeStatus) Valid() bool {
@@ -163,6 +167,8 @@ type FeedbackResponse struct {
 }
 
 type PerformanceNotificationEvent struct {
+	// Params fill the notification text and are sent with it (month, member, caller).
+	Params         map[string]string
 	Type           string
 	RecipientID    string
 	WorkspaceID    string
@@ -177,7 +183,10 @@ func (e PerformanceNotificationEvent) ToNotificationEvent() notification.Notific
 		"workspaceId":    e.WorkspaceID,
 		"workspaceAlias": e.WorkspaceAlias,
 	}
-	title, body := i18n.RenderNotification(i18n.Default, e.Type, nil)
+	for k, v := range e.Params {
+		data[k] = v
+	}
+	title, body := i18n.RenderNotification(i18n.Default, e.Type, e.Params)
 	if title == "" {
 		title, body = i18n.RenderNotification(i18n.Default, "workspace_performance_updated", nil)
 	}
@@ -306,6 +315,8 @@ func pgtypeDate(s *string) pgtype.Date {
 type KPIFilter struct {
 	Month    string `schema:"month"`
 	MemberID string `schema:"memberId"`
+	// Adjusted uses the figures changed by hand; only the exports read it.
+	Adjusted bool `schema:"adjusted"`
 }
 
 type SetAttitudeRequest struct {
@@ -413,6 +424,10 @@ type KPIMemberResponse struct {
 	Attitude    AttitudeKPIDetail    `json:"attitude"`
 
 	TotalKPI float64 `json:"totalKpi"`
+	// ClosedAt is when the month's figures were stored; null while it is open.
+	ClosedAt *time.Time `json:"closedAt"`
+	// AdjustedKPI is the total changed by hand, or null.
+	AdjustedKPI *float64 `json:"adjustedKpi"`
 }
 
 type KPIExportFile struct {
@@ -625,4 +640,161 @@ type memberTaskRow struct {
 	brief         MemberTaskBrief
 	isWorker      bool
 	isFaultHolder bool
+}
+
+// Roles that sign a KPI sheet, in signing order.
+const (
+	KPIRolePerformer  = "performer"
+	KPIRoleController = "controller"
+	KPIRoleApprover   = "approver"
+)
+
+var kpiSignRoles = []string{KPIRolePerformer, KPIRoleController, KPIRoleApprover}
+
+// KPISignature is one online signature on a KPI sheet.
+type KPISignature struct {
+	Role     string    `json:"role" enums:"performer,controller,approver"`
+	UserID   string    `json:"userId"`
+	Name     string    `json:"name"`
+	SignedAt time.Time `json:"signedAt" swaggertype:"string" format:"date-time"`
+}
+
+// KPISheetPerson is the controller or approver of a sheet.
+type KPISheetPerson struct {
+	ID     string `json:"id"`
+	Name   string `json:"name"`
+	Avatar string `json:"avatar,omitempty"`
+}
+
+// KPISheetRow is one criterion of the sheet. Weight and result are percentages of the total.
+type KPISheetRow struct {
+	No     int      `json:"no"`
+	Label  string   `json:"label"`
+	How    string   `json:"how"`
+	Weight float64  `json:"weight"`
+	Result float64  `json:"result"`
+	Notes  []string `json:"notes"`
+}
+
+// KPISheetGroup is a section (A, B, C) of the sheet.
+type KPISheetGroup struct {
+	Code  string        `json:"code"`
+	Label string        `json:"label"`
+	Rows  []KPISheetRow `json:"rows"`
+}
+
+func (g KPISheetGroup) totals() (weight, result float64) {
+	for _, r := range g.Rows {
+		weight += r.Weight
+		result += r.Result
+	}
+	return
+}
+
+// KPISheetResponse is a member's KPI sheet of one month and its online signatures.
+type KPISheetResponse struct {
+	MemberID     string `json:"memberId"`
+	MemberAlias  string `json:"memberAlias"`
+	MemberName   string `json:"memberName"`
+	MemberAvatar string `json:"memberAvatar,omitempty"`
+	// Month is YYYY-MM.
+	Month string `json:"month"`
+	// TotalKPI is the figure on the sheet; once signed it no longer follows the live data.
+	TotalKPI float64 `json:"totalKpi"`
+	// LiveTotalKPI is what the KPI computes to now.
+	LiveTotalKPI float64 `json:"liveTotalKpi"`
+	// Frozen: the sheet carries a signature, so its figures are fixed.
+	Frozen bool `json:"frozen"`
+	// Status: unsigned, in_progress or completed (the approver signed).
+	Status string `json:"status" enums:"unsigned,in_progress,completed"`
+	// Controller and Approver come from the org chart: the nearest unit above the member that
+	// sets one. Null when no unit does.
+	Controller *KPISheetPerson `json:"controller"`
+	Approver   *KPISheetPerson `json:"approver"`
+	Signatures []KPISignature  `json:"signatures"`
+	// NextRole is whose signature is due; empty when nobody can sign next.
+	NextRole string `json:"nextRole"`
+	// CanSign: the caller may sign as nextRole.
+	CanSign bool `json:"canSign"`
+	// CanUnsign is the role whose signature the caller may remove (the last one), or empty.
+	CanUnsign string `json:"canUnsign"`
+	// Groups are the criteria; only on a single sheet, and in lists that ask for detail.
+	Groups []KPISheetGroup `json:"groups,omitempty"`
+	// ClosedAt is when the month's figures were stored; null while the month is still open.
+	ClosedAt *time.Time `json:"closedAt"`
+	// ClosedBy names who closed it; empty when the server did, on the 5th of the next month.
+	ClosedBy string `json:"closedBy"`
+	// Adjusted holds the figures changed by hand; totalKpi stays the real one. Only the member
+	// and holders of performance.manage see it.
+	Adjusted *KPIAdjustment `json:"adjusted"`
+
+	fixedTotal bool // the total was set by hand and is not the sum of the criteria
+}
+
+// KPIAdjustment is what a manager changed by hand on a month's KPI. Payroll uses its total.
+type KPIAdjustment struct {
+	// Results are the changed criteria: section code and number ("B1") to a percentage.
+	Results map[string]float64 `json:"results"`
+	// FixedTotal is the total when it was set by hand; null = the sum of the criteria.
+	FixedTotal *float64 `json:"fixedTotal"`
+	// TotalKPI is the adjusted KPI.
+	TotalKPI float64   `json:"totalKpi"`
+	Note     string    `json:"note"`
+	At       time.Time `json:"at"`
+	By       string    `json:"by"`
+}
+
+// SaveKPIClosingRequest closes a month and stores the hand-made changes.
+type SaveKPIClosingRequest struct {
+	// Month is YYYY-MM.
+	Month string `json:"month"`
+	// Refresh computes the real figures again for members already closed.
+	Refresh bool `json:"refresh,omitempty"`
+	// Members to close; the others are left alone.
+	Members []SaveKPIClosingMember `json:"members"`
+}
+
+// SaveKPIClosingMember is one member's adjustment. Without results and total, the member has none.
+type SaveKPIClosingMember struct {
+	MemberID string             `json:"memberId"`
+	Results  map[string]float64 `json:"results,omitempty"`
+	Total    *float64           `json:"total,omitempty"`
+	Note     string             `json:"note,omitempty"`
+}
+
+func (s *KPISheetResponse) signature(role string) *KPISignature {
+	for i := range s.Signatures {
+		if s.Signatures[i].Role == role {
+			return &s.Signatures[i]
+		}
+	}
+	return nil
+}
+
+func (s *KPISheetResponse) person(role string) *KPISheetPerson {
+	switch role {
+	case KPIRolePerformer:
+		return &KPISheetPerson{ID: s.MemberID, Name: s.MemberName, Avatar: s.MemberAvatar}
+	case KPIRoleController:
+		return s.Controller
+	case KPIRoleApprover:
+		return s.Approver
+	}
+	return nil
+}
+
+// kpiSnapshot is what a signed sheet keeps.
+type kpiSnapshot struct {
+	TotalKPI float64         `json:"totalKpi"`
+	Groups   []KPISheetGroup `json:"groups"`
+}
+
+// kpiSignedSheet is a stored sheet with its signatures.
+type kpiSignedSheet struct {
+	snapshot   kpiSnapshot
+	signatures []KPISignature
+}
+
+func kpiSignatureFromRow(r database.KpiSheetSignature) KPISignature {
+	return KPISignature{Role: r.Role, UserID: pgutil.UUIDToString(r.UserID), Name: r.Name, SignedAt: r.SignedAt.Time.In(vntime.Location)}
 }
