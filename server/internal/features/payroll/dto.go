@@ -28,8 +28,10 @@ type PayrollRowResponse struct {
 	MemberAlias  string `json:"memberAlias"`
 	MemberAvatar string `json:"memberAvatar,omitempty"`
 	// Hours present within the approved work schedule.
-	Hours  float64 `json:"hours"`
-	Salary *int64  `json:"salary"`
+	Hours float64 `json:"hours"`
+	// Days worked, for the workbook.
+	Days   int    `json:"-"`
+	Salary *int64 `json:"salary"`
 	// SalaryFrom is the month (YYYY-MM) the salary has applied since.
 	SalaryFrom string `json:"salaryFrom"`
 	// KPI is the figure used for pay: the adjusted one when there is one.

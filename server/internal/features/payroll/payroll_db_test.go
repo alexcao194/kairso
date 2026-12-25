@@ -71,10 +71,15 @@ func TestPayroll(t *testing.T) {
 	thisMonth := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, vntime.Location)
 	last := thisMonth.AddDate(0, -1, 0)
 	month, before := last.Format("2006-01"), last.AddDate(0, -1, 0).Format("2006-01")
-	// Staff: scheduled 8–12, present 9–13: three hours count.
+	// Staff: scheduled 8–12, present 9–13: three hours count, over two sessions of one day.
+	// The next day is scheduled but missed.
 	day := last.AddDate(0, 0, 9)
 	dayID := one(`INSERT INTO work_schedule_days (workspace_id, member_id, schedule_date, status) VALUES ($1, $2, $3::date, 'approved') RETURNING id`, ws, staff, day.Format(time.DateOnly))
-	one(`INSERT INTO work_schedule_sessions (day_id, start_at, end_at) VALUES ($1, $2, $3) RETURNING id`, dayID, day.Add(8*time.Hour), day.Add(12*time.Hour))
+	one(`INSERT INTO work_schedule_sessions (day_id, start_at, end_at) VALUES ($1, $2, $3) RETURNING id`, dayID, day.Add(8*time.Hour), day.Add(10*time.Hour))
+	one(`INSERT INTO work_schedule_sessions (day_id, start_at, end_at) VALUES ($1, $2, $3) RETURNING id`, dayID, day.Add(10*time.Hour), day.Add(12*time.Hour))
+	missed := day.AddDate(0, 0, 1)
+	missedID := one(`INSERT INTO work_schedule_days (workspace_id, member_id, schedule_date, status) VALUES ($1, $2, $3::date, 'approved') RETURNING id`, ws, staff, missed.Format(time.DateOnly))
+	one(`INSERT INTO work_schedule_sessions (day_id, start_at, end_at) VALUES ($1, $2, $3) RETURNING id`, missedID, missed.Add(8*time.Hour), missed.Add(12*time.Hour))
 	for typ, h := range map[string]int{"check_in": 9, "check_out": 13} {
 		one(`INSERT INTO attendance_records (workspace_id, member_id, type, recorded_at, latitude, longitude, wifi_bssid, distance_meters) VALUES ($1, $2, $3, $4, 0, 0, '', 0) RETURNING id`, ws, staff, typ, day.Add(time.Duration(h)*time.Hour))
 	}
@@ -231,18 +236,18 @@ func TestPayroll(t *testing.T) {
 	f, err := excelize.OpenReader(bytes.NewReader(data))
 	must(err)
 	want := *mine(month).Net
-	for cell, v := range map[string]string{"A2": "Staff", "B2": "3", "D2": "17000000", "J2": "0011002233", "L2": "Ghi chú"} {
+	for cell, v := range map[string]string{"A2": "Staff", "B2": "3", "C1": "Số ngày đi làm", "C2": "1", "E2": "17000000", "K2": "0011002233", "M2": "Ghi chú"} {
 		if got, _ := f.GetCellValue(sheetName, cell, excelize.Options{RawCellValue: true}); got != v {
 			t.Errorf("%s = %q, want %q", cell, got, v)
 		}
 	}
-	if formula, _ := f.GetCellFormula(sheetName, "H2"); formula != "G2 * 0.925" {
-		t.Errorf("H2 formula %q", formula)
+	if formula, _ := f.GetCellFormula(sheetName, "I2"); formula != "H2 * 0.925" {
+		t.Errorf("I2 formula %q", formula)
 	}
-	got, err := f.CalcCellValue(sheetName, "H2", excelize.Options{RawCellValue: true})
+	got, err := f.CalcCellValue(sheetName, "I2", excelize.Options{RawCellValue: true})
 	must(err)
 	var net float64
 	if _, err := fmt.Sscan(got, &net); err != nil || net-float64(want) > 1 || float64(want)-net > 1 {
-		t.Errorf("H2 calculates to %q, the app says %d", got, want)
+		t.Errorf("I2 calculates to %q, the app says %d", got, want)
 	}
 }

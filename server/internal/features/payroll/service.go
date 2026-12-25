@@ -213,7 +213,7 @@ func (s *Service) month(ctx context.Context, ws, mid pgtype.UUID, monthIn string
 		k := kpis[id]
 		row := PayrollRowResponse{
 			MemberID: id, MemberName: m.MemberName, MemberAlias: m.MemberAlias, MemberAvatar: pgutil.Text(m.MemberAvatar),
-			Hours: round2(hours[id].Hours), KPI: k.Real, RealKPI: k.Real, KPIAdjusted: k.Adjusted != nil, KPIClosed: k.Closed,
+			Hours: round2(hours[id].Hours), Days: hours[id].Days, KPI: k.Real, RealKPI: k.Real, KPIAdjusted: k.Adjusted != nil, KPIClosed: k.Closed,
 			Bank: bankOf[m.MemberID], Note: noteOf[m.MemberID],
 		}
 		if row.MemberName == "" {

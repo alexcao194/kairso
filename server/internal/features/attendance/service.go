@@ -933,7 +933,9 @@ func (s *services) GetMonthlySummary(ctx context.Context, workspaceAlias, caller
 
 // MonthAttendance is a member's attendance of one month.
 type MonthAttendance struct {
-	RegisteredHours, Hours   float64
+	RegisteredHours, Hours float64
+	// Days with any of those hours; a day counts once however many sessions it has.
+	Days                     int
 	LateDays, EarlyLeaveDays int
 }
 
@@ -961,7 +963,7 @@ func (s *services) MonthAttendance(ctx context.Context, workspaceID, memberID, m
 	}
 	out := map[string]MonthAttendance{}
 	for id, days := range schedulesBy {
-		m := MonthAttendance{RegisteredHours: registeredHours(days), Hours: attendanceHours(recordsBy[id], days)}
+		m := MonthAttendance{RegisteredHours: registeredHours(days), Hours: attendanceHours(recordsBy[id], days), Days: attendanceDays(recordsBy[id], days)}
 		m.LateDays, m.EarlyLeaveDays = lateEarlyDays(days, recordsBy[id])
 		out[id] = m
 	}
@@ -1221,6 +1223,23 @@ func attendanceHours(records []AttendanceRecordResponse, schedules []WorkSchedul
 		}
 	}
 	return total.Hours()
+}
+
+// attendanceDays counts the scheduled days the member was present on, by the same rule as
+// attendanceHours.
+func attendanceDays(records []AttendanceRecordResponse, schedules []WorkScheduleDayResponse) int {
+	presence := unionIntervals(pairPresenceIntervals(records))
+	days := map[string]bool{}
+	for _, schedule := range schedules {
+		for _, session := range schedule.Sessions {
+			for _, p := range presence {
+				if intervalOverlap(p, timeInterval{session.StartAt, session.EndAt}) > 0 {
+					days[schedule.Date] = true
+				}
+			}
+		}
+	}
+	return len(days)
 }
 
 func lateEarlyDays(schedules []WorkScheduleDayResponse, records []AttendanceRecordResponse) (int, int) {

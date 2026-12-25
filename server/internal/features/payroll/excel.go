@@ -36,7 +36,7 @@ func (s *Service) Export(ctx context.Context, workspaceID, callerID, month strin
 	return "Luong_CTV_thang_" + m.Month[5:] + "_" + m.Month[:4] + ".xlsx", data, err
 }
 
-// workbook follows the company's payroll template column by column, with the same formulas, so
+// workbook follows the company's payroll template, plus the days worked, with the same formulas, so
 // a figure changed in Excel still flows through.
 func workbook(m *PayrollMonthResponse) ([]byte, error) {
 	f := excelize.NewFile()
@@ -82,7 +82,7 @@ func workbook(m *PayrollMonthResponse) ([]byte, error) {
 		width float64
 		style int
 	}{
-		{"Nội dung", 33.5, plain}, {"Giờ làm", 25.17, plain}, {"Công chuẩn", 25.17, hoursSt}, {"Mức lương", 25.17, moneySt},
+		{"Nội dung", 33.5, plain}, {"Giờ làm", 25.17, plain}, {"Số ngày đi làm", 18, plain}, {"Công chuẩn", 25.17, hoursSt}, {"Mức lương", 25.17, moneySt},
 		{"Lương theo giờ làm", 25.17, moneySt}, {"KPI", 25.17, plain}, {"Lương trước thuế", 30.33, moneySt}, {"Thực nhận", 25.17, netSt},
 		{"Ngân hàng", 23.5, text}, {"STK", 26.67, text}, {"Chủ TK", 21.67, text}, {"Ghi chú", 34.83, note},
 	}
@@ -91,7 +91,7 @@ func workbook(m *PayrollMonthResponse) ([]byte, error) {
 	for i, c := range cols {
 		col, _ := excelize.ColumnNumberToName(i + 1)
 		h := head
-		if col == "H" {
+		if col == "I" {
 			h = headNet
 		}
 		if err := f.SetColWidth(sheetName, col, col, c.width); err != nil {
@@ -105,15 +105,15 @@ func workbook(m *PayrollMonthResponse) ([]byte, error) {
 	}
 	for i, r := range m.Rows {
 		n := strconv.Itoa(i + 2)
-		set := map[string]any{"A": r.MemberName, "B": r.Hours, "C": m.Settings.StandardHours, "F": r.KPI, "L": r.Note}
+		set := map[string]any{"A": r.MemberName, "B": r.Hours, "C": r.Days, "D": m.Settings.StandardHours, "G": r.KPI, "M": r.Note}
 		// The results next to the formulas are for viewers that do not calculate.
-		set["E"], set["G"], set["H"] = 0, 0, 0
+		set["F"], set["H"], set["I"] = 0, 0, 0
 		if r.Salary != nil {
-			set["D"], set["E"], set["G"], set["H"] = *r.Salary, *r.HourlyPay, *r.Gross, *r.Net
+			set["E"], set["F"], set["H"], set["I"] = *r.Salary, *r.HourlyPay, *r.Gross, *r.Net
 		}
 		if r.Bank != nil {
 			// Text: a number would lose leading zeros and digits past the 15th.
-			set["I"], set["J"], set["K"] = r.Bank.BankName, r.Bank.AccountNumber, r.Bank.AccountHolder
+			set["J"], set["K"], set["L"] = r.Bank.BankName, r.Bank.AccountNumber, r.Bank.AccountHolder
 		}
 		for col, v := range set {
 			if err := f.SetCellValue(sheetName, col+n, v); err != nil {
@@ -121,9 +121,9 @@ func workbook(m *PayrollMonthResponse) ([]byte, error) {
 			}
 		}
 		for col, formula := range map[string]string{
-			"E": fmt.Sprintf("B%s * (D%s / C%s)", n, n, n),
-			"G": fmt.Sprintf("E%s * (F%s/%s)", n, n, num(m.Settings.StandardKPI)),
-			"H": fmt.Sprintf("G%s * %s", n, num(round2(100-m.Settings.TaxPercent)/100)),
+			"F": fmt.Sprintf("B%s * (E%s / D%s)", n, n, n),
+			"H": fmt.Sprintf("F%s * (G%s/%s)", n, n, num(m.Settings.StandardKPI)),
+			"I": fmt.Sprintf("H%s * %s", n, num(round2(100-m.Settings.TaxPercent)/100)),
 		} {
 			if err := f.SetCellFormula(sheetName, col+n, formula); err != nil {
 				return nil, err
