@@ -41,8 +41,8 @@ export function ResourcePanel({ scope, className = "" }: { scope: ResourceScope;
         tabs={[
           { value: "notes", label: tr().resources.notes, count: notes.data?.length },
           { value: "meetings", label: tr().resources.meetings, count: meetings.data?.length },
-          { value: "links", label: "Link", count: links.data?.length },
-          { value: "files", label: "File", count: files.data?.length },
+          { value: "links", label: tr().system.words.links, count: links.data?.length },
+          { value: "files", label: tr().system.words.files, count: files.data?.length },
         ]}
       />
       {tab === "notes" && <Notes scope={scope} q={notes} />}

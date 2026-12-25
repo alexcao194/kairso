@@ -69,7 +69,6 @@ interface AuthContextType {
   clearError: () => void;
 }
 
-const lang = () => document.documentElement.lang || "vi";
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -178,7 +177,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }, (error) => ({ error })),
       registerWithEmail: (email, pass, setupCode) =>
         run<SignInResult>(async () => {
-          const out = await finish(await postAuthRegister({ email, password: pass, setupCode }, { headers: { "Accept-Language": lang() } }));
+          const out = await finish(await postAuthRegister({ email, password: pass, setupCode }));
           track("sign_up", { method: "email" });
           return out;
         }, (error) => ({ error })),

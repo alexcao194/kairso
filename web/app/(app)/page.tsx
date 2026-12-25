@@ -17,7 +17,7 @@ import { isDueToday, isOverdue, localDateKey } from "@/lib/domain/task";
 import { localizedNotification, notificationHref, notificationKind, KIND_HUE, type NotificationKind } from "@/lib/domain/notification";
 import { hueVars } from "@/lib/domain/hue";
 import { fmtDate, fmtRelative, projectColor, startOfWeek } from "@/lib/domain/format";
-import { dateLocale, useLocale, useT } from "@/lib/i18n";
+import { dateLocale, useLocale, useT, tr } from "@/lib/i18n";
 import { useMyTasks, useNotifications, useProjectOverviews, useWorkspaceHistory } from "@/lib/hooks/workspaceData";
 import { useCheckRequests, useMyCalendar, usePendingSchedules } from "@/lib/hooks/attendance";
 import { TopBar, TopBarSpacer } from "@/components/shell/TopBar";
@@ -153,7 +153,7 @@ export default function HomePage() {
             </p>
             <div className="mt-3.5 flex flex-wrap gap-2">
               <button type="button" onClick={openCheckIn} className="inline-flex h-ctl items-center gap-1.5 rounded-lg bg-white px-3.5 text-[13px] font-semibold text-on-white shadow-sm transition hover:bg-white/90">
-                <IconClock size={14} /> {checkedIn && !checkedOut ? "Check out" : "Check in"}
+                <IconClock size={14} /> {checkedIn && !checkedOut ? tr().system.words.checkOut : tr().system.words.checkIn}
               </button>
               <button type="button" onClick={() => openCreateTask()} className="inline-flex h-ctl items-center gap-1.5 rounded-lg border border-white/40 bg-white/15 px-3.5 text-[13px] font-medium text-white backdrop-blur transition hover:bg-white/25">
                 <IconPlus size={14} /> {t.home.createTask}

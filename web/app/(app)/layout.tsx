@@ -75,7 +75,7 @@ function Shell({ children }: { children: ReactNode }) {
       </div>
 
       {drawer && (
-        <div className="fixed inset-0 z-40 sm:hidden" role="dialog" aria-modal="true" aria-label="Menu">
+        <div className="fixed inset-0 z-40 sm:hidden" role="dialog" aria-modal="true" aria-label={tr().system.words.menu}>
           <button type="button" aria-label={tr().ui.closeMenu} className="absolute inset-0 bg-[var(--scrim)]" onClick={() => setDrawer(false)} />
           <div className="relative h-full w-[300px] max-w-[86vw]">
             <Sidebar onNavigate={() => setDrawer(false)} />

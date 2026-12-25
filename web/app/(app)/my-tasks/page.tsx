@@ -157,8 +157,8 @@ export default function MyTasksPage() {
         </Select>
         {tab === "created" && <Checkbox label={tr().myTasks.hideDone} checked={hideDone} onChange={(e) => setHideDone(e.target.checked)} className="shrink-0" />}
         <span className="flex-1" />
-        <span className="hidden sm:block"><SegmentedControl label={tr().myTasks.view} size="sm" value={view === "timeline" ? "timeline" : "table"} onChange={(v) => setView(v === "table" ? null : v)} options={[{ value: "table", label: tr().myTasks.table }, { value: "timeline", label: "Timeline" }]} /></span>
-        <span className="shrink-0 font-mono text-[12px] text-ink-muted">{list.length} task</span>
+        <span className="hidden sm:block"><SegmentedControl label={tr().myTasks.view} size="sm" value={view === "timeline" ? "timeline" : "table"} onChange={(v) => setView(v === "table" ? null : v)} options={[{ value: "table", label: tr().myTasks.table }, { value: "timeline", label: tr().sidebar.tabs.timeline }]} /></span>
+        <span className="shrink-0 font-mono text-[12px] text-ink-muted">{tr().system.words.taskCount(list.length)}</span>
       </div>
 
       <div className="flex min-h-0 flex-1">

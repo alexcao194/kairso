@@ -8,7 +8,7 @@ import { qk } from "@/lib/query/keys";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useUrlState } from "@/lib/hooks/useUrlState";
 import { fmtDate, fmtRelative } from "@/lib/domain/format";
-import { useT } from "@/lib/i18n";
+import { useT, tr } from "@/lib/i18n";
 import { useToast } from "@/lib/toast/ToastProvider";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button, IconButton } from "@/components/ui/Button";
@@ -75,11 +75,11 @@ function UserForm({ user, onClose, onLink }: { user: AdminUserResponse | "new"; 
           {(p) => <Input {...p} autoFocus value={name} onChange={(e) => setName(e.target.value)} maxLength={255} />}
         </Field>
         {old && (
-          <Field label="Alias" required>
+          <Field label={tr().system.words.alias} required>
             {(p) => <Input {...p} value={alias} onChange={(e) => setAlias(e.target.value)} maxLength={64} />}
           </Field>
         )}
-        <Field label="Email" required={!old} hint={old ? a.emailEditHint : undefined}>
+        <Field label={tr().system.words.email} required={!old} hint={old ? a.emailEditHint : undefined}>
           {(p) => <Input {...p} type="email" required={!old || !!old.email} value={email} onChange={(e) => setEmail(e.target.value)} />}
         </Field>
         {!old && <Checkbox label={a.makeAdmin} checked={isAdmin} onChange={(e) => setIsAdmin(e.target.checked)} />}

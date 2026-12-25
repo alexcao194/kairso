@@ -32,8 +32,8 @@ export default function ProjectLayout({ children, params }: { children: React.Re
   const taskId = onFullTaskPage ? null : sp.get("task");
   const viewTabs = [
     { href: `${base}/tasks`, label: tr().sidebar.tabs.tasks },
-    { href: `${base}/board`, label: "Board" },
-    { href: `${base}/timeline`, label: "Timeline" },
+    { href: `${base}/board`, label: tr().sidebar.tabs.board },
+    { href: `${base}/timeline`, label: tr().sidebar.tabs.timeline },
     { href: `${base}/code`, label: tr().sidebar.tabs.code },
   ];
 
@@ -81,7 +81,7 @@ export default function ProjectLayout({ children, params }: { children: React.Re
           ]}
         />
         <TopBarDivider />
-        <div className="max-sm:hidden">
+        <div className="min-w-0 max-sm:hidden">
           <ViewTabs
             tabs={viewTabs}
           />

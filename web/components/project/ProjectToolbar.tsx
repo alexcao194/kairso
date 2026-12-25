@@ -113,7 +113,7 @@ export function ProjectToolbar({
           <div className="w-[340px] max-w-[90vw]">
             <CheckGroup title={tr().toolbar.status} value={view.status} onChange={(v) => setParams({ status: listParam(v) })} options={TASK_STATUSES.map((s) => ({ value: s, label: STATUS_META[s].label }))} />
             <CheckGroup title={tr().toolbar.priority} value={view.priority} onChange={(v) => setParams({ priority: listParam(v) })} options={PRIORITY_LEVELS.map((l) => ({ value: String(PRIORITY_META[l].api), label: `${PRIORITY_META[l].tag} ${PRIORITY_META[l].label}` }))} />
-            <CheckGroup title="Module" value={view.module} onChange={(v) => setParams({ module: listParam(v) })} options={[{ value: "none", label: tr().toolbar.noModule }, ...modules.map((m) => ({ value: m.id, label: m.name }))]} />
+            <CheckGroup title={tr().system.words.module} value={view.module} onChange={(v) => setParams({ module: listParam(v) })} options={[{ value: "none", label: tr().toolbar.noModule }, ...modules.map((m) => ({ value: m.id, label: m.name }))]} />
             <CheckGroup title={tr().toolbar.workers} value={view.worker} onChange={(v) => setParams({ worker: listParam(v) })} options={[{ value: "none", label: tr().toolbar.unassigned }, ...members.map((m) => ({ value: m.userId, label: m.userName }))]} />
             <CheckGroup title={tr().toolbar.labels} value={view.label} onChange={(v) => setParams({ label: listParam(v) })} options={labels.map((l) => ({ value: l.id, label: l.name }))} />
             <div className="flex items-center gap-2 px-2 py-1.5">
@@ -259,7 +259,7 @@ export function ProjectToolbar({
 
       <span className="flex-1" />
       <span className="shrink-0 font-mono text-[12px] text-ink-muted">
-        {count} task{totalEstimation > 0 && <> · {totalEstimation}h</>}
+        {tr().system.words.taskCount(count)}{totalEstimation > 0 && <> · {totalEstimation}h</>}
       </span>
     </div>
   );

@@ -1,0 +1,137 @@
+import type { Modules } from "../../dict";
+
+type Pick = Modules["git"]["git"]["p"];
+type ProviderWords = ReturnType<Pick>;
+
+const providers: { gitlab: ProviderWords; github: ProviderWords } = {
+  gitlab: {
+    name: "GitLab",
+    mr: "Merge request",
+    mrShort: "MR",
+    pipeline: "Pipeline",
+    repoUrlHint: "Tempel URL dari tombol Clone di GitLab.",
+    repoUrlPlaceholder: "git@gitlab.com:acme/website.git",
+    baseUrlPlaceholder: "https://gitlab.acme.com",
+    setupTitle: "Tambahkan webhook di GitLab",
+    setupSteps:
+      "Di GitLab, buka repositori → Settings → Webhooks → Add new webhook. Tempel URL dan secret di bawah, centang Push events, Merge request events, dan Pipeline events, lalu pilih Add webhook.",
+    secret: "Secret token",
+    enabled: "Terima peristiwa dari GitLab",
+    openIn: "Buka di GitLab",
+  },
+  github: {
+    name: "GitHub",
+    mr: "Pull request",
+    mrShort: "PR",
+    pipeline: "Workflow",
+    repoUrlHint: "Tempel URL dari tombol Code di GitHub.",
+    repoUrlPlaceholder: "git@github.com:acme/website.git",
+    baseUrlPlaceholder: "https://github.acme.com",
+    setupTitle: "Tambahkan webhook di GitHub",
+    setupSteps:
+      "Di GitHub, buka repositori → Settings → Webhooks → Add webhook. Tempel URL ke Payload URL, atur Content type ke application/json, dan tempel secret ke Secret. Pilih \"Let me select individual events\", centang Pushes, Pull requests, dan Workflow runs, lalu pilih Add webhook.",
+    secret: "Secret",
+    enabled: "Terima peristiwa dari GitHub",
+    openIn: "Buka di GitHub",
+  },
+};
+
+const pick: Pick = (provider?: string) => (provider === "github" ? providers.github : providers.gitlab);
+
+const messages: Modules["git"] = {
+  git: {
+    p: pick,
+    title: "Integrasi Git",
+    cardHint: "Setiap proyek terhubung ke satu repositori GitLab atau GitHub. Commit, merge/pull request, dan pipeline yang menyebut kode tugas akan tampil di tugas dan di tab Kode.",
+    noConnections: "Belum ada proyek yang terhubung ke repositori.",
+    connected: "Terhubung",
+    waiting: "Menunggu peristiwa pertama",
+    stale: (days: number) => `Tidak ada peristiwa selama ${days} hari`,
+    error: "Error",
+    off: "Nonaktif",
+    manage: "Kelola",
+    connect: "Hubungkan",
+    notConnected: "Belum ada repositori",
+
+    sectionTitle: "Integrasi Git",
+    sectionIntro: "Hubungkan proyek ini ke repositori GitLab atau GitHub untuk melihat commit, merge/pull request, dan pipeline di setiap tugas.",
+    provider: "Di-host di",
+    providerHint: "Terdeteksi dari URL untuk github.com dan gitlab.com. Pilih sendiri untuk server self-hosted atau GitHub Enterprise.",
+    repoUrl: "URL repositori (HTTPS atau SSH)",
+    repoInvalid: "URL tidak bisa dibaca. Tempel URL clone seperti https://github.com/group/repo, https://gitlab.com/group/repo, atau git@host:group/repo.git",
+    preview: (name: string, base: string, repo: string) => `${name} · Server: ${base} · Repositori: ${repo}`,
+    editManual: "Edit manual",
+    useUrl: "Tempel URL repositori",
+    baseUrl: "Alamat server",
+    repoPath: "Path repositori",
+    mergeBranch: "Branch utama",
+    mergeBranchHint: "Merge ke branch ini memindahkan tugas ke Selesai. Kosongkan untuk memakai branch default repositori.",
+    save: "Simpan",
+    saveConnect: "Hubungkan repositori",
+    saved: "Koneksi Git disimpan",
+    managerOnly: "Hanya pengelola proyek yang bisa mengatur integrasi Git.",
+    readonlyConnected: (name: string, repo: string) => `Proyek ini terhubung ke repositori ${name} ${repo}.`,
+    providerChanged: (name: string) => `Beralih ke ${name}: setelah menyimpan, tambahkan webhook baru di ${name} dan hapus yang lama.`,
+
+    webhookUrl: "URL webhook",
+    copy: "Salin",
+    copied: "Disalin",
+    copyFailed: "Gagal menyalin",
+    show: "Tampilkan",
+    hide: "Sembunyikan",
+    regenerate: "Buat ulang secret",
+    regenerateConfirm: "Buat ulang secret?",
+    regenerateDesc: (name: string) => `Secret lama langsung tidak berlaku. Tempel yang baru ke webhook ${name}.`,
+    regenerated: "Secret baru dibuat",
+
+    rulesTitle: "Otomatisasi",
+    rulePush: "Commit baru → tugas pindah dari Backlog/Akan dikerjakan ke Sedang dikerjakan (merge commit diabaikan)",
+    ruleReview: (mr: string) => `${mr} dibuka → tugas pindah ke Sedang ditinjau`,
+    ruleClosed: (mr: string) => `${mr} ditutup tanpa merge → tugas kembali dari Sedang ditinjau ke Sedang dikerjakan`,
+    ruleDone: "Di-merge ke branch utama → tugas pindah ke Selesai",
+    rulePipeline: (pl: string) => `${pl} gagal → beri tahu pelaksana tugas`,
+    codeHint: (prefix: string, mr: string) => `Tulis kode tugas (mis. ${prefix}-12) di nama branch, commit, atau ${mr.toLowerCase()}, dan Kairso akan menautkannya ke tugas.`,
+
+    deliveries: "Webhook yang diterima",
+    noDeliveries: "Belum ada peristiwa yang diterima (disimpan selama 7 hari terakhir).",
+    lastEvent: (when: string) => `Peristiwa terakhir ${when}`,
+    lastError: "Error terakhir",
+
+    disconnect: "Putuskan",
+    disconnectConfirm: "Putuskan repositori?",
+    disconnectDesc: "Kairso berhenti menerima peristiwa dari repositori ini. Aktivitas kode dan tautan yang sudah diterima tetap disimpan.",
+    disconnected: "Repositori diputuskan",
+
+    codeSection: "Kode",
+    copyCode: "Salin kode tugas",
+    copyBranch: "Salin nama branch",
+    branchCopied: (b: string) => `${b} disalin`,
+    noLinks: (mr: string) => `Belum ada commit atau ${mr.toLowerCase()} yang menyebut tugas ini.`,
+
+    tab: "Kode",
+    openMrs: (short: string) => `${short} terbuka`,
+    mergedWeek: "Di-merge dalam 7 hari",
+    failingPipelines: (pl: string) => `Branch dengan ${pl.toLowerCase()} gagal`,
+    allKinds: "Semua jenis",
+    kindPush: "Push",
+    allAuthors: "Semua orang",
+    allRefs: "Semua branch",
+    emptyFeed: "Belum ada aktivitas kode",
+    emptyFeedDesc: (name: string) => `Push, merge/pull request, dan pipeline dari ${name} akan muncul di sini.`,
+    notConnectedTitle: "Proyek ini belum terhubung ke repositori",
+    notConnectedDesc: "Hubungkan repositori GitLab atau GitHub di pengaturan proyek untuk memantau commit, merge/pull request, dan pipeline.",
+    goSettings: "Buka pengaturan proyek",
+    loadMore: "Muat lagi",
+    pushed: (who: string, n: number, branch: string) => `${who} mem-push ${n} commit ke ${branch}`,
+    mrAction: (who: string, action: string, short: string, ref: string) => `${who} ${action} ${short} ${ref}`,
+    pipelineOn: (pl: string, id: string, branch: string) => `${pl} #${id} di ${branch}`,
+    noTask: "Tanpa tugas",
+    someone: "Seseorang",
+    mrStates: { opened: "membuka", reopened: "membuka kembali", closed: "menutup", merged: "me-merge", updated: "memperbarui" },
+    states: { opened: "Terbuka", reopened: "Terbuka", closed: "Ditutup", merged: "Di-merge" },
+    pipelineStates: {
+      success: "Berhasil", failed: "Gagal", running: "Berjalan", pending: "Menunggu", canceled: "Dibatalkan", skipped: "Dilewati", created: "Menunggu", manual: "Manual",
+    },
+  },
+};
+export default messages;

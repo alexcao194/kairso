@@ -13,7 +13,7 @@ export function MobileNav({ onMenu }: { onMenu: () => void }) {
   const tabs: Array<{ href: string; label: string; icon: ReactNode; badge?: number; match: (p: string) => boolean }> = [
     { href: "/", label: tr().mobileNav.overview, icon: <IconHome size={20} />, match: (p) => p === "/" },
     { href: "/inbox", label: tr().mobileNav.inbox, icon: <IconInbox size={20} />, badge: unreadCount, match: (p) => p.startsWith("/inbox") },
-    { href: "/my-tasks", label: "Task", icon: <IconCheckSquare size={20} />, badge: myTasksCount, match: (p) => p.startsWith("/my-tasks") },
+    { href: "/my-tasks", label: tr().system.words.task, icon: <IconCheckSquare size={20} />, badge: myTasksCount, match: (p) => p.startsWith("/my-tasks") },
     { href: "/calendar", label: tr().mobileNav.calendar, icon: <IconCalendar size={20} />, match: (p) => p.startsWith("/calendar") },
   ];
   const cls = "relative flex h-[60px] flex-1 flex-col items-center justify-center gap-0.5 text-[10.5px]";

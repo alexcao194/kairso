@@ -65,7 +65,7 @@ export default function ProjectModulesPage({ params }: { params: Promise<{ proje
   return (
     <>
       <div className="flex h-toolbar shrink-0 items-center gap-2 border-b border-line bg-surface px-4">
-        <SegmentedControl label={tr().modulesPage.view} size="sm" value={view === "timeline" ? "timeline" : "table"} onChange={(v) => setView(v === "table" ? null : v)} options={[{ value: "table", label: tr().modulesPage.table }, { value: "timeline", label: "Timeline" }]} />
+        <SegmentedControl label={tr().modulesPage.view} size="sm" value={view === "timeline" ? "timeline" : "table"} onChange={(v) => setView(v === "table" ? null : v)} options={[{ value: "table", label: tr().modulesPage.table }, { value: "timeline", label: tr().sidebar.tabs.timeline }]} />
         <span className="flex-1" />
         <Button size="sm" variant="primary" onClick={() => setForm({ module: null })}>
           <IconPlus size={13} /> {tr().modulesPage.create}
@@ -85,12 +85,12 @@ export default function ProjectModulesPage({ params }: { params: Promise<{ proje
           <table className="w-full min-w-[960px] border-collapse text-[13px]">
             <thead className="sticky top-0 z-10 bg-surface-sunken text-left text-[11px] font-medium uppercase tracking-wide text-ink-faint">
               <tr className="h-thead border-b border-line">
-                <th className="px-4">Module</th>
+                <th className="px-4">{tr().system.words.module}</th>
                 <th className="px-2">{tr().modulesPage.status}</th>
-                <th className="px-2">Sprint</th>
+                <th className="px-2">{tr().system.words.sprint}</th>
                 <th className="px-2">{tr().modulesPage.start}</th>
                 <th className="px-2">{tr().modulesPage.release}</th>
-                <th className="px-2 text-right">Task</th>
+                <th className="px-2 text-right">{tr().system.words.task}</th>
                 <th className="px-2 text-right">{tr().modulesPage.estimate}</th>
                 <th className="px-2">{tr().modulesPage.docs}</th>
                 <th className="w-12 px-2"><span className="sr-only">{tr().modulesPage.actions}</span></th>
@@ -146,7 +146,7 @@ export default function ProjectModulesPage({ params }: { params: Promise<{ proje
                           </IconButton>
                         )}
                         items={[
-                          { label: "Sprint", icon: <IconTimeline size={14} />, onSelect: () => setDetailId(m.id) },
+                          { label: tr().system.words.sprint, icon: <IconTimeline size={14} />, onSelect: () => setDetailId(m.id) },
                           { label: tr().modulesPage.docs, icon: <IconPaperclip size={14} />, onSelect: () => setDetailId(m.id, "files") },
                           { label: tr().modulesPage.history, icon: <IconClock size={14} />, onSelect: () => setDetailId(m.id, "history") },
                           ...(canManageQuotes ? [{ label: tr().quotes.forModule, icon: <IconFile size={14} />, onSelect: () => setQuoteFor(m.id) }] : []),

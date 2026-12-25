@@ -1,6 +1,7 @@
 import type { FeedbackResponse, InitiativeResponse, LateLogResponse } from "@/lib/api/schema";
 import { getWorkspaceFeedbacks, getWorkspaceInitiatives, getWorkspaceLateLogs } from "@/lib/api/endpoints";
 import { fetchAll } from "@/lib/query/paged";
+import { dateLocale } from "@/lib/i18n/state";
 
 export interface KpiMemberRecords {
   feedbacks: FeedbackResponse[];
@@ -50,9 +51,9 @@ export async function fetchKpiRecords(workspaceId: string, month: string, member
 }
 
 const VN = "Asia/Ho_Chi_Minh";
-const fmtDay = (iso?: string) => (iso ? new Date(iso).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", timeZone: VN }) : "");
+const fmtDay = (iso?: string) => (iso ? new Date(iso).toLocaleDateString(dateLocale(), { day: "2-digit", month: "2-digit", timeZone: VN }) : "");
 const fmtDayTime = (iso: string) =>
-  `${fmtDay(iso)} ${new Date(iso).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: VN })}`;
+  `${fmtDay(iso)} ${new Date(iso).toLocaleTimeString(dateLocale(), { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: VN })}`;
 const signed = (n: number) => `${n > 0 ? "+" : ""}${Math.round(n * 10) / 10}`;
 
 /** Mỗi bản ghi một dòng "dd/MM — nội dung (điểm)" cho ô Ghi chú. Log muộn cộng vào điểm trừ nên hiện dấu âm. */

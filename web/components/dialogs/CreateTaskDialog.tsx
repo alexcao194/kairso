@@ -260,7 +260,7 @@ function Form({ defaults, seed, onClose }: { defaults: CreateTaskDefaults; seed?
         <div><StatusPicker value={status} onChange={setStatus} /></div>
         <span className="text-[12px] text-ink-muted">{tr().createTask.priority}</span>
         <div><PriorityPicker value={priority} onChange={setPriority} /></div>
-        <span className="text-[12px] text-ink-muted">Module</span>
+        <span className="text-[12px] text-ink-muted">{tr().system.words.module}</span>
         <div><ModulePicker modules={modules.data ?? []} value={moduleId ?? undefined} onChange={setModuleId} /></div>
         <span className="text-[12px] text-ink-muted">{tr().createTask.workers}</span>
         <div><PeoplePicker title={tr().createTask.workers} emptyLabel={tr().createTask.unassigned} people={people} value={workers} onChange={setWorkers} /></div>

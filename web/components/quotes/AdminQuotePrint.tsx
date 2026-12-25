@@ -5,6 +5,7 @@ import { useWorkspace } from "@/lib/workspace/WorkspaceContext";
 import { formatMoney, formatNumber } from "@/lib/domain/money";
 import { dict } from "@/lib/i18n/dict";
 import { dateLocale, tr, type Lang } from "@/lib/i18n";
+import { parseLang } from "@/lib/i18n/state";
 import { A, AdminHeader, AdminShell, AdminSignatures, Cell, Recipients, placeFromAddress, usePrintOptions, type PdfTarget } from "@/components/print/AdminDoc";
 
 function docDate(d?: string) {
@@ -18,7 +19,7 @@ export function AdminQuotePrint({ quote, workspace, pdf, excel }: { quote: Quote
   const { place, signer, merge, set } = usePrintOptions();
   const { members } = useWorkspace();
   const a = A();
-  const lang: Lang = quote.language === "en" ? "en" : "vi";
+  const lang: Lang = parseLang(quote.language) ?? "vi";
   const p = dict.vi.quotePrint;
   const money = (v: number) => formatMoney(v, quote.currency, quote.minorUnits, lang);
   const issuer = quote.issuer;

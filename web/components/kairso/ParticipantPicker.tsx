@@ -48,7 +48,7 @@ export function ParticipantPicker({
       seen.add(k);
       out.push({ key: k, value: { kind: "group", name: name.trim() }, hint });
     };
-    if (workspace) group(workspace.name, "Workspace");
+    if (workspace) group(workspace.name, tr().system.words.workspace);
     for (const p of projects) group(p.name, tr().participants.project);
     for (const g of groups) group(g, tr().participants.used);
     return out;

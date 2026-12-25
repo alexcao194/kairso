@@ -209,7 +209,7 @@ export function SegmentedControl<T extends string>({
           role="radio"
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`rounded px-3 text-[12.5px] transition-colors ${
+          className={`whitespace-nowrap rounded px-3 text-[12.5px] transition-colors ${
             value === o.value ? "bg-surface font-medium text-ink shadow-sm" : "text-ink-muted hover:text-ink"
           }`}
         >

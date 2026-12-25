@@ -1,22 +1,23 @@
 "use client";
 
 import "./globals.css";
-import { useEffect } from "react";
-import { dict } from "@/lib/i18n/dict";
+import { useEffect, useState } from "react";
+import { getDict, loadDict } from "@/lib/i18n/dict";
+import { parseLang, type Lang } from "@/lib/i18n/state";
 import { reportError } from "@/lib/telemetry";
-
-function storedLang(): "vi" | "en" {
-  try {
-    return localStorage.getItem("kairso-lang") === "en" ? "en" : "vi";
-  } catch {
-    return "vi";
-  }
-}
 
 export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => reportError(error, "react"), [error]);
-  const lang = typeof window === "undefined" ? "vi" : storedLang();
-  const t = dict[lang].errors;
+  const [lang, setLang] = useState<Lang>("vi");
+  useEffect(() => {
+    try {
+      const stored = parseLang(localStorage.getItem("kairso-lang")) ?? "vi";
+      loadDict(stored).then(() => setLang(stored), () => setLang("en"));
+    } catch {
+      /* no storage: Vietnamese */
+    }
+  }, []);
+  const t = getDict(lang).errors;
   return (
     <html lang={lang}>
       <body>

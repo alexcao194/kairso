@@ -18,7 +18,7 @@ export default function SettingsLayout({ children }: { children: ReactNode }) {
   const current = pathname.split("/")[2] ?? "members";
   return (
     <>
-      <TopBar><Breadcrumb items={[{ label: workspace?.name ?? "Workspace", href: "/" }, { label: tr().settingsNav.settings }]} /><TopBarSpacer /></TopBar>
+      <TopBar><Breadcrumb items={[{ label: workspace?.name ?? tr().system.words.workspace, href: "/" }, { label: tr().settingsNav.settings }]} /><TopBarSpacer /></TopBar>
       <div className="flex min-h-0 flex-1 max-md:flex-col">
         <nav aria-label={tr().settingsNav.label} className="w-[216px] shrink-0 overflow-y-auto border-r border-line bg-surface px-2.5 py-3 max-md:flex max-md:w-full max-md:gap-1 max-md:overflow-x-auto max-md:border-b max-md:border-r-0 max-md:py-2">
           {settingsNav().map((g) => (

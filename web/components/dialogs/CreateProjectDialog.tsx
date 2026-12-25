@@ -46,7 +46,7 @@ function Form({ onClose }: { onClose: () => void }) {
       className="flex flex-col gap-4"
     >
       <Field label={tr().createProject.name} required>
-        {(p) => <Input {...p} autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="VD: Kairso Web" maxLength={120} />}
+        {(p) => <Input {...p} autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder={tr().system.words.namePh} maxLength={120} />}
       </Field>
       <div className="flex justify-end gap-2">
         <Button onClick={onClose}>{tr().common.cancel}</Button>

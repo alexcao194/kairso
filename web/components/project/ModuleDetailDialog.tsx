@@ -83,7 +83,7 @@ function Body({ module, initialTab, onEdit }: { module: ModuleResponse; initialT
         value={tab}
         onChange={setTab}
         tabs={[
-          { value: "sprints", label: "Sprint", count: (module.sprints ?? []).length },
+          { value: "sprints", label: tr().system.words.sprint, count: (module.sprints ?? []).length },
           { value: "files", label: tr().moduleDetail.docs, count: files.data?.length ?? module.attachmentCount },
           { value: "history", label: tr().moduleDetail.history },
         ]}

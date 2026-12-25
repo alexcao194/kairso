@@ -103,7 +103,7 @@ function Form({ onClose }: { onClose: () => void }) {
         <Field label={tr().profile.birthday}>{(p) => <Input {...p} type="date" value={birthday} onChange={(e) => setBirthday(e.target.value)} />}</Field>
       </div>
       <Field label={tr().profile.bio}>{(p) => <Textarea {...p} value={bio} onChange={(e) => setBio(e.target.value)} rows={3} />}</Field>
-      <Field label="Email" hint={tr().profile.emailHint}>
+      <Field label={tr().system.words.email} hint={tr().profile.emailHint}>
         {(p) => <Input {...p} value={user?.email ?? ""} disabled readOnly />}
       </Field>
       <div className="flex justify-end gap-2">

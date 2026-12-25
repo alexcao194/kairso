@@ -21,7 +21,7 @@ import { MeetingTaskPicker } from "@/components/kairso/MeetingTaskPicker";
 import { StatusChip } from "@/components/kairso/StatusChip";
 import { IconArrowRight, IconClose, IconCopy, IconDownload, IconExternal, IconMore, IconPlus, IconSearch, IconTrash } from "@/components/icons";
 import { ParticipantPicker } from "./ParticipantPicker";
-import { tr } from "@/lib/i18n";
+import { dateLocale, tr } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useWorkspace } from "@/lib/workspace/WorkspaceContext";
 import { useConfirm } from "@/components/ui/Confirm";
@@ -40,7 +40,7 @@ export function MeetingEditor({ scope, meeting, onClose, onCreated }: { scope: R
     setExporting(kind);
     try {
       const path = kind === "pdf" ? "pdf" : "export";
-      await downloadFile(`/v1/meetings/${id}/${path}`, `Bien-ban-hop-${toDateInput(date).split("-").reverse().join("-")}.${kind}`);
+      await downloadFile(`/v1/meetings/${id}/${path}`, `${tr().system.meetingFile}-${toDateInput(date).split("-").reverse().join("-")}.${kind}`);
     } catch (e) {
       toast.error(e);
     } finally {
@@ -74,7 +74,7 @@ export function MeetingEditor({ scope, meeting, onClose, onCreated }: { scope: R
   const moduleNames = useMemo(() => {
     const names = new Set<string>((modules.data ?? []).map((m) => m.name));
     for (const i of draft.items) if (i.module.trim()) names.add(i.module.trim());
-    return [...names].sort((a, b) => a.localeCompare(b, "vi"));
+    return [...names].sort((a, b) => a.localeCompare(b, dateLocale()));
   }, [modules.data, draft.items]);
 
   const usedGroups = useMemo(() => {
@@ -306,7 +306,7 @@ function SectionTable({
           <table className="w-full min-w-[760px] border-collapse text-[13px]">
             <thead className="bg-surface-sunken text-left text-[11px] font-medium uppercase tracking-wide text-ink-faint">
               <tr className="h-thead border-b border-line">
-                <th className="w-10 px-2">STT</th>
+                <th className="w-10 px-2">{tr().system.words.no}</th>
                 <th className="w-40 px-1.5">{tr().meetingEd.module}</th>
                 <th className="px-1.5">{meta.contentLabel}</th>
                 <th className="w-44 px-1.5">{tr().meetingEd.note}</th>

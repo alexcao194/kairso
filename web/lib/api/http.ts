@@ -1,4 +1,6 @@
 import { getAccessToken, isTokenExpired, refreshAccessToken } from "../auth/tokenManager";
+import { tr } from "../i18n/dict";
+import { getLang } from "../i18n/state";
 
 export class ApiError extends Error {
   status: number;
@@ -54,15 +56,16 @@ export async function request<T>(
 
   let token = getAccessToken();
   if (!token && !isAuthCall) {
-    throw new ApiError("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại", 401);
+    throw new ApiError(tr().system.sessionExpired, 401);
   }
   if (token && !isAuthCall && isTokenExpired(token)) {
     token = await refreshAccessToken();
-    if (!token) throw new ApiError("Không thể làm mới phiên đăng nhập, kiểm tra kết nối mạng và thử lại", 0);
+    if (!token) throw new ApiError(tr().system.refreshFailed, 0);
   }
 
   const headers: Record<string, string> = {
     Accept: "application/json",
+    "Accept-Language": getLang(),
     "X-Conn-Id": connId,
     ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
     ...custom,
@@ -108,19 +111,19 @@ export async function requestBlob(
   method: string,
   path: string,
   { query, signal }: { query?: Query; signal?: AbortSignal } = {},
-): Promise<Blob> {
+): Promise<File> {
   const url = `/api/proxy/${path.replace(/^\//, "")}${buildQuery(query)}`;
 
   let token = getAccessToken();
-  if (!token) throw new ApiError("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại", 401);
+  if (!token) throw new ApiError(tr().system.sessionExpired, 401);
   if (isTokenExpired(token)) {
     token = await refreshAccessToken();
-    if (!token) throw new ApiError("Không thể làm mới phiên đăng nhập, kiểm tra kết nối mạng và thử lại", 0);
+    if (!token) throw new ApiError(tr().system.refreshFailed, 0);
   }
 
   const res = await fetch(url, {
     method,
-    headers: { "X-Conn-Id": connId, Authorization: `Bearer ${token}` },
+    headers: { "Accept-Language": getLang(), "X-Conn-Id": connId, Authorization: `Bearer ${token}` },
     signal,
   });
 
@@ -137,5 +140,8 @@ export async function requestBlob(
     throw new ApiError(msg, res.status, data);
   }
 
-  return res.blob();
+  // The server names the file, in the language it wrote it in.
+  const name = /filename\*=UTF-8''([^;]+)/.exec(res.headers.get("Content-Disposition") ?? "")?.[1];
+  const blob = await res.blob();
+  return new File([blob], name ? decodeURIComponent(name) : "", { type: blob.type });
 }

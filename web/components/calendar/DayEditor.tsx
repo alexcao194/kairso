@@ -170,7 +170,7 @@ function SessionsEditor({ date, day, memberId }: { date: string; day?: CalendarD
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="w-7 text-[12px] text-ink-faint">{tr().dayEditor.in}</span>
               <input type="time" aria-label={tr().dayEditor.sessionIn(i + 1)} value={r.in} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, in: e.target.value } : x)))} className={timeInput} />
-              <span className="w-5 text-right text-[12px] text-ink-faint">Ra</span>
+              <span className="w-5 text-right text-[12px] text-ink-faint">{tr().system.words.out}</span>
               <input type="time" aria-label={tr().dayEditor.sessionOut(i + 1)} value={r.out} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, out: e.target.value } : x)))} className={timeInput} />
               <IconButton label={tr().dayEditor.removeSession(i + 1)} variant="ghost" size="sm" disabled={saving !== null} onClick={() => remove(i)}><IconTrash size={13} /></IconButton>
               {changed && (

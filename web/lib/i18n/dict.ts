@@ -1,8 +1,9 @@
 // App-wide translation dictionary, composed from per-area message modules in
 // ./messages. Each module's `vi` is the source of truth for its shape and `en`
-// must mirror it (enforced by defineMessages). Access via useT() in components
+// must mirror it (enforced by defineMessages). The other languages live in
+// ./locales/<lang>, one file per module, typed as Modules. Access via useT() in components
 // or tr() in non-React code.
-import { getLang } from "./state";
+import { getLang, type Lang } from "./state";
 import { analytics2 } from "./messages/analytics2";
 import { analytics } from "./messages/analytics";
 import { files } from "./messages/files";
@@ -35,20 +36,44 @@ import { jira } from "./messages/jira";
 import { dashboard } from "./messages/dashboard";
 import { payroll } from "./messages/payroll";
 import { org } from "./messages/org";
+import { notifications } from "./messages/notifications";
 
-const modules = [core, home, ui, domain, authPages, dialogs, calendar1, calendar2, project1, project2, tasks, meetings, settings, pages, stats, files, analytics, analytics2, quotes, webhooks, filesUi, signatures, adminDoc, apiKeys, festive, instanceAdmin, git, jira, org, kpiSheet, dashboard, payroll] as const;
+const modules = { core, home, ui, domain, authPages, dialogs, calendar1, calendar2, project1, project2, tasks, meetings, settings, pages, stats, files, analytics, analytics2, quotes, webhooks, filesUi, signatures, adminDoc, apiKeys, festive, instanceAdmin, git, jira, org, kpiSheet, dashboard, payroll, notifications } as const;
 
-type Merge<M extends readonly { vi: object }[]> = M extends readonly [infer H extends { vi: object }, ...infer R extends readonly { vi: object }[]]
-  ? H["vi"] & Merge<R>
-  : unknown;
+/** What a file in ./locales exports: the messages of every module, in the shape of its `vi`. */
+export type Modules = { [K in keyof typeof modules]: (typeof modules)[K]["vi"] };
 
-export type Dict = Merge<typeof modules>;
+type Join<U> = (U extends unknown ? (x: U) => void : never) extends (x: infer I) => void ? I : never;
+export type Dict = Join<Modules[keyof Modules]>;
 
-function merge(lang: "vi" | "en"): Dict {
-  return Object.assign({}, ...modules.map((m) => m[lang])) as Dict;
+const builtIn = (lang: "vi" | "en"): Dict => Object.assign({}, ...Object.values(modules).map((m) => m[lang])) as Dict;
+
+/** Vietnamese and English ship with the app; the other languages are fetched when chosen. */
+export const dict = { vi: builtIn("vi"), en: builtIn("en") };
+
+const loaders: Record<Exclude<Lang, "vi" | "en">, () => Promise<{ default: Modules }>> = {
+  zh: () => import("./locales/zh"),
+  es: () => import("./locales/es"),
+  fr: () => import("./locales/fr"),
+  de: () => import("./locales/de"),
+  pt: () => import("./locales/pt"),
+  ru: () => import("./locales/ru"),
+  ja: () => import("./locales/ja"),
+  ko: () => import("./locales/ko"),
+  id: () => import("./locales/id"),
+  hi: () => import("./locales/hi"),
+};
+
+const loaded: Partial<Record<Lang, Dict>> = { ...dict };
+
+/** Makes getDict(lang) complete. Rejects when the language cannot be fetched (offline). */
+export async function loadDict(lang: Lang): Promise<void> {
+  if (loaded[lang] || lang === "vi" || lang === "en") return;
+  loaded[lang] = Object.assign({}, ...Object.values((await loaders[lang]()).default)) as Dict;
 }
 
-export const dict: Record<"vi" | "en", Dict> = { vi: merge("vi"), en: merge("en") };
+/** The dictionary of a language, or English while it is not loaded. */
+export const getDict = (lang: Lang): Dict => loaded[lang] ?? dict.en;
 
 /** Dictionary for the current language, for code outside React components. */
-export const tr = (): Dict => dict[getLang()];
+export const tr = (): Dict => getDict(getLang());

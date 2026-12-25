@@ -130,7 +130,7 @@ export default function ProjectFeedbackPage({ params }: { params: Promise<{ proj
                     </span>
                     <span className="block truncate text-[12px] text-ink-muted">{f.submitterName}{f.submitterCompany ? ` · ${f.submitterCompany}` : ""} — {f.content}</span>
                   </span>
-                  {(f.tasks ?? []).length > 0 && <span className="shrink-0 font-mono text-[11.5px] text-ink-muted max-sm:hidden">{f.tasks.length} task</span>}
+                  {(f.tasks ?? []).length > 0 && <span className="shrink-0 font-mono text-[11.5px] text-ink-muted max-sm:hidden">{tr().system.words.taskCount(f.tasks.length)}</span>}
                   <Badge tone={FEEDBACK_STATUS_TONE[f.status]}>{FEEDBACK_STATUS_LABEL[f.status]}</Badge>
                   <span className="w-[68px] shrink-0 text-right font-mono text-[11.5px] text-ink-faint max-sm:hidden">{fmtDate(f.createdAt)}</span>
                 </button>

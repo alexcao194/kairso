@@ -1,3 +1,4 @@
+import { tr } from "../i18n/dict";
 import { dateLocale, getLang } from "../i18n/state";
 
 const toDate = (v: string | Date | null | undefined) => (v ? (v instanceof Date ? v : new Date(v)) : null);
@@ -23,11 +24,9 @@ export function fmtRelative(v?: string | Date | null): string {
   const d = toDate(v);
   if (!d) return "";
   const diff = (Date.now() - d.getTime()) / 1000;
-  const en = getLang() === "en";
-  if (diff < 45) return en ? "just now" : "vừa xong";
-  if (diff < 3600) return en ? `${Math.round(diff / 60)}m ago` : `${Math.round(diff / 60)} phút trước`;
-  if (diff < 86400) return en ? `${Math.round(diff / 3600)}h ago` : `${Math.round(diff / 3600)} giờ trước`;
-  if (diff < 86400 * 7) return en ? `${Math.round(diff / 86400)}d ago` : `${Math.round(diff / 86400)} ngày trước`;
+  if (diff < 45) return tr().system.justNow;
+  const [n, unit] = diff < 3600 ? [diff / 60, "minute" as const] : diff < 86400 ? [diff / 3600, "hour" as const] : [diff / 86400, "day" as const];
+  if (diff < 86400 * 7) return new Intl.RelativeTimeFormat(dateLocale(), { style: getLang() === "en" ? "narrow" : "short" }).format(-Math.round(n), unit);
   return fmtDate(d);
 }
 
@@ -85,19 +84,19 @@ export const weekdayName = (d: Date, style: "long" | "short" = "long") => d.toLo
 
 /** Localized "month/year" heading, e.g. "Tháng 11/2026" / "November 2026". */
 export const monthTitle = (d: Date) =>
-  getLang() === "en" ? d.toLocaleDateString("en-US", { month: "long", year: "numeric" }) : `Tháng ${d.getMonth() + 1}/${d.getFullYear()}`;
+  getLang() !== "vi" ? d.toLocaleDateString(dateLocale(), { month: "long", year: "numeric" }) : `Tháng ${d.getMonth() + 1}/${d.getFullYear()}`;
 
 const VI_DOW_SHORT = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
 
 /** Compact weekday label for a date: "T2" / "Mon". */
-export const weekdayShort = (d: Date) => (getLang() === "en" ? d.toLocaleDateString("en-US", { weekday: "short" }) : VI_DOW_SHORT[d.getDay()]);
+export const weekdayShort = (d: Date) => (getLang() !== "vi" ? d.toLocaleDateString(dateLocale(), { weekday: "short" }) : VI_DOW_SHORT[d.getDay()]);
 
 /** Monday-first compact weekday headers for month grids. */
 export const weekHeaders = () => [1, 2, 3, 4, 5, 6, 0].map((dow) => weekdayShort(new Date(2024, 0, 7 + dow)));
 
 /** Compact month label for "YYYY-MM": "T11" / "Nov". */
 export const shortMonth = (key: string) =>
-  getLang() === "en" ? new Date(Number(key.slice(0, 4)), Number(key.slice(5, 7)) - 1, 1).toLocaleDateString("en-US", { month: "short" }) : `T${Number(key.slice(5, 7))}`;
+  getLang() !== "vi" ? new Date(Number(key.slice(0, 4)), Number(key.slice(5, 7)) - 1, 1).toLocaleDateString(dateLocale(), { month: "short" }) : `T${Number(key.slice(5, 7))}`;
 
 /** Month heading for "YYYY-MM". */
 export const monthKeyTitle = (key: string) => monthTitle(new Date(Number(key.slice(0, 4)), Number(key.slice(5, 7)) - 1, 1));

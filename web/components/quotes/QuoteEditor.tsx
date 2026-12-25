@@ -8,7 +8,7 @@ import { useWorkspace } from "@/lib/workspace/WorkspaceContext";
 import { useCurrencies, useCustomers, useQuote, useQuoteMutations } from "@/lib/hooks/quotes";
 import { formatMoney, fromMinor, lineTotalMinor, parseDecimal, quoteTotals, toMinor } from "@/lib/domain/money";
 import { fmtDateTime } from "@/lib/domain/format";
-import { useLocale, useT } from "@/lib/i18n";
+import { LANG_CODES, LANGS, useLocale, useT } from "@/lib/i18n";
 import { useToast } from "@/lib/toast/ToastProvider";
 import { TopBar, TopBarSpacer } from "@/components/shell/TopBar";
 import { Breadcrumb } from "@/components/shell/Breadcrumb";
@@ -272,8 +272,7 @@ export function QuoteEditor({ id }: { id: string }) {
               <Field label={t.quoteEditor.language}>
                 {(p) => (
                   <Select {...p} disabled={!editable} value={form.language} onChange={(e) => set("language", e.target.value)}>
-                    <option value="vi">{t.quoteEditor.langVi}</option>
-                    <option value="en">{t.quoteEditor.langEn}</option>
+                    {LANG_CODES.map((l) => <option key={l} value={l}>{LANGS[l].name}</option>)}
                   </Select>
                 )}
               </Field>

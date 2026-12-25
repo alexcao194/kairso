@@ -44,9 +44,13 @@ async function handleProxy(req: NextRequest, { params }: { params: Promise<{ pat
       cache: "no-store",
     });
 
+    const disposition = upstream.headers.get("content-disposition");
     return new NextResponse(upstream.status === 204 ? null : await upstream.arrayBuffer(), {
       status: upstream.status,
-      headers: { "Content-Type": upstream.headers.get("content-type") || "application/json" },
+      headers: {
+        "Content-Type": upstream.headers.get("content-type") || "application/json",
+        ...(disposition ? { "Content-Disposition": disposition } : {}),
+      },
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Could not reach the backend";

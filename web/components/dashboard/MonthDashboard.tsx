@@ -20,7 +20,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { ErrorState, Skeleton } from "@/components/ui/feedback";
 import { IconTile } from "@/components/ui/IconTile";
 import { IconAlert, IconArrowRight, IconCalendar, IconChart, IconChevronDown, IconCircleCheck, IconClock, IconFolder, IconLayers, IconTimeline, IconUsers, IconZap } from "@/components/icons";
-import { useT } from "@/lib/i18n";
+import { useT, tr } from "@/lib/i18n";
 
 const num = (v: number) => formatNumber(v, 1);
 const pct = (part: number, whole: number) => (whole > 0 ? Math.round((part / whole) * 100) : null);
@@ -253,7 +253,7 @@ function Groups({ groups, modules, month }: { groups: DashboardGroup[]; modules:
       <div className="overflow-x-auto">
         <table className="w-full min-w-[860px] text-[13px]">
           <thead><tr>
-            <th className={`${TH} pl-4 text-left`}>{modules ? "Module" : project}</th>
+            <th className={`${TH} pl-4 text-left`}>{modules ? tr().system.words.module : project}</th>
             <th className={`${TH} w-[180px] text-left`} title={t.planHint}>{t.planCol}</th>
             <th className={`${TH} text-right`} title={t.completedHint}>{t.completed}</th>
             <th className={`${TH} text-right`}>{t.lateTasks}</th>

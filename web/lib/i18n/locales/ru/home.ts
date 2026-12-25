@@ -1,0 +1,42 @@
+import type { Modules } from "../../dict";
+import { pl } from "./plural";
+
+const messages: Modules["home"] = {
+  home: {
+    overview: "Обзор",
+    createTask: "Новая задача",
+    kind: { overdue: "Просрочено", due: "Срок", approval: "Согласование", feedback: "Отзыв", attendance: "Учёт времени" },
+    dueOn: (date: string) => `Срок: ${date}`,
+    dueToday: "Срок сегодня",
+    pendingFeedback: (n: number) => `${n} ${pl(n, "отзыв ожидает", "отзыва ожидают", "отзывов ожидают")} обработки`,
+    pendingSchedules: (n: number) => `${n} ${pl(n, "день графика ожидает", "дня графика ожидают", "дней графика ожидают")} согласования`,
+    workSchedule: "График работы",
+    pendingCheckRequests: (n: number) => `${n} ${pl(n, "запрос на корректировку отметок ожидает", "запроса на корректировку отметок ожидают", "запросов на корректировку отметок ожидают")} согласования`,
+    checkRequests: "Корректировка отметок",
+    open: "Открыть",
+    review: "Рассмотреть",
+    hello: (name: string) => `Здравствуйте, ${name}!`,
+    you: "коллега",
+    summarizing: "Собираем ваши дела…",
+    allClear: "Всё в порядке — сейчас ничего не требует вашего внимания.",
+    todo: (n: number, overdue: number) => `${pl(n, "Требует", "Требуют", "Требуют")} вашего внимания: ${n}${overdue ? `, из них просрочено: ${overdue}` : ""}.`,
+    activeTasks: "Активные задачи",
+    overdue: "Просрочено",
+    doneThisWeek: "Готово за неделю",
+    attendanceToday: "Отметки сегодня",
+    attFull: "Полностью",
+    attIn: "На работе",
+    attNone: "Ещё нет",
+    needsYou: "Требует вашего внимания",
+    needsYouHint: "Просроченные задачи и задачи со сроком сегодня, необработанные отзывы, графики и запросы на корректировку отметок, ожидающие согласования, а также непрочитанные уведомления.",
+    nothingTitle: "Нет дел, требующих внимания",
+    nothingDesc: "Всё в порядке.",
+    recentActivity: "Недавняя активность",
+    noActivity: "Активности пока нет",
+    updatedField: (field: string) => `обновил(а) ${field}`,
+    projects: "Проекты",
+    noProjects: "Проектов пока нет",
+    progressOf: (name: string) => `Прогресс: ${name}`,
+  },
+};
+export default messages;

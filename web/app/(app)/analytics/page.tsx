@@ -40,7 +40,7 @@ export default function AnalyticsPage() {
   const [sheet, setSheet] = useUrlState("sheet");
   const tabs = [
     ...(canViewTeam
-      ? [{ value: "workspace", label: "Workspace" }, { value: "members", label: tr().analytics.members }, { value: "projects", label: tr().analytics.projects }]
+      ? [{ value: "workspace", label: tr().system.words.workspace }, { value: "members", label: tr().analytics.members }, { value: "projects", label: tr().analytics.projects }]
       : [{ value: "mine", label: tr().analytics.mine }]),
     { value: "sheets", label: tr().kpiSheet.tab },
   ];

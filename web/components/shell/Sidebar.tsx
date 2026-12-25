@@ -253,8 +253,8 @@ export function Sidebar({
         </nav>
         )}
 
-        <SectionLabel hidden={collapsed}>Workspace</SectionLabel>
-        <nav className={`flex flex-col gap-0.5 ${collapsed ? "px-1.5" : "px-2.5"}`} aria-label="Workspace">
+        <SectionLabel hidden={collapsed}>{tr.system.words.workspace}</SectionLabel>
+        <nav className={`flex flex-col gap-0.5 ${collapsed ? "px-1.5" : "px-2.5"}`} aria-label={tr.system.words.workspace}>
           <SidebarNavItem {...nav("/initiatives")} hue={NAV_HUE.initiatives} icon={<IconBulb />} label={tr.sidebar.initiatives} />
           <SidebarNavItem {...nav("/files")} hue={NAV_HUE.files} icon={<IconFolder />} label={tr.sidebar.files} />
           <SidebarNavItem {...nav("/quotes")} hue={NAV_HUE.quotes} icon={<IconFile />} label={tr.quotes.title} />

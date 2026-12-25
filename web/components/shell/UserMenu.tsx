@@ -60,8 +60,7 @@ export function UserMenu({ collapsed }: { collapsed?: boolean }) {
     }
   };
 
-  const workspaceSettingsLabel =
-    lang === "en" ? `${workspace?.name ?? "workspace"} settings` : `${t.settingsNav.settings} ${workspace?.name ?? "workspace"}`;
+  const workspaceSettingsLabel = t.system.settingsOf(workspace?.name ?? "workspace");
 
   return (
     <Menu

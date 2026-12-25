@@ -182,15 +182,15 @@ function SprintForm({
         <Field label={tr().sprints.startDate} required>{(p) => <Input {...p} small type="date" value={d.startDate} onChange={(e) => set("startDate", e.target.value)} />}</Field>
         <Field label={tr().sprints.endDate} required>{(p) => <Input {...p} small type="date" min={d.startDate} value={d.endDate} onChange={(e) => set("endDate", e.target.value)} />}</Field>
       </div>
-      <Field label="Sprint Goal" hint={tr().sprints.goalHint}>
+      <Field label={tr().system.words.sprintGoal} hint={tr().sprints.goalHint}>
         {(p) => <Textarea {...p} rows={2} autoFocus={!finishing} value={d.goal} onChange={(e) => set("goal", e.target.value)} placeholder={tr().sprints.goalPh} />}
       </Field>
       {showNotes && (
         <div className="grid grid-cols-2 gap-2 max-sm:grid-cols-1">
-          <Field label="Sprint Review" hint={tr().sprints.reviewHint}>
+          <Field label={tr().system.words.sprintReview} hint={tr().sprints.reviewHint}>
             {(p) => <Textarea {...p} rows={3} autoFocus={finishing} value={d.reviewNote} onChange={(e) => set("reviewNote", e.target.value)} />}
           </Field>
-          <Field label="Retrospective" hint={tr().sprints.retroHint}>
+          <Field label={tr().system.words.retro} hint={tr().sprints.retroHint}>
             {(p) => <Textarea {...p} rows={3} value={d.retroNote} onChange={(e) => set("retroNote", e.target.value)} />}
           </Field>
         </div>

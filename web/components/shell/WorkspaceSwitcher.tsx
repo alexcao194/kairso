@@ -69,7 +69,7 @@ export function WorkspaceSwitcher({ collapsed }: { collapsed?: boolean }) {
     >
       {(close) => (
         <div className="flex w-[264px] flex-col">
-          <p className="px-2 py-1 text-[11px] font-medium uppercase tracking-wide text-ink-faint">Workspace</p>
+          <p className="px-2 py-1 text-[11px] font-medium uppercase tracking-wide text-ink-faint">{tr().system.words.workspace}</p>
           {workspaces.map((w) => (
             <button
               key={w.id}

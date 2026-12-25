@@ -6,14 +6,15 @@ import type { PartyInfo } from "@/lib/api/schema";
 import { useWorkspace } from "@/lib/workspace/WorkspaceContext";
 import { useQuote } from "@/lib/hooks/quotes";
 import { formatMoney, formatNumber } from "@/lib/domain/money";
-import { dict } from "@/lib/i18n/dict";
 import { docTokens } from "@/lib/domain/brand";
 import { PdfDownloadButton, PrintStatus, pageRule } from "@/components/kairso/PrintPaged";
 import { safeFilename } from "@/lib/download";
 import { FormatSwitch, usePrintOptions } from "@/components/print/AdminDoc";
 import { AdminQuotePrint } from "./AdminQuotePrint";
 import { PrintSignatures } from "@/components/kairso/DocSignatures";
-import { dateLocale, tr, type Lang } from "@/lib/i18n";
+import { dateLocale, tr, type Lang, useDictOf } from "@/lib/i18n";
+import type { Dict } from "@/lib/i18n/dict";
+import { parseLang } from "@/lib/i18n/state";
 
 const MIN_SCALE = 0.55;
 
@@ -96,8 +97,8 @@ export function QuotePrint({ id }: { id: string }) {
   if (opts.format === "admin") return <AdminQuotePrint quote={quote} workspace={workspace} pdf={{ path: pdfPath, filename: pdfName }} excel={excel} />;
 
   // The document follows the quote's language, not the viewer's UI language.
-  const lang: Lang = quote.language === "en" ? "en" : "vi";
-  const p = dict[lang].quotePrint;
+  const lang: Lang = parseLang(quote.language) ?? "vi";
+  const p = useDictOf(lang).quotePrint;
   const money = (v: number) => formatMoney(v, quote.currency, quote.minorUnits, lang);
   const issuer = quote.issuer;
   const hasLineDiscount = quote.items.some((it) => it.discountPercent > 0);
@@ -239,7 +240,7 @@ export function QuotePrint({ id }: { id: string }) {
   );
 }
 
-type PrintMessages = (typeof dict)["vi"]["quotePrint"];
+type PrintMessages = Dict["quotePrint"];
 
 function PartyLines({ party, p }: { party: PartyInfo; p: PrintMessages }) {
   const cls = "text-[11px] leading-snug text-(--doc-ink-2)";

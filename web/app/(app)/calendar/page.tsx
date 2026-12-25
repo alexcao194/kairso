@@ -55,7 +55,7 @@ export default function CalendarPage() {
         <Breadcrumb items={[{ label: tr().calPage.title }]} />
         <TopBarSpacer />
         <Button variant="primary" onClick={openCheckIn}>
-          <IconClock size={14} /> {checkedIn && !checkedOut ? "Check out" : "Check in"}
+          <IconClock size={14} /> {checkedIn && !checkedOut ? tr().system.words.checkOut : tr().system.words.checkIn}
         </Button>
       </TopBar>
       <Tabs

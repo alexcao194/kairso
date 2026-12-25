@@ -182,7 +182,7 @@ function Loaded({
           </IconButton>
         )}
         {onNext && (
-          <IconButton label="Task sau" variant="ghost" size="sm" onClick={onNext}>
+          <IconButton label={tr().system.words.nextTask} variant="ghost" size="sm" onClick={onNext}>
             <IconChevronDown size={14} />
           </IconButton>
         )}
@@ -279,7 +279,7 @@ function Loaded({
           </div>
 
           <div className="flex flex-col gap-1">
-            <Row label="Module">
+            <Row label={tr().system.words.module}>
               <ModulePicker bare modules={modules.data ?? []} value={task.moduleId} onChange={(id) => patch({ moduleId: id })} />
             </Row>
             <Row label={tr().taskDetail.labels}>
@@ -331,7 +331,7 @@ function Loaded({
           className="sticky top-0 z-10 bg-surface px-3"
           tabs={[
             { value: "comments", label: tr().taskDetail.comments },
-            { value: "subtasks", label: "Task con" },
+            { value: "subtasks", label: tr().system.words.subtasks },
             { value: "history", label: tr().taskDetail.history },
           ]}
         />

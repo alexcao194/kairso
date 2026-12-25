@@ -14,7 +14,7 @@ import { FormatSwitch, usePrintOptions } from "@/components/print/AdminDoc";
 import { AdminMeetingPrint } from "./AdminMeetingPrint";
 import { PrintSignatures } from "@/components/kairso/DocSignatures";
 
-const pdfName = (meetingDate: string) => `Bien-ban-hop-${toDateInput(meetingDate).split("-").reverse().join("-")}`;
+const pdfName = (meetingDate: string) => `${tr().system.meetingFile}-${toDateInput(meetingDate).split("-").reverse().join("-")}`;
 
 export function MeetingPrint({ id }: { id: string }) {
   const sp = useSearchParams();
@@ -151,7 +151,7 @@ function ItemsTable({ section, rows, tasks }: { section: MeetingItem["section"];
     <table className="w-full border-collapse text-[12px]">
       <thead>
         <tr className="bg-(--doc-brand) text-left text-[9.5px] font-semibold uppercase tracking-wide text-white">
-          <th className="w-[13mm] px-3 py-1.5">STT</th>
+          <th className="w-[13mm] px-3 py-1.5">{tr().system.words.no}</th>
           <th className="w-[34mm] px-3 py-1.5">{tr().meetingPrint.module}</th>
           <th className="px-3 py-1.5">{meta.contentLabel}</th>
           {showDue && <th className="w-[24mm] px-3 py-1.5">{tr().meetingPrint.due}</th>}

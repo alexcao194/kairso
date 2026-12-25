@@ -1,17 +1,26 @@
 "use client";
 
-import { useLocale } from "@/lib/i18n";
+import { Menu } from "@/components/ui/Popover";
+import { LANG_CODES, LANGS, useLocale, useT } from "@/lib/i18n";
 
 export function LangToggle() {
   const { lang, setLang } = useLocale();
+  const t = useT();
   return (
-    <button
-      type="button"
-      onClick={() => setLang(lang === "vi" ? "en" : "vi")}
-      aria-label={lang === "vi" ? "Switch to English" : "Chuyển sang tiếng Việt"}
-      className="flex h-8 min-w-8 items-center justify-center rounded-md px-2 text-[11px] font-semibold tracking-wide text-ink-muted hover:bg-hover hover:text-ink"
-    >
-      {lang === "vi" ? "EN" : "VI"}
-    </button>
+    <Menu
+      align="end"
+      trigger={({ ref, open, ...p }) => (
+        <button
+          ref={ref}
+          type="button"
+          {...p}
+          aria-label={`${t.system.language}: ${LANGS[lang].name}`}
+          className={`flex h-8 min-w-8 items-center justify-center rounded-md px-2 text-[11px] font-semibold tracking-wide hover:bg-hover hover:text-ink ${open ? "bg-hover text-ink" : "text-ink-muted"}`}
+        >
+          {lang.toUpperCase()}
+        </button>
+      )}
+      items={LANG_CODES.map((code) => ({ label: LANGS[code].name, checked: code === lang, onSelect: () => setLang(code) }))}
+    />
   );
 }

@@ -95,7 +95,7 @@ function Body({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="flex flex-col items-center gap-4">
-      <p className="font-mono text-[34px] font-semibold tracking-tight">{now.toLocaleTimeString("vi-VN", { hour12: false })}</p>
+      <p className="font-mono text-[34px] font-semibold tracking-tight">{now.toLocaleTimeString("en-GB", { hour12: false })}</p>
       {settings.isLoading ? (
         <Skeleton className="h-10 w-full" />
       ) : wifiRequired ? (
@@ -127,7 +127,7 @@ function Body({ onClose }: { onClose: () => void }) {
             </div>
           )}
           <Button variant="primary" className="h-11 w-full text-[14px]" loading={busy} disabled={!status.valid || (!isIn && !reportValid)} onClick={act}>
-            <IconClock size={15} /> {isIn ? "Check in" : "Check out"}
+            <IconClock size={15} /> {isIn ? tr().system.words.checkIn : tr().system.words.checkOut}
           </Button>
         </>
       )}
