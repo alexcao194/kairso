@@ -572,6 +572,7 @@
     <string name="settings_invite">Mời thành viên</string>
     <string name="settings_invite_alias">Tên người dùng (alias)</string>
     <string name="settings_invite_pending">Đang chờ nhận lời</string>
+    <string name="settings_cancel_invite">Huỷ lời mời</string>
     <string name="settings_remove_member">Xoá khỏi workspace</string>
     <string name="settings_remove_member_confirm">Xoá %1$s khỏi workspace?</string>
     <string name="settings_permissions">Vai trò &amp; quyền</string>

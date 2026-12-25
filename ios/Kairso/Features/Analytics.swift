@@ -11,6 +11,8 @@ private struct MonthSwitcher: View {
             Button { month = Calendar.current.date(byAdding: .month, value: 1, to: month)! } label: { Image(systemName: "chevron.right") }
                 .disabled(monthKey(month) >= monthKey(Date()))
         }
+        // Also used inside a List row, where default-style buttons would both fire on one tap.
+        .buttonStyle(.borderless)
         .padding(.horizontal, 16).padding(.vertical, 8)
     }
 }

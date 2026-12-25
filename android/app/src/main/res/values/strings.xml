@@ -575,6 +575,7 @@
     <string name="settings_invite">Invite member</string>
     <string name="settings_invite_alias">Username (alias)</string>
     <string name="settings_invite_pending">Invitation pending</string>
+    <string name="settings_cancel_invite">Cancel invitation</string>
     <string name="settings_remove_member">Remove from workspace</string>
     <string name="settings_remove_member_confirm">Remove %1$s from this workspace?</string>
     <string name="settings_permissions">Roles &amp; permissions</string>

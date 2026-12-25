@@ -520,7 +520,7 @@ private fun MembersSection() {
         val options = buildList {
             if (canAssignCustom(m)) add(SheetOption("custom", stringResource(R.string.org_assign_roles), subtitle = held[m.userId].orEmpty().joinToString(", ") { it.name.orEmpty() }.ifEmpty { null }))
             if (builtin && !pending) listOf(WorkspaceRole.Member, WorkspaceRole.Admin).forEach { add(SheetOption("role:${it.value}", stringResource(roleRes(it.value)))) }
-            if (builtin) add(SheetOption("remove", stringResource(if (pending) R.string.common_cancel else R.string.settings_remove_member)))
+            if (builtin) add(SheetOption("remove", stringResource(if (pending) R.string.settings_cancel_invite else R.string.settings_remove_member)))
         }
         OptionsSheet(m.userName ?: m.userAlias.orEmpty(), options, selected = m.role?.value?.let { "role:$it" }, onDismiss = { target = null }) { choice ->
             when {

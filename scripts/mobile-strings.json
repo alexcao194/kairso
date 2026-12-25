@@ -2268,6 +2268,10 @@
     "Invitation pending",
     "Đang chờ nhận lời"
   ],
+  "settings_cancel_invite": [
+    "Cancel invitation",
+    "Huỷ lời mời"
+  ],
   "settings_remove_member": [
     "Remove from workspace",
     "Xoá khỏi workspace"

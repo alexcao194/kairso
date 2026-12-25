@@ -36,12 +36,15 @@ private struct WeekSwitcher: View {
     @Binding var monday: Date
     var body: some View {
         HStack {
-            Button { monday = Calendar.current.date(byAdding: .day, value: -7, to: monday)! } label: { Image(systemName: "chevron.left") }
+            Button { monday = Calendar.current.date(byAdding: .day, value: -7, to: monday)! } label: { Image(systemName: "chevron.left").frame(width: 44, height: 36).contentShape(Rectangle()) }
             Spacer()
             Text("\(fmtDayMonth(monday)) – \(fmtDate(Calendar.current.date(byAdding: .day, value: 6, to: monday)!))").font(.headline)
             Spacer()
-            Button { monday = Calendar.current.date(byAdding: .day, value: 7, to: monday)! } label: { Image(systemName: "chevron.right") }
+            Button { monday = Calendar.current.date(byAdding: .day, value: 7, to: monday)! } label: { Image(systemName: "chevron.right").frame(width: 44, height: 36).contentShape(Rectangle()) }
         }
+        // Inside a List row, default-style buttons all fire on any tap: "back" and "forward" cancelled
+        // each other out and next week could not be opened.
+        .buttonStyle(.borderless)
         .padding(.horizontal, 16).padding(.vertical, 8)
     }
 }
@@ -81,7 +84,7 @@ struct ScheduleTab: View {
     @EnvironmentObject private var app: AppModel
     @EnvironmentObject private var ws: WorkspaceContext
     @State private var monday = mondayOf(Date())
-    @StateObject private var data = Query<([WorkScheduleDayResponse], WorkWeekResponse?)>()
+    @StateObject private var data = Query<([WorkScheduleDayResponse], WorkWeekResponse?, WorkWeekResponse?)>()
     @State private var edits: [Date: [Shift]] = [:]
     @State private var weekNote = ""
     @State private var adding: Date?
@@ -96,7 +99,12 @@ struct ScheduleTab: View {
                 WeekSwitcher(monday: $monday).listRowInsets(EdgeInsets())
                 Text(L("cal_register_hint")).font(.caption).foregroundStyle(K.inkFaint)
                 // One button per row: two buttons in one List row wrap badly and both fire on a tap.
-                Button { for d in week { edits[d] = shifts(from: data.data?.1, dow: apiDow(d)) } } label: {
+                Button {
+                    // Own default week, or the company's when the member hasn't set one.
+                    let own = data.data?.1
+                    let def = (own?.days ?? []).contains { !($0.sessions ?? []).isEmpty } ? own : data.data?.2
+                    for d in week { edits[d] = shifts(from: def, dow: apiDow(d)) }
+                } label: {
                     Label(L("cal_use_default_week"), systemImage: "arrow.down.doc")
                 }
                 Button { defaultWeek = true } label: {
@@ -143,15 +151,21 @@ struct ScheduleTab: View {
         .query(data, id: dayKey(monday), topics: [.schedules]) {
             async let days = app.api.listMyWorkSchedules(workspaceId: ws.id, from: dayKey(monday), to: dayKey(Calendar.current.date(byAdding: .day, value: 6, to: monday)!), limit: 50).items ?? []
             async let def = try? await app.api.getMyWorkWeek(workspaceId: ws.id)
-            return try await (days, def ?? nil)
+            async let company = try? await app.api.getWorkWeek(workspaceId: ws.id)
+            return try await (days, def ?? nil, company ?? nil)
         }
-        .onValueChange(of: data.data?.0.count) { _ in fill() }
+        // By date, not by count: two fully registered weeks have the same count, so the second one
+        // stayed empty on screen and registering it again wiped it.
+        .onValueChange(of: data.data?.0.compactMap(\.date)) { _ in fill() }
         .onAppear { fill() }
         .sheet(item: Binding(get: { adding.map { SheetID(dayKey($0)) } }, set: { if $0 == nil { adding = nil } })) { _ in
             ShiftSheet { s in if let d = adding { edits[d, default: []].append(s) } }
         }
         .sheet(isPresented: $defaultWeek) {
-            WorkWeekEditor(title: L("cal_default_week"), load: { try await app.api.getMyWorkWeek(workspaceId: ws.id) }, save: { _ = try await app.api.setMyWorkWeek(workspaceId: ws.id, body: $0) })
+            WorkWeekEditor(title: L("cal_default_week"), load: { try await app.api.getMyWorkWeek(workspaceId: ws.id) }, save: {
+                _ = try await app.api.setMyWorkWeek(workspaceId: ws.id, body: $0)
+                app.realtime.invalidate(.schedules)
+            })
         }
     }
 

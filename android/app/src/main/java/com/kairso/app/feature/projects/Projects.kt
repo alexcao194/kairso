@@ -218,6 +218,7 @@ private fun ProjectTasksTab(projectId: String, d: ProjectData, refresh: () -> Un
         .filter { showArchived == (it.archived == true) }
         .filter { query.isBlank() || it.title.orEmpty().contains(query, true) || it.code.orEmpty().contains(query, true) }
     Scaffold(
+        contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0),
         floatingActionButton = {
             KFab(stringResource(R.string.tasks_new)) { creating = true }
         },

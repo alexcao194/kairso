@@ -49,9 +49,12 @@ export default function ProjectTasksPage({ params }: { params: Promise<{ project
               modules={d.modules.data ?? []}
               selectedId={d.taskId}
               onOpen={open}
-              onAdd={async (title) => {
+              onAdd={async (title, seed) => {
                 try {
-                  const t = await create.mutateAsync({ body: { title, status: "todo", priority: priorityToApi(2) } });
+                  const t = await create.mutateAsync({
+                    body: { title, status: seed.status ?? "todo", priority: seed.priority ?? priorityToApi(2), moduleId: seed.moduleId },
+                    workers: seed.workerId ? { [seed.workerId]: 100 } : undefined,
+                  });
                   toast.success(tr().ui.createdCode(t.code));
                 } catch (e) {
                   toast.error(e);

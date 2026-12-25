@@ -1,5 +1,5 @@
-import type { TaskResponse } from "../api/schema";
-import { STATUS_META, TASK_STATUSES, priorityLevel, PRIORITY_META } from "./task";
+import type { TaskResponse, TaskStatus } from "../api/schema";
+import { STATUS_META, TASK_STATUSES, priorityLevel, priorityToApi, PRIORITY_META } from "./task";
 import { tr } from "../i18n/dict";
 import { liveLabels } from "../i18n/live";
 
@@ -118,6 +118,15 @@ export interface TaskGroup {
   label: string;
   dot?: string;
   tasks: TaskResponse[];
+  /** What a task added from inside this group starts with, so that it lands in the group. */
+  seed?: TaskSeed;
+}
+
+export interface TaskSeed {
+  status?: TaskStatus;
+  priority?: number;
+  moduleId?: string;
+  workerId?: string;
 }
 
 export function groupTasks(
@@ -125,24 +134,24 @@ export function groupTasks(
   by: GroupBy,
   ctx: { moduleName: (id?: string) => string; memberName: (id: string) => string },
 ): TaskGroup[] {
-  if (by === "none") return [{ key: "all", label: tr().groupLabel.allTasks, tasks }];
+  if (by === "none") return [{ key: "all", label: tr().groupLabel.allTasks, tasks, seed: {} }];
   const map = new Map<string, TaskGroup>();
-  const ensure = (key: string, label: string, dot?: string) => {
-    if (!map.has(key)) map.set(key, { key, label, dot, tasks: [] });
+  const ensure = (key: string, label: string, dot: string | undefined, seed: TaskSeed) => {
+    if (!map.has(key)) map.set(key, { key, label, dot, tasks: [], seed });
     return map.get(key)!;
   };
-  if (by === "status") TASK_STATUSES.forEach((s) => ensure(s, STATUS_META[s].label, STATUS_META[s].dot));
+  if (by === "status") TASK_STATUSES.forEach((s) => ensure(s, STATUS_META[s].label, STATUS_META[s].dot, { status: s }));
   for (const t of tasks) {
-    if (by === "status") ensure(t.status, STATUS_META[t.status].label, STATUS_META[t.status].dot).tasks.push(t);
+    if (by === "status") ensure(t.status, STATUS_META[t.status].label, STATUS_META[t.status].dot, { status: t.status }).tasks.push(t);
     else if (by === "priority") {
       const l = priorityLevel(t.priority);
-      ensure(l === null ? "none" : String(l), l === null ? tr().groupLabel.noPriority : `${PRIORITY_META[l].tag} · ${PRIORITY_META[l].label}`, l === null ? undefined : PRIORITY_META[l].color).tasks.push(t);
+      ensure(l === null ? "none" : String(l), l === null ? tr().groupLabel.noPriority : `${PRIORITY_META[l].tag} · ${PRIORITY_META[l].label}`, l === null ? undefined : PRIORITY_META[l].color, l === null ? {} : { priority: priorityToApi(l) }).tasks.push(t);
     } else if (by === "module") {
-      ensure(t.moduleId ?? "none", t.moduleId ? ctx.moduleName(t.moduleId) : tr().groupLabel.noModule).tasks.push(t);
+      ensure(t.moduleId ?? "none", t.moduleId ? ctx.moduleName(t.moduleId) : tr().groupLabel.noModule, undefined, { moduleId: t.moduleId }).tasks.push(t);
     } else {
       const ws = t.workers ?? [];
-      if (ws.length === 0) ensure("none", tr().groupLabel.unassigned).tasks.push(t);
-      else for (const w of ws) ensure(w.user.id, ctx.memberName(w.user.id) || w.user.name).tasks.push(t);
+      if (ws.length === 0) ensure("none", tr().groupLabel.unassigned, undefined, {}).tasks.push(t);
+      else for (const w of ws) ensure(w.user.id, ctx.memberName(w.user.id) || w.user.name, undefined, { workerId: w.user.id }).tasks.push(t);
     }
   }
   const out = [...map.values()];

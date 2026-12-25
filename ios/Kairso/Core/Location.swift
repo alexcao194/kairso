@@ -8,8 +8,10 @@ import NetworkExtension
 final class LocationProvider: NSObject, CLLocationManagerDelegate {
     static let shared = LocationProvider()
     private let manager = CLLocationManager()
-    private var continuation: CheckedContinuation<CLLocation?, Never>?
-    private var authContinuation: CheckedContinuation<Void, Never>?
+    // Lists, not single slots: the status check and a check-in tap can ask at the same time,
+    // and a replaced continuation would leave its caller (and the button's spinner) waiting forever.
+    private var waiters: [CheckedContinuation<CLLocation?, Never>] = []
+    private var authWaiters: [CheckedContinuation<Void, Never>] = []
 
     override init() {
         super.init()
@@ -24,8 +26,8 @@ final class LocationProvider: NSObject, CLLocationManagerDelegate {
     func requestPermission() async {
         guard manager.authorizationStatus == .notDetermined else { return }
         await withCheckedContinuation { c in
-            authContinuation = c
-            manager.requestWhenInUseAuthorization()
+            authWaiters.append(c)
+            if authWaiters.count == 1 { manager.requestWhenInUseAuthorization() }
         }
     }
 
@@ -33,23 +35,32 @@ final class LocationProvider: NSObject, CLLocationManagerDelegate {
         await requestPermission()
         guard authorized else { return nil }
         return await withCheckedContinuation { c in
-            continuation = c
-            manager.requestLocation()
+            waiters.append(c)
+            if waiters.count == 1 { manager.requestLocation() }
         }
+    }
+
+    private func finish(_ loc: CLLocation?) {
+        let pending = waiters
+        waiters = []
+        pending.forEach { $0.resume(returning: loc) }
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         let loc = locations.last
-        Task { @MainActor in self.continuation?.resume(returning: loc); self.continuation = nil }
+        Task { @MainActor in self.finish(loc) }
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
-        Task { @MainActor in self.continuation?.resume(returning: nil); self.continuation = nil }
+        Task { @MainActor in self.finish(nil) }
     }
 
     nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         Task { @MainActor in
-            if manager.authorizationStatus != .notDetermined { self.authContinuation?.resume(); self.authContinuation = nil }
+            guard manager.authorizationStatus != .notDetermined else { return }
+            let pending = self.authWaiters
+            self.authWaiters = []
+            pending.forEach { $0.resume() }
         }
     }
 

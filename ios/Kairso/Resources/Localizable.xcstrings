@@ -9643,6 +9643,23 @@
         }
       }
     },
+    "settings_cancel_invite": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel invitation"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Huỷ lời mời"
+          }
+        }
+      }
+    },
     "settings_remove_member": {
       "extractionState": "manual",
       "localizations": {

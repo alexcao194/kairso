@@ -375,7 +375,7 @@ private struct MembersSection: View {
             let options: [Option<String>] =
                 (canAssignCustom(m) ? [Option(value: "custom", label: L("org_assign_roles"), subtitle: mine.isEmpty ? nil : mine)] : [])
                 + (builtin && !pending ? ["member", "admin"].map { Option(value: "role:" + $0, label: roleLabel($0)) } : [])
-                + (builtin ? [Option(value: "remove", label: L(pending ? "common_cancel" : "settings_remove_member"))] : [])
+                + (builtin ? [Option(value: "remove", label: L(pending ? "settings_cancel_invite" : "settings_remove_member"))] : [])
             PickerSheet(title: m.userName ?? "", options: options, selected: m.role.map { "role:" + $0.rawValue }) { r in
                 switch r {
                 case "custom": assignAfterSheet = m

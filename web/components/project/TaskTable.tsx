@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { ModuleResponse, TaskResponse } from "@/lib/api/schema";
-import { COLUMN_META, COLUMN_ORDER, type ColumnKey, type TaskGroup } from "@/lib/domain/taskView";
+import { COLUMN_META, COLUMN_ORDER, type ColumnKey, type TaskGroup, type TaskSeed } from "@/lib/domain/taskView";
 import { isOverdue } from "@/lib/domain/task";
 import { fmtDayMonth, projectColor } from "@/lib/domain/format";
 import { useUpdateTask, type TaskPatch } from "@/lib/hooks/tasks";
@@ -24,7 +24,7 @@ const OVERSCAN = 8;
 type Row =
   | { kind: "group"; group: TaskGroup; h: number }
   | { kind: "task"; task: TaskResponse; h: number }
-  | { kind: "add"; h: number };
+  | { kind: "add"; key: string; seed: TaskSeed; h: number };
 
 export function TaskTable({
   groups,
@@ -40,7 +40,7 @@ export function TaskTable({
   modules: ModuleResponse[];
   selectedId?: string | null;
   onOpen: (task: TaskResponse) => void;
-  onAdd?: (title: string) => Promise<void>;
+  onAdd?: (title: string, seed: TaskSeed) => Promise<void>;
   emptyMessage?: string;
 }) {
   const { projectById } = useWorkspace();
@@ -52,8 +52,14 @@ export function TaskTable({
   const [viewH, setViewH] = useState(800);
 
   const cols = COLUMN_ORDER.filter((c) => columns.includes(c));
-  const template = cols.map((c) => COLUMN_META[c].width).join(" ");
-  const minWidth = 24 + cols.reduce((w, c) => w + (parseInt(COLUMN_META[c].width.match(/\d+/)?.[0] ?? "100", 10) + 8), 0);
+  // Codes start with the project's prefix, which can be long: widen the column to fit (mono 12px ≈ 7.3px a letter).
+  const codeWidth = useMemo(() => {
+    const longest = groups.reduce((n, g) => g.tasks.reduce((m, t) => Math.max(m, t.code.length), n), 0);
+    return Math.min(200, Math.max(84, Math.ceil((longest + 1) * 7.3) + 8));
+  }, [groups]);
+  const widthOf = (c: ColumnKey) => (c === "code" ? `${codeWidth}px` : COLUMN_META[c].width);
+  const template = cols.map(widthOf).join(" ");
+  const minWidth = 24 + cols.reduce((w, c) => w + (parseInt(widthOf(c).match(/\d+/)?.[0] ?? "100", 10) + 8), 0);
 
   const moduleName = useMemo(() => new Map(modules.map((m) => [m.id, m.name])), [modules]);
 
@@ -61,9 +67,11 @@ export function TaskTable({
     const out: Row[] = [];
     for (const g of groups) {
       out.push({ kind: "group", group: g, h: H_GROUP });
-      if (!collapsed.has(g.key)) for (const t of g.tasks) out.push({ kind: "task", task: t, h: H_ROW });
+      if (collapsed.has(g.key)) continue;
+      for (const t of g.tasks) out.push({ kind: "task", task: t, h: H_ROW });
+      if (onAdd) out.push({ kind: "add", key: g.key, seed: g.seed ?? {}, h: H_ROW });
     }
-    if (onAdd) out.push({ kind: "add", h: H_ROW });
+    if (onAdd && groups.length === 0) out.push({ kind: "add", key: "", seed: {}, h: H_ROW });
     return out;
   }, [groups, collapsed, onAdd]);
 
@@ -160,8 +168,8 @@ export function TaskTable({
             }
             if (row.kind === "add") {
               return (
-                <div key="add" style={{ height: row.h, ...pos }} className="border-b border-line-row">
-                  <AddRow onAdd={onAdd!} />
+                <div key={`add-${row.key}`} style={{ height: row.h, ...pos }} className="border-b border-line-row">
+                  <AddRow onAdd={(title) => onAdd!(title, row.seed)} />
                 </div>
               );
             }
@@ -323,6 +331,7 @@ function AddRow({ onAdd }: { onAdd: (title: string) => Promise<void> }) {
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState("");
   const [busy, setBusy] = useState(false);
+  const id = useId();
 
   const submit = async () => {
     if (!title.trim() || busy) return;
@@ -345,11 +354,11 @@ function AddRow({ onAdd }: { onAdd: (title: string) => Promise<void> }) {
   return (
     <div className="flex h-full items-center gap-2 px-3">
       <IconPlus size={13} className="text-ink-faint" />
-      <label htmlFor="inline-add" className="sr-only">
+      <label htmlFor={id} className="sr-only">
         {tr().taskTable.newTitle}
       </label>
       <input
-        id="inline-add"
+        id={id}
         autoFocus
         value={title}
         disabled={busy}
