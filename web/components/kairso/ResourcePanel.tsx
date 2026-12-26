@@ -32,7 +32,7 @@ export function ResourcePanel({ scope, className = "" }: { scope: ResourceScope;
   const links = useLinks(scope);
   const files = useFiles(scope);
   return (
-    <section aria-label={tr().resources.title} className={`rounded-lg border border-line bg-surface ${className}`}>
+    <section aria-label={tr().resources.title} className={`bleed ${className}`}>
       <Tabs
         label={tr().resources.kind}
         value={tab}
@@ -75,8 +75,8 @@ function Notes({ scope, q }: { scope: ResourceScope; q: ReturnType<typeof useNot
           <Row key={n.id}>
             <IconNote size={14} className="shrink-0 text-ink-faint" />
             <button type="button" onClick={() => setEdit(n)} className="min-w-0 flex-1 text-left">
-              <span className="block truncate text-[13px] font-medium text-ink">{n.title || tr().resources.untitled}</span>
-              <span className="block truncate text-[11.5px] text-ink-faint">{n.createdBy?.name} · {fmtRelative(n.updatedAt)}</span>
+              <span className="block truncate text-[14px] font-medium text-ink">{n.title || tr().resources.untitled}</span>
+              <span className="block truncate text-[12.5px] text-ink-faint">{n.createdBy?.name} · {fmtRelative(n.updatedAt)}</span>
             </button>
             <IconButton label={tr().resources.deleteNote(n.title)} variant="ghost" size="sm" onClick={async () => { if (await confirm({ title: tr().resources.confirmDeleteNote, message: n.title, danger: true })) deleteNote.mutate(n.id, { onError: (e) => toast.error(e) }); }}>
               <IconTrash size={13} />
@@ -112,7 +112,7 @@ function NoteForm({ scope, note, busy, onSave, onCancel }: { scope: ResourceScop
     <form onSubmit={(e) => (e.preventDefault(), submit())} className="flex flex-col gap-3">
       <Field label={tr().resources.noteTitle} required>{(p) => <Input {...p} autoFocus value={title} onChange={(e) => setTitle(e.target.value)} />}</Field>
       <div className="flex flex-col gap-1">
-        <span className="text-[12px] font-medium text-ink-2">{tr().resources.content}</span>
+        <span className="text-[13px] font-medium text-ink-2">{tr().resources.content}</span>
         <MarkdownEditor
           label={tr().resources.contentLabel}
           height={380}
@@ -142,8 +142,8 @@ function Links({ scope, q }: { scope: ResourceScope; q: ReturnType<typeof useLin
           <Row key={l.id}>
             <IconLink size={14} className="shrink-0 text-ink-faint" />
             <a href={l.url} target="_blank" rel="noreferrer" className="min-w-0 flex-1">
-              <span className="block truncate text-[13px] font-medium text-ink hover:text-accent-ink">{l.title || l.url}</span>
-              <span className="block truncate font-mono text-[11px] text-ink-faint">{l.url}</span>
+              <span className="block truncate text-[14px] font-medium text-ink hover:text-accent-ink">{l.title || l.url}</span>
+              <span className="block truncate font-mono text-[12px] text-ink-faint">{l.url}</span>
             </a>
             <IconExternal size={12} className="shrink-0 text-ink-faint" />
             {scope.projectId && <IconButton label={tr().resources.editOf(l.title)} variant="ghost" size="sm" onClick={() => setEdit(l)}><IconEdit size={13} /></IconButton>}
@@ -216,8 +216,8 @@ function Files({ scope, q }: { scope: ResourceScope; q: ReturnType<typeof useFil
           <Row key={f.id}>
             <IconFile size={14} className="shrink-0 text-ink-faint" />
             <a href={f.fileUrl} target="_blank" rel="noreferrer" className="min-w-0 flex-1">
-              <span className="block truncate text-[13px] font-medium text-ink hover:text-accent-ink">{f.title || f.fileName}</span>
-              <span className="block truncate text-[11.5px] text-ink-faint">{fmtBytes(f.sizeBytes)} · {f.createdBy?.name} · {fmtRelative(f.updatedAt)}</span>
+              <span className="block truncate text-[14px] font-medium text-ink hover:text-accent-ink">{f.title || f.fileName}</span>
+              <span className="block truncate text-[12.5px] text-ink-faint">{fmtBytes(f.sizeBytes)} · {f.createdBy?.name} · {fmtRelative(f.updatedAt)}</span>
             </a>
             <IconButton label={tr().resources.deleteOf(f.fileName)} variant="ghost" size="sm" onClick={() => deleteFile.mutate(f.id, { onError: (e) => toast.error(e) })}><IconTrash size={13} /></IconButton>
           </Row>

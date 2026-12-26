@@ -23,10 +23,10 @@ export function LineChart({ labels, series, unit = "", title }: { labels: string
         {ticks.map((t) => (
           <g key={t}>
             <line x1={PAD.l} x2={W - PAD.r} y1={y(t)} y2={y(t)} stroke="var(--chart-grid)" strokeWidth={1} />
-            <text x={PAD.l - 6} y={y(t) + 3.5} textAnchor="end" fontSize={10} fill="var(--chart-axis-ink)" className="font-mono">{Math.round(t * 10) / 10}</text>
+            <text x={PAD.l - 6} y={y(t) + 3.5} textAnchor="end" fontSize={10} fill="var(--chart-axis-ink)" className="tabular-nums">{Math.round(t * 10) / 10}</text>
           </g>
         ))}
-        {labels.map((l, i) => (i % every === 0 ? <text key={i} x={x(i)} y={H - 8} textAnchor="middle" fontSize={10} fill="var(--chart-axis-ink)" className="font-mono">{l}</text> : null))}
+        {labels.map((l, i) => (i % every === 0 ? <text key={i} x={x(i)} y={H - 8} textAnchor="middle" fontSize={10} fill="var(--chart-axis-ink)" className="tabular-nums">{l}</text> : null))}
         {series.map((s) => (
           <g key={s.key}>
             <polyline fill="none" stroke={s.color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" points={s.points.map((v, i) => `${x(i)},${y(v)}`).join(" ")} />
@@ -40,7 +40,7 @@ export function LineChart({ labels, series, unit = "", title }: { labels: string
       </svg>
       <figcaption className="mt-1 flex flex-wrap gap-4">
         {series.map((s) => (
-          <span key={s.key} className="flex items-center gap-1.5 text-[12px] text-ink-2">
+          <span key={s.key} className="flex items-center gap-1.5 text-[13px] text-ink-2">
             <span className="h-[3px] w-4 rounded" style={{ background: s.color }} aria-hidden="true" />
             {s.label}
           </span>

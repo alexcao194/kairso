@@ -13,6 +13,8 @@ const messages: Modules["dashboard"] = {
     people: "Orang",
     plan: "Rencana bulan ini",
     planHint: "Tugas dengan tenggat bulan ini",
+    pace: "Selesai dan jatuh tempo, akumulasi bulan ini",
+    due: "Jatuh tempo",
     planNone: "Tidak ada tugas dengan tenggat bulan ini.",
     planLeft: (n: number) => `sisa ${n}`,
     planDone: "selesai",

@@ -1,6 +1,4 @@
 import type { ReactNode } from "react";
-import { Pile } from "@/components/seasonal/Cover";
-import { IconTile } from "@/components/ui/IconTile";
 import { hueVars, type Hue } from "@/lib/domain/hue";
 
 interface Metric {
@@ -8,44 +6,27 @@ interface Metric {
   value: ReactNode;
   hint?: string;
   tone?: "default" | "danger";
+  /** Colour of the icon, or of the small square standing in for it. */
   hue?: Hue;
   icon?: ReactNode;
 }
 
-const CYCLE: Hue[] = ["blue", "violet", "teal", "orange", "pink", "green", "cyan"];
-
+/** Key figures in a row, as plain text. */
 export function MetricStrip({ metrics, compact = false }: { metrics: Metric[]; compact?: boolean }) {
   return (
-    <div className="relative shrink-0">
-    <dl className="flex min-h-[64px] overflow-x-auto rounded-xl border border-line bg-surface shadow-sm">
-      {metrics.map((m, i) => {
-        const hue = m.tone === "danger" ? "rose" : (m.hue ?? CYCLE[i % CYCLE.length]);
-        return (
-          <div
-            key={m.label}
-            style={hueVars(hue)}
-            // Top-aligned: cards whose hint wraps to a second line made the others float in the middle.
-            className={`relative flex flex-1 items-start py-2.5 ${compact ? "min-w-0 gap-2 px-3" : "min-w-[132px] gap-3 px-4"} ${i > 0 ? "border-l border-line" : ""}`}
-          >
-            {compact ? null : m.icon ? (
-              <IconTile hue={hue} size={34}>
-                {m.icon}
-              </IconTile>
-            ) : (
-              <span className="mt-0.5 h-8 w-1 shrink-0 rounded-full bg-(--hv)" aria-hidden="true" />
-            )}
-            <div className="min-w-0">
-              <dt className="truncate text-[11.5px] font-medium text-ink-muted">{m.label}</dt>
-              <dd className={`font-mono text-[20px] font-semibold leading-tight ${m.tone === "danger" ? "text-danger" : "text-ink"}`}>
-                {m.value}
-                {m.hint && <span className="ml-1 text-[11px] font-normal text-ink-faint">{m.hint}</span>}
-              </dd>
-            </div>
-          </div>
-        );
-      })}
+    <dl className={`grid shrink-0 gap-y-5 ${compact ? "grid-cols-[repeat(auto-fit,minmax(88px,1fr))] gap-x-4" : "grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-x-8"}`}>
+      {metrics.map((m) => (
+        <div key={m.label} className="min-w-0">
+          <dt style={m.hue && hueVars(m.hue)} className={`flex items-center gap-1.5 text-ink-muted ${compact ? "text-[13px]" : "text-[14px]"}`}>
+            {m.hue && (m.icon ? <span className="shrink-0 text-(--hv)">{m.icon}</span> : <span className="size-2.5 shrink-0 rounded-[3px] bg-(--hv)" aria-hidden="true" />)}
+            {m.label}
+          </dt>
+          <dd className={`mt-0.5 font-bold leading-tight tracking-[-0.02em] ${compact ? "text-[22px]" : "text-[26px]"} ${m.tone === "danger" ? "text-danger" : "text-ink"}`}>
+            {m.value}
+            {m.hint && <span className={`${compact ? "block" : "ml-1.5"} text-[13px] font-normal tracking-normal text-ink-muted`}>{m.hint}</span>}
+          </dd>
+        </div>
+      ))}
     </dl>
-    <Pile size="sm" radius={12} />
-    </div>
   );
 }

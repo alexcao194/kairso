@@ -1,30 +1,34 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
-import type { ModuleResponse, TaskResponse } from "@/lib/api/schema";
+import type { ModuleResponse, TaskResponse, TaskStatus } from "@/lib/api/schema";
 import { COLUMN_META, COLUMN_ORDER, type ColumnKey, type TaskGroup, type TaskSeed } from "@/lib/domain/taskView";
-import { isOverdue } from "@/lib/domain/task";
+import { isOverdue, STATUS_META } from "@/lib/domain/task";
 import { fmtDayMonth, projectColor } from "@/lib/domain/format";
 import { useUpdateTask, type TaskPatch } from "@/lib/hooks/tasks";
 import { useToast } from "@/lib/toast/ToastProvider";
 import { useWorkspace } from "@/lib/workspace/WorkspaceContext";
+import { IconButton } from "@/components/ui/Button";
 import { AvatarGroup } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/feedback";
 import { DueDate } from "@/components/kairso/DueDate";
 import { ModuleChip } from "@/components/kairso/ModuleChip";
 import { LabelChip } from "@/components/kairso/LabelChip";
+import { StatusGlyph } from "@/components/kairso/StatusChip";
 import { PriorityPicker, StatusPicker } from "@/components/kairso/pickers";
 import { IconAlert, IconChat, IconChevronDown, IconChevronRight, IconPlus } from "@/components/icons";
 import { tr } from "@/lib/i18n";
 
-const H_GROUP = 28;
-const H_ROW = 36;
+const H_BAND = 40;
+/** Blank space above every group but the first. */
+const H_GAP = 28;
+const H_ROW = 46;
 const OVERSCAN = 8;
 
 type Row =
   | { kind: "group"; group: TaskGroup; h: number }
-  | { kind: "task"; task: TaskResponse; h: number }
-  | { kind: "add"; key: string; seed: TaskSeed; h: number };
+  | { kind: "task"; task: TaskResponse; first: boolean; h: number }
+  | { kind: "add"; key: string; seed: TaskSeed; first: boolean; h: number };
 
 export function TaskTable({
   groups,
@@ -47,33 +51,36 @@ export function TaskTable({
   const update = useUpdateTask();
   const toast = useToast();
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  /** Group whose empty body was opened with the + on its band. */
+  const [adding, setAdding] = useState<string | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const [scrollTop, setScrollTop] = useState(0);
   const [viewH, setViewH] = useState(800);
 
   const cols = COLUMN_ORDER.filter((c) => columns.includes(c));
-  // Codes start with the project's prefix, which can be long: widen the column to fit (mono 12px ≈ 7.3px a letter).
+  // Codes start with the project's prefix, which can be long: widen the column to fit (13px ≈ 8.2px a letter).
   const codeWidth = useMemo(() => {
     const longest = groups.reduce((n, g) => g.tasks.reduce((m, t) => Math.max(m, t.code.length), n), 0);
-    return Math.min(200, Math.max(84, Math.ceil((longest + 1) * 7.3) + 8));
+    return Math.min(200, Math.max(84, Math.ceil((longest + 1) * 8.2) + 8));
   }, [groups]);
   const widthOf = (c: ColumnKey) => (c === "code" ? `${codeWidth}px` : COLUMN_META[c].width);
   const template = cols.map(widthOf).join(" ");
-  const minWidth = 24 + cols.reduce((w, c) => w + (parseInt(widthOf(c).match(/\d+/)?.[0] ?? "100", 10) + 8), 0);
+  const minWidth = 40 + cols.reduce((w, c) => w + (parseInt(widthOf(c).match(/\d+/)?.[0] ?? "100", 10) + 12), 0);
 
   const moduleName = useMemo(() => new Map(modules.map((m) => [m.id, m.name])), [modules]);
 
   const rows = useMemo<Row[]>(() => {
     const out: Row[] = [];
     for (const g of groups) {
-      out.push({ kind: "group", group: g, h: H_GROUP });
+      out.push({ kind: "group", group: g, h: out.length ? H_BAND + H_GAP : H_BAND });
       if (collapsed.has(g.key)) continue;
-      for (const t of g.tasks) out.push({ kind: "task", task: t, h: H_ROW });
-      if (onAdd) out.push({ kind: "add", key: g.key, seed: g.seed ?? {}, h: H_ROW });
+      g.tasks.forEach((t, i) => out.push({ kind: "task", task: t, first: i === 0, h: H_ROW }));
+      // An empty group is just its band until someone adds to it.
+      if (onAdd && (g.tasks.length > 0 || adding === g.key)) out.push({ kind: "add", key: g.key, seed: g.seed ?? {}, first: g.tasks.length === 0, h: H_ROW });
     }
-    if (onAdd && groups.length === 0) out.push({ kind: "add", key: "", seed: {}, h: H_ROW });
+    if (onAdd && groups.length === 0) out.push({ kind: "add", key: "", seed: {}, first: true, h: H_ROW });
     return out;
-  }, [groups, collapsed, onAdd]);
+  }, [groups, collapsed, onAdd, adding]);
 
   const offsets = useMemo(() => {
     const o: number[] = [];
@@ -115,7 +122,7 @@ export function TaskTable({
         <div
           role="row"
           style={{ gridTemplateColumns: template }}
-          className="sticky top-0 z-10 grid h-thead items-center gap-2 border-b border-line bg-surface-sunken px-3 text-[11px] font-medium uppercase tracking-wide text-ink-faint"
+          className="sticky top-0 z-10 grid h-thead items-center gap-3 bg-surface px-5 text-[13px] font-medium text-ink-faint"
         >
           {cols.map((c) => (
             <span role="columnheader" key={c} className="truncate">
@@ -124,7 +131,7 @@ export function TaskTable({
           ))}
         </div>
 
-        {total === 0 && !onAdd && <p className="px-4 py-10 text-center text-[13px] text-ink-muted">{emptyMessage}</p>}
+        {total === 0 && !onAdd && <p className="px-4 py-10 text-center text-[14px] text-ink-muted">{emptyMessage}</p>}
 
         <div style={virtual ? { height: offsets.total, position: "relative" } : undefined}>
           {rows.slice(first, last + 1).map((row, i) => {
@@ -134,17 +141,18 @@ export function TaskTable({
               : undefined;
             if (row.kind === "group") {
               const isOpen = !collapsed.has(row.group.key);
+              const status = row.group.key in STATUS_META ? STATUS_META[row.group.key as TaskStatus] : undefined;
+              const tint = status?.dot ?? row.group.dot;
               return (
                 <div
                   key={`g-${row.group.key}`}
-                  style={{
-                    height: row.h,
-                    ...pos,
-                    background: row.group.dot ? `color-mix(in srgb, ${row.group.dot} 9%, var(--surface))` : "var(--group-header)",
-                    boxShadow: row.group.dot ? `inset 3px 0 0 ${row.group.dot}` : undefined,
-                  }}
-                  className="flex items-center border-b border-line px-3"
+                  style={{ height: row.h, ...pos }}
+                  className="flex items-end px-3"
                 >
+                  <div
+                    className="flex w-full items-center rounded-md bg-group-header pr-1"
+                    style={{ height: H_BAND, background: tint && `color-mix(in srgb, ${tint} 13%, var(--surface))` }}
+                  >
                   <button
                     type="button"
                     aria-expanded={isOpen}
@@ -156,20 +164,36 @@ export function TaskTable({
                         return n;
                       })
                     }
-                    className="flex h-full items-center gap-2 text-[12px] font-semibold text-ink"
+                    className="flex h-full min-w-0 flex-1 items-center gap-2 px-2 text-left text-[15px] font-semibold text-ink"
                   >
-                    {isOpen ? <IconChevronDown size={12} /> : <IconChevronRight size={12} />}
-                    {row.group.dot && <span className="size-2 rounded-full" style={{ background: row.group.dot }} aria-hidden="true" />}
-                    <span>{row.group.label}</span>
-                    <span className="rounded-full bg-surface/70 px-1.5 font-mono text-[11px] font-semibold text-ink-muted">{row.group.tasks.length}</span>
+                    {status
+                      ? <StatusGlyph status={row.group.key as TaskStatus} />
+                      : row.group.dot && <span className="size-2.5 rounded-[3px]" style={{ background: row.group.dot }} aria-hidden="true" />}
+                    <span style={status && { color: status.fg }}>{row.group.label}</span>
+                    <span className="font-medium tabular-nums text-ink-muted">{row.group.tasks.length}</span>
+                    {isOpen ? <IconChevronDown size={13} className="text-ink-muted" /> : <IconChevronRight size={13} className="text-ink-muted" />}
                   </button>
+                  {onAdd && (
+                    <IconButton
+                      size="sm"
+                      variant="ghost"
+                      label={`${tr().taskTable.add}: ${row.group.label}`}
+                      onClick={() => {
+                        setCollapsed((s) => { const n = new Set(s); n.delete(row.group.key); return n; });
+                        setAdding(row.group.key);
+                      }}
+                    >
+                      <IconPlus size={14} />
+                    </IconButton>
+                  )}
+                  </div>
                 </div>
               );
             }
             if (row.kind === "add") {
               return (
-                <div key={`add-${row.key}`} style={{ height: row.h, ...pos }} className="border-b border-line-row">
-                  <AddRow onAdd={(title) => onAdd!(title, row.seed)} />
+                <div key={`add-${row.key}`} style={{ height: row.h, ...pos }} className={row.first ? "" : "border-t border-line-row"}>
+                  <AddRow editing={adding === row.key} setEditing={(on) => setAdding(on ? row.key : null)} onAdd={(title) => onAdd!(title, row.seed)} />
                 </div>
               );
             }
@@ -181,14 +205,13 @@ export function TaskTable({
                 role="row"
                 aria-selected={selected}
                 style={{ gridTemplateColumns: template, height: row.h, ...pos }}
-                className={`relative grid items-center gap-2 border-b border-line-row px-3 text-[13px] ${
+                className={`relative grid items-center gap-3 px-5 text-[14px] ${row.first ? "" : "border-t border-line-row"} ${
                   selected ? "bg-accent-soft" : "hover:bg-row-hover"
                 } ${t.archived ? "opacity-60" : ""}`}
               >
-                {selected && <span className="absolute inset-y-0 left-0 w-0.5 bg-accent" aria-hidden="true" />}
                 {cols.map((c) => (
                   <div role="cell" key={c} className="min-w-0">
-                    {renderCell(c, t, { moduleName, projectName: (id) => projectById(id)?.name, onOpen, patch })}
+                    {renderCell(c, t, { moduleName, projectName: (id) => projectById(id)?.name, onOpen, patch, dueShown: columns.includes("due") })}
                   </div>
                 ))}
               </div>
@@ -208,23 +231,20 @@ function renderCell(
     projectName: (id: string) => string | undefined;
     onOpen: (t: TaskResponse) => void;
     patch: (t: TaskResponse, p: TaskPatch) => void;
+    dueShown: boolean;
   },
 ) {
   switch (c) {
     case "code":
-      return <span className="font-mono text-[12px] text-ink-faint">{t.code}</span>;
+      return <span className="tabular-nums text-[13px] text-ink-faint">{t.code}</span>;
     case "title":
       return (
         <span className="flex min-w-0 items-center gap-1.5">
           <button type="button" onClick={() => x.onOpen(t)} className="min-w-0 truncate text-left font-medium text-ink hover:text-accent-ink">
             {t.title}
           </button>
-          {/* Chỉ dấu quá hạn luôn hiện, không phụ thuộc cột "Hạn" có bật hay không. */}
-          {isOverdue(t) && (
-            <span className="inline-flex shrink-0 items-center gap-0.5 rounded bg-danger-bg px-1.5 py-[1px] text-[10.5px] font-semibold text-danger" title={tr().taskTable.overdueHint}>
-              <IconAlert size={10} /> {tr().taskTable.overdue}
-            </span>
-          )}
+          {/* The due column already says how late a task is. */}
+          {!x.dueShown && isOverdue(t) && <span className="shrink-0 text-[13px] font-semibold text-danger" title={tr().taskTable.overdueHint}>{tr().taskTable.overdue}</span>}
         </span>
       );
     case "status":
@@ -240,9 +260,9 @@ function renderCell(
     case "due":
       return <DueDate date={t.endDate} status={t.status} />;
     case "start":
-      return <span className="font-mono text-[12px] text-ink-muted">{t.startDate ? fmtDayMonth(t.startDate) : "—"}</span>;
+      return <span className="tabular-nums text-[13px] text-ink-muted">{t.startDate ? fmtDayMonth(t.startDate) : "—"}</span>;
     case "estimate":
-      return <span className="font-mono text-[12px] text-ink-muted">{t.estimation ? `${t.estimation}h` : "—"}</span>;
+      return <span className="tabular-nums text-[13px] text-ink-muted">{t.estimation ? `${t.estimation}h` : "—"}</span>;
     case "returnCount":
       return <ReturnCountCell value={t.returnCount} onCommit={(n) => x.patch(t, { returnCount: n })} />;
     case "labels":
@@ -251,14 +271,14 @@ function renderCell(
           {(t.labels ?? []).slice(0, 2).map((l) => (
             <LabelChip key={l.id} name={l.name} color={l.color} />
           ))}
-          {(t.labels ?? []).length > 2 && <span className="text-[11px] text-ink-faint">+{t.labels.length - 2}</span>}
+          {(t.labels ?? []).length > 2 && <span className="text-[12px] text-ink-faint">+{t.labels.length - 2}</span>}
         </span>
       );
     case "project": {
       const name = x.projectName(t.projectId);
       return (
-        <span className="flex items-center gap-1.5 truncate text-[12.5px] text-ink-2">
-          <span className="size-2 shrink-0 rounded-[2px]" style={{ background: projectColor(t.projectId) }} />
+        <span className="flex items-center gap-1.5 truncate text-[13px] text-ink-2">
+          <span className="size-2.5 shrink-0 rounded-[3px]" style={{ background: projectColor(t.projectId) }} />
           <span className="truncate">{name ?? "—"}</span>
         </span>
       );
@@ -301,7 +321,7 @@ function ReturnCountCell({ value, onCommit }: { value: number; onCommit: (n: num
         type="button"
         onClick={(e) => (e.stopPropagation(), setEditing(true))}
         aria-label={tr().taskTable.editReturns}
-        className="block w-full rounded px-1 -mx-1 text-left font-mono text-[12px] text-ink-muted hover:bg-hover hover:text-ink"
+        className="block w-full rounded px-1 -mx-1 text-left tabular-nums text-[13px] text-ink-muted hover:bg-hover hover:text-ink"
       >
         {value || "—"}
       </button>
@@ -322,13 +342,12 @@ function ReturnCountCell({ value, onCommit }: { value: number; onCommit: (n: num
         if (e.key === "Enter") commit();
         if (e.key === "Escape") (setV(String(value || "")), setEditing(false));
       }}
-      className="h-6 w-14 rounded border border-accent bg-surface px-1 font-mono text-[12px] text-ink outline-none ring-1 ring-accent"
+      className="h-6 w-14 rounded-sm bg-surface-sunken px-1 tabular-nums text-[13px] text-ink outline-none ring-1 ring-accent"
     />
   );
 }
 
-function AddRow({ onAdd }: { onAdd: (title: string) => Promise<void> }) {
-  const [editing, setEditing] = useState(false);
+function AddRow({ editing, setEditing, onAdd }: { editing: boolean; setEditing: (on: boolean) => void; onAdd: (title: string) => Promise<void> }) {
   const [title, setTitle] = useState("");
   const [busy, setBusy] = useState(false);
   const id = useId();
@@ -346,13 +365,13 @@ function AddRow({ onAdd }: { onAdd: (title: string) => Promise<void> }) {
 
   if (!editing) {
     return (
-      <button type="button" onClick={() => setEditing(true)} className="flex h-full w-full items-center gap-2 px-3 text-left text-[13px] text-ink-faint hover:bg-row-hover hover:text-ink">
+      <button type="button" onClick={() => setEditing(true)} className="flex h-full w-full items-center gap-2 px-5 text-left text-[14px] text-ink-faint hover:bg-row-hover hover:text-ink">
         <IconPlus size={13} /> {tr().taskTable.add}
       </button>
     );
   }
   return (
-    <div className="flex h-full items-center gap-2 px-3">
+    <div className="flex h-full items-center gap-2 px-5">
       <IconPlus size={13} className="text-ink-faint" />
       <label htmlFor={id} className="sr-only">
         {tr().taskTable.newTitle}
@@ -369,7 +388,7 @@ function AddRow({ onAdd }: { onAdd: (title: string) => Promise<void> }) {
         }}
         onBlur={() => !title.trim() && setEditing(false)}
         placeholder={tr().taskTable.newTitlePh}
-        className="h-7 min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-ink-placeholder"
+        className="h-7 min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-ink-placeholder"
       />
     </div>
   );

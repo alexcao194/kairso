@@ -24,9 +24,9 @@ function Command({ label, cmd }: { label: string; cmd: string }) {
   const toast = useToast();
   return (
     <div className="flex flex-col gap-1">
-      <span className="text-[12px] font-medium text-ink-2">{label}</span>
-      <div className="flex items-start gap-2 rounded-md border border-line bg-surface-sunken p-2">
-        <pre className="min-w-0 flex-1 overflow-x-auto whitespace-pre font-mono text-[11.5px] text-ink">{cmd}</pre>
+      <span className="text-[13px] font-medium text-ink-2">{label}</span>
+      <div className="flex items-start gap-2 rounded-md bg-surface-sunken p-2">
+        <pre className="min-w-0 flex-1 overflow-x-auto whitespace-pre font-mono text-[12.5px] text-ink">{cmd}</pre>
         <IconButton
           label={t.copy}
           size="sm"
@@ -59,13 +59,13 @@ export function AdminSystem() {
             </IconButton>
           }
         >
-          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[13px]">
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[14px]">
             <dt className="text-ink-muted">{t.version}</dt>
-            <dd className="font-mono">{d.version}</dd>
+            <dd className="tabular-nums">{d.version}</dd>
             <dt className="text-ink-muted">{t.migration}</dt>
-            <dd className="font-mono">{d.migrationVersion}</dd>
+            <dd className="tabular-nums">{d.migrationVersion}</dd>
             <dt className="text-ink-muted">{t.goVersion}</dt>
-            <dd className="font-mono">{d.goVersion}</dd>
+            <dd className="tabular-nums">{d.goVersion}</dd>
             <dt className="text-ink-muted">{t.startedAt}</dt>
             <dd>{fmtDateTime(d.startedAt)}</dd>
             <dt className="text-ink-muted">{t.update}</dt>
@@ -90,12 +90,12 @@ export function AdminSystem() {
         <Card title={t.checks}>
           <ul className="flex flex-col divide-y divide-line">
             {d.checks.map((c) => (
-              <li key={c.name} className="flex min-h-row items-center gap-3 py-1.5 text-[13px]">
+              <li key={c.name} className="flex min-h-row items-center gap-3 py-1.5 text-[14px]">
                 <span className="flex-1">
                   <span className="text-ink">{t.checkNames[c.name] ?? c.name}</span>
-                  {c.detail && <span className="block text-[12px] text-ink-muted">{c.detail}</span>}
+                  {c.detail && <span className="block text-[13px] text-ink-muted">{c.detail}</span>}
                 </span>
-                {c.latencyMs > 0 && <span className="font-mono text-[11.5px] text-ink-faint">{t.latency(c.latencyMs)}</span>}
+                {c.latencyMs > 0 && <span className="tabular-nums text-[12.5px] text-ink-faint">{t.latency(c.latencyMs)}</span>}
                 {c.ok ? (
                   <Badge tone="success">{t.ok}</Badge>
                 ) : (
@@ -111,18 +111,18 @@ export function AdminSystem() {
 
       <Card title={t.logs}>
         {d.recentLogs.length === 0 ? (
-          <p className="text-[12.5px] text-ink-muted">{t.logsEmpty}</p>
+          <p className="text-[13px] text-ink-muted">{t.logsEmpty}</p>
         ) : (
           <ul className="flex max-h-[420px] flex-col divide-y divide-line overflow-y-auto">
             {d.recentLogs.map((l, i) => (
               <li key={i} className="py-1.5">
                 <details>
-                  <summary className="flex cursor-pointer items-center gap-2 text-[12.5px]">
+                  <summary className="flex cursor-pointer items-center gap-2 text-[13px]">
                     <Badge tone={l.level === "ERROR" ? "danger" : "warning"}>{l.level}</Badge>
-                    <span className="shrink-0 font-mono text-[11.5px] text-ink-faint">{l.time ? fmtDateTime(l.time) : ""}</span>
+                    <span className="shrink-0 tabular-nums text-[12.5px] text-ink-faint">{l.time ? fmtDateTime(l.time) : ""}</span>
                     <span className="min-w-0 truncate text-ink">{l.message || l.raw}</span>
                   </summary>
-                  <pre className="mt-1 overflow-x-auto whitespace-pre-wrap break-all rounded-md bg-surface-sunken p-2 font-mono text-[11px] text-ink-2">{l.raw}</pre>
+                  <pre className="mt-1 overflow-x-auto whitespace-pre-wrap break-all rounded-md bg-surface-sunken p-2 font-mono text-[12px] text-ink-2">{l.raw}</pre>
                 </details>
               </li>
             ))}
@@ -131,7 +131,7 @@ export function AdminSystem() {
       </Card>
 
       <Card title={t.backup}>
-        <p className="mb-3 text-[12.5px] text-ink-muted">{t.backupDesc}</p>
+        <p className="mb-3 text-[13px] text-ink-muted">{t.backupDesc}</p>
         <div className="flex flex-col gap-3">
           <Command label={t.backupDb} cmd={BACKUP_DB} />
           <Command label={t.backupFiles} cmd={BACKUP_FILES} />

@@ -7,6 +7,7 @@ import { useProjectData } from "@/lib/hooks/useProjectData";
 import { ProjectToolbar } from "@/components/project/ProjectToolbar";
 import { Gantt, type GanttRow } from "@/components/project/Gantt";
 import { EmptyState, ErrorState, SkeletonRows } from "@/components/ui/feedback";
+import { StatusGlyph } from "@/components/kairso/StatusChip";
 import { Badge } from "@/components/ui/feedback";
 import { IconTimeline } from "@/components/icons";
 import { tr } from "@/lib/i18n";
@@ -28,13 +29,15 @@ export default function ProjectTimelinePage({ params }: { params: Promise<{ proj
         title: `${t.code} · ${t.title}`,
         onOpen: () => d.setParams({ task: t.id }),
         label: (
-          <span className="flex min-w-0 items-center gap-2">
-            <span className="size-2 shrink-0 rounded-full" style={{ background: STATUS_META[t.status].dot }} aria-hidden="true" />
-            <span className="shrink-0 font-mono text-[11px] text-ink-faint">{t.code}</span>
-            <span className="truncate">{t.title}</span>
-          </span>
-        ),
-        bars: [{ start, end: end < start ? start : end, color: STATUS_META[t.status].chart, label: t.title }],
+            <span className="flex min-w-0 items-center gap-3">
+              <StatusGlyph status={t.status} size={18} />
+              <span className="min-w-0">
+                <span className="block truncate font-medium text-ink">{t.title}</span>
+                <span className="block truncate text-[12px] tabular-nums text-ink-faint">{t.code}</span>
+              </span>
+            </span>
+          ),
+        bars: [{ start, end: end < start ? start : end, color: STATUS_META[t.status].bar, ink: STATUS_META[t.status].barInk, label: t.title }],
       };
     });
     return { rows, unscheduled: none };
@@ -64,7 +67,7 @@ export default function ProjectTimelinePage({ params }: { params: Promise<{ proj
       ) : (
         <>
           {unscheduled > 0 && (
-            <div className="flex items-center gap-2 border-b border-line bg-surface px-4 py-1.5 text-[12px] text-ink-muted">
+            <div className="flex items-center gap-2 border-b border-line bg-surface px-4 py-1.5 text-[13px] text-ink-muted">
               <Badge>{unscheduled}</Badge> {tr().timeline.unscheduled}
             </div>
           )}

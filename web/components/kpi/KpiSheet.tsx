@@ -69,15 +69,15 @@ export function KpiSheetsTab({ month, openId, onOpen }: { month: string; openId:
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[12.5px] text-ink-muted">{t.header(list.length, monthLabel(month), mine)}</p>
+        <p className="text-[13px] text-ink-muted">{t.header(list.length, monthLabel(month), mine)}</p>
         <span className="flex gap-2">
           <Button size="sm" loading={exporting} disabled={list.length === 0} onClick={exportAll}><IconDownload size={13} /> {t.exportAllPdf}</Button>
           {can("performance.manage") && <Button size="sm" variant="primary" disabled={list.length === 0} onClick={() => setBulk(true)}><IconDownload size={13} /> {t.bulk}</Button>}
         </span>
       </div>
-      <div className="overflow-x-auto rounded-lg border border-line bg-surface">
-        <table className="w-full min-w-[760px] text-[13px]">
-          <thead className="text-left text-[11px] font-medium uppercase tracking-wide text-ink-faint">
+      <div className="overflow-x-auto bleed border-t border-line">
+        <table className="w-full min-w-[760px] text-[14px]">
+          <thead className="text-left text-[12px] font-medium text-ink-faint">
             <tr className="h-thead border-b border-line">
               <th className="px-3">{t.roles.performer}</th>
               <th className="px-2 text-right">{tr().analytics.totalKpi}</th>
@@ -94,7 +94,7 @@ export function KpiSheetsTab({ month, openId, onOpen }: { month: string; openId:
             {list.map((s) => (
               <tr key={s.memberId} className="h-12 border-b border-line-row last:border-b-0 hover:bg-row-hover">
                 <td className="px-3"><span className="flex items-center gap-2"><Avatar link person={{ id: s.memberId, name: s.memberName, avatar: s.memberAvatar }} /><span className="truncate font-medium text-ink">{s.memberName}</span></span></td>
-                <td className={`px-2 text-right font-mono font-bold ${kpiToneClass(s.totalKpi)}`}>{round1(s.totalKpi)}%{s.adjusted && <span className="block text-[11px] font-normal text-ink-muted">→ {round1(s.adjusted.totalKpi)}%</span>}</td>
+                <td className={`px-2 text-right tabular-nums font-bold ${kpiToneClass(s.totalKpi)}`}>{round1(s.totalKpi)}%{s.adjusted && <span className="block text-[12px] font-normal text-ink-muted">→ {round1(s.adjusted.totalKpi)}%</span>}</td>
                 {(["controller", "approver"] as const).map((role) => (
                   <td key={role} className="px-3">
                     <span className="flex items-center gap-1.5">
@@ -116,7 +116,7 @@ export function KpiSheetsTab({ month, openId, onOpen }: { month: string; openId:
   );
 }
 
-const ROW = "grid grid-cols-[48px_minmax(0,1.25fr)_minmax(0,1.4fr)_80px_80px_minmax(0,1.2fr)] items-stretch text-[12.5px]";
+const ROW = "grid grid-cols-[48px_minmax(0,1.25fr)_minmax(0,1.4fr)_80px_80px_minmax(0,1.2fr)] items-stretch text-[13px]";
 
 /** One member's KPI sheet: criteria, online signatures, exports, and scoring for managers. */
 export function KpiSheetModal({ memberId, month, onClose }: { memberId: string; month: string; onClose: () => void }) {
@@ -177,18 +177,18 @@ export function KpiSheetModal({ memberId, month, onClose }: { memberId: string; 
             </Alert>
           )}
           {s.frozen && Math.abs(s.totalKpi - s.liveTotalKpi) >= 0.05 && <Alert tone="warning">{t.liveDiffers(String(round1(s.totalKpi)), String(round1(s.liveTotalKpi)))}</Alert>}
-          <div className="rounded-lg border border-line-strong bg-surface">
-            <div className="border-b border-line-strong px-5 py-3 text-center"><h3 className="text-[15px] font-bold tracking-wide">{a.slipTitle}</h3></div>
-            <div className="grid grid-cols-2 gap-x-8 gap-y-2 border-b border-line-strong px-5 py-3 text-[13px] max-sm:grid-cols-1">
-              <p><span className="text-ink-muted">{a.slipMonth}</span> <b className="font-mono">{monthLabel(month)}</b></p>
+          <div className="rounded-lg bg-surface-sunken">
+            <div className="border-b border-line-strong px-5 py-3 text-center"><h3 className="text-[16px] font-bold tracking-wide">{a.slipTitle}</h3></div>
+            <div className="grid grid-cols-2 gap-x-8 gap-y-2 border-b border-line-strong px-5 py-3 text-[14px] max-sm:grid-cols-1">
+              <p><span className="text-ink-muted">{a.slipMonth}</span> <b className="tabular-nums">{monthLabel(month)}</b></p>
               <p><span className="text-ink-muted">{a.approver}</span> <b>{signer(s, "approver") || "—"}</b></p>
               <p><span className="text-ink-muted">{a.assignee}</span> <b>{s.memberName}</b></p>
               <p><span className="text-ink-muted">{a.controller}</span> <b>{signer(s, "controller") || "—"}</b></p>
             </div>
-            <p className="border-b border-line-strong bg-hover px-5 py-2 text-[12px] text-ink-muted"><b className="text-ink">{a.resultLabel}</b> {a.resultRule}</p>
+            <p className="border-b border-line-strong bg-hover px-5 py-2 text-[13px] text-ink-muted"><b className="text-ink">{a.resultLabel}</b> {a.resultRule}</p>
             <div className="overflow-x-auto">
               <div className="min-w-[720px]">
-                <div className={`${ROW} border-b border-line-strong bg-hover text-[11px] font-semibold uppercase tracking-wide text-ink-faint`}>
+                <div className={`${ROW} border-b border-line-strong bg-hover text-[12px] font-semibold text-ink-faint`}>
                   <span className="flex items-center justify-center px-1 py-2">{a.no}</span>
                   <span className="flex items-center px-3 py-2">{a.criteria}</span>
                   <span className="flex items-center px-3 py-2">{a.how}</span>
@@ -201,20 +201,20 @@ export function KpiSheetModal({ memberId, month, onClose }: { memberId: string; 
                   ...g.rows.map((r) => ({ key: `${g.code}${r.no}`, no: String(r.no), label: labels[`${g.code}${r.no}`]?.[0] ?? r.label, how: labels[`${g.code}${r.no}`]?.[1] ?? r.how, weight: r.weight, result: r.result, notes: r.notes, section: false })),
                 ]).map((row) => (
                   <div key={row.key} className={`${ROW} border-b border-line-row ${row.section ? "bg-hover font-semibold" : ""}`}>
-                    <span className="flex items-center justify-center px-1 py-2 font-mono">{row.no}</span>
+                    <span className="flex items-center justify-center px-1 py-2 tabular-nums">{row.no}</span>
                     <span className={`flex items-center px-3 py-2 ${row.section ? "" : "pl-5 text-ink-2"}`}>{row.label}</span>
-                    <span className="flex items-center px-3 py-2 text-[11.5px] leading-snug text-ink-faint">{row.how}</span>
-                    <span className="flex items-center justify-center px-1 py-2 font-mono tabular-nums">{round1(row.weight)}%</span>
-                    <span className="flex items-center justify-center px-1 py-2 font-mono tabular-nums">{round1(row.result)}%</span>
-                    <span className="flex flex-col justify-center gap-0.5 px-3 py-2 text-[11.5px] text-ink-muted">{row.notes.map((n, i) => <span key={i}>{n}</span>)}</span>
+                    <span className="flex items-center px-3 py-2 text-[12.5px] leading-snug text-ink-faint">{row.how}</span>
+                    <span className="flex items-center justify-center px-1 py-2 tabular-nums">{round1(row.weight)}%</span>
+                    <span className="flex items-center justify-center px-1 py-2 tabular-nums">{round1(row.result)}%</span>
+                    <span className="flex flex-col justify-center gap-0.5 px-3 py-2 text-[12.5px] text-ink-muted">{row.notes.map((n, i) => <span key={i}>{n}</span>)}</span>
                   </div>
                 ))}
-                <div className={`${ROW} bg-accent-soft text-[13px] font-bold`}>
+                <div className={`${ROW} bg-accent-soft text-[14px] font-bold`}>
                   <span />
                   <span className="flex items-center px-3 py-2.5 text-accent-ink">{a.totalKpiCaps}</span>
                   <span />
-                  <span className="flex items-center justify-center px-1 py-2.5 font-mono tabular-nums text-accent-ink">100%</span>
-                  <span className={`flex items-center justify-center px-1 py-2.5 font-mono text-[14px] tabular-nums ${kpiToneClass(s.totalKpi)}`}>{round1(s.totalKpi)}%</span>
+                  <span className="flex items-center justify-center px-1 py-2.5 tabular-nums text-accent-ink">100%</span>
+                  <span className={`flex items-center justify-center px-1 py-2.5 tabular-nums text-[15px] tabular-nums ${kpiToneClass(s.totalKpi)}`}>{round1(s.totalKpi)}%</span>
                   <span />
                 </div>
               </div>
@@ -226,20 +226,20 @@ export function KpiSheetModal({ memberId, month, onClose }: { memberId: string; 
                 const who = signer(s, role);
                 return (
                   <div key={role} className="flex min-h-[128px] flex-col items-center gap-1.5 bg-surface p-4 text-center">
-                    <p className="text-[12.5px] font-semibold">{t.roles[role]}</p>
+                    <p className="text-[13px] font-semibold">{t.roles[role]}</p>
                     {sig ? (
                       <>
                         <span className="grid size-7 place-items-center rounded-full bg-success-bg text-success"><IconCheck size={14} /></span>
-                        <p className="text-[13.5px] font-semibold">{sig.name}</p>
-                        <p className="text-[12px] text-ink-muted" title={fmtDateTime(sig.signedAt)}>{tr().docSign.signedOn(fmtDate(sig.signedAt))}</p>
+                        <p className="text-[14px] font-semibold">{sig.name}</p>
+                        <p className="text-[13px] text-ink-muted" title={fmtDateTime(sig.signedAt)}>{tr().docSign.signedOn(fmtDate(sig.signedAt))}</p>
                         {s.canUnsign === role && <Button size="sm" variant="ghost" disabled={busy} onClick={() => unsign(role)}>{t.unsign}</Button>}
                       </>
                     ) : (
                       <>
-                        <p className="text-[13px] text-ink-2">{who || t.notConfigured}</p>
+                        <p className="text-[14px] text-ink-2">{who || t.notConfigured}</p>
                         {s.canSign && s.nextRole === role
                           ? <Button size="sm" variant="primary" loading={busy} onClick={() => sign(role)}>{t.sign}</Button>
-                          : <p className="text-[12px] text-ink-faint">{who ? t.notSigned : t.configureHint}</p>}
+                          : <p className="text-[13px] text-ink-faint">{who ? t.notSigned : t.configureHint}</p>}
                       </>
                     )}
                   </div>
@@ -248,7 +248,7 @@ export function KpiSheetModal({ memberId, month, onClose }: { memberId: string; 
             </div>
 
             <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line-strong px-5 py-3">
-              <span className="mr-auto text-[12px] text-ink-muted">{s.closedAt ? t.closedOn(fmtDateTime(s.closedAt), s.closedBy) : t.notClosed}</span>
+              <span className="mr-auto text-[13px] text-ink-muted">{s.closedAt ? t.closedOn(fmtDateTime(s.closedAt), s.closedBy) : t.notClosed}</span>
               {manager && <Button size="sm" loading={exporting === "xlsx"} onClick={() => run("xlsx", () => exportOneKpiExcel(workspaceId, month, memberId, s.memberAlias))}><IconDownload size={13} /> {a.export}</Button>}
               <Button size="sm" loading={exporting === "wet"} onClick={() => run("wet", () => exportKpiPdf(workspaceId, month, { memberId, alias: s.memberAlias, wet: true }))}><IconDownload size={13} /> {t.pdfWet}</Button>
               <Button size="sm" variant="primary" loading={exporting === "pdf"} onClick={() => run("pdf", () => exportKpiPdf(workspaceId, month, { memberId, alias: s.memberAlias }))}><IconDownload size={13} /> {t.pdf}</Button>
@@ -256,7 +256,7 @@ export function KpiSheetModal({ memberId, month, onClose }: { memberId: string; 
           </div>
 
           {manager && attitude && (s.frozen
-            ? <p className="text-[12.5px] text-ink-muted">{t.attitudeLocked}</p>
+            ? <p className="text-[13px] text-ink-muted">{t.attitudeLocked}</p>
             : <AttitudeForm key={`${attitude.score}|${attitude.comment ?? ""}`} initial={{ score: attitude.score, comment: attitude.comment ?? "" }} busy={setAttitude.isPending} onSave={(v) => setAttitude.mutate({ memberId, month, ...v }, { onSuccess: () => toast.success(a.attitudeSaved), onError: (e) => toast.error(e) })} />)}
           {manager && <Trend memberId={memberId} name={s.memberName} />}
         </div>
@@ -272,10 +272,10 @@ function AttitudeForm({ initial, busy, onSave }: { initial: { score: number; com
   const [comment, setComment] = useState(initial.comment);
   const dirty = Number(score) !== initial.score || comment.trim() !== initial.comment;
   return (
-    <form onSubmit={(e) => (e.preventDefault(), onSave({ score: Number(score), comment: comment.trim() }))} className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-3.5">
-      <p className="text-[12px] font-semibold uppercase tracking-wide text-ink-faint">{tr().analytics.attitudeTitle}</p>
+    <form onSubmit={(e) => (e.preventDefault(), onSave({ score: Number(score), comment: comment.trim() }))} className="flex flex-col gap-3 py-2">
+      <p className="text-[13px] font-semibold text-ink-faint">{tr().analytics.attitudeTitle}</p>
       <div className="flex gap-3 max-sm:flex-col">
-        <Field label={tr().analytics.score} className="w-24 shrink-0">{(p) => <Input {...p} type="number" min={0} max={100} step="0.5" className="font-mono" value={score} onChange={(e) => setScore(e.target.value)} />}</Field>
+        <Field label={tr().analytics.score} className="w-24 shrink-0">{(p) => <Input {...p} type="number" min={0} max={100} step="0.5" className="tabular-nums" value={score} onChange={(e) => setScore(e.target.value)} />}</Field>
         <Field label={tr().analytics.comment} className="flex-1">{(p) => <Textarea {...p} rows={2} placeholder={tr().analytics.commentPh} value={comment} onChange={(e) => setComment(e.target.value)} />}</Field>
       </div>
       <div className="flex justify-end">

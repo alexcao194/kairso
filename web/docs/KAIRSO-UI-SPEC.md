@@ -7,17 +7,18 @@ Thiết kế gốc nằm trong canvas "Kairso — Thiết kế lại giao diện
 
 ## 0. Nguyên tắc (vi phạm = sửa lại)
 
-1. **Tươi nhưng có kỷ luật.** Một accent indigo→tím cho hành động chính và mục đang chọn, cộng **9 màu ngữ nghĩa**
+1. **Phẳng, sáng, có màu đúng chỗ.** Nền trắng, chữ đậm, khoảng trống thay cho khung. Một accent (màu thương hiệu của workspace)
+   cho hành động chính và mục đang chọn, cộng **9 màu ngữ nghĩa**
    (`--blue --violet --pink --rose --orange --amber --green --teal --cyan`, mỗi màu có `-soft` / `-line` / `-vivid`).
-   Màu dùng để *phân loại và định hướng* (mục điều hướng, loại thông báo, ô số liệu, trạng thái, ưu tiên, avatar), không tô bừa.
-   Trạng thái/ưu tiên vẫn luôn có chữ + chấm, không chỉ bằng màu.
-   Chữ đặt trên nền `-soft` dùng màu đậm `--X` (tương phản ≥ 4.5:1); `-vivid` chỉ cho khối màu đặc có icon/chữ trắng.
-   Gradient (`--accent-grad`, `--hero-grad`, `--brand-grad`) chỉ dành cho điểm nhấn: nút chính, banner, logo, avatar.
-2. **Mặt phẳng dùng viền 1px + bóng rất nhẹ (`shadow-sm`).** Bóng đậm chỉ cho lớp nổi (menu, modal, toast, thẻ đang kéo).
-3. **Một màn = một việc.** Không xếp chồng nhiều khối khác kiểu trong một trang. Số liệu nằm trong một dải ngang duy nhất (mỗi ô một màu + icon), không phải 4 card.
+   Màu dùng để *phân loại và định hướng*: icon điều hướng, loại thông báo, icon ô số liệu, trạng thái, ưu tiên, cột board, thanh timeline, avatar.
+   Trạng thái/ưu tiên luôn có chữ hoặc nhãn đọc màn hình đi kèm, không chỉ bằng màu. Icon tô màu trực tiếp, không đặt trong ô nền.
+   Chữ đặt trên nền `-soft` dùng màu đậm `--X` (tương phản ≥ 4.5:1); `-vivid` cho icon và khối màu nhỏ.
+2. **Không card, không viền bao, không bóng, không gradient.** Phân vùng bằng khoảng trống, tiêu đề đậm và vạch ngang 1px giữa các dòng
+   (`bleed` kéo danh sách ra sát lề). Chỉ lớp nổi (menu, modal, toast, thẻ đang kéo) có bóng `--sh-overlay`. Ô nhập là khối nền xám, không viền.
+3. **Một màn = một việc.** Không xếp chồng nhiều khối khác kiểu trong một trang. Số liệu nằm trong một dải ngang duy nhất (chữ số to, icon có màu cạnh nhãn), không phải 4 card.
 4. **Sidebar là bản đồ duy nhất của app.** Không lặp lại điều hướng ở giữa nội dung (bỏ hẳn "project switcher" trong trang tổng quan).
-5. **Mọi màn dùng chung một thanh trên cao 44px**: breadcrumb → tab view → (đẩy phải) bộ lọc → nút chính.
-6. **Dense, desktop-first.** Dòng bảng 36px, control 32/28px. Mobile mới nới ra ≥44px.
+5. **Mọi màn dùng chung một thanh trên cao 52px**: breadcrumb → tab view → (đẩy phải) bộ lọc → nút chính.
+6. **Dense, desktop-first.** Dòng bảng 44px, control 38/32px. Mobile mới nới ra ≥44px.
 7. **Không hardcode màu.** Chỉ dùng biến trong `app/globals.css`.
 8. **Không emoji làm icon.** Icon = inline SVG stroke 1.8, viewBox 24, kích thước 13–16px.
 
@@ -30,16 +31,17 @@ Token thật nằm trong `app/globals.css` (khối `:root` và `:root[data-theme
 | Thứ | Giá trị |
 |---|---|
 | Sidebar | 240px (rail thu gọn 56px) |
-| Thanh trên | 44px · thanh công cụ 42px |
-| Header bảng | 32px · dòng bảng **36px** · header nhóm 28px |
-| Panel chi tiết task | 460px |
-| Control | md 32px, sm 28px, icon-button vuông cùng chiều cao |
+| Thanh trên | 52px · thanh công cụ 52px |
+| Header bảng | 38px · dòng bảng **44px** · header nhóm 40px |
+| Panel chi tiết task | 500px |
+| Control | md 38px, sm 32px, icon-button vuông cùng chiều cao |
 | Icon / avatar | 16px / 22px |
-| Chữ | body 13px, caption 12px, meta 11px, tiêu đề trang 20px |
-| Font | `Be Vietnam Pro` (UI) + `JetBrains Mono` (mã task, ngày, số, giờ) |
-| Bo góc | control 6, card/panel 8, overlay 10 |
+| Chữ | body 14px, caption 13px, meta 12px, tiêu đề khối 17px, số liệu lớn 26px trở lên |
+| Font | `Plus Jakarta Sans` (UI) · `Be Vietnam Pro` (`--font-doc`, chỉ bản in/PDF) · `JetBrains Mono` (chỉ mã nguồn, URL, khoá) |
+| Bo góc | nhỏ 5, control 9, khối 12, overlay 14; thanh timeline và lịch bo tròn hẳn |
+| Thanh timeline | dòng 56px, thanh cao 40px, màu `--bar-*` + chữ `--bar-*-ink`; tên không vừa thì nằm bên phải thanh |
 
-**Mã task, ngày, giờ, ước tính, số đếm luôn là mono.** Tiêu đề và nhãn luôn là sans.
+**Mã task, ngày, giờ, ước tính, số đếm dùng `tabular-nums`**, không dùng mono. Không viết hoa toàn bộ nhãn.
 
 ---
 
@@ -97,10 +99,16 @@ app/
     initiatives/page.tsx
     analytics/page.tsx                    ?tab=workspace|members|projects|workflows
     settings/[section]/page.tsx           members|invites|roles|workspace|resources|labels|
-                                          attendance|shifts|kpi|notifications|integrations|audit
+                                          attendance|shifts|kpi|integrations|webhooks|ai|audit
+    profile/page.tsx                      /profile                ?tab=info|pay|notifications|festive|whats-new
+    profile/[memberId]/page.tsx           hồ sơ người khác (chỉ xem)
 ```
 
 Quy tắc điều hướng giữ nguyên từ bản Flutter: **chỉ truyền id/ngày qua URL**, màn đích tự fetch mọi thứ kể cả quyền. Không truyền object hay cờ `canEdit` từ màn gọi.
+
+**Cá nhân và workspace không lẫn nhau.** Thứ của riêng một người hoặc một trình duyệt (thông tin, mật khẩu, lương của mình, ngân hàng, thông báo, hiệu ứng, có gì mới, đăng xuất) nằm ở Hồ sơ. Thứ của cả workspace nằm ở Cài đặt, vào từ sidebar. Mỗi mục chỉ có một chỗ; Hồ sơ không có lối tắt sang Cài đặt.
+
+**Số tiền lương luôn che (`••••••`) khi mở màn**, bấm nút con mắt mới hiện (`components/payroll/amounts.tsx`). Không nhớ lựa chọn này.
 
 Trạng thái view (lọc, nhóm, sắp xếp, cột hiển thị) sống trong **query string**, để share link được.
 
@@ -124,7 +132,7 @@ Trạng thái view (lọc, nhóm, sắp xếp, cột hiển thị) sống trong 
 | `PriorityTag` | `priority: 0..3 \| null` → P0 Gấp / P1 Cao / P2 Vừa / P3 Thấp |
 | `LabelChip` | `name`, `color` |
 | `ModuleChip` | `name` |
-| `DueDate` | `date`, `isOverdue` → mono, đỏ khi quá hạn, "Hôm nay" khi trùng ngày |
+| `DueDate` | `date`, `isOverdue` → cam đậm và "trễ N ngày" khi quá hạn, "Hôm nay" khi trùng ngày |
 | `TaskTable` | `tasks`, `groupBy`, `columns`, `onOpenTask` — ảo hoá khi >200 dòng |
 | `TaskRow` / `TaskGroupHeader` | |
 | `TaskCard` / `BoardColumn` | thẻ board: mã + P + tiêu đề + module + hạn + avatar |
@@ -132,7 +140,7 @@ Trạng thái view (lọc, nhóm, sắp xếp, cột hiển thị) sống trong 
 | `PropertyRow` | `label` (rộng 108px) + children |
 | `CommentList` / `CommentComposer` / `ActivityList` | |
 | `ActionableList` / `ActionableRow` | dòng 44px: [loại] [mã] [tiêu đề] [meta] [hành động] |
-| `MetricStrip` / `MetricItem` | dải ngang 58px, các ô ngăn bằng vạch 1px |
+| `MetricStrip` / `MetricItem` | dải số liệu, `hue` + `icon` cho mỗi ô, không vạch ngăn |
 | `ProjectProgressRow` | tên + thanh tiến độ 4px + `xong/tổng` |
 | `ApprovalChain` / `ApprovalActionBar` | chuỗi bước dọc; thanh hành động dính đáy |
 | `AttendanceCalendar` / `AttendanceDayCell` | ô ngày: số + chấm trạng thái + số giờ |
@@ -145,9 +153,9 @@ Trạng thái view (lọc, nhóm, sắp xếp, cột hiển thị) sống trong 
 
 **Tổng quan** — dải 5 số liệu (Task đang chạy / Quá hạn / Chờ bạn duyệt / Xong tuần này / Đã chấm công) rồi lưới 1.85fr : 1fr. Trái: **"Cần bạn xử lý"** — một danh sách duy nhất gộp notification + workflow chờ duyệt + feedback chưa gán + lịch chờ duyệt + check request + task quá hạn, mỗi dòng 44px cùng khuôn: `[chip loại 86px] [mã 74px] [tiêu đề co giãn] [meta] [hành động]`. Dưới là "Hoạt động gần đây" (dòng 34px). Phải: danh sách dự án có thanh tiến độ, và thẻ Tài nguyên có tab Ghi chú/Link/File.
 
-**Bảng task** — mặc định hiện 8 cột: Mã · Tiêu đề · Trạng thái · Ưu tiên · Module · Người làm · Hạn · Ước tính. 7 cột còn lại (Alert, Feedback, Comments, Nhãn, Người chịu lỗi, Dự án, Bắt đầu) nằm trong menu "Cột", lưu theo người dùng. Nhóm theo trạng thái, header nhóm 28px có thể gập. Chỉ kẻ ngang, không kẻ dọc. Dòng cuối là "＋ Thêm task" inline.
+**Bảng task** — mặc định hiện 8 cột: Mã · Tiêu đề · Trạng thái · Ưu tiên · Module · Người làm · Hạn · Ước tính. 7 cột còn lại (Alert, Feedback, Comments, Nhãn, Người chịu lỗi, Dự án, Bắt đầu) nằm trong menu "Cột", lưu theo người dùng. Nhóm theo trạng thái, header nhóm là dải màu nhạt của trạng thái (cao 40px, cách nhóm trên 28px, có nút +), có thể gập; nhóm rỗng chỉ hiện dải. Chỉ kẻ ngang, không kẻ dọc. Dòng cuối là "＋ Thêm task" inline.
 
-**Chi tiết task** — panel phải 460px đè lên bảng; dòng đang mở có nền accent-soft + vạch trái 2px. Thứ tự: header (mã, ◀▶ chuyển task, link, …, đóng) → tiêu đề → hàng nút Trạng thái/Ưu tiên/Người làm + chip cảnh báo → 6 dòng thuộc tính → mô tả → tab (Bình luận / Task con / Lịch sử) → ô nhập dính đáy.
+**Chi tiết task** — panel phải 500px đè lên bảng; dòng đang mở có nền accent-soft + vạch trái 2px. Thứ tự: header (mã, ◀▶ chuyển task, link, …, đóng) → tiêu đề → hàng nút Trạng thái/Ưu tiên/Người làm + chip cảnh báo → 6 dòng thuộc tính → mô tả → tab (Bình luận / Task con / Lịch sử) → ô nhập dính đáy.
 
 **Hộp thư** — list 400px + pane. Điểm mấu chốt: **duyệt ngay trong pane**, không điều hướng đi đâu. Pane = header → tiêu đề + người gửi → lưới trường dữ liệu 2 cột → `ApprovalChain` → thanh hành động dính đáy (ghi chú + Từ chối / Yêu cầu bổ sung / Duyệt).
 
@@ -177,7 +185,7 @@ Trạng thái view (lọc, nhóm, sắp xếp, cột hiển thị) sống trong 
 - Icon-only button bắt buộc `aria-label`.
 - Tương phản chữ ≥ 4.5:1 (≥3:1 với cỡ ≥24px).
 - Tab đi được hết một màn; focus ring nhìn thấy rõ.
-- Skeleton giữ đúng chiều cao thật (dòng 36px) để không giật layout.
+- Skeleton giữ đúng chiều cao thật (dòng 44px) để không giật layout.
 - Trạng thái không bao giờ chỉ bằng màu — luôn có chấm + chữ.
 
 ---

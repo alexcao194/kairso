@@ -33,8 +33,8 @@ export function QuestionsPanel({ workspaceId, projectId }: { workspaceId: string
       <div className="flex shrink-0 flex-col gap-2 border-b border-line bg-surface px-4 py-3">
         <Textarea aria-label={tr().fbPage.qaLabel} rows={2} value={draft} maxLength={2000} placeholder={tr().fbPage.qaPh} onChange={(e) => setDraft(e.target.value)} />
         <div className="flex items-center gap-3">
-          <span className="min-w-0 flex-1 text-[12px] text-ink-muted">{tr().fbPage.qaPublicHint}</span>
-          <span className="shrink-0 font-mono text-[12px] text-ink-muted">{tr().fbPage.qaCount(items.length)}</span>
+          <span className="min-w-0 flex-1 text-[13px] text-ink-muted">{tr().fbPage.qaPublicHint}</span>
+          <span className="shrink-0 tabular-nums text-[13px] text-ink-muted">{tr().fbPage.qaCount(items.length)}</span>
           <Button size="sm" variant="primary" loading={m.create.isPending} disabled={!draft.trim()} onClick={add}><IconPlus size={13} /> {tr().fbPage.qaAdd}</Button>
         </div>
       </div>
@@ -58,7 +58,7 @@ export function QuestionsPanel({ workspaceId, projectId }: { workspaceId: string
                 </div>
               ) : (
                 <div className="flex items-start gap-2">
-                  <p className="min-w-0 flex-1 whitespace-pre-wrap break-words text-[13.5px] font-medium text-ink">{q.question}</p>
+                  <p className="min-w-0 flex-1 whitespace-pre-wrap break-words text-[14px] font-medium text-ink">{q.question}</p>
                   <IconButton label={tr().fbPage.qaEdit} onClick={() => setEditing({ id: q.id, text: q.question })}><IconEdit size={14} /></IconButton>
                   <IconButton
                     label={tr().fbPage.qaDelete}
@@ -71,9 +71,9 @@ export function QuestionsPanel({ workspaceId, projectId }: { workspaceId: string
               {(q.answers ?? []).length > 0 ? (
                 <ul className="mt-2 flex flex-col gap-1.5">
                   {(q.answers ?? []).map((a) => (
-                    <li key={a.id} className="rounded-md border-l-2 border-accent bg-accent-soft px-3 py-2 text-[13px]">
+                    <li key={a.id} className="rounded-md border-l-2 border-accent bg-accent-soft px-3 py-2 text-[14px]">
                       <p className="whitespace-pre-wrap break-words text-ink-2">{a.answer}</p>
-                      <p className="mt-1 flex items-center gap-2 text-[11.5px] text-ink-muted">
+                      <p className="mt-1 flex items-center gap-2 text-[12.5px] text-ink-muted">
                         <span className="min-w-0 flex-1">{tr().fbPage.qaAnsweredBy([a.answeredByName, a.answeredByCompany].filter(Boolean).join(" · "), fmtDate(a.answeredAt))}</span>
                         <Button size="sm" variant="ghost" onClick={async () => {
                           if (await confirm({ title: tr().fbPage.qaClearTitle, message: tr().fbPage.qaClearDesc, confirmLabel: tr().fbPage.qaClear, danger: true })) m.removeAnswer.mutate({ questionId: q.id, answerId: a.id }, fail);

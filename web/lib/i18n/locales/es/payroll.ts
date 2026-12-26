@@ -3,6 +3,8 @@ import type { Modules } from "../../dict";
 const messages: Modules["payroll"] = {
   payroll: {
     title: "Nómina",
+    showAmounts: "Mostrar importes",
+    hideAmounts: "Ocultar importes",
     mine: "Mía",
     company: "Nómina",
     confidential: "Confidencial. Solo ven esta página las personas con el permiso Gestionar nómina.",

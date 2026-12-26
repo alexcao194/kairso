@@ -92,7 +92,7 @@ function FromMeeting({ defaults, onClose }: { defaults: CreateTaskDefaults; onCl
   const { workspaceId } = useWorkspace();
   const meeting = useMeeting(defaults.meetingId);
   const modules = useProjectModules(workspaceId, defaults.projectId ?? "");
-  if (meeting.isLoading || (defaults.projectId && modules.isLoading)) return <p className="py-6 text-center text-[13px] text-ink-muted">{tr().createTask.loadingMinutes}</p>;
+  if (meeting.isLoading || (defaults.projectId && modules.isLoading)) return <p className="py-6 text-center text-[14px] text-ink-muted">{tr().createTask.loadingMinutes}</p>;
   const it = meeting.data?.items.find((i) => i.id === defaults.meetingItemId);
   return <Form defaults={defaults} seed={meeting.data && it ? meetingSeed(meeting.data, it, modules.data ?? []) : undefined} onClose={onClose} />;
 }
@@ -106,7 +106,7 @@ async function linkMeetingItem(meetingId: string, itemId: string, task: TaskResp
 function FromFeedback({ defaults, onClose }: { defaults: CreateTaskDefaults; onClose: () => void }) {
   const { workspaceId } = useWorkspace();
   const list = useProjectFeedbacks(workspaceId, defaults.projectId!, {});
-  if (list.isLoading) return <p className="py-6 text-center text-[13px] text-ink-muted">{tr().createTask.loadingFeedback}</p>;
+  if (list.isLoading) return <p className="py-6 text-center text-[14px] text-ink-muted">{tr().createTask.loadingFeedback}</p>;
   const fb = (list.data?.items ?? []).find((f) => f.id === defaults.feedbackId);
   return <Form defaults={defaults} seed={fb ? feedbackSeed(fb) : undefined} onClose={onClose} />;
 }
@@ -243,7 +243,7 @@ function Form({ defaults, seed, onClose }: { defaults: CreateTaskDefaults; seed?
         {(p) => <Input {...p} autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder={tr().createTask.titlePh} maxLength={200} />}
       </Field>
       <div className="flex flex-col gap-1">
-        <span className="text-[12px] font-medium text-ink-2">{tr().createTask.description}</span>
+        <span className="text-[13px] font-medium text-ink-2">{tr().createTask.description}</span>
         <MarkdownEditor
           label={tr().createTask.descriptionLabel}
           height={380}
@@ -256,17 +256,17 @@ function Form({ defaults, seed, onClose }: { defaults: CreateTaskDefaults; seed?
       </div>
 
       <div className="grid grid-cols-[108px_1fr] items-center gap-x-3 gap-y-2.5 max-sm:grid-cols-1">
-        <span className="text-[12px] text-ink-muted">{tr().createTask.status}</span>
+        <span className="text-[13px] text-ink-muted">{tr().createTask.status}</span>
         <div><StatusPicker value={status} onChange={setStatus} /></div>
-        <span className="text-[12px] text-ink-muted">{tr().createTask.priority}</span>
+        <span className="text-[13px] text-ink-muted">{tr().createTask.priority}</span>
         <div><PriorityPicker value={priority} onChange={setPriority} /></div>
-        <span className="text-[12px] text-ink-muted">{tr().system.words.module}</span>
+        <span className="text-[13px] text-ink-muted">{tr().system.words.module}</span>
         <div><ModulePicker modules={modules.data ?? []} value={moduleId ?? undefined} onChange={setModuleId} /></div>
-        <span className="text-[12px] text-ink-muted">{tr().createTask.workers}</span>
+        <span className="text-[13px] text-ink-muted">{tr().createTask.workers}</span>
         <div><PeoplePicker title={tr().createTask.workers} emptyLabel={tr().createTask.unassigned} people={people} value={workers} onChange={setWorkers} /></div>
-        <span className="text-[12px] text-ink-muted">{tr().createTask.faultHolders}</span>
+        <span className="text-[13px] text-ink-muted">{tr().createTask.faultHolders}</span>
         <div><PeoplePicker title={tr().createTask.faultHolders} emptyLabel={tr().createTask.noneSet} people={people} value={faultHolders} onChange={setFaultHolders} /></div>
-        <span className="text-[12px] text-ink-muted">{tr().createTask.labels}</span>
+        <span className="text-[13px] text-ink-muted">{tr().createTask.labels}</span>
         <div>
           <LabelPicker
             labels={labels.data ?? []}
@@ -281,16 +281,16 @@ function Form({ defaults, seed, onClose }: { defaults: CreateTaskDefaults; seed?
             }}
           />
         </div>
-        <span className="text-[12px] text-ink-muted">{tr().createTask.startDue}</span>
+        <span className="text-[13px] text-ink-muted">{tr().createTask.startDue}</span>
         <div className="flex flex-wrap items-center gap-2">
           <DateField label={tr().createTask.startDate} value={start} onChange={setStart} />
           <span className="text-ink-faint">→</span>
           <DateField label={tr().createTask.dueDate} value={end} onChange={setEnd} min={start || undefined} />
-          {dateError && <span className="text-[12px] text-danger">{dateError}</span>}
+          {dateError && <span className="text-[13px] text-danger">{dateError}</span>}
         </div>
-        <label htmlFor="ct-est" className="text-[12px] text-ink-muted">{tr().createTask.estimate}</label>
-        <div><Input id="ct-est" small type="number" min={0} inputMode="numeric" className="w-24 font-mono" value={estimation} onChange={(e) => setEstimation(e.target.value)} placeholder="0" /></div>
-        <span className="text-[12px] text-ink-muted">{tr().createTask.attachments}</span>
+        <label htmlFor="ct-est" className="text-[13px] text-ink-muted">{tr().createTask.estimate}</label>
+        <div><Input id="ct-est" small type="number" min={0} inputMode="numeric" className="w-24 tabular-nums" value={estimation} onChange={(e) => setEstimation(e.target.value)} placeholder="0" /></div>
+        <span className="text-[13px] text-ink-muted">{tr().createTask.attachments}</span>
         <div className="flex flex-wrap items-center gap-2">
           <input
             ref={fileRef}
@@ -305,7 +305,7 @@ function Form({ defaults, seed, onClose }: { defaults: CreateTaskDefaults; seed?
             }}
           />
           {files.map((f, i) => (
-            <span key={`${f.name}-${i}`} className="inline-flex h-6 max-w-64 items-center gap-1 rounded-md bg-hover pl-2 pr-0.5 text-[12px] text-ink">
+            <span key={`${f.name}-${i}`} className="inline-flex h-6 max-w-64 items-center gap-1 rounded-md bg-hover pl-2 pr-0.5 text-[13px] text-ink">
               <span className="truncate">{f.name}</span>
               <span className="shrink-0 text-ink-faint">{fmtBytes(f.size)}</span>
               <button type="button" aria-label={tr().createTask.removeFile(f.name)} onClick={() => setFiles((prev) => prev.filter((_, j) => j !== i))} className="grid size-5 place-items-center rounded text-ink-faint hover:text-danger">
@@ -320,7 +320,7 @@ function Form({ defaults, seed, onClose }: { defaults: CreateTaskDefaults; seed?
       </div>
 
       <div className="flex items-center justify-end gap-2 border-t border-line pt-3">
-        <span className="mr-auto text-[11px] text-ink-faint max-sm:hidden">{tr().createTask.shortcut}</span>
+        <span className="mr-auto text-[12px] text-ink-faint max-sm:hidden">{tr().createTask.shortcut}</span>
         <Button onClick={onClose}>{tr().createTask.cancel}</Button>
         <Button type="submit" variant="primary" loading={create.isPending || attaching} disabled={!canSubmit}>
           {tr().createTask.create}

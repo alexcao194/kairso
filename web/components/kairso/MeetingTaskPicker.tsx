@@ -44,16 +44,16 @@ export function MeetingTaskPicker({ open, ws, projectId, linked, onPick, onClose
         ) : (list.data ?? []).length === 0 ? (
           <EmptyState title={tr().meetingEd.pickNone} className="py-6" />
         ) : (
-          <ul className="max-h-[360px] overflow-y-auto rounded-md border border-line">
+          <ul className="max-h-[360px] overflow-y-auto border-t border-line">
             {(list.data ?? []).map((t) => {
               const added = done.has(t.id);
               return (
                 <li key={t.id} className="border-b border-line-row last:border-b-0">
                   <button type="button" disabled={added} onClick={() => onPick(t)} className="flex min-h-[40px] w-full items-center gap-2 px-3 py-1.5 text-left hover:bg-row-hover disabled:cursor-default disabled:opacity-60">
-                    <span className="w-[76px] shrink-0 font-mono text-[12px] text-ink-faint">{t.code}</span>
-                    <span className="min-w-0 flex-1 truncate text-[13px] text-ink">{t.title}</span>
+                    <span className="w-[76px] shrink-0 tabular-nums text-[13px] text-ink-faint">{t.code}</span>
+                    <span className="min-w-0 flex-1 truncate text-[14px] text-ink">{t.title}</span>
                     <StatusChip status={t.status} size="sm" />
-                    {added && <span className="flex items-center gap-1 text-[11.5px] text-success"><IconCheck size={12} /> {tr().meetingEd.pickAdded}</span>}
+                    {added && <span className="flex items-center gap-1 text-[12.5px] text-success"><IconCheck size={12} /> {tr().meetingEd.pickAdded}</span>}
                   </button>
                 </li>
               );

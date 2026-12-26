@@ -20,8 +20,8 @@ export function GitProjectSection({ workspaceId, projectId }: { workspaceId: str
   const q = useGitConnection(workspaceId, projectId);
 
   return (
-    <section aria-labelledby="ps-git" className="rounded-lg border border-line bg-surface">
-      <h2 id="ps-git" className="flex items-center gap-2 border-b border-line px-4 py-3 text-[14px] font-semibold">
+    <section aria-labelledby="ps-git" className="bleed">
+      <h2 id="ps-git" className="flex items-center gap-2 border-b border-line px-4 py-3 text-[15px] font-semibold">
         <ProviderIcon provider={q.data?.provider} size={15} /> {t.sectionTitle}
         {q.data?.connected && <Badge tone={q.data.enabled ? "success" : "neutral"}>{q.data.enabled ? t.connected : t.off}</Badge>}
       </h2>
@@ -31,7 +31,7 @@ export function GitProjectSection({ workspaceId, projectId }: { workspaceId: str
         ) : q.isError ? (
           <ErrorState error={q.error} onRetry={() => q.refetch()} />
         ) : q.data && !q.data.canManage ? (
-          <p className="text-[13px] text-ink-2">{q.data.connected ? t.readonlyConnected(providerName(q.data.provider), q.data.repoPath ?? "") : t.managerOnly}</p>
+          <p className="text-[14px] text-ink-2">{q.data.connected ? t.readonlyConnected(providerName(q.data.provider), q.data.repoPath ?? "") : t.managerOnly}</p>
         ) : q.data ? (
           <Editor key={q.data.id ?? "new"} workspaceId={workspaceId} projectId={projectId} conn={q.data} />
         ) : null}
@@ -101,10 +101,10 @@ function Editor({ workspaceId, projectId, conn }: { workspaceId: string; project
 
   return (
     <div className="flex flex-col gap-4">
-      {!conn.connected && <p className="text-[13px] text-ink-2">{t.sectionIntro}</p>}
+      {!conn.connected && <p className="text-[14px] text-ink-2">{t.sectionIntro}</p>}
 
       <div className="flex flex-col gap-1">
-        <span className="text-[12px] font-medium text-ink-2">{t.provider}</span>
+        <span className="text-[13px] font-medium text-ink-2">{t.provider}</span>
         <div className="flex flex-wrap items-center gap-2">
           <SegmentedControl<GitProvider>
             label={t.provider}
@@ -115,7 +115,7 @@ function Editor({ workspaceId, projectId, conn }: { workspaceId: string; project
               { value: "github", label: "GitHub" },
             ]}
           />
-          <span className="text-[12px] text-ink-faint">{t.providerHint}</span>
+          <span className="text-[13px] text-ink-faint">{t.providerHint}</span>
         </div>
       </div>
 
@@ -125,10 +125,10 @@ function Editor({ workspaceId, projectId, conn }: { workspaceId: string; project
             {(p) => <Input {...p} value={baseUrl} onChange={(e) => onBaseUrl(e.target.value)} placeholder={words.baseUrlPlaceholder} className="font-mono" />}
           </Field>
           <Field label={t.repoPath} required className="min-w-[200px] flex-1">
-            {(p) => <Input {...p} value={repoPath} onChange={(e) => setRepoPath(e.target.value)} placeholder="nhom/repo" className="font-mono" />}
+            {(p) => <Input {...p} value={repoPath} onChange={(e) => setRepoPath(e.target.value)} placeholder="nhom/repo" className="tabular-nums" />}
           </Field>
           <div className="basis-full">
-            <button type="button" className="text-[12.5px] font-medium text-accent-ink hover:underline" onClick={() => setManual(false)}>{t.useUrl}</button>
+            <button type="button" className="text-[13px] font-medium text-accent-ink hover:underline" onClick={() => setManual(false)}>{t.useUrl}</button>
           </div>
         </div>
       ) : (
@@ -138,7 +138,7 @@ function Editor({ workspaceId, projectId, conn }: { workspaceId: string; project
               <Input {...p} value={repoUrl} onChange={(e) => onRepoUrl(e.target.value)} placeholder={words.repoUrlPlaceholder} autoComplete="off" spellCheck={false} className="font-mono" />
             )}
           </Field>
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px]">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]">
             {parsed && (
               <span className="inline-flex items-center gap-1 text-ink-2">
                 <IconCheck size={13} className="text-success" />
@@ -155,7 +155,7 @@ function Editor({ workspaceId, projectId, conn }: { workspaceId: string; project
       </Field>
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-[12px] font-medium text-ink-2">{t.rulesTitle}</legend>
+        <legend className="mb-1 text-[13px] font-medium text-ink-2">{t.rulesTitle}</legend>
         <Checkbox label={t.rulePush} checked={rules.rulePushInProgress} onChange={(e) => setRules({ ...rules, rulePushInProgress: e.target.checked })} />
         <Checkbox label={t.ruleReview(words.mr)} checked={rules.ruleMrOpenedReview} onChange={(e) => setRules({ ...rules, ruleMrOpenedReview: e.target.checked })} />
         <Checkbox label={t.ruleClosed(words.mr)} checked={rules.ruleMrClosedInProgress} onChange={(e) => setRules({ ...rules, ruleMrClosedInProgress: e.target.checked })} />
@@ -164,7 +164,7 @@ function Editor({ workspaceId, projectId, conn }: { workspaceId: string; project
       </fieldset>
 
       {conn.connected && (
-        <div className="flex items-center gap-2 text-[13px]">
+        <div className="flex items-center gap-2 text-[14px]">
           <Switch label={words.enabled} checked={enabled} onChange={setEnabled} />
           <span>{words.enabled}</span>
         </div>
@@ -202,7 +202,7 @@ function Editor({ workspaceId, projectId, conn }: { workspaceId: string; project
                 regenerate.mutate(undefined, { onSuccess: () => toast.success(t.regenerated), onError: (e) => toast.error(e) });
             }}
           />
-          <p className="text-[12.5px] text-ink-2">{t.codeHint(conn.taskCodePrefix, t.p(savedProvider).mr)}</p>
+          <p className="text-[13px] text-ink-2">{t.codeHint(conn.taskCodePrefix, t.p(savedProvider).mr)}</p>
           {conn.lastError && <Alert tone="warning"><span className="font-medium">{t.lastError}:</span> {conn.lastError}</Alert>}
           <Deliveries workspaceId={workspaceId} projectId={projectId} lastEventAt={conn.lastEventAt} />
         </>
@@ -234,16 +234,16 @@ function WebhookSetup({
 
   return (
     <div className="flex flex-col gap-2 rounded-md bg-surface-sunken p-3">
-      <p className="text-[12.5px] font-semibold">{words.setupTitle}</p>
-      <p className="text-[12.5px] text-ink-2">{words.setupSteps}</p>
+      <p className="text-[13px] font-semibold">{words.setupTitle}</p>
+      <p className="text-[13px] text-ink-2">{words.setupSteps}</p>
       <div className="flex flex-wrap items-center gap-2">
-        <span className="w-[110px] shrink-0 text-[12px] text-ink-muted">{t.webhookUrl}</span>
-        <code className="min-w-0 flex-1 truncate font-mono text-[12px]">{url}</code>
+        <span className="w-[110px] shrink-0 text-[13px] text-ink-muted">{t.webhookUrl}</span>
+        <code className="min-w-0 flex-1 truncate font-mono text-[13px]">{url}</code>
         <Button size="sm" onClick={() => copy(url)} disabled={!url}><IconCopy size={13} /> {t.copy}</Button>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <span className="w-[110px] shrink-0 text-[12px] text-ink-muted">{words.secret}</span>
-        <code className="min-w-0 flex-1 truncate font-mono text-[12px]">{show ? secret : `${"•".repeat(12)}${secret.slice(-4)}`}</code>
+        <span className="w-[110px] shrink-0 text-[13px] text-ink-muted">{words.secret}</span>
+        <code className="min-w-0 flex-1 truncate font-mono text-[13px]">{show ? secret : `${"•".repeat(12)}${secret.slice(-4)}`}</code>
         <Button size="sm" variant="ghost" onClick={() => setShow(!show)}>{show ? t.hide : t.show}</Button>
         <Button size="sm" onClick={() => copy(secret)}><IconCopy size={13} /> {t.copy}</Button>
         <Button size="sm" variant="ghost" loading={regenerating} onClick={onRegenerate}><IconRefresh size={13} /> {t.regenerate}</Button>
@@ -258,23 +258,23 @@ function Deliveries({ workspaceId, projectId, lastEventAt }: { workspaceId: stri
   return (
     <div className="flex flex-col gap-1">
       <div className="flex items-baseline gap-2">
-        <p className="text-[12.5px] font-semibold">{t.deliveries}</p>
-        {lastEventAt && <span className="text-[12px] text-ink-faint">{t.lastEvent(fmtRelative(lastEventAt))}</span>}
+        <p className="text-[13px] font-semibold">{t.deliveries}</p>
+        {lastEventAt && <span className="text-[13px] text-ink-faint">{t.lastEvent(fmtRelative(lastEventAt))}</span>}
       </div>
       {q.isLoading ? (
         <Skeleton className="h-16" />
       ) : q.isError ? (
         <ErrorState error={q.error} onRetry={() => q.refetch()} />
       ) : (q.data ?? []).length === 0 ? (
-        <p className="py-3 text-[12.5px] text-ink-faint">{t.noDeliveries}</p>
+        <p className="py-3 text-[13px] text-ink-faint">{t.noDeliveries}</p>
       ) : (
-        <ul className="max-h-[260px] overflow-y-auto rounded-md border border-line">
+        <ul className="max-h-[260px] overflow-y-auto border-t border-line">
           {(q.data ?? []).map((d) => (
-            <li key={d.id} className="flex min-h-row items-center gap-2 border-b border-line-row px-3 py-1.5 text-[12.5px] last:border-b-0">
+            <li key={d.id} className="flex min-h-row items-center gap-2 border-b border-line-row px-3 py-1.5 text-[13px] last:border-b-0">
               <Badge tone={d.success ? "success" : "danger"}>{d.success ? "OK" : d.statusCode}</Badge>
-              <span className="w-[100px] shrink-0 font-mono text-[12px] text-ink-muted">{d.eventType || "—"}</span>
+              <span className="w-[100px] shrink-0 font-mono text-[13px] text-ink-muted">{d.eventType || "—"}</span>
               <span className="min-w-0 flex-1 truncate" title={d.message}>{d.message}</span>
-              <span className="shrink-0 text-[11.5px] text-ink-faint" title={fmtDateTime(d.createdAt)}>{fmtRelative(d.createdAt)}</span>
+              <span className="shrink-0 text-[12.5px] text-ink-faint" title={fmtDateTime(d.createdAt)}>{fmtRelative(d.createdAt)}</span>
             </li>
           ))}
         </ul>

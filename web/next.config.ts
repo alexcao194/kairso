@@ -39,6 +39,10 @@ const nextConfig: NextConfig = {
       { source: "/.well-known/openid-configuration", destination: "/api/oauth/metadata/server" },
     ];
   },
+  // These settings moved from the workspace to the person's profile.
+  async redirects() {
+    return ["notifications", "festive", "whats-new"].map((tab) => ({ source: `/settings/${tab}`, destination: `/profile?tab=${tab}`, permanent: false }));
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

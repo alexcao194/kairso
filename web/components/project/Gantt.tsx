@@ -8,10 +8,9 @@ import { tr } from "@/lib/i18n";
 import { liveLabels } from "@/lib/i18n/live";
 
 type Zoom = "day" | "week" | "month" | "quarter" | "year";
-const PX: Record<Zoom, number> = { day: 44, week: 16, month: 6, quarter: 2.2, year: 0.6 };
+const PX: Record<Zoom, number> = { day: 52, week: 32, month: 8, quarter: 2.6, year: 0.6 };
 const ZOOM_LABEL: Record<Zoom, string> = liveLabels(() => ({ day: tr().gantt.day, week: tr().gantt.week, month: tr().gantt.month, quarter: tr().gantt.quarter, year: tr().gantt.year }));
-const ROW_H = 36;
-const LABEL_W = 240;
+const ROW_H = 56;
 const DAY = 86400000;
 
 const dayIndex = (d: Date, origin: Date) => Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() - origin.getTime()) / DAY);
@@ -20,6 +19,8 @@ export interface GanttBar {
   start: Date;
   end: Date;
   color: string;
+  /** Text colour on the bar. */
+  ink: string;
   label?: string;
   hint?: string;
 }
@@ -31,7 +32,7 @@ export interface GanttRow {
   title?: string;
 }
 
-export function Gantt({ rows, defaultZoom = "week", empty, scrollToToday = false }: { rows: GanttRow[]; defaultZoom?: Zoom; empty?: ReactNode; scrollToToday?: boolean }) {
+export function Gantt({ rows, defaultZoom = "week", empty }: { rows: GanttRow[]; defaultZoom?: Zoom; empty?: ReactNode }) {
   const [zoom, setZoom] = useState<Zoom>(defaultZoom);
   const scroller = useRef<HTMLDivElement>(null);
   const px = PX[zoom];
@@ -47,6 +48,8 @@ export function Gantt({ rows, defaultZoom = "week", empty, scrollToToday = false
     setViewW(el.clientWidth);
     return () => ro.disconnect();
   }, [rows.length]);
+
+  const labelW = viewW < 640 ? 168 : 320;
 
   const { origin, days } = useMemo(() => {
     const all = rows.flatMap((r) => r.bars.flatMap((b) => [b.start, b.end]));
@@ -69,9 +72,9 @@ export function Gantt({ rows, defaultZoom = "week", empty, scrollToToday = false
       o = new Date(min.getFullYear(), 0, 1);
       end = new Date(max.getFullYear() + 2, 0, 1);
     }
-    const fill = viewW > LABEL_W ? Math.ceil((viewW - LABEL_W) / px) : 0;
+    const fill = viewW > labelW ? Math.ceil((viewW - labelW) / px) : 0;
     return { origin: o, days: Math.max(30, dayIndex(end, o), fill) };
-  }, [rows, zoom, px, viewW]);
+  }, [rows, zoom, px, viewW, labelW]);
 
   const header = useMemo(() => {
     const top: Array<{ label: string; w: number }> = [];
@@ -120,58 +123,64 @@ export function Gantt({ rows, defaultZoom = "week", empty, scrollToToday = false
   const todayX = dayIndex(new Date(), origin) * px + px / 2;
   const width = days * px;
 
+  // Today sits a third of the way in: recent work on the left, what is coming on the right.
+  const todayScroll = Math.max(0, todayX - Math.max(0, viewW - labelW) / 3);
   useEffect(() => {
-    if (scrollToToday) scroller.current?.scrollTo({ left: Math.max(0, todayX - 200) });
-  }, [scrollToToday, todayX]);
+    if (viewW) scroller.current?.scrollTo({ left: todayScroll });
+  }, [todayScroll, viewW]);
 
   if (rows.length === 0) return <>{empty}</>;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-surface">
-      <div className="flex h-toolbar shrink-0 items-center gap-2 border-b border-line px-4">
+      <div className="flex h-toolbar shrink-0 items-center gap-2 overflow-x-auto px-5 max-sm:px-4">
         <SegmentedControl label={tr().gantt.zoom} size="sm" value={zoom} onChange={setZoom} options={(Object.keys(ZOOM_LABEL) as Zoom[]).map((z) => ({ value: z, label: ZOOM_LABEL[z] }))} />
         <button
           type="button"
-          onClick={() => scroller.current?.scrollTo({ left: Math.max(0, todayX - 200), behavior: "smooth" })}
-          className="h-ctl-sm rounded-md border border-line-strong px-2.5 text-[12px] text-ink-2 hover:bg-hover"
+          onClick={() => scroller.current?.scrollTo({ left: todayScroll, behavior: "smooth" })}
+          className="h-ctl-sm shrink-0 whitespace-nowrap rounded-md bg-surface-sunken px-3 text-[14px] font-medium text-ink hover:bg-hover"
         >
           {tr().gantt.today}
         </button>
       </div>
       <div ref={scroller} className="min-h-0 flex-1 overflow-auto">
-        <div style={{ width: width + LABEL_W }} className="relative">
-          <div className="sticky top-0 z-20 flex border-b border-line bg-surface-sunken">
-            <div style={{ width: LABEL_W }} className="sticky left-0 z-30 shrink-0 border-r border-line bg-surface-sunken" />
-            <div style={{ width }}>
-              <div className="flex h-6 border-b border-line-row">
+        <div style={{ width: width + labelW }} className="relative">
+          <div className="sticky top-0 z-20 flex bg-surface">
+            <div style={{ width: labelW }} className="sticky left-0 z-30 shrink-0 bg-surface" />
+            <div style={{ width }} className="relative">
+              <div className="flex h-7 items-end">
                 {header.top.map((c, i) => (
-                  <div key={i} style={{ width: c.w }} className="shrink-0 truncate border-r border-line-row px-1.5 text-[11px] font-medium text-ink-2">
-                    {c.label}
+                  <div key={i} style={{ width: c.w }} className="shrink-0 text-[14px] font-semibold text-ink">
+                    {/* Sticks beside the names, so the month stays readable while scrolling through it. */}
+                    <span className="sticky inline-block max-w-full truncate px-2 align-bottom" style={{ left: labelW }}>{c.label}</span>
                   </div>
                 ))}
               </div>
-              <div className="flex h-6">
+              <div className="flex h-8">
                 {header.bottom.map((c, i) => (
-                  <div key={i} style={{ width: c.w }} className="shrink-0 overflow-hidden border-r border-line-row text-center font-mono text-[10px] leading-6 text-ink-faint">
+                  <div key={i} style={{ width: c.w }} className="shrink-0 overflow-hidden px-2 tabular-nums text-[13px] leading-8 text-ink-faint">
                     {c.w >= 12 ? c.label : ""}
                   </div>
                 ))}
               </div>
+              <span className="absolute bottom-1 -translate-x-1/2 rounded-full bg-accent px-2.5 text-[12px] font-semibold leading-6 text-accent-on" style={{ left: todayX }}>{tr().gantt.today}</span>
             </div>
           </div>
 
           <div className="relative">
             {/* Đường "hôm nay" */}
-            <div className="pointer-events-none absolute bottom-0 top-0 z-10 w-px bg-accent" style={{ left: LABEL_W + todayX }} aria-hidden="true" />
+            <div className="pointer-events-none absolute bottom-0 top-0 w-0.5 -translate-x-1/2 rounded-full bg-accent" style={{ left: labelW + todayX }} aria-hidden="true" />
             {rows.map((r) => (
-              <div key={r.id} style={{ height: ROW_H }} className="flex border-b border-line-row hover:bg-row-hover">
-                <div style={{ width: LABEL_W }} className="sticky left-0 z-10 flex shrink-0 items-center overflow-hidden border-r border-line bg-surface px-3 text-[12.5px]">
+              <div key={r.id} style={{ height: ROW_H }} className="group flex border-t border-line-row">
+                <div style={{ width: labelW }} className="sticky left-0 z-10 flex shrink-0 items-center overflow-hidden bg-surface px-5 text-[14px] group-hover:bg-row-hover max-sm:px-4">
                   {r.label}
                 </div>
                 <div className="relative" style={{ width }}>
                   {r.bars.map((b, i) => {
                     const x = dayIndex(b.start, origin) * px;
                     const w = Math.max(6, (dayIndex(b.end, origin) - dayIndex(b.start, origin) + 1) * px);
+                    // A bar too short for its text carries it outside, to the right.
+                    const fits = !b.label || w >= b.label.length * 7.6 + 32;
                     return (
                       <button
                         key={i}
@@ -179,10 +188,11 @@ export function Gantt({ rows, defaultZoom = "week", empty, scrollToToday = false
                         onClick={r.onOpen}
                         title={b.hint ?? r.title ?? b.label}
                         aria-label={b.hint ?? r.title ?? b.label}
-                        className="absolute top-2 h-5 overflow-hidden rounded px-1.5 text-left text-[10.5px] font-medium leading-5 text-white hover:brightness-110"
-                        style={{ left: x, width: w, background: b.color }}
+                        className="absolute top-2 flex h-10 items-center gap-2.5 whitespace-nowrap rounded-full text-left text-[14px] font-semibold transition-[filter] hover:brightness-95"
+                        style={{ left: x }}
                       >
-                        {w > 60 ? b.label : ""}
+                        <span className="flex h-10 shrink-0 items-center rounded-full px-4" style={{ width: Math.max(w, 14), background: b.color, color: b.ink, padding: fits ? undefined : 0 }}>{fits && b.label}</span>
+                        {!fits && r.bars.length === 1 && <span className="font-medium text-ink-2">{b.label}</span>}
                       </button>
                     );
                   })}

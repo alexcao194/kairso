@@ -17,8 +17,8 @@ export function ViewTabs({ tabs }: { tabs: ViewTab[] }) {
             key={t.href}
             href={t.href}
             aria-current={active ? "page" : undefined}
-            className={`inline-flex h-[26px] shrink-0 items-center whitespace-nowrap gap-1.5 rounded-md px-2.5 text-[12.5px] ${
-              active ? "bg-hover font-medium text-ink" : "text-ink-muted hover:bg-hover hover:text-ink"
+            className={`inline-flex h-ctl-sm shrink-0 items-center whitespace-nowrap gap-1.5 rounded-md px-3 text-[14px] ${
+              active ? "bg-surface-sunken font-semibold text-ink" : "font-medium text-ink-muted hover:text-ink"
             }`}
           >
             {t.label}

@@ -54,7 +54,7 @@ function Body({ module, initialTab, onEdit }: { module: ModuleResponse; initialT
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-line p-2.5 text-[12.5px]">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line pt-3 text-[13px]">
         <span className="inline-flex items-center gap-1.5 font-medium">
           <span className="size-2 rounded-full" style={{ background: MODULE_STATUS_COLOR[module.status] }} aria-hidden="true" />
           {MODULE_STATUS_LABEL[module.status]}
@@ -107,8 +107,8 @@ function Body({ module, initialTab, onEdit }: { module: ModuleResponse; initialT
             className={`flex flex-col items-center gap-1 rounded-lg border border-dashed px-4 py-5 text-center transition-colors ${over ? "border-accent bg-accent-soft" : "border-line-strong hover:bg-hover"} disabled:cursor-wait`}
           >
             <IconUpload size={18} className="text-ink-faint" />
-            <span className="text-[13px] font-medium text-ink">{busy ? tr().moduleDetail.uploading : tr().moduleDetail.drop}</span>
-            <span className="text-[11.5px] text-ink-faint">{tr().moduleDetail.dropHint}</span>
+            <span className="text-[14px] font-medium text-ink">{busy ? tr().moduleDetail.uploading : tr().moduleDetail.drop}</span>
+            <span className="text-[12.5px] text-ink-faint">{tr().moduleDetail.dropHint}</span>
           </button>
           {files.isLoading && <Skeleton className="h-9" />}
           {files.data?.length === 0 && <EmptyState title={tr().moduleDetail.noDocs} className="py-6" />}
@@ -124,7 +124,7 @@ function Body({ module, initialTab, onEdit }: { module: ModuleResponse; initialT
           </ul>
         </div>
       ) : (
-        <ul className="flex flex-col gap-2.5 text-[12.5px]">
+        <ul className="flex flex-col gap-2.5 text-[13px]">
           {history.isLoading && <Skeleton className="h-16" />}
           {history.data?.length === 0 && <EmptyState title={tr().moduleDetail.noHistory} className="py-6" />}
           {(history.data ?? []).map((h) => (

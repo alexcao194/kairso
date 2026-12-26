@@ -29,7 +29,7 @@ function CopyBlock({ text, label }: { text: string; label: string }) {
   const t = useT().apiKeys;
   return (
     <div className="relative">
-      <pre className="overflow-x-auto whitespace-pre-wrap break-all rounded-md bg-surface-sunken p-3 pr-24 font-mono text-[11.5px] leading-relaxed text-ink-2">{text}</pre>
+      <pre className="overflow-x-auto whitespace-pre-wrap break-all rounded-md bg-surface-sunken p-3 pr-24 font-mono text-[12.5px] leading-relaxed text-ink-2">{text}</pre>
       <Button
         size="sm"
         variant="ghost"
@@ -52,7 +52,7 @@ function CopyBlock({ text, label }: { text: string; label: string }) {
 
 function Steps({ items }: { items: readonly string[] }) {
   return (
-    <ol className="list-decimal space-y-0.5 pl-5 text-[12.5px] text-ink-2">
+    <ol className="list-decimal space-y-0.5 pl-5 text-[13px] text-ink-2">
       {items.map((s) => <li key={s}>{s}</li>)}
     </ol>
   );
@@ -60,8 +60,8 @@ function Steps({ items }: { items: readonly string[] }) {
 
 function Setup({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-4">
-      <h2 className="text-[13px] font-semibold">{title}</h2>
+    <section className="flex flex-col gap-2 py-2">
+      <h2 className="text-[14px] font-semibold">{title}</h2>
       {children}
     </section>
   );
@@ -87,10 +87,10 @@ function KeyRow({ k }: { k: APIKeyResponse }) {
     <li className="flex items-center gap-3 px-4 py-2.5">
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex items-center gap-2">
-          <span className="truncate text-[13.5px] font-semibold">{k.name}</span>
+          <span className="truncate text-[14px] font-semibold">{k.name}</span>
           {oauth && <Badge tone="accent">{t.kindOAuth}</Badge>}
         </span>
-        <span className="truncate text-[12px] text-ink-faint">
+        <span className="truncate text-[13px] text-ink-faint">
           {oauth ? (
             <>{t.connected(fmtDate(k.createdAt))} · {used}</>
           ) : (
@@ -133,11 +133,11 @@ export function ApiKeysSection() {
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-[13px] text-ink-2">{t.intro}</p>
+      <p className="text-[14px] text-ink-2">{t.intro}</p>
 
       <section className="flex flex-col gap-3">
         <div className="flex items-center gap-2">
-          <h2 className="text-[14px] font-semibold">{t.keysTitle}</h2>
+          <h2 className="text-[15px] font-semibold">{t.keysTitle}</h2>
           <span className="flex-1" />
           <Button size="sm" variant="primary" onClick={() => setCreating(true)}><IconPlus size={13} /> {t.create}</Button>
         </div>
@@ -148,14 +148,14 @@ export function ApiKeysSection() {
         ) : (q.data ?? []).length === 0 ? (
           <EmptyState icon={<IconSettings size={28} />} title={t.empty} />
         ) : (
-          <ul className="flex flex-col divide-y divide-line-row rounded-lg border border-line bg-surface">
+          <ul className="flex flex-col divide-y divide-line-row bleed border-t border-line">
             {(q.data ?? []).map((k) => <KeyRow key={k.id} k={k} />)}
           </ul>
         )}
       </section>
 
       <Setup title={t.setupTitle}>
-        <p className="text-[12.5px] text-ink-2">{t.setupDesc}</p>
+        <p className="text-[13px] text-ink-2">{t.setupDesc}</p>
         <CopyBlock text={claudeCmd("<API_KEY>")} label={t.setupTitle} />
       </Setup>
 
@@ -165,7 +165,7 @@ export function ApiKeysSection() {
           <a
             href="/api/mcp/extension"
             download="kairso.mcpb"
-            className="inline-flex h-ctl items-center gap-1.5 rounded-md border border-transparent bg-accent px-3.5 text-[13px] font-medium text-accent-on shadow-accent hover:bg-accent-hover"
+            className="inline-flex h-ctl items-center gap-1.5 rounded-md border border-transparent bg-accent px-3.5 text-[14px] font-medium text-accent-on hover:bg-accent-hover"
           >
             <IconDownload size={14} /> {t.downloadExtension}
           </a>
@@ -175,18 +175,18 @@ export function ApiKeysSection() {
       <Setup title={t.connectorTitle}>
         <Steps items={t.connectorSteps} />
         <CopyBlock text={mcpUrl} label={t.connectorTitle} />
-        <p className="text-[12px] text-ink-faint">{t.connectorNote}</p>
+        <p className="text-[13px] text-ink-faint">{t.connectorNote}</p>
       </Setup>
 
       <Setup title={t.setupJsonTitle}>
-        <p className="text-[12.5px] text-ink-2">{t.setupJsonDesc}</p>
+        <p className="text-[13px] text-ink-2">{t.setupJsonDesc}</p>
         <CopyBlock text={jsonConfig("<API_KEY>")} label={t.setupJsonTitle} />
       </Setup>
 
       <Setup title={t.toolsTitle}>
-        <p className="text-[12.5px] text-ink-2">{t.tools}</p>
-        <h2 className="mt-2 text-[13px] font-semibold">{t.tryTitle}</h2>
-        <p className="text-[12.5px] italic text-ink-2">{t.tryExample}</p>
+        <p className="text-[13px] text-ink-2">{t.tools}</p>
+        <h2 className="mt-2 text-[14px] font-semibold">{t.tryTitle}</h2>
+        <p className="text-[13px] italic text-ink-2">{t.tryExample}</p>
       </Setup>
 
       {creating && (
@@ -210,7 +210,7 @@ export function ApiKeysSection() {
           <div className="flex flex-col gap-3">
             <Alert tone="warning">{t.newKeyWarn}</Alert>
             <CopyBlock text={created.key} label={t.newKeyTitle} />
-            <h3 className="text-[13px] font-semibold">{t.setupTitle}</h3>
+            <h3 className="text-[14px] font-semibold">{t.setupTitle}</h3>
             <CopyBlock text={claudeCmd(created.key)} label={t.setupTitle} />
           </div>
         </Modal>

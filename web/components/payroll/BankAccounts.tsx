@@ -23,8 +23,8 @@ export function AccountLine({ a }: { a: BankAccountResponse }) {
   return (
     <div className="flex min-w-0 flex-1 items-center gap-2">
       <div className="min-w-0 flex-1">
-        <p className="flex flex-wrap items-center gap-2 text-[13px] font-medium text-ink">{a.bankName} <span className="font-mono">{a.accountNumber}</span>{a.isPrimary && <Badge tone="success">{t.primary}</Badge>}</p>
-        <p className="truncate text-[12px] text-ink-muted">{a.accountHolder}{a.branch && `, ${a.branch}`}</p>
+        <p className="flex flex-wrap items-center gap-2 text-[14px] font-medium text-ink">{a.bankName} <span className="tabular-nums">{a.accountNumber}</span>{a.isPrimary && <Badge tone="success">{t.primary}</Badge>}</p>
+        <p className="truncate text-[13px] text-ink-muted">{a.accountHolder}{a.branch && `, ${a.branch}`}</p>
       </div>
       {a.qrUrl && <Button size="sm" aria-label={t.qrShow(`${a.bankName} ${a.accountNumber}`)} onClick={() => setQr(true)}><IconQr size={14} /> {t.qr}</Button>}
       {qr && (
@@ -59,11 +59,11 @@ export function BankAccounts() {
   };
 
   return (
-    <section aria-labelledby="bank" className="rounded-xl border border-line bg-surface shadow-sm">
-      <div className="flex items-start gap-3 border-b border-line px-5 py-3">
+    <section aria-labelledby="bank">
+      <div className="flex items-start gap-3 border-b border-line px-0 py-3">
         <div className="min-w-0 flex-1">
-          <h2 id="bank" className="text-[14px] font-semibold">{t.accounts}</h2>
-          <p className="text-[12.5px] text-ink-muted">{t.accountsHint}</p>
+          <h2 id="bank" className="text-[17px] font-bold tracking-[-0.015em]">{t.accounts}</h2>
+          <p className="text-[13px] text-ink-muted">{t.accountsHint}</p>
         </div>
         <Button size="sm" onClick={() => setEditing("new")}><IconPlus size={13} /> {t.addAccount}</Button>
       </div>
@@ -72,7 +72,7 @@ export function BankAccounts() {
       {q.data && list.length === 0 && <EmptyState icon={<IconWallet size={26} />} title={t.noAccounts} description={t.noAccountsMine} className="py-8" />}
       <ul>
         {list.map((a) => (
-          <li key={a.id} className="flex flex-wrap items-center gap-2 border-b border-line-row px-5 py-3 last:border-b-0">
+          <li key={a.id} className="flex flex-wrap items-center gap-2 border-b border-line-row px-0 py-3 last:border-b-0">
             <AccountLine a={a} />
             {!a.isPrimary && <Button size="sm" variant="ghost" disabled={saveAccount.isPending} onClick={() => saveAccount.mutate({ id: a.id, body: { ...a, isPrimary: true } }, { onError: (e) => toast.error(e) })}>{t.makePrimary}</Button>}
             <IconButton label={`${t.editAccount} ${a.accountNumber}`} variant="ghost" size="sm" onClick={() => setEditing(a)}><IconEdit size={14} /></IconButton>
@@ -129,7 +129,7 @@ function AccountModal({ account, first, busy, onClose, onSave }: { account: Bank
       <form onSubmit={(e) => (e.preventDefault(), submit())} className="flex flex-col gap-3">
         <Field label={t.bankName} required error={missing("bankName")}>{(p) => <Input {...p} list="bank-names" autoComplete="off" maxLength={100} value={v.bankName} onChange={set("bankName")} />}</Field>
         <datalist id="bank-names">{BANKS.map((b) => <option key={b} value={b} />)}</datalist>
-        <Field label={t.accountNumber} required error={missing("accountNumber")}>{(p) => <Input {...p} autoComplete="off" className="font-mono" maxLength={34} value={v.accountNumber} onChange={set("accountNumber")} />}</Field>
+        <Field label={t.accountNumber} required error={missing("accountNumber")}>{(p) => <Input {...p} autoComplete="off" className="tabular-nums" maxLength={34} value={v.accountNumber} onChange={set("accountNumber")} />}</Field>
         <Field label={t.accountHolder} required error={missing("accountHolder")}>{(p) => <Input {...p} autoComplete="off" maxLength={100} value={v.accountHolder} onChange={set("accountHolder")} />}</Field>
         <Field label={t.branch}>{(p) => <Input {...p} autoComplete="off" maxLength={100} value={v.branch} onChange={set("branch")} />}</Field>
         <div className="flex items-center gap-3">
@@ -137,8 +137,8 @@ function AccountModal({ account, first, busy, onClose, onSave }: { account: Bank
             ? <QrPicture url={qrUrl} className="h-24 w-24 shrink-0 border border-line" />
             : <span className="grid h-24 w-24 shrink-0 place-items-center rounded-lg border border-dashed border-line text-ink-faint"><IconQr size={30} /></span>}
           <div className="flex min-w-0 flex-col items-start gap-1.5">
-            <p className="text-[12.5px] font-medium text-ink">{t.qr}</p>
-            <p className="text-[12px] text-ink-muted">{t.qrHint}</p>
+            <p className="text-[13px] font-medium text-ink">{t.qr}</p>
+            <p className="text-[13px] text-ink-muted">{t.qrHint}</p>
             <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="sr-only" tabIndex={-1} aria-label={t.qrAdd} onChange={pickQr} />
             <div className="flex flex-wrap gap-1.5">
               <Button size="sm" loading={uploading} onClick={() => fileRef.current?.click()}>{qrUrl ? t.qrChange : t.qrAdd}</Button>

@@ -255,17 +255,17 @@ export function OfficeMap() {
       <div className="flex min-w-0 flex-1 flex-col bg-canvas">
         <div className="flex h-toolbar shrink-0 items-center gap-1.5 overflow-x-auto border-b border-line bg-surface px-3">
           {floor.data && (
-            <span className="mr-1 truncate text-[13px] font-semibold">
+            <span className="mr-1 truncate text-[14px] font-semibold">
               {buildings.find((b) => b.id === floor.data!.buildingId)?.name} · {floor.data.name}
             </span>
           )}
-          {editing && dirty && <span className="rounded-full bg-warning-bg px-2 py-0.5 text-[11px] font-medium text-warning">{t.unsaved}</span>}
+          {editing && dirty && <span className="rounded-full bg-warning-bg px-2 py-0.5 text-[12px] font-medium text-warning">{t.unsaved}</span>}
           <span className="flex-1" />
           {editing && (
             <>
               <IconButton size="sm" variant="ghost" label={t.undo} disabled={!past.length} onClick={undo}><IconUndo size={14} /></IconButton>
               <IconButton size="sm" variant="ghost" label={t.redo} disabled={!future.length} onClick={redo}><IconRedo size={14} /></IconButton>
-              <span className="mx-1 flex items-center gap-1.5 text-[12px] text-ink-muted" title={t.snapHint}>
+              <span className="mx-1 flex items-center gap-1.5 text-[13px] text-ink-muted" title={t.snapHint}>
                 {t.grid}
                 <SegmentedControl
                   size="sm"
@@ -281,7 +281,7 @@ export function OfficeMap() {
             <Button size="sm" variant="ghost" onClick={() => focus(user.id)}><IconCrosshair size={13} /> {t.findMe}</Button>
           )}
           <IconButton size="sm" variant="ghost" label={t.zoomOut} onClick={() => setScale((s) => clampScale(s - 0.1))}><IconMinus size={13} /></IconButton>
-          <button type="button" onClick={() => setScale(1)} title={t.zoomReset} className="h-ctl-sm w-12 shrink-0 rounded-md font-mono text-[11.5px] text-ink-muted hover:bg-hover">{Math.round(scale * 100)}%</button>
+          <button type="button" onClick={() => setScale(1)} title={t.zoomReset} className="h-ctl-sm w-12 shrink-0 rounded-md tabular-nums text-[12.5px] text-ink-muted hover:bg-hover">{Math.round(scale * 100)}%</button>
           <IconButton size="sm" variant="ghost" label={t.zoomIn} onClick={() => setScale((s) => clampScale(s + 0.1))}><IconPlus size={13} /></IconButton>
           <IconButton size="sm" variant="ghost" label={t.fit} onClick={fit}><IconMaximize size={13} /></IconButton>
           {canEdit && floorId && (editing ? (
@@ -309,7 +309,7 @@ export function OfficeMap() {
               <div className="p-6"><SkeletonRows rows={6} /></div>
             ) : (
               <div className="inline-block p-6">
-                <div className="overflow-hidden rounded-md shadow-md">
+                <div className="overflow-hidden rounded-md">
                   <FloorCanvas
                     width={width}
                     height={height}
@@ -404,7 +404,7 @@ function FloorNav({ data, floorId, canEdit, onPick, onAddBuilding, onRenameBuild
   return (
     <nav aria-label={t.buildings} className="flex max-h-[45%] shrink-0 flex-col border-b border-line">
       <div className="flex h-9 shrink-0 items-center gap-1 px-3">
-        <span className="flex-1 text-[11px] font-medium uppercase tracking-wide text-ink-faint">{t.buildings}</span>
+        <span className="flex-1 text-[12px] font-medium text-ink-faint">{t.buildings}</span>
         {canEdit && <IconButton size="sm" variant="ghost" label={t.addBuilding} onClick={onAddBuilding}><IconPlus size={13} /></IconButton>}
       </div>
       <ul className="min-h-0 overflow-y-auto px-2 pb-2">
@@ -414,7 +414,7 @@ function FloorNav({ data, floorId, canEdit, onPick, onAddBuilding, onRenameBuild
           return (
             <li key={b.id}>
               <div className="group flex h-8 items-center gap-1 rounded-md pr-1 hover:bg-hover">
-                <button type="button" aria-expanded={open} onClick={() => setClosed((s) => { const x = new Set(s); if (x.has(b.id)) x.delete(b.id); else x.add(b.id); return x; })} className="flex min-w-0 flex-1 items-center gap-1.5 px-1.5 text-left text-[13px] font-medium">
+                <button type="button" aria-expanded={open} onClick={() => setClosed((s) => { const x = new Set(s); if (x.has(b.id)) x.delete(b.id); else x.add(b.id); return x; })} className="flex min-w-0 flex-1 items-center gap-1.5 px-1.5 text-left text-[14px] font-medium">
                   {open ? <IconChevronDown size={12} className="text-ink-faint" /> : <IconChevronRight size={12} className="text-ink-faint" />}
                   <IconBuilding size={14} className="shrink-0 text-ink-muted" />
                   <span className="truncate">{b.name}</span>
@@ -443,7 +443,7 @@ function FloorNav({ data, floorId, canEdit, onPick, onAddBuilding, onRenameBuild
                         type="button"
                         onClick={() => onPick(f.id)}
                         aria-current={f.id === floorId ? "page" : undefined}
-                        className={`flex h-7 min-w-0 flex-1 items-center rounded-md px-2 text-left text-[12.5px] ${f.id === floorId ? "bg-accent-soft font-medium text-accent-ink" : "text-ink-2 hover:bg-hover"}`}
+                        className={`flex h-7 min-w-0 flex-1 items-center rounded-md px-2 text-left text-[13px] ${f.id === floorId ? "bg-accent-soft font-medium text-accent-ink" : "text-ink-2 hover:bg-hover"}`}
                       >
                         <span className="truncate">{f.name}</span>
                       </button>
@@ -456,7 +456,7 @@ function FloorNav({ data, floorId, canEdit, onPick, onAddBuilding, onRenameBuild
                   ))}
                   {canEdit && (
                     <li>
-                      <button type="button" onClick={() => onAddFloor(b.id)} className="flex h-7 w-full items-center gap-1 rounded-md px-2 text-[12px] text-ink-faint hover:bg-hover hover:text-ink">
+                      <button type="button" onClick={() => onAddFloor(b.id)} className="flex h-7 w-full items-center gap-1 rounded-md px-2 text-[13px] text-ink-faint hover:bg-hover hover:text-ink">
                         <IconPlus size={11} /> {t.addFloor}
                       </button>
                     </li>
@@ -502,9 +502,9 @@ function PeoplePanel({ office, floorId, members, meId, canMove, canEdit, disable
   return (
     <section aria-label={t.peopleTitle} className="flex min-h-0 flex-1 flex-col">
       <div className="flex flex-col gap-2 px-3 pt-3">
-        <span className="text-[11px] font-medium uppercase tracking-wide text-ink-faint">{t.peopleTitle}</span>
+        <span className="text-[12px] font-medium text-ink-faint">{t.peopleTitle}</span>
         <SearchInput value={q} onChange={setQ} placeholder={t.search} label={t.search} />
-        <p className="text-[11.5px] leading-snug text-ink-faint">{canEdit ? t.peopleHint : t.peopleHintSelf}</p>
+        <p className="text-[12.5px] leading-snug text-ink-faint">{canEdit ? t.peopleHint : t.peopleHintSelf}</p>
       </div>
       <ul className="min-h-0 flex-1 overflow-y-auto p-2">
         {list.map((m) => {
@@ -524,8 +524,8 @@ function PeoplePanel({ office, floorId, members, meId, canMove, canEdit, disable
               <span className="pointer-events-none flex min-w-0 flex-1 items-center gap-2">
                 <Avatar link person={{ id: m.userId, name: m.userName, avatar: m.userAvatar }} size="md" ring={m.userId === meId} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[12.5px] font-medium">{m.userName}{m.userId === meId && <span className="ml-1 font-normal text-ink-faint">{tr().people.you}</span>}</span>
-                  <span className={`block truncate text-[11px] ${seat ? "text-ink-muted" : "text-ink-faint"}`}>{status}</span>
+                  <span className="block truncate text-[13px] font-medium">{m.userName}{m.userId === meId && <span className="ml-1 font-normal text-ink-faint">{tr().people.you}</span>}</span>
+                  <span className={`block truncate text-[12px] ${seat ? "text-ink-muted" : "text-ink-faint"}`}>{status}</span>
                   <RoleChips roles={roles} ids={heldBy.get(m.userId)} max={2} size="xs" />
                 </span>
               </span>
@@ -547,11 +547,11 @@ function Palette({ onAdd }: { onAdd: (type: string) => void }) {
   const t = tr().org;
   return (
     <section aria-label={t.palette} className="border-b border-line p-3">
-      <p className="text-[11px] font-medium uppercase tracking-wide text-ink-faint">{t.palette}</p>
-      <p className="mb-2 text-[11.5px] text-ink-faint">{t.paletteHint}</p>
+      <p className="text-[12px] font-medium text-ink-faint">{t.palette}</p>
+      <p className="mb-2 text-[12.5px] text-ink-faint">{t.paletteHint}</p>
       {GROUPS.map((g) => (
         <div key={g} className="mb-2">
-          <p className="mb-1 text-[11px] font-medium text-ink-muted">{t.groups[g]}</p>
+          <p className="mb-1 text-[12px] font-medium text-ink-muted">{t.groups[g]}</p>
           <div className="grid grid-cols-4 gap-1">
             {Object.entries(CATALOG).filter(([, c]) => c.group === g).map(([type]) => (
               <button
@@ -562,10 +562,10 @@ function Palette({ onAdd }: { onAdd: (type: string) => void }) {
                 onClick={() => onAdd(type)}
                 title={t.types[type]}
                 aria-label={t.types[type]}
-                className="flex aspect-square flex-col items-center justify-center gap-0.5 rounded-md border border-line bg-surface hover:border-accent-border hover:bg-accent-softer"
+                className="flex aspect-square flex-col items-center justify-center gap-0.5 border-t border-line bg-surface hover:border-accent-border hover:bg-accent-softer"
               >
                 <TypePreview type={type} />
-                <span className="w-full truncate px-0.5 text-center text-[9.5px] leading-none text-ink-muted">{t.types[type]}</span>
+                <span className="w-full truncate px-0.5 text-center text-[11px] leading-none text-ink-muted">{t.types[type]}</span>
               </button>
             ))}
           </div>
@@ -599,14 +599,14 @@ function Properties({ items, onPatch, onRemove, onDuplicate, onFront, onBack }: 
   onBack: () => void;
 }) {
   const t = tr().org;
-  if (items.length === 0) return <p className="p-3 text-[12px] text-ink-faint">{t.nothingSelected}</p>;
+  if (items.length === 0) return <p className="p-3 text-[13px] text-ink-faint">{t.nothingSelected}</p>;
   const one = items.length === 1 ? items[0] : null;
   const same = <K extends keyof LayoutItem>(k: K) => (items.every((i) => i[k] === items[0][k]) ? items[0][k] : undefined);
   const locked = items.every((i) => i.locked);
   return (
     <section aria-label={t.props} className="flex flex-col gap-3 p-3">
       <div className="flex items-center gap-2">
-        <span className="flex-1 text-[11px] font-medium uppercase tracking-wide text-ink-faint">{one ? t.types[one.type] ?? one.type : t.selected(items.length)}</span>
+        <span className="flex-1 text-[12px] font-medium text-ink-faint">{one ? t.types[one.type] ?? one.type : t.selected(items.length)}</span>
         <IconButton size="sm" variant="ghost" label={t.duplicate} onClick={onDuplicate}><IconCopy size={13} /></IconButton>
         <IconButton size="sm" variant="ghost" label={t.remove} onClick={onRemove}><IconTrash size={13} /></IconButton>
       </div>
@@ -628,7 +628,7 @@ function Properties({ items, onPatch, onRemove, onDuplicate, onFront, onBack }: 
           {one.points?.length
             ? <Button size="sm" onClick={() => onPatch({ points: undefined })}>{t.toRectangle}</Button>
             : <Button size="sm" onClick={() => onPatch({ points: cornersOf(one) })}>{t.editCorners}</Button>}
-          {!!one.points?.length && <p className="text-[11.5px] text-ink-faint">{t.cornersHint}</p>}
+          {!!one.points?.length && <p className="text-[12.5px] text-ink-faint">{t.cornersHint}</p>}
         </div>
       )}
       <div className="flex items-end gap-2">
@@ -638,10 +638,10 @@ function Properties({ items, onPatch, onRemove, onDuplicate, onFront, onBack }: 
         <IconButton size="sm" label={t.rotation} onClick={() => onPatch({ rotation: (((same("rotation") ?? 0) as number) + 90) % 360 })}><IconRotate size={13} /></IconButton>
       </div>
       <div className="flex flex-col gap-1.5">
-        <span className="text-[12px] font-medium text-ink-2">{t.color}</span>
+        <span className="text-[13px] font-medium text-ink-2">{t.color}</span>
         <HuePicker allowNone value={(same("color") as string | undefined) ?? ""} onChange={(c) => onPatch({ color: c || undefined })} label={t.color} />
       </div>
-      <label className="flex items-center justify-between gap-2 text-[12.5px]">
+      <label className="flex items-center justify-between gap-2 text-[13px]">
         <span className="flex items-center gap-1.5"><IconLock size={13} className="text-ink-faint" /> {t.locked}</span>
         <Switch checked={locked} onChange={(v) => onPatch({ locked: v || undefined })} label={t.locked} />
       </label>
@@ -649,7 +649,7 @@ function Properties({ items, onPatch, onRemove, onDuplicate, onFront, onBack }: 
         <Button size="sm" className="flex-1" onClick={onFront}>{t.bringFront}</Button>
         <Button size="sm" className="flex-1" onClick={onBack}>{t.sendBack}</Button>
       </div>
-      {one && isSeat(one) && <p className="text-[11.5px] text-ink-faint">{t.peopleHint}</p>}
+      {one && isSeat(one) && <p className="text-[12.5px] text-ink-faint">{t.peopleHint}</p>}
     </section>
   );
 }

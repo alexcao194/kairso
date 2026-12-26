@@ -3,6 +3,7 @@ import type { Modules } from "../../dict";
 const messages: Modules["profilePage"] = {
   profilePage: {
     title: "Perfil",
+    pay: "Salario y banco",
     viewOf: (n: string) => `Ver el perfil de ${n}`,
     info: "Información personal",
     menu: "Cuenta y ajustes",

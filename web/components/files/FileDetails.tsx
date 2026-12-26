@@ -26,7 +26,7 @@ type Props = {
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="grid grid-cols-[92px_1fr] gap-2 py-1.5 text-[12.5px]">
+    <div className="grid grid-cols-[92px_1fr] gap-2 py-1.5 text-[13px]">
       <dt className="text-ink-faint">{label}</dt>
       <dd className="min-w-0 break-words text-ink">{children}</dd>
     </div>
@@ -45,7 +45,7 @@ export function FileDetails(p: Props) {
   return (
     <aside aria-label={t.details} className="flex h-full w-[300px] shrink-0 flex-col border-l border-line bg-surface max-lg:hidden">
       <div className="flex h-toolbar shrink-0 items-center gap-2 border-b border-line px-3">
-        <span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-faint">{t.details}</span>
+        <span className="text-[13px] font-semibold text-ink-faint">{t.details}</span>
         <span className="flex-1" />
         <IconButton label={t.hideDetails} variant="ghost" size="sm" onClick={p.onClose}><IconClose size={14} /></IconButton>
       </div>
@@ -54,7 +54,7 @@ export function FileDetails(p: Props) {
         <button
           type="button"
           onClick={p.onOpen}
-          className="grid aspect-[4/3] w-full place-items-center overflow-hidden rounded-lg border border-line bg-surface-sunken"
+          className="grid aspect-[4/3] w-full place-items-center overflow-hidden border-t border-line bg-surface-sunken"
           aria-label={canPreview(f) ? all.fm.preview : t.open}
         >
           {kind === "image" ? (
@@ -65,7 +65,7 @@ export function FileDetails(p: Props) {
           )}
         </button>
 
-        <h2 className="mt-3 break-words text-[14px] font-semibold text-ink">{f.name}</h2>
+        <h2 className="mt-3 break-words text-[15px] font-semibold text-ink">{f.name}</h2>
 
         <div className="mt-3 flex flex-wrap gap-1.5">
           <Button size="sm" variant="primary" onClick={p.onOpen}>
@@ -76,7 +76,7 @@ export function FileDetails(p: Props) {
           </a>
         </div>
 
-        <dl className="mt-4 divide-y divide-line-row border-y border-line-row">
+        <dl className="mt-4 divide-y divide-line-row bleed border-t border-line-row">
           <Row label={t.type}>{t.kind[kind]}{fileExt(f.name) ? ` (.${fileExt(f.name)})` : ""}</Row>
           <Row label={t.size}>{fmtBytes(f.sizeBytes)}</Row>
           <Row label={t.location}>
@@ -98,14 +98,14 @@ export function FileDetails(p: Props) {
         </dl>
 
         <div className="mt-4">
-          <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-faint">{t.sharing}</p>
+          <p className="mb-1.5 text-[12px] font-semibold text-ink-faint">{t.sharing}</p>
           {p.isManager ? (
             <Switch label={f.isPublic ? t.public : t.private} checked={f.isPublic} onChange={p.onTogglePublic} />
           ) : (
-            <span className="text-[12.5px] text-ink">{f.isPublic ? t.public : t.private}</span>
+            <span className="text-[13px] text-ink">{f.isPublic ? t.public : t.private}</span>
           )}
-          {f.isPublic && !eff && <p className="mt-1.5 text-[12px] text-(--amber)">{t.publicHidden}</p>}
-          <p className="mt-1.5 text-[11.5px] text-ink-faint">{t.publicHint}</p>
+          {f.isPublic && !eff && <p className="mt-1.5 text-[13px] text-(--amber)">{t.publicHidden}</p>}
+          <p className="mt-1.5 text-[12.5px] text-ink-faint">{t.publicHint}</p>
         </div>
 
         {p.isManager && (

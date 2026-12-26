@@ -9,9 +9,13 @@ export interface TimeSeries {
   color: string;
   /** null = no data at that point (a day still to come, a month nobody recorded). */
   points: Array<number | null>;
+  /** Lines only: tint the space under the line and name its latest value. */
+  area?: boolean;
+  /** Lines only: a target rather than something measured. */
+  dashed?: boolean;
 }
 
-const PAD = { l: 34, r: 10, t: 10, b: 22 };
+const PAD = { l: 34, r: 10, t: 14, b: 26 };
 
 function niceMax(v: number): number {
   if (v <= 4) return 4;
@@ -86,10 +90,10 @@ export function TimeChart({ title, labels, longLabels, series, kind = "bars", un
           {ticks.map((t) => (
             <g key={t}>
               <line x1={PAD.l} x2={width - PAD.r} y1={y(t)} y2={y(t)} stroke="var(--chart-grid)" />
-              <text x={PAD.l - 6} y={y(t) + 3.5} textAnchor="end" fontSize={10} fill="var(--chart-axis-ink)" className="font-mono">{compact(t)}</text>
+              <text x={PAD.l - 6} y={y(t) + 3.5} textAnchor="end" fontSize={12} fill="var(--chart-axis-ink)">{compact(t)}</text>
             </g>
           ))}
-          {labels.map((l, i) => (i % every === 0 ? <text key={i} x={cx(i)} y={height - 6} textAnchor="middle" fontSize={10} fill="var(--chart-axis-ink)" className="font-mono">{l}</text> : null))}
+          {labels.map((l, i) => (i % every === 0 ? <text key={i} x={cx(i)} y={height - 6} textAnchor="middle" fontSize={12} fill="var(--chart-axis-ink)" className="tabular-nums">{l}</text> : null))}
           {active !== null && (kind === "line"
             ? <line x1={cx(active)} x2={cx(active)} y1={PAD.t} y2={height - PAD.b} stroke="var(--chart-axis-ink)" />
             : <rect x={cx(active) - slot / 2} y={PAD.t} width={slot} height={height - PAD.t - PAD.b} fill="var(--chart-grid)" opacity={0.55} />)}
@@ -106,20 +110,22 @@ export function TimeChart({ title, labels, longLabels, series, kind = "bars", un
             });
           })}
           {kind === "line" && series.map((s) => {
-            const runs: string[] = [];
-            let run = "";
+            const runs: number[][] = [];
             s.points.forEach((v, i) => {
-              if (v === null) {
-                if (run) runs.push(run);
-                run = "";
-              } else run += `${run ? "L" : "M"}${cx(i)},${y(v)}`;
+              if (v === null) return;
+              if (i > 0 && s.points[i - 1] !== null) runs[runs.length - 1].push(i);
+              else runs.push([i]);
             });
-            if (run) runs.push(run);
+            const path = (r: number[]) => r.map((i, k) => `${k ? "L" : "M"}${cx(i)},${y(s.points[i]!)}`).join("");
             const end = s.points.findLastIndex((v) => v !== null);
             return (
               <g key={s.key}>
-                {runs.map((r, i) => <path key={i} d={r} fill="none" stroke={s.color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />)}
-                {s.points.map((v, i) => (v !== null && (n <= 12 || i === end || i === active) ? <circle key={i} cx={cx(i)} cy={y(v)} r={4} fill={s.color} stroke="var(--surface)" strokeWidth={2} /> : null))}
+                {s.area && runs.map((r, i) => <path key={`a${i}`} d={`${path(r)}V${y(base)}H${cx(r[0])}Z`} fill={s.color} opacity={0.1} />)}
+                {runs.map((r, i) => <path key={i} d={path(r)} fill="none" stroke={s.color} strokeWidth={s.area ? 3 : 2} strokeDasharray={s.dashed ? "1 6" : undefined} strokeLinejoin="round" strokeLinecap="round" />)}
+                {s.points.map((v, i) => (v !== null && ((n <= 12 && !s.dashed) || (i === end && !s.dashed) || i === active) ? <circle key={i} cx={cx(i)} cy={y(v)} r={s.area ? 5.5 : 4} fill={s.color} stroke="var(--surface)" strokeWidth={2} /> : null))}
+                {s.area && end >= 0 && active === null && (
+                  <text x={cx(end)} y={Math.max(12, y(s.points[end]!) - 13)} textAnchor={cx(end) > width - 60 ? "end" : "middle"} fontSize={13} fontWeight={700} fill="var(--ink)">{formatNumber(s.points[end]!, 1)}{unit}</text>
+                )}
               </g>
             );
           })}
@@ -128,14 +134,14 @@ export function TimeChart({ title, labels, longLabels, series, kind = "bars", un
         {active !== null && (
           <div
             role="status"
-            className="pointer-events-none absolute top-0 z-10 min-w-[120px] rounded-md border border-line bg-surface px-2.5 py-1.5 text-[12px] shadow-overlay"
+            className="pointer-events-none absolute top-0 z-10 min-w-[120px] rounded-md bg-surface px-3 py-1.5 text-[13px] shadow-overlay"
             style={cx(active) > width / 2 ? { right: width - cx(active) + slot / 2 + 4 } : { left: cx(active) + slot / 2 + 4 }}
           >
-            <p className="mb-0.5 whitespace-nowrap text-[11.5px] text-ink-muted">{heading}</p>
+            <p className="mb-0.5 whitespace-nowrap text-[12.5px] text-ink-muted">{heading}</p>
             {series.map((s) => (
               <p key={s.key} className="flex items-center gap-1.5 whitespace-nowrap">
                 <span className="h-[3px] w-3 rounded" style={{ background: s.color }} aria-hidden="true" />
-                <b className="font-mono text-ink">{value(s.points[active])}</b>
+                <b className="tabular-nums text-ink">{value(s.points[active])}</b>
                 <span className="text-ink-muted">{s.label}</span>
               </p>
             ))}
@@ -145,8 +151,8 @@ export function TimeChart({ title, labels, longLabels, series, kind = "bars", un
       {series.length > 1 && (
         <figcaption className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1">
           {series.map((s) => (
-            <span key={s.key} className="flex items-center gap-1.5 text-[12px] text-ink-2">
-              <span className={kind === "line" ? "h-[3px] w-4 rounded" : "size-2 rounded-[2px]"} style={{ background: s.color }} aria-hidden="true" />
+            <span key={s.key} className="flex items-center gap-1.5 text-[13px] text-ink-2">
+              <span className={kind === "line" ? "h-[3px] w-4 rounded" : "size-2 rounded-[2px]"} style={s.dashed ? { background: `repeating-linear-gradient(90deg, ${s.color} 0 3px, transparent 3px 6px)` } : { background: s.color }} aria-hidden="true" />
               {s.label}
             </span>
           ))}

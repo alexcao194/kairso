@@ -13,6 +13,8 @@ const messages: Modules["dashboard"] = {
     people: "人员",
     plan: "本月计划",
     planHint: "本月截止的任务",
+    pace: "本月完成与到期累计",
+    due: "到期",
     planNone: "本月没有截止的任务。",
     planLeft: (n: number) => `剩余 ${n}`,
     planDone: "已完成",

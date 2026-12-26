@@ -7,7 +7,7 @@ type Crumb = { label: string; href?: string; dotColor?: string };
 
 export function Breadcrumb({ items }: { items: Crumb[] }) {
   return (
-    <nav aria-label={tr().ui.breadcrumb} className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[12.5px] text-ink-muted">
+    <nav aria-label={tr().ui.breadcrumb} className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[14px] text-ink-muted">
       {items.map((item, i) => {
         const last = i === items.length - 1;
         const body = (
@@ -15,7 +15,7 @@ export function Breadcrumb({ items }: { items: Crumb[] }) {
             {item.dotColor && (
               <span className="size-2 shrink-0 rounded-[2px]" style={{ background: item.dotColor }} />
             )}
-            <span className={last ? "text-[13px] font-semibold text-ink" : undefined}>{item.label}</span>
+            <span className={last ? "text-[15px] font-semibold text-ink" : undefined}>{item.label}</span>
           </span>
         );
         return (

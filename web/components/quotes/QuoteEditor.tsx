@@ -210,8 +210,8 @@ export function QuoteEditor({ id }: { id: string }) {
       <TopBar>
         <Breadcrumb items={[{ label: t.quoteEditor.back, href: "/quotes" }, { label: quote.number }]} />
         <QuoteStatusBadge status={quote.status} />
-        {quote.versions.length > 1 && <span className="rounded-full border border-line px-2 py-0.5 font-mono text-[11px] text-ink-muted">v{quote.version}</span>}
-        {editable && dirty && <span className="text-[12px] text-warning">{t.quoteEditor.unsaved}</span>}
+        {quote.versions.length > 1 && <span className="rounded-full bg-surface-sunken px-2 py-0.5 tabular-nums text-[12px] text-ink-muted">v{quote.version}</span>}
+        {editable && dirty && <span className="text-[13px] text-warning">{t.quoteEditor.unsaved}</span>}
         <TopBarSpacer />
         <Button size="sm" variant="ghost" onClick={() => window.open(`/print/quotes/${id}`, "_blank")}>
           <IconExternal size={13} /> {t.quoteEditor.print}
@@ -245,8 +245,8 @@ export function QuoteEditor({ id }: { id: string }) {
           {quote.editable && !canManageQuotes && <Alert>{t.quoteEditor.readOnly}</Alert>}
           {editable && !quote.issuer.name && <Alert tone="warning">{t.quoteEditor.issuerMissing}</Alert>}
 
-          <section className="rounded-lg border border-line bg-surface p-4">
-            <h2 className="mb-3 text-[13px] font-semibold">{t.quoteEditor.info}</h2>
+          <section className="py-2">
+            <h2 className="mb-3 text-[14px] font-semibold">{t.quoteEditor.info}</h2>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
               <Field label={t.quoteEditor.titleLabel} className="md:col-span-2">{(p) => <Input {...p} disabled={!editable} value={form.title} onChange={(e) => set("title", e.target.value)} />}</Field>
               <Field label={t.quoteEditor.project}>{(p) => <Input {...p} disabled value={quote.projectName} />}</Field>
@@ -281,9 +281,9 @@ export function QuoteEditor({ id }: { id: string }) {
             </div>
           </section>
 
-          <section className="rounded-lg border border-line bg-surface">
+          <section className="bleed">
             <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
-              <h2 className="text-[13px] font-semibold">{t.quoteEditor.items}</h2>
+              <h2 className="text-[14px] font-semibold">{t.quoteEditor.items}</h2>
               {editable && (
                 <Button size="sm" onClick={() => set("items", [...form.items, { key: newKey(), name: "", description: "", unit: "", quantity: "1", unitPrice: "", discount: "" }])}>
                   <IconPlus size={13} /> {t.quoteEditor.addItem}
@@ -291,8 +291,8 @@ export function QuoteEditor({ id }: { id: string }) {
               )}
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[860px] border-collapse text-[13px]">
-                <thead className="bg-surface-sunken text-left text-[11px] font-medium uppercase tracking-wide text-ink-faint">
+              <table className="w-full min-w-[860px] border-collapse text-[14px]">
+                <thead className="bg-surface text-left text-[12px] font-medium text-ink-faint">
                   <tr className="h-thead border-b border-line">
                     <th className="w-10 px-3 text-right">#</th>
                     <th className="px-2">{t.quoteEditor.itemName}</th>
@@ -310,7 +310,7 @@ export function QuoteEditor({ id }: { id: string }) {
                   )}
                   {form.items.map((l, i) => (
                     <tr key={l.key} className="border-b border-line-row align-top">
-                      <td className="px-3 pt-3 text-right font-mono text-[12px] text-ink-faint">{i + 1}</td>
+                      <td className="px-3 pt-3 text-right tabular-nums text-[13px] text-ink-faint">{i + 1}</td>
                       <td className="px-2 py-1.5">
                         <div className="flex flex-col gap-1">
                           <Input small aria-label={t.quoteEditor.itemName} placeholder={t.quoteEditor.itemNamePlaceholder} disabled={!editable} value={l.name} onChange={(e) => setLine(l.key, { name: e.target.value })} />
@@ -318,10 +318,10 @@ export function QuoteEditor({ id }: { id: string }) {
                         </div>
                       </td>
                       <td className="px-2 py-1.5"><Input small aria-label={t.quoteEditor.unit} disabled={!editable} value={l.unit} onChange={(e) => setLine(l.key, { unit: e.target.value })} /></td>
-                      <td className="px-2 py-1.5"><Input small aria-label={t.quoteEditor.qty} inputMode="decimal" disabled={!editable} value={l.quantity} onChange={(e) => setLine(l.key, { quantity: e.target.value })} className="text-right font-mono" /></td>
-                      <td className="px-2 py-1.5"><Input small aria-label={t.quoteEditor.unitPrice} inputMode="decimal" disabled={!editable} value={l.unitPrice} onChange={(e) => setLine(l.key, { unitPrice: e.target.value })} className="text-right font-mono" /></td>
-                      <td className="px-2 py-1.5"><Input small aria-label={t.quoteEditor.discountPct} inputMode="decimal" disabled={!editable} value={l.discount} onChange={(e) => setLine(l.key, { discount: e.target.value })} className="text-right font-mono" /></td>
-                      <td className="px-2 pt-3 text-right font-mono text-[12px]">{money(lines[i])}</td>
+                      <td className="px-2 py-1.5"><Input small aria-label={t.quoteEditor.qty} inputMode="decimal" disabled={!editable} value={l.quantity} onChange={(e) => setLine(l.key, { quantity: e.target.value })} className="text-right tabular-nums" /></td>
+                      <td className="px-2 py-1.5"><Input small aria-label={t.quoteEditor.unitPrice} inputMode="decimal" disabled={!editable} value={l.unitPrice} onChange={(e) => setLine(l.key, { unitPrice: e.target.value })} className="text-right tabular-nums" /></td>
+                      <td className="px-2 py-1.5"><Input small aria-label={t.quoteEditor.discountPct} inputMode="decimal" disabled={!editable} value={l.discount} onChange={(e) => setLine(l.key, { discount: e.target.value })} className="text-right tabular-nums" /></td>
+                      <td className="px-2 pt-3 text-right tabular-nums text-[13px]">{money(lines[i])}</td>
                       {editable && (
                         <td className="px-2 py-1.5">
                           <div className="flex items-center justify-end gap-0.5">
@@ -348,22 +348,22 @@ export function QuoteEditor({ id }: { id: string }) {
                     options={[{ value: "percent", label: t.quoteEditor.discountPercent }, { value: "amount", label: t.quoteEditor.discountAmount }]}
                   />
                   {form.discountType === "amount" ? (
-                    <Field label={t.quoteEditor.discount} className="w-40">{(p) => <Input {...p} small inputMode="decimal" disabled={!editable} value={form.discountAmount} onChange={(e) => set("discountAmount", e.target.value)} className="text-right font-mono" />}</Field>
+                    <Field label={t.quoteEditor.discount} className="w-40">{(p) => <Input {...p} small inputMode="decimal" disabled={!editable} value={form.discountAmount} onChange={(e) => set("discountAmount", e.target.value)} className="text-right tabular-nums" />}</Field>
                   ) : (
-                    <Field label={`${t.quoteEditor.discount} (%)`} className="w-28">{(p) => <Input {...p} small inputMode="decimal" disabled={!editable} value={form.discountPercent} onChange={(e) => set("discountPercent", e.target.value)} className="text-right font-mono" />}</Field>
+                    <Field label={`${t.quoteEditor.discount} (%)`} className="w-28">{(p) => <Input {...p} small inputMode="decimal" disabled={!editable} value={form.discountPercent} onChange={(e) => set("discountPercent", e.target.value)} className="text-right tabular-nums" />}</Field>
                   )}
-                  <Field label={t.quoteEditor.vat} className="w-28">{(p) => <Input {...p} small inputMode="decimal" disabled={!editable} value={form.vatRate} onChange={(e) => set("vatRate", e.target.value)} className="text-right font-mono" />}</Field>
+                  <Field label={t.quoteEditor.vat} className="w-28">{(p) => <Input {...p} small inputMode="decimal" disabled={!editable} value={form.vatRate} onChange={(e) => set("vatRate", e.target.value)} className="text-right tabular-nums" />}</Field>
                 </div>
                 <Field label={t.quoteEditor.notes}>{(p) => <Textarea {...p} rows={3} disabled={!editable} value={form.notes} onChange={(e) => set("notes", e.target.value)} />}</Field>
                 <Field label={t.quoteEditor.terms}>{(p) => <Textarea {...p} rows={4} disabled={!editable} value={form.terms} onChange={(e) => set("terms", e.target.value)} />}</Field>
               </div>
-              <dl className="flex h-fit flex-col gap-2 rounded-lg border border-line bg-surface-sunken p-4 text-[13px]">
+              <dl className="flex h-fit flex-col gap-2 rounded-md bg-surface-sunken p-4 text-[14px]">
                 <Row label={t.quoteEditor.subtotal} value={money(totals.subtotal)} />
                 <Row label={t.quoteEditor.discountTotal} value={totals.discount ? `− ${money(totals.discount)}` : money(0)} />
                 <Row label={`${t.quoteEditor.tax}${parseDecimal(form.vatRate) ? ` (${parseDecimal(form.vatRate)}%)` : ""}`} value={money(totals.tax)} />
                 <div className="my-1 h-px bg-line" />
                 <Row label={t.quoteEditor.grand} value={money(totals.grand)} strong />
-                <p className="text-[12px] italic text-ink-2">
+                <p className="text-[13px] italic text-ink-2">
                   {t.quoteEditor.inWords}: {dirty ? t.quoteEditor.inWordsAfterSave : quote.amountInWords}
                 </p>
               </dl>
@@ -382,20 +382,20 @@ export function QuoteEditor({ id }: { id: string }) {
           />
 
           {quote.versions.length > 1 && (
-            <section className="rounded-lg border border-line bg-surface">
-              <h2 className="border-b border-line px-4 py-2.5 text-[13px] font-semibold">{t.quoteEditor.versions}</h2>
+            <section className="bleed">
+              <h2 className="border-b border-line px-4 py-2.5 text-[14px] font-semibold">{t.quoteEditor.versions}</h2>
               <ul>
                 {[...quote.versions].reverse().map((v, i) => (
                   <li key={v.id} className="border-b border-line-row last:border-b-0">
-                    <Link href={`/quotes/${v.id}`} aria-current={v.id === quote.id ? "page" : undefined} className={`flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 text-[13px] hover:bg-row-hover ${v.id === quote.id ? "bg-accent-soft" : ""}`}>
-                      <span className="w-8 font-mono text-[12px] text-ink-faint">v{v.version}</span>
-                      <span className="font-mono font-medium text-ink">{v.number}</span>
+                    <Link href={`/quotes/${v.id}`} aria-current={v.id === quote.id ? "page" : undefined} className={`flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 text-[14px] hover:bg-row-hover ${v.id === quote.id ? "bg-accent-soft" : ""}`}>
+                      <span className="w-8 tabular-nums text-[13px] text-ink-faint">v{v.version}</span>
+                      <span className="tabular-nums font-medium text-ink">{v.number}</span>
                       <QuoteStatusBadge status={v.status} />
-                      {i === 0 && <span className="text-[11.5px] text-ink-muted">{t.quoteEditor.latest}</span>}
-                      {v.id === quote.id && <span className="text-[11.5px] font-medium text-accent-ink">{t.quoteEditor.viewing}</span>}
+                      {i === 0 && <span className="text-[12.5px] text-ink-muted">{t.quoteEditor.latest}</span>}
+                      {v.id === quote.id && <span className="text-[12.5px] font-medium text-accent-ink">{t.quoteEditor.viewing}</span>}
                       <span className="flex-1" />
-                      <span className="font-mono text-[12.5px]">{formatMoney(v.grandTotal, v.currency, v.minorUnits, lang)}</span>
-                      <span className="text-[12px] text-ink-faint">{fmtDateTime(v.createdAt)}</span>
+                      <span className="tabular-nums text-[13px]">{formatMoney(v.grandTotal, v.currency, v.minorUnits, lang)}</span>
+                      <span className="text-[13px] text-ink-faint">{fmtDateTime(v.createdAt)}</span>
                     </Link>
                   </li>
                 ))}
@@ -404,9 +404,9 @@ export function QuoteEditor({ id }: { id: string }) {
           )}
 
           {quote.events.length > 0 && (
-            <section className="rounded-lg border border-line bg-surface p-4">
-              <h2 className="mb-2 text-[13px] font-semibold">{t.quoteEditor.history}</h2>
-              <ul className="flex flex-col gap-1.5 text-[12.5px] text-ink-2">
+            <section className="py-2">
+              <h2 className="mb-2 text-[14px] font-semibold">{t.quoteEditor.history}</h2>
+              <ul className="flex flex-col gap-1.5 text-[13px] text-ink-2">
                 {quote.events.map((e, i) => (
                   <li key={i}>
                     <span className="text-ink-faint">{fmtDateTime(e.createdAt)}</span> · <b className="font-medium text-ink">{e.actorName || "—"}</b>{" "}
@@ -431,7 +431,7 @@ function Row({ label, value, strong }: { label: string; value: string; strong?: 
   return (
     <div className="flex items-baseline justify-between gap-3">
       <dt className={strong ? "font-semibold" : "text-ink-2"}>{label}</dt>
-      <dd className={`font-mono ${strong ? "text-[15px] font-semibold" : "text-[12.5px]"}`}>{value}</dd>
+      <dd className={`tabular-nums ${strong ? "text-[16px] font-semibold" : "text-[13px]"}`}>{value}</dd>
     </div>
   );
 }

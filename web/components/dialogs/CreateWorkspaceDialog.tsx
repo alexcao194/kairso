@@ -51,7 +51,7 @@ function Form({ onClose }: { onClose: () => void }) {
       </Field>
       <div className="flex flex-col gap-1">
         <Checkbox label={tr().createWs.sample} checked={sample} onChange={(e) => setSample(e.target.checked)} aria-describedby="ws-sample-hint" />
-        <p id="ws-sample-hint" className="pl-6 text-[12px] text-ink-muted">{tr().createWs.sampleHint}</p>
+        <p id="ws-sample-hint" className="pl-6 text-[13px] text-ink-muted">{tr().createWs.sampleHint}</p>
       </div>
       <div className="flex justify-end gap-2">
         <Button onClick={onClose}>{tr().common.cancel}</Button>

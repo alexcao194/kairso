@@ -72,7 +72,7 @@ function Notifications() {
     <div className="flex min-h-0 flex-1 flex-col bg-surface">
       <div className="flex h-toolbar shrink-0 items-center gap-2 border-b border-line px-4">
         {(["all", "unread"] as const).map((f) => (
-          <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f === "all" ? null : f)} className={`h-ctl-sm rounded-md px-2.5 text-[12.5px] ${filter === f ? "bg-hover font-medium text-ink" : "text-ink-muted hover:bg-hover"}`}>
+          <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f === "all" ? null : f)} className={`h-ctl-sm rounded-md px-2.5 text-[13px] ${filter === f ? "bg-hover font-medium text-ink" : "text-ink-muted hover:bg-hover"}`}>
             {f === "all" ? t.common.all : `${t.notif.unread}${unread.length ? ` (${unread.length})` : ""}`}
           </button>
         ))}
@@ -100,11 +100,11 @@ function Notifications() {
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">
                       <Badge>{t.notif.kind[kind]}</Badge>
-                      <span className="truncate text-[13px] font-semibold">{text.title}</span>
+                      <span className="truncate text-[14px] font-semibold">{text.title}</span>
                     </span>
-                    <span className="mt-0.5 line-clamp-2 block text-[12.5px] text-ink-2">{text.body}</span>
+                    <span className="mt-0.5 line-clamp-2 block text-[13px] text-ink-2">{text.body}</span>
                   </span>
-                  <span className="shrink-0 text-[11.5px] text-ink-faint">{fmtRelative(n.createdAt)}</span>
+                  <span className="shrink-0 text-[12.5px] text-ink-faint">{fmtRelative(n.createdAt)}</span>
                 </button>
               </li>
             );

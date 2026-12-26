@@ -287,7 +287,7 @@ export function FileManager() {
       <div className="flex min-w-0 flex-1 flex-col bg-surface">
         {/* Header: breadcrumb + primary actions */}
         <div className="flex min-h-toolbar flex-wrap items-center gap-2 border-b border-line px-4 py-1.5">
-          <nav aria-label={t.location} className="flex min-w-0 flex-1 items-center gap-1 text-[13px]">
+          <nav aria-label={t.location} className="flex min-w-0 flex-1 items-center gap-1 text-[14px]">
             <CrumbButton onClick={() => openFolder("")} current={!searching && crumbs.length === 0}>{t.allFiles}</CrumbButton>
             {crumbs.map((n, i) => (
               <span key={n.id} className="flex min-w-0 items-center gap-1">
@@ -326,10 +326,10 @@ export function FileManager() {
             </Button>
           </div>
           <span className="flex-1" />
-          <span className="text-[12px] text-ink-faint max-sm:hidden">
+          <span className="text-[13px] text-ink-faint max-sm:hidden">
             {searching ? t.searchResults(folders.length + files.length, qParam.trim()) : t.items(folders.length, files.length)}
           </span>
-          <div role="group" aria-label={t.view} className="flex items-center rounded-md border border-line-strong p-0.5">
+          <div role="group" aria-label={t.view} className="flex items-center gap-0.5">
             <ViewButton active={view === "grid"} label={t.viewGrid} onClick={() => setParams({ view: null })}><IconGrid size={14} /></ViewButton>
             <ViewButton active={view === "list"} label={t.viewList} onClick={() => setParams({ view: "list" })}><IconList size={14} /></ViewButton>
             <ViewButton active={view === "gallery"} label={t.viewGallery} onClick={() => setParams({ view: "gallery" })}><IconImage size={14} /></ViewButton>
@@ -383,13 +383,13 @@ export function FileManager() {
 
           {contentDrag && (
             <div className="pointer-events-none absolute inset-2 grid place-items-center rounded-xl border-2 border-dashed border-accent bg-accent-soft/80">
-              <p className="flex items-center gap-2 text-[14px] font-semibold text-accent-ink">
+              <p className="flex items-center gap-2 text-[15px] font-semibold text-accent-ink">
                 <IconUpload size={18} /> {t.dropHere(currentName)}
               </p>
             </div>
           )}
           {busy && (
-            <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full border border-line bg-surface px-3 py-1.5 text-[12px] text-ink-2 shadow-overlay">
+            <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-surface px-3 py-1.5 text-[13px] text-ink-2 shadow-overlay">
               {t.uploading}
             </div>
           )}

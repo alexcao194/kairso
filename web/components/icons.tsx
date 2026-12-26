@@ -475,6 +475,19 @@ export const IconRedo = (p: Props) => (
     <path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" />
   </Svg>
 );
+export const IconEye = (p: Props) => (
+  <Svg {...p}>
+    <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+    <circle cx="12" cy="12" r="3" />
+  </Svg>
+);
+
+export const IconEyeOff = (p: Props) => (
+  <Svg {...p}>
+    <path d="M6.6 6.9C3.9 8.7 2.5 12 2.5 12S6 18.5 12 18.5c1.9 0 3.5-.6 4.9-1.5M10 5.7a9.6 9.6 0 0 1 2-.2c6 0 9.5 6.5 9.5 6.5a15 15 0 0 1-2.2 2.9M10 10a3 3 0 0 0 4.1 4.1M4 4l16 16" />
+  </Svg>
+);
+
 export const IconLock = (p: Props) => (
   <Svg {...p}>
     <rect x="5" y="11" width="14" height="10" rx="2" />

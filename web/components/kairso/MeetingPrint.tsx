@@ -56,7 +56,7 @@ export function MeetingPrint({ id }: { id: string }) {
         </button>
       </div>
 
-      <article className="doc mx-auto w-[210mm] max-w-full bg-(--doc-paper) font-sans text-(--doc-ink) shadow-overlay print:shadow-none">
+      <article className="doc mx-auto w-[210mm] max-w-full bg-(--doc-paper) font-doc text-(--doc-ink) shadow-overlay print:shadow-none">
         <header className="flex items-start gap-4 px-[14mm] pb-[4mm] pt-[11mm] print:pt-[2mm]">
           <div className="min-w-0 flex-1">
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-(--doc-brand)">{tr().meetingPrint.title}</p>

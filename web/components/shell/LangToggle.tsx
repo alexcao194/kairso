@@ -15,7 +15,7 @@ export function LangToggle() {
           type="button"
           {...p}
           aria-label={`${t.system.language}: ${LANGS[lang].name}`}
-          className={`flex h-8 min-w-8 items-center justify-center rounded-md px-2 text-[11px] font-semibold tracking-wide hover:bg-hover hover:text-ink ${open ? "bg-hover text-ink" : "text-ink-muted"}`}
+          className={`flex h-8 min-w-8 items-center justify-center rounded-md px-2 text-[12px] font-semibold tracking-wide hover:bg-hover hover:text-ink ${open ? "bg-hover text-ink" : "text-ink-muted"}`}
         >
           {lang.toUpperCase()}
         </button>

@@ -3,6 +3,8 @@ import type { Modules } from "../../dict";
 const messages: Modules["payroll"] = {
   payroll: {
     title: "Gehaltsabrechnung",
+    showAmounts: "Beträge anzeigen",
+    hideAmounts: "Beträge verbergen",
     mine: "Meine",
     company: "Gehaltsabrechnung",
     confidential: "Vertraulich. Nur Personen mit der Berechtigung „Gehaltsabrechnung verwalten“ sehen diese Seite.",

@@ -92,13 +92,13 @@ export default function MemberDetailPage({ params }: { params: Promise<{ memberI
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto flex w-full max-w-[1180px] flex-col gap-5 p-5 max-sm:p-3">
           {/* Đầu trang: nhân viên + tổng KPI */}
-          <div className="flex items-center gap-3 rounded-lg border border-line bg-surface p-4">
+          <div className="flex items-center gap-3 py-2">
             <Avatar link person={{ id: memberId, name, avatar }} size="lg" />
             <div className="min-w-0 flex-1">
               <h1 className="truncate text-[16px] font-semibold">{name}</h1>
-              <p className="text-[12.5px] text-ink-muted">{tr().memberStats.detailOf(monthKeyTitle(month))}</p>
+              <p className="text-[13px] text-ink-muted">{tr().memberStats.detailOf(monthKeyTitle(month))}</p>
             </div>
-            {k && <div className="text-right"><div className="font-mono text-[22px] font-bold text-ink">{round1(k.totalKpi)}%</div><div className="text-[11.5px] text-ink-faint">{tr().memberStats.totalKpi}</div></div>}
+            {k && <div className="text-right"><div className="tabular-nums text-[22px] font-bold text-ink">{round1(k.totalKpi)}%</div><div className="text-[12.5px] text-ink-faint">{tr().memberStats.totalKpi}</div></div>}
           </div>
 
           {/* Biểu đồ */}
@@ -134,13 +134,13 @@ export default function MemberDetailPage({ params }: { params: Promise<{ memberI
           <div className="grid grid-cols-2 gap-5 max-lg:grid-cols-1">
             <Card title={tr().memberStats.attnTitle(attnDays.length)}>
               {calendar.isLoading ? <Skeleton className="h-16" /> : attnDays.length === 0 ? <EmptyState title={tr().memberStats.noAttn} className="py-6" /> : (
-                <ul className="flex flex-col gap-1.5 text-[13px]">
+                <ul className="flex flex-col gap-1.5 text-[14px]">
                   {attnDays.map((d) => (
                     <li key={d.key} className="flex items-center gap-2">
-                      <span className="font-mono text-[12px] text-ink-2">{fmtDate(d.key)}</span>
+                      <span className="tabular-nums text-[13px] text-ink-2">{fmtDate(d.key)}</span>
                       {d.late && <Badge tone="warning">{tr().memberStats.late}</Badge>}
                       {d.early && <Badge tone="warning">{tr().memberStats.early}</Badge>}
-                      <span className="ml-auto font-mono text-[11.5px] text-ink-faint">{round1(d.hours)}h</span>
+                      <span className="ml-auto tabular-nums text-[12.5px] text-ink-faint">{round1(d.hours)}h</span>
                     </li>
                   ))}
                 </ul>
@@ -148,12 +148,12 @@ export default function MemberDetailPage({ params }: { params: Promise<{ memberI
             </Card>
             <Card title={tr().memberStats.lateLogsTitle(rec?.lateLogs?.length ?? 0)}>
               {records.isLoading ? <Skeleton className="h-16" /> : !(rec?.lateLogs?.length) ? <EmptyState title={tr().memberStats.noLateLogs} className="py-6" /> : (
-                <ul className="flex flex-col gap-1.5 text-[13px]">
+                <ul className="flex flex-col gap-1.5 text-[14px]">
                   {rec!.lateLogs.map((l) => (
                     <li key={l.id} className="flex items-center gap-2">
-                      <span className="font-mono text-[12px] text-ink-2">{fmtDate(l.lateTime)}</span>
+                      <span className="tabular-nums text-[13px] text-ink-2">{fmtDate(l.lateTime)}</span>
                       <span className="truncate text-ink-muted">{l.content || "—"}</span>
-                      <span className="ml-auto font-mono text-[11.5px] text-danger">−{round1(l.estimate)}</span>
+                      <span className="ml-auto tabular-nums text-[12.5px] text-danger">−{round1(l.estimate)}</span>
                     </li>
                   ))}
                 </ul>
@@ -161,11 +161,11 @@ export default function MemberDetailPage({ params }: { params: Promise<{ memberI
             </Card>
             <Card title={tr().memberStats.initiativesTitle(rec?.initiatives?.length ?? 0)}>
               {records.isLoading ? <Skeleton className="h-16" /> : !(rec?.initiatives?.length) ? <EmptyState title={tr().memberStats.noInitiatives} className="py-6" /> : (
-                <ul className="flex flex-col gap-1.5 text-[13px]">
+                <ul className="flex flex-col gap-1.5 text-[14px]">
                   {rec!.initiatives.map((it) => (
                     <li key={it.id} className="flex items-center gap-2">
                       <span className="truncate font-medium">{it.content}</span>
-                      <span className="ml-auto shrink-0 font-mono text-[11.5px] text-success">+{round1(it.estimate)}</span>
+                      <span className="ml-auto shrink-0 tabular-nums text-[12.5px] text-success">+{round1(it.estimate)}</span>
                     </li>
                   ))}
                 </ul>
@@ -173,11 +173,11 @@ export default function MemberDetailPage({ params }: { params: Promise<{ memberI
             </Card>
             <Card title={tr().memberStats.feedbackTitle(rec?.feedbacks?.length ?? 0)}>
               {records.isLoading ? <Skeleton className="h-16" /> : !(rec?.feedbacks?.length) ? <EmptyState title={tr().memberStats.noFeedback} className="py-6" /> : (
-                <ul className="flex flex-col gap-1.5 text-[13px]">
+                <ul className="flex flex-col gap-1.5 text-[14px]">
                   {rec!.feedbacks.map((f) => (
                     <li key={f.id} className="flex items-center gap-2">
                       <span className="truncate">{f.content}</span>
-                      <span className="ml-auto shrink-0 font-mono text-[11.5px] text-success">+{round1(f.estimate)}</span>
+                      <span className="ml-auto shrink-0 tabular-nums text-[12.5px] text-success">+{round1(f.estimate)}</span>
                     </li>
                   ))}
                 </ul>
@@ -191,13 +191,13 @@ export default function MemberDetailPage({ params }: { params: Promise<{ memberI
 }
 
 const Card = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <section className="rounded-lg border border-line bg-surface p-4"><h2 className="mb-3 text-[13px] font-semibold">{title}</h2>{children}</section>
+  <section className="py-2"><h2 className="mb-3 text-[14px] font-semibold">{title}</h2>{children}</section>
 );
 
 function TaskListCard({ title, tone, tasks, loading, empty, showDue, showReturn }: { title: string; tone: "danger" | "warning"; tasks?: MemberTaskBrief[]; loading: boolean; empty: string; showDue?: boolean; showReturn?: boolean }) {
   return (
-    <section className="rounded-lg border border-line bg-surface p-4">
-      <h2 className="mb-3 flex items-center gap-2 text-[13px] font-semibold">
+    <section className="py-2">
+      <h2 className="mb-3 flex items-center gap-2 text-[14px] font-semibold">
         {title}
         <Badge tone={tone}>{tasks?.length ?? 0}</Badge>
       </h2>
@@ -211,13 +211,13 @@ function TaskListCard({ title, tone, tasks, loading, empty, showDue, showReturn 
             const lvl = priorityLevel(t.priority);
             return (
               <li key={t.id} className="py-1.5">
-                <Link href={`/projects/${t.projectId}/tasks?task=${t.id}`} className="flex items-center gap-2 text-[13px] hover:text-accent-ink">
-                  <span className="font-mono text-[11.5px] text-ink-faint">{t.code}</span>
+                <Link href={`/projects/${t.projectId}/tasks?task=${t.id}`} className="flex items-center gap-2 text-[14px] hover:text-accent-ink">
+                  <span className="tabular-nums text-[12.5px] text-ink-faint">{t.code}</span>
                   <StatusChip status={t.status as TaskStatus} size="sm" />
-                  {lvl !== null && <span className="font-mono text-[11px]" style={{ color: PRIORITY_META[lvl].color }}>{PRIORITY_META[lvl].tag}</span>}
+                  {lvl !== null && <span className="tabular-nums text-[12px]" style={{ color: PRIORITY_META[lvl].color }}>{PRIORITY_META[lvl].tag}</span>}
                   <span className="min-w-0 flex-1 truncate">{t.title}</span>
-                  {showReturn && <span className="shrink-0 font-mono text-[11.5px] text-danger">×{t.returnCount}</span>}
-                  {showDue && t.endDate && <span className="shrink-0 font-mono text-[11.5px] text-ink-faint">{fmtDayMonth(t.endDate)}</span>}
+                  {showReturn && <span className="shrink-0 tabular-nums text-[12.5px] text-danger">×{t.returnCount}</span>}
+                  {showDue && t.endDate && <span className="shrink-0 tabular-nums text-[12.5px] text-ink-faint">{fmtDayMonth(t.endDate)}</span>}
                 </Link>
               </li>
             );

@@ -16,7 +16,7 @@ export default function SetPasswordPage() {
   if (!token) {
     return (
       <AuthCard title={t.setPassword.title} desc={t.setPassword.badLink}>
-        <Link href="/forgot-password" className="text-[12.5px] font-medium text-accent-ink hover:underline">{t.setPassword.askAgain}</Link>
+        <Link href="/forgot-password" className="text-[13px] font-medium text-accent-ink hover:underline">{t.setPassword.askAgain}</Link>
       </AuthCard>
     );
   }

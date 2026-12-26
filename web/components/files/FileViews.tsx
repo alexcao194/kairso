@@ -57,7 +57,7 @@ export function FileGlyph({ file, size = 28 }: { file: Pick<FileResponse, "name"
 function ExtBadge({ file }: { file: FileResponse }) {
   const ext = fileExt(file.name);
   if (!ext) return null;
-  return <span className="rounded bg-surface/90 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-ink-2 shadow-sm">{ext}</span>;
+  return <span className="rounded bg-surface/90 px-1.5 py-0.5 tabular-nums text-[11px] font-semibold uppercase text-ink-2">{ext}</span>;
 }
 
 function PublicMark({ idx, file }: { idx: FileIndex; file: FileResponse }) {
@@ -109,7 +109,7 @@ const onActivate = (open: () => void) => (e: KeyboardEvent) => {
 };
 
 function SectionHeading({ children }: { children: ReactNode }) {
-  return <h3 className="mb-2 mt-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-faint">{children}</h3>;
+  return <h3 className="mb-2 mt-1 text-[12px] font-semibold text-ink-faint">{children}</h3>;
 }
 
 // ---- grid ----
@@ -138,12 +138,12 @@ export function GridView(p: ViewProps) {
                   onDoubleClick={() => p.onOpenFolder(id)}
                   onClick={() => p.onOpenFolder(id)}
                   onKeyDown={onActivate(() => p.onOpenFolder(id))}
-                  className={`group flex h-14 cursor-pointer items-center gap-2.5 rounded-lg border bg-surface px-3 transition-colors hover:border-line-strong hover:bg-row-hover ${p.dropTarget === id ? "border-accent ring-2 ring-accent" : "border-line"}`}
+                  className={`group flex h-14 cursor-pointer items-center gap-2.5 rounded-lg bg-surface-sunken px-3 transition-colors hover:bg-hover ${p.dropTarget === id ? "ring-2 ring-accent" : ""}`}
                 >
                   <FolderGlyph node={n} size={30} />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13px] font-medium text-ink">{n.name}</span>
-                    <span className="block truncate text-[11.5px] text-ink-faint">
+                    <span className="block truncate text-[14px] font-medium text-ink">{n.name}</span>
+                    <span className="block truncate text-[12.5px] text-ink-faint">
                       {n.kind === "project" ? t.projectFolder : n.kind === "module" ? t.moduleFolder : t.fileCount(countFiles(n))}
                     </span>
                   </span>
@@ -176,7 +176,7 @@ export function GridView(p: ViewProps) {
                   onClick={() => p.onSelect(f)}
                   onDoubleClick={() => p.onOpen(f)}
                   onKeyDown={onActivate(() => p.onOpen(f))}
-                  className={`group flex cursor-pointer flex-col overflow-hidden rounded-lg border bg-surface transition-colors hover:border-line-strong ${selected ? "border-accent ring-2 ring-accent" : "border-line"}`}
+                  className={`group flex cursor-pointer flex-col overflow-hidden rounded-lg bg-surface-sunken transition-colors hover:bg-hover ${selected ? "ring-2 ring-accent" : ""}`}
                 >
                   <div className="relative grid aspect-[4/3] place-items-center overflow-hidden bg-surface-sunken">
                     {kind === "image" ? (
@@ -186,16 +186,16 @@ export function GridView(p: ViewProps) {
                       <FileGlyph file={f} size={52} />
                     )}
                     <span className="absolute left-2 top-2"><ExtBadge file={f} /></span>
-                    <span className="absolute right-1.5 top-1.5 rounded-md bg-surface/90 opacity-0 shadow-sm transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+                    <span className="absolute right-1.5 top-1.5 rounded-md bg-surface/90 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
                       <ItemMenu items={p.fileMenu(f)} label={f.name} />
                     </span>
                   </div>
                   <div className="flex flex-col gap-0.5 px-2.5 py-2">
                     <span className="flex items-center gap-1.5">
-                      <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium text-ink" title={f.name}>{f.name}</span>
+                      <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-ink" title={f.name}>{f.name}</span>
                       <PublicMark idx={p.idx} file={f} />
                     </span>
-                    <span className="truncate text-[11px] text-ink-faint">
+                    <span className="truncate text-[12px] text-ink-faint">
                       {p.showPath ? pathLabel(p.idx, f, t.allFiles) : `${fmtBytes(f.sizeBytes)} · ${fmtRelative(f.updatedAt)}`}
                     </span>
                   </div>
@@ -215,7 +215,7 @@ function SortHeader({ k, label, p, className = "" }: { k: SortKey; label: string
   const active = p.sort === k;
   return (
     <th className={`px-2 ${className}`} aria-sort={active ? (p.dir === "asc" ? "ascending" : "descending") : "none"}>
-      <button type="button" onClick={() => p.onSort(k)} className={`inline-flex items-center gap-1 uppercase tracking-wide hover:text-ink ${active ? "text-ink-2" : ""}`}>
+      <button type="button" onClick={() => p.onSort(k)} className={`inline-flex items-center gap-1 hover:text-ink ${active ? "text-ink-2" : ""}`}>
         {label}
         {active && (p.dir === "asc" ? <IconChevronUp size={11} /> : <IconChevronDown size={11} />)}
       </button>
@@ -226,14 +226,14 @@ function SortHeader({ k, label, p, className = "" }: { k: SortKey; label: string
 export function ListView(p: ViewProps) {
   const t = useT().fx;
   return (
-    <table className="w-full min-w-[720px] border-collapse text-[13px]">
-      <thead className="sticky top-0 z-10 bg-surface-sunken text-left text-[11px] font-medium text-ink-faint">
+    <table className="w-full min-w-[720px] border-collapse text-[14px]">
+      <thead className="sticky top-0 z-10 bg-surface text-left text-[12px] font-medium text-ink-faint">
         <tr className="h-thead border-b border-line">
           <SortHeader k="name" label={t.colName} p={p} className="pl-3" />
           <SortHeader k="type" label={t.colType} p={p} className="w-32" />
           <SortHeader k="size" label={t.colSize} p={p} className="w-24 text-right" />
           <SortHeader k="updated" label={t.colUpdated} p={p} className="w-36" />
-          <th className="w-28 px-2 uppercase tracking-wide">{t.colSharing}</th>
+          <th className="w-28 px-2">{t.colSharing}</th>
           <th className="w-10" />
         </tr>
       </thead>
@@ -261,7 +261,7 @@ export function ListView(p: ViewProps) {
                 </span>
               </td>
               <td className="px-2 text-ink-2">{n.kind === "project" ? t.projectFolder : n.kind === "module" ? t.moduleFolder : t.foldersHeading}</td>
-              <td className="px-2 text-right font-mono text-[12px] text-ink-faint">{t.fileCount(countFiles(n))}</td>
+              <td className="px-2 text-right tabular-nums text-[13px] text-ink-faint">{t.fileCount(countFiles(n))}</td>
               <td className="px-2 text-ink-faint">—</td>
               <td className="px-2" />
               <td className="px-1 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"><ItemMenu items={p.folderMenu(n)} label={n.name ?? ""} /></td>
@@ -289,20 +289,20 @@ export function ListView(p: ViewProps) {
                   <FileGlyph file={f} size={24} />
                   <span className="min-w-0">
                     <span className="block truncate text-ink" title={f.name}>{f.name}</span>
-                    {p.showPath && <span className="block truncate text-[11px] text-ink-faint">{t.inPath(pathLabel(p.idx, f, t.allFiles))}</span>}
+                    {p.showPath && <span className="block truncate text-[12px] text-ink-faint">{t.inPath(pathLabel(p.idx, f, t.allFiles))}</span>}
                   </span>
                 </span>
               </td>
               <td className="px-2 text-ink-2">{t.kind[fileKind(f)]}</td>
-              <td className="px-2 text-right font-mono text-[12px] text-ink-2">{fmtBytes(f.sizeBytes)}</td>
+              <td className="px-2 text-right tabular-nums text-[13px] text-ink-2">{fmtBytes(f.sizeBytes)}</td>
               <td className="px-2 text-ink-2">{fmtRelative(f.updatedAt)}</td>
               <td className="px-2">
                 {f.isPublic ? (
-                  <span className={`inline-flex items-center gap-1 text-[12px] ${eff ? "text-(--green)" : "text-(--amber)"}`} title={eff ? undefined : t.publicHidden}>
+                  <span className={`inline-flex items-center gap-1 text-[13px] ${eff ? "text-(--green)" : "text-(--amber)"}`} title={eff ? undefined : t.publicHidden}>
                     <IconGlobe size={13} /> {t.public}
                   </span>
                 ) : (
-                  <span className="text-[12px] text-ink-faint">{t.private}</span>
+                  <span className="text-[13px] text-ink-faint">{t.private}</span>
                 )}
               </td>
               <td className="px-1 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"><ItemMenu items={p.fileMenu(f)} label={f.name} /></td>
@@ -323,7 +323,7 @@ export function GalleryView(p: ViewProps) {
     return k === "image" || k === "video";
   });
   if (media.length === 0) {
-    return <p className="py-16 text-center text-[13px] text-ink-faint">{t.galleryEmpty}</p>;
+    return <p className="py-16 text-center text-[14px] text-ink-faint">{t.galleryEmpty}</p>;
   }
   return (
     <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-2">
@@ -352,13 +352,13 @@ export function GalleryView(p: ViewProps) {
             )}
             {video && (
               <span className="absolute inset-0 grid place-items-center">
-                <span className="grid size-11 place-items-center rounded-full bg-surface/85 text-ink shadow-sm"><IconPlay size={18} /></span>
+                <span className="grid size-11 place-items-center rounded-full bg-surface/85 text-ink"><IconPlay size={18} /></span>
               </span>
             )}
-            <span className="absolute inset-x-0 bottom-0 truncate bg-(--scrim) px-2.5 py-1.5 text-[12px] font-medium text-white opacity-0 transition-opacity group-hover:opacity-100">
+            <span className="absolute inset-x-0 bottom-0 truncate bg-(--scrim) px-2.5 py-1.5 text-[13px] font-medium text-white opacity-0 transition-opacity group-hover:opacity-100">
               {f.name}
             </span>
-            <span className="absolute right-1.5 top-1.5 rounded-md bg-surface/90 opacity-0 shadow-sm transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+            <span className="absolute right-1.5 top-1.5 rounded-md bg-surface/90 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
               <ItemMenu items={p.fileMenu(f)} label={f.name} />
             </span>
           </div>

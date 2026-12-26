@@ -50,7 +50,7 @@ export default function AnalyticsPage() {
       <TopBar><Breadcrumb items={[{ label: tr().analytics.title }]} /><TopBarSpacer />
         <Select small aria-label={tr().analytics.month} className="w-40" value={month} onChange={(e) => setMonth(e.target.value)}>{recentMonths(12).map((m) => <option key={m} value={m}>{monthKeyTitle(m)}</option>)}</Select>
       </TopBar>
-      <Tabs label={tr().analytics.title} value={t} onChange={setTab} className="bg-surface px-3" tabs={tabs} />
+      <Tabs label={tr().analytics.title} value={t} onChange={setTab} className="px-5 max-sm:px-4" tabs={tabs} />
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto flex w-full max-w-[1180px] flex-col gap-5 p-5 max-sm:p-3">
           {t === "mine" && <Mine month={month} />}
@@ -65,7 +65,7 @@ export default function AnalyticsPage() {
 }
 
 const Card = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <section className="rounded-lg border border-line bg-surface p-4"><h2 className="mb-3 text-[13px] font-semibold">{title}</h2>{children}</section>
+  <section className="py-2"><h2 className="mb-3 text-[14px] font-semibold">{title}</h2>{children}</section>
 );
 
 function KpiBreakdown({ k }: { k: KPIMemberResponse }) {
@@ -90,7 +90,7 @@ function Mine({ month }: { month: string }) {
     <>
       {kpi.isLoading ? <Skeleton className="h-[58px]" /> : kpi.isError ? <ErrorState error={kpi.error} onRetry={() => kpi.refetch()} /> : kpi.data && <KpiBreakdown k={kpi.data} />}
       {kpi.data && (
-        <div><Link href={`/analytics/members/${kpi.data.memberId}?month=${month}`} className="text-[12.5px] font-medium text-accent-ink hover:underline">{tr().analytics.details}</Link></div>
+        <div><Link href={`/analytics/members/${kpi.data.memberId}?month=${month}`} className="text-[13px] font-medium text-accent-ink hover:underline">{tr().analytics.details}</Link></div>
       )}
       {stats.data && (
         <div className="grid grid-cols-2 gap-5 max-lg:grid-cols-1">
@@ -117,7 +117,7 @@ function WorkspaceTab({ month }: { month: string }) {
             <div className="flex flex-col gap-3">
               <BarList label={tr().analytics.totalKpiByMember} unit="%" rows={kpiRows} />
               {kpiBalance && (
-                <p className="border-t border-line pt-2 text-[12px] text-ink-muted">
+                <p className="border-t border-line pt-2 text-[13px] text-ink-muted">
                   {tr().analytics.balance(String(round1(kpiBalance.mean)), String(round1(kpiBalance.stdDev)), Math.round(kpiBalance.cv * 100), kpiBalance.cv < 0.1 ? tr().analytics.even : kpiBalance.cv < 0.25 ? tr().analytics.moderate : tr().analytics.uneven)}
                 </p>
               )}
@@ -171,12 +171,12 @@ function MembersTab({ month }: { month: string }) {
   return (
     <>
       <div className="flex items-center justify-between">
-        <p className="text-[12.5px] text-ink-muted">{tr().analytics.teamHeader(list.length, monthLabel(month))}</p>
+        <p className="text-[13px] text-ink-muted">{tr().analytics.teamHeader(list.length, monthLabel(month))}</p>
         {can("performance.manage") && <Button size="sm" variant="primary" disabled={list.length === 0} onClick={() => setBulk(true)}><IconDownload size={13} /> {tr().kpiSheet.bulk}</Button>}
       </div>
-      <div className="overflow-hidden rounded-lg border border-line bg-surface">
-        <table className="w-full text-[13px]">
-          <thead className="text-left text-[11px] font-medium uppercase tracking-wide text-ink-faint">
+      <div className="overflow-hidden bleed border-t border-line">
+        <table className="w-full text-[14px]">
+          <thead className="text-left text-[12px] font-medium text-ink-faint">
             <tr className="h-thead border-b border-line">
               <th className="w-9 px-2 text-center">#</th>
               <th className="px-2">{tr().analytics.members}</th>
@@ -197,19 +197,19 @@ function MembersTab({ month }: { month: string }) {
             )}
             {list.map((k, i) => (
               <tr key={k.memberId} className="h-14 border-b border-line-row last:border-b-0 hover:bg-row-hover">
-                <td className="px-2 text-center font-mono text-[11.5px] text-ink-faint">{i + 1}</td>
+                <td className="px-2 text-center tabular-nums text-[12.5px] text-ink-faint">{i + 1}</td>
                 <td className="px-2">
                   <Link href={`/analytics/members/${k.memberId}?month=${month}`} className="flex items-center gap-2 hover:text-accent-ink">
                     <Avatar person={{ id: k.memberId, name: k.memberName, avatar: k.memberAvatar }} /><span className="truncate font-medium text-ink">{k.memberName}</span>
                   </Link>
                 </td>
-                <td className="px-2 text-right font-mono text-ink-2">{round1(k.progress.kpi)}<span className="text-ink-faint">/{round1(m.progress)}</span></td>
-                <td className="px-2 text-right font-mono text-ink-2">{round1(k.quality.kpi)}<span className="text-ink-faint">/{round1(m.quality)}</span></td>
-                <td className="px-2 text-right font-mono text-ink-2">{round1(k.punctuality.kpi)}<span className="text-ink-faint">/{round1(m.punctuality)}</span></td>
-                <td className="px-2 text-right font-mono text-ink-2">{round1(k.attitude.kpi)}<span className="text-ink-faint">/{round1(m.attitude)}</span></td>
-                <td className="px-2 text-right font-mono text-ink-2">{round1(k.initiative.kpi)}<span className="text-ink-faint">/{round1(m.initiative)}</span></td>
-                <td className="px-2 text-right font-mono text-ink-2">{round1(k.customer.kpi)}<span className="text-ink-faint">/{round1(m.customer)}</span></td>
-                <td className={`px-3 text-right font-mono text-[14px] font-bold ${kpiToneClass(k.totalKpi)}`}>{round1(k.totalKpi)}%{k.adjustedKpi !== undefined && k.adjustedKpi !== null && <span className="block text-[11px] font-normal text-ink-muted">→ {round1(k.adjustedKpi)}%</span>}</td>
+                <td className="px-2 text-right tabular-nums text-ink-2">{round1(k.progress.kpi)}<span className="text-ink-faint">/{round1(m.progress)}</span></td>
+                <td className="px-2 text-right tabular-nums text-ink-2">{round1(k.quality.kpi)}<span className="text-ink-faint">/{round1(m.quality)}</span></td>
+                <td className="px-2 text-right tabular-nums text-ink-2">{round1(k.punctuality.kpi)}<span className="text-ink-faint">/{round1(m.punctuality)}</span></td>
+                <td className="px-2 text-right tabular-nums text-ink-2">{round1(k.attitude.kpi)}<span className="text-ink-faint">/{round1(m.attitude)}</span></td>
+                <td className="px-2 text-right tabular-nums text-ink-2">{round1(k.initiative.kpi)}<span className="text-ink-faint">/{round1(m.initiative)}</span></td>
+                <td className="px-2 text-right tabular-nums text-ink-2">{round1(k.customer.kpi)}<span className="text-ink-faint">/{round1(m.customer)}</span></td>
+                <td className={`px-3 text-right tabular-nums text-[15px] font-bold ${kpiToneClass(k.totalKpi)}`}>{round1(k.totalKpi)}%{k.adjustedKpi !== undefined && k.adjustedKpi !== null && <span className="block text-[12px] font-normal text-ink-muted">→ {round1(k.adjustedKpi)}%</span>}</td>
                 <td className="px-2 text-right"><Button size="sm" variant="ghost" onClick={() => setSel(k.memberId)}>{tr().analytics.kpiSlip}</Button></td>
               </tr>
             ))}
@@ -232,9 +232,9 @@ function ProjectsTab({ month }: { month: string }) {
         const t = res[i]?.data?.totals;
         return (
           <Card key={p.id} title={p.name}>
-            {res[i]?.isLoading ? <Skeleton className="h-10" /> : !t || t.totalTasks === 0 ? <p className="text-[13px] text-ink-muted">{tr().analytics.noTasksPeriod}</p> : (
+            {res[i]?.isLoading ? <Skeleton className="h-10" /> : !t || t.totalTasks === 0 ? <p className="text-[14px] text-ink-muted">{tr().analytics.noTasksPeriod}</p> : (
               <div className="flex flex-col gap-3">
-                <p className="flex flex-wrap gap-x-6 text-[12.5px] text-ink-muted"><span><span className="mr-1.5 inline-block size-2 rounded-[2px]" style={{ background: projectColor(p.id) }} />{tr().analytics.total} <b className="font-mono text-ink">{t.totalTasks}</b></span><span>{tr().analytics.overdue} <b className={`font-mono ${t.totalOverdue ? "text-danger" : "text-ink"}`}>{t.totalOverdue}</b></span><span>{tr().analytics.estHours} <b className="font-mono text-ink">{round1(t.totalEstimation)}h</b></span></p>
+                <p className="flex flex-wrap gap-x-6 text-[13px] text-ink-muted"><span><span className="mr-1.5 inline-block size-2 rounded-[2px]" style={{ background: projectColor(p.id) }} />{tr().analytics.total} <b className="tabular-nums text-ink">{t.totalTasks}</b></span><span>{tr().analytics.overdue} <b className={`tabular-nums ${t.totalOverdue ? "text-danger" : "text-ink"}`}>{t.totalOverdue}</b></span><span>{tr().analytics.estHours} <b className="tabular-nums text-ink">{round1(t.totalEstimation)}h</b></span></p>
                 <StackedBar label={tr().analytics.statusOf(p.name)} segments={statusSegments(t)} height={10} />
               </div>
             )}

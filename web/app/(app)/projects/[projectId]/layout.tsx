@@ -64,8 +64,8 @@ export default function ProjectLayout({ children, params }: { children: React.Re
       <div className="p-6"><Skeleton className="h-6 w-56" /></div>
     ) : (
       <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
-        <p className="text-[15px] font-semibold">{tr().projLayout.notFound}</p>
-        <p className="max-w-[360px] text-[13px] text-ink-muted">{tr().projLayout.notFoundDesc}</p>
+        <p className="text-[16px] font-semibold">{tr().projLayout.notFound}</p>
+        <p className="max-w-[360px] text-[14px] text-ink-muted">{tr().projLayout.notFoundDesc}</p>
         <LinkButton href="/">{tr().projLayout.backHome}</LinkButton>
       </div>
     );
@@ -107,7 +107,7 @@ export default function ProjectLayout({ children, params }: { children: React.Re
       <button
         type="button"
         onClick={() => openCreateTask({ projectId })}
-        className="fixed bottom-[76px] right-4 z-30 inline-flex h-12 items-center gap-2 rounded-full bg-accent px-5 text-[14px] font-medium text-accent-on shadow-overlay sm:hidden"
+        className="fixed bottom-[76px] right-4 z-30 inline-flex h-12 items-center gap-2 rounded-full bg-accent px-5 text-[15px] font-medium text-accent-on shadow-overlay sm:hidden"
       >
         <IconPlus size={16} /> {tr().projLayout.newTask}
       </button>

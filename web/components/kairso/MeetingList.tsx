@@ -37,10 +37,10 @@ export function MeetingList({ scope }: { scope: ResourceScope }) {
               <IconCalendar size={14} className="shrink-0 text-ink-faint" />
               <button type="button" onClick={() => setOpen(m.id)} className="min-w-0 flex-1 text-left">
                 <span className="flex items-baseline gap-2">
-                  <span className="truncate text-[13px] font-medium text-ink">{m.title}</span>
-                  <span className="shrink-0 font-mono text-[11.5px] text-ink-faint">{fmtDate(m.meetingDate)}</span>
+                  <span className="truncate text-[14px] font-medium text-ink">{m.title}</span>
+                  <span className="shrink-0 tabular-nums text-[12.5px] text-ink-faint">{fmtDate(m.meetingDate)}</span>
                 </span>
-                <span className="block truncate text-[11.5px] text-ink-faint">{meetingSummary(m)}</span>
+                <span className="block truncate text-[12.5px] text-ink-faint">{meetingSummary(m)}</span>
               </button>
               <IconButton
                 label={tr().meetingList.deleteOf(m.title)}

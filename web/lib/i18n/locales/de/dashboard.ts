@@ -13,6 +13,8 @@ const messages: Modules["dashboard"] = {
     people: "Personen",
     plan: "Plan für den Monat",
     planHint: "In diesem Monat fällige Aufgaben",
+    pace: "Erledigt und fällig, im Monat aufsummiert",
+    due: "Fällig",
     planNone: "In diesem Monat sind keine Aufgaben fällig.",
     planLeft: (n: number) => `${n} offen`,
     planDone: "erledigt",

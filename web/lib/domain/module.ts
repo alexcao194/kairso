@@ -76,10 +76,16 @@ export function isReleaseOverdue(m: Pick<ModuleResponse, "endDate" | "status">):
   return !!m.endDate && m.status !== "done" && m.status !== "released" && localDateKey(new Date(m.endDate)) < localDateKey();
 }
 
+/** Timeline bar fill + the text colour that reads on it. */
+const bar = (k: "backlog" | "todo" | "review" | "done") => ({ color: `var(--bar-${k})`, ink: `var(--bar-${k}-ink)` });
+const SPRINT_BAR = { planned: bar("backlog"), active: bar("todo"), completed: bar("done") } satisfies Record<SprintStatus, object>;
+const MODULE_BAR = { backlog: bar("backlog"), in_progress: bar("todo"), done: bar("done"), released: bar("review") } satisfies Record<ModuleStatus, object>;
+
 interface TimelineBar {
   start: Date;
   end: Date;
   color: string;
+  ink: string;
   label: string;
   hint?: string;
 }
@@ -93,17 +99,17 @@ export function moduleTimelineBars(m: TimelineModule, fmt: (d: Date) => string):
     ? m.sprints.map((s) => ({
         start: dateOnly(s.startDate),
         end: dateOnly(s.endDate),
-        color: SPRINT_STATUS_COLOR[s.status],
+        ...SPRINT_BAR[s.status],
         label: s.name,
         hint: `${m.name} · ${s.name} (${SPRINT_STATUS_LABEL[s.status]}): ${fmt(dateOnly(s.startDate))} → ${fmt(dateOnly(s.endDate))}${s.goal ? ` — ${s.goal}` : ""}`,
       }))
     : m.startDate
-      ? [{ start: new Date(m.startDate), end: new Date(m.endDate ?? m.startDate), color: MODULE_STATUS_COLOR[m.status as ModuleStatus], label: MODULE_STATUS_LABEL[m.status as ModuleStatus] }]
+      ? [{ start: new Date(m.startDate), end: new Date(m.endDate ?? m.startDate), ...MODULE_BAR[m.status as ModuleStatus], label: MODULE_STATUS_LABEL[m.status as ModuleStatus] }]
       : [];
   const release = m.status === "released" && m.releasedAt ? m.releasedAt : m.endDate;
   if (release) {
     const d = new Date(release);
-    bars.push({ start: d, end: d, color: MODULE_STATUS_COLOR.released, label: tr().sprint.release, hint: `${m.name} · ${m.status === "released" ? tr().sprint.released : tr().sprint.plannedRelease} ${fmt(d)}` });
+    bars.push({ start: d, end: d, ...MODULE_BAR.released, label: tr().sprint.release, hint: `${m.name} · ${m.status === "released" ? tr().sprint.released : tr().sprint.plannedRelease} ${fmt(d)}` });
   }
   return bars;
 }

@@ -3,6 +3,7 @@ import type { Modules } from "../../dict";
 const messages: Modules["profilePage"] = {
   profilePage: {
     title: "プロフィール",
+    pay: "給与と銀行口座",
     viewOf: (n: string) => `${n}さんのプロフィールを表示`,
     info: "個人情報",
     menu: "アカウントと設定",

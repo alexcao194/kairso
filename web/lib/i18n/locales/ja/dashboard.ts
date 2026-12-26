@@ -13,6 +13,8 @@ const messages: Modules["dashboard"] = {
     people: "メンバー",
     plan: "今月の計画",
     planHint: "今月が期限のタスク",
+    pace: "完了と期限の月内累計",
+    due: "期限",
     planNone: "今月が期限のタスクはありません。",
     planLeft: (n: number) => `残り${n}件`,
     planDone: "完了",

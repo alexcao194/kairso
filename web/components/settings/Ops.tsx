@@ -27,12 +27,10 @@ import { ResourcePanel } from "@/components/kairso/ResourcePanel";
 import { ReleaseNotes } from "@/components/kairso/ReleaseNotes";
 import { IconClose, IconEdit, IconMapPin, IconPlus, IconTrash } from "@/components/icons";
 import { tr } from "@/lib/i18n";
-import { getLang } from "@/lib/i18n/state";
 import { weekdayName } from "@/lib/domain/format";
-import { enablePush, pushPermission } from "@/lib/firebase/messaging";
 
 const Card = ({ title, children, hint }: { title: string; hint?: string; children: React.ReactNode }) => (
-  <section className="rounded-lg border border-line bg-surface p-4"><h2 className="text-[14px] font-semibold">{title}</h2>{hint && <p className="mb-3 text-[12.5px] text-ink-muted">{hint}</p>}<div className={hint ? "" : "mt-3"}>{children}</div></section>
+  <section className="py-2"><h2 className="text-[15px] font-semibold">{title}</h2>{hint && <p className="mb-3 text-[13px] text-ink-muted">{hint}</p>}<div className={hint ? "" : "mt-3"}>{children}</div></section>
 );
 
 export function WorkspaceSection() {
@@ -58,7 +56,7 @@ export function WorkspaceSection() {
       <Card title={tr().ops.wsInfo}>
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-1">
-            <span className="text-[12px] font-medium text-ink-2">{tr().ops.avatar}</span>
+            <span className="text-[13px] font-medium text-ink-2">{tr().ops.avatar}</span>
             <div className="flex items-center gap-3">
               <Avatar person={{ id: workspace.id, name: workspace.name, avatar: workspace.avatar }} size="xl" />
               {canEditWorkspace && (<><input ref={fileRef} type="file" accept="image/*" className="sr-only" aria-label={tr().ops.pickAvatar} onChange={async (e) => { const f = e.target.files?.[0]; if (f) { try { save.mutate({ avatar: (await uploadFile(f, "workspace_file", workspaceId)).fileUrl }); } catch (er) { toast.error(er); } } }} /><Button size="sm" onClick={() => fileRef.current?.click()}>{tr().ops.changeAvatar}</Button></>)}
@@ -69,13 +67,13 @@ export function WorkspaceSection() {
             {canEditWorkspace && <Button variant="primary" loading={save.isPending} disabled={!name.trim() || name.trim() === workspace.name} onClick={() => save.mutate({ name: name.trim() })}>{tr().ops.save}</Button>}
           </div>
         </div>
-        <p className="mt-3 text-[12px] text-ink-faint">{tr().ops.createdOn(fmtDate(workspace.createdAt))}</p>
+        <p className="mt-3 text-[13px] text-ink-faint">{tr().ops.createdOn(fmtDate(workspace.createdAt))}</p>
       </Card>
       <BrandColorCard />
       {isHolder && (
-        <section className="rounded-lg border border-danger-border p-4">
-          <h2 className="mb-1 text-[14px] font-semibold text-danger">{tr().ops.danger}</h2>
-          <p className="mb-3 text-[13px] text-ink-muted">{tr().ops.dangerDesc}</p>
+        <section className="border-t border-line pt-6">
+          <h2 className="mb-1 text-[15px] font-semibold text-danger">{tr().ops.danger}</h2>
+          <p className="mb-3 text-[14px] text-ink-muted">{tr().ops.dangerDesc}</p>
           <Button variant="danger" onClick={() => setDel(true)}><IconTrash size={13} /> {tr().ops.deleteWs}</Button>
         </section>
       )}
@@ -106,7 +104,7 @@ export function LabelsSection() {
         const list = (q.data ?? []).filter((l) => l.projectId === p.id);
         return (
           <Card key={p.id} title={p.name}>
-            {list.length === 0 ? <p className="text-[13px] text-ink-muted">{tr().ops.noLabels}</p> : (
+            {list.length === 0 ? <p className="text-[14px] text-ink-muted">{tr().ops.noLabels}</p> : (
               <ul className="flex flex-wrap gap-2">
                 {list.map((l) => (
                   <li key={l.id} className="flex items-center gap-1">
@@ -154,13 +152,13 @@ export function AttendanceSection() {
           <Checkbox label={tr().ops.attEnable} disabled={!canManageAttendance} checked={f.validationEnabled} onChange={(e) => setF({ ...f, validationEnabled: e.target.checked })} />
           {f.validationEnabled && <Alert tone="warning">{tr().ops.attWebNote}</Alert>}
           <div className="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
-            <Field label={tr().ops.lat}>{(p) => <Input {...p} className="font-mono" disabled={!canManageAttendance} value={f.companyLatitude} onChange={(e) => setF({ ...f, companyLatitude: e.target.value })} />}</Field>
-            <Field label={tr().ops.lng}>{(p) => <Input {...p} className="font-mono" disabled={!canManageAttendance} value={f.companyLongitude} onChange={(e) => setF({ ...f, companyLongitude: e.target.value })} />}</Field>
+            <Field label={tr().ops.lat}>{(p) => <Input {...p} className="tabular-nums" disabled={!canManageAttendance} value={f.companyLatitude} onChange={(e) => setF({ ...f, companyLatitude: e.target.value })} />}</Field>
+            <Field label={tr().ops.lng}>{(p) => <Input {...p} className="tabular-nums" disabled={!canManageAttendance} value={f.companyLongitude} onChange={(e) => setF({ ...f, companyLongitude: e.target.value })} />}</Field>
           </div>
           {canManageAttendance && <div><Button size="sm" onClick={locate}><IconMapPin size={13} /> {tr().ops.useLocation}</Button></div>}
           <div className="grid grid-cols-3 gap-3 max-sm:grid-cols-1">
-            <Field label={tr().ops.radius}>{(p) => <Input {...p} type="number" min={1} className="font-mono" disabled={!canManageAttendance} value={f.allowedRadiusMeters} onChange={(e) => setF({ ...f, allowedRadiusMeters: e.target.value })} />}</Field>
-            <Field label="Wi-Fi BSSID" required={f.validationEnabled}>{(p) => <Input {...p} className="font-mono" placeholder="aa:bb:cc:dd:ee:ff" disabled={!canManageAttendance} value={f.companyWifiBSSID} onChange={(e) => setF({ ...f, companyWifiBSSID: e.target.value })} />}</Field>
+            <Field label={tr().ops.radius}>{(p) => <Input {...p} type="number" min={1} className="tabular-nums" disabled={!canManageAttendance} value={f.allowedRadiusMeters} onChange={(e) => setF({ ...f, allowedRadiusMeters: e.target.value })} />}</Field>
+            <Field label="Wi-Fi BSSID" required={f.validationEnabled}>{(p) => <Input {...p} className="tabular-nums" placeholder="aa:bb:cc:dd:ee:ff" disabled={!canManageAttendance} value={f.companyWifiBSSID} onChange={(e) => setF({ ...f, companyWifiBSSID: e.target.value })} />}</Field>
             <Field label="Wi-Fi SSID">{(p) => <Input {...p} disabled={!canManageAttendance} value={f.companyWifiSSID} onChange={(e) => setF({ ...f, companyWifiSSID: e.target.value })} />}</Field>
           </div>
           {canManageAttendance && <div><Button variant="primary" loading={m.saveSettings.isPending} disabled={!valid} onClick={() => m.saveSettings.mutate({ validationEnabled: f.validationEnabled, companyLatitude: lat, companyLongitude: lng, allowedRadiusMeters: Number(f.allowedRadiusMeters), companyWifiBSSID: f.companyWifiBSSID.trim(), companyWifiSSID: f.companyWifiSSID.trim() || undefined }, { onSuccess: () => toast.success(tr().ops.attSaved), onError: (e) => toast.error(e) })}>{tr().ops.save}</Button></div>}
@@ -191,17 +189,17 @@ export function ShiftsSection() {
           const list = w[d] ?? [];
           return (
             <li key={d} className="flex flex-wrap items-start gap-3 py-2">
-              <span className="w-24 pt-1 text-[13px] font-medium">{dowName(d)}</span>
+              <span className="w-24 pt-1 text-[14px] font-medium">{dowName(d)}</span>
               <div className="flex flex-1 flex-col gap-1.5">
                 {list.map((s, i) => (
                   <div key={i} className="flex items-center gap-2">
-                    <input type="time" aria-label={tr().ops.shiftStart(dowName(d), i + 1)} disabled={!canManageAttendance} value={s.startTime} onChange={(e) => setW({ ...w, [d]: list.map((x, j) => (j === i ? { ...x, startTime: e.target.value } : x)) })} className="h-ctl-sm rounded-md border border-line-strong bg-surface px-2 font-mono text-[12.5px]" />
+                    <input type="time" aria-label={tr().ops.shiftStart(dowName(d), i + 1)} disabled={!canManageAttendance} value={s.startTime} onChange={(e) => setW({ ...w, [d]: list.map((x, j) => (j === i ? { ...x, startTime: e.target.value } : x)) })} className="h-ctl-sm rounded-md bg-surface-sunken px-2 tabular-nums text-[13px]" />
                     <span className="text-ink-faint">→</span>
-                    <input type="time" aria-label={tr().ops.shiftEnd(dowName(d), i + 1)} disabled={!canManageAttendance} value={s.endTime} onChange={(e) => setW({ ...w, [d]: list.map((x, j) => (j === i ? { ...x, endTime: e.target.value } : x)) })} className={`h-ctl-sm rounded-md border bg-surface px-2 font-mono text-[12.5px] ${s.endTime <= s.startTime ? "border-danger" : "border-line-strong"}`} />
+                    <input type="time" aria-label={tr().ops.shiftEnd(dowName(d), i + 1)} disabled={!canManageAttendance} value={s.endTime} onChange={(e) => setW({ ...w, [d]: list.map((x, j) => (j === i ? { ...x, endTime: e.target.value } : x)) })} className={`h-ctl-sm rounded-md border bg-surface px-2 tabular-nums text-[13px] ${s.endTime <= s.startTime ? "border-danger" : "border-line-strong"}`} />
                     {canManageAttendance && <button type="button" aria-label={tr().ops.removeShift} onClick={() => setW({ ...w, [d]: list.filter((_, j) => j !== i) })} className="text-ink-faint hover:text-danger"><IconClose size={12} /></button>}
                   </div>
                 ))}
-                {list.length === 0 && <span className="pt-1 text-[12.5px] text-ink-muted">{tr().ops.off}</span>}
+                {list.length === 0 && <span className="pt-1 text-[13px] text-ink-muted">{tr().ops.off}</span>}
                 {canManageAttendance && list.length < 3 && <div><Button size="sm" variant="ghost" onClick={() => setW({ ...w, [d]: [...list, { startTime: "08:00", endTime: "17:00" }] })}><IconPlus size={12} /> {tr().ops.addShift}</Button></div>}
               </div>
             </li>
@@ -229,29 +227,11 @@ export function KpiSection() {
   return (
     <Card title={tr().ops.kpiWeights} hint={tr().ops.kpiHint}>
       <div className="grid grid-cols-3 gap-3 max-sm:grid-cols-2">
-        {KPI_FIELDS.map((k) => <Field key={k} label={tr().kpiField[k]}>{(p) => <Input {...p} type="number" min={0} className="font-mono" value={w[k] ?? ""} onChange={(e) => setW({ ...w, [k]: e.target.value })} />}</Field>)}
+        {KPI_FIELDS.map((k) => <Field key={k} label={tr().kpiField[k]}>{(p) => <Input {...p} type="number" min={0} className="tabular-nums" value={w[k] ?? ""} onChange={(e) => setW({ ...w, [k]: e.target.value })} />}</Field>)}
       </div>
-      <p className={`mt-3 text-[13px] ${sum === 100 ? "text-success" : "text-warning"}`}>{tr().ops.total} <span className="font-mono font-semibold">{sum}</span> {sum !== 100 && tr().ops.not100}</p>
+      <p className={`mt-3 text-[14px] ${sum === 100 ? "text-success" : "text-warning"}`}>{tr().ops.total} <span className="tabular-nums font-semibold">{sum}</span> {sum !== 100 && tr().ops.not100}</p>
       <div className="mt-3"><Button variant="primary" loading={saveKpiSettings.isPending} onClick={() => saveKpiSettings.mutate(Object.fromEntries(KPI_FIELDS.map((k) => [k, Number(w[k]) || 0])) as never, { onSuccess: () => toast.success(tr().ops.kpiSaved), onError: (e) => toast.error(e) })}>{tr().ops.save}</Button></div>
     </Card>
-  );
-}
-
-export function NotificationsSection() {
-  const [perm, setPerm] = useState<NotificationPermission | "unsupported">("default");
-  useEffect(() => setPerm(typeof Notification === "undefined" ? "unsupported" : Notification.permission), []);
-  return (
-    <div className="flex flex-col gap-4">
-      <Card title={tr().ops.inApp} hint={tr().ops.inAppHint}>
-        <Badge tone="success">{tr().ops.active}</Badge>
-      </Card>
-      <Card title={tr().ops.browser}>
-        <p className="mb-2 text-[13px] text-ink-2">{tr().ops.permission} <Badge tone={perm === "granted" ? "success" : perm === "denied" ? "danger" : "neutral"}>{perm === "granted" ? tr().ops.granted : perm === "denied" ? tr().ops.denied : perm === "unsupported" ? tr().ops.unsupported : tr().ops.notAsked}</Badge></p>
-        <p className="mb-3 text-[12.5px] text-ink-muted">{tr().ops.pushInfo}</p>
-        {perm === "default" && <Button onClick={() => enablePush(getLang()).then(() => setPerm(pushPermission()))}>{tr().ops.allow}</Button>}
-        {perm === "denied" && <Alert tone="warning">{tr().ops.reenable}</Alert>}
-      </Card>
-    </div>
   );
 }
 
@@ -262,7 +242,7 @@ export function IntegrationsSection() {
       <Card title={tr().ops.publicFb} hint={tr().ops.publicFbHint}>
         <ul className="divide-y divide-line-row">
           {projects.map((p) => <ProjectFeedbackRow key={p.id} id={p.id} name={p.name} ws={workspaceId} manage={isManager} />)}
-          {projects.length === 0 && <li className="py-3 text-[13px] text-ink-muted">{tr().ops.noProjects}</li>}
+          {projects.length === 0 && <li className="py-3 text-[14px] text-ink-muted">{tr().ops.noProjects}</li>}
         </ul>
       </Card>
       <GitIntegrationsCard />
@@ -275,10 +255,10 @@ function ProjectFeedbackRow({ id, name, ws, manage }: { id: string; name: string
   const url = q.data?.token && typeof window !== "undefined" ? `${window.location.origin}/f/${q.data.token}` : "";
   return (
     <li className="flex flex-wrap items-center gap-3 py-2.5">
-      <span className="min-w-[140px] flex-1 text-[13px] font-medium">{name}</span>
+      <span className="min-w-[140px] flex-1 text-[14px] font-medium">{name}</span>
       <Badge tone={q.data?.enabled ? "success" : "neutral"}>{q.isLoading ? "…" : q.data?.enabled ? tr().ops.on : tr().ops.offState}</Badge>
       {q.data?.enabled && url && <Button size="sm" onClick={() => navigator.clipboard.writeText(url).then(() => toast.success(tr().ops.copied), () => toast.error(tr().ops.copyFailed))}>{tr().ops.copyLink}</Button>}
-      {manage && <a href={`/projects/${id}/feedback`} className="text-[12.5px] font-medium text-accent-ink">{tr().ops.manage}</a>}
+      {manage && <a href={`/projects/${id}/feedback`} className="text-[13px] font-medium text-accent-ink">{tr().ops.manage}</a>}
     </li>
   );
 }
@@ -288,16 +268,16 @@ export function AuditSection() {
   const q = useQuery({ queryKey: [...qk.history(workspaceId), "audit"], queryFn: () => fetchAll((p) => getWorkspaceHistory(workspaceId, p), 50, 4), enabled: !!workspaceId });
   if (q.isLoading) return <Skeleton className="h-48" />;
   return (
-    <div className="overflow-hidden rounded-lg border border-line bg-surface">
+    <div className="overflow-hidden bleed border-t border-line">
       <ul>
         {(q.data ?? []).map((h) => (
-          <li key={h.id} className="flex items-center gap-3 border-b border-line-row px-4 py-2 text-[12.5px] last:border-b-0">
+          <li key={h.id} className="flex items-center gap-3 border-b border-line-row px-4 py-2 text-[13px] last:border-b-0">
             <Avatar link person={{ id: h.changedBy.id, name: h.changedBy.name, avatar: h.changedBy.avatar }} size="xs" />
             <span className="min-w-0 flex-1 truncate"><span className="font-medium">{h.changedBy.name}</span> {tr().ops.changed} <span className="font-medium">{h.field}</span>{h.oldValue || h.newValue ? <span className="text-ink-muted"> : {h.oldValue || "—"} → {h.newValue || "—"}</span> : null}</span>
-            <span className="shrink-0 text-[11.5px] text-ink-faint">{fmtRelative(h.createdAt)}</span>
+            <span className="shrink-0 text-[12.5px] text-ink-faint">{fmtRelative(h.createdAt)}</span>
           </li>
         ))}
-        {q.data?.length === 0 && <li className="px-4 py-8 text-center text-[13px] text-ink-muted">{tr().ops.noChanges}</li>}
+        {q.data?.length === 0 && <li className="px-4 py-8 text-center text-[14px] text-ink-muted">{tr().ops.noChanges}</li>}
       </ul>
     </div>
   );
@@ -310,11 +290,11 @@ export function WhatsNewSection() {
     <div className="flex flex-col gap-4">
       {(q.data ?? []).map((r) => (
         <Card key={r.id} title={tr().ops.version(r.version)}>
-          <p className="-mt-2 mb-2 font-mono text-[11.5px] text-ink-faint">{fmtDate(r.publishedAt)}</p>
+          <p className="-mt-2 mb-2 tabular-nums text-[12.5px] text-ink-faint">{fmtDate(r.publishedAt)}</p>
           <ReleaseNotes notes={r.notes ?? []} />
         </Card>
       ))}
-      {q.data?.length === 0 && <p className="text-[13px] text-ink-muted">{tr().ops.noNotes}</p>}
+      {q.data?.length === 0 && <p className="text-[14px] text-ink-muted">{tr().ops.noNotes}</p>}
     </div>
   );
 }

@@ -8,6 +8,7 @@ export const hueVars = (h: Hue): CSSProperties =>
     ? ({ "--h": "var(--accent-ink)", "--hs": "var(--accent-soft)", "--hl": "var(--accent-border)", "--hv": "var(--accent)" } as CSSProperties)
     : ({ "--h": `var(--${h})`, "--hs": `var(--${h}-soft)`, "--hl": `var(--${h}-line)`, "--hv": `var(--${h}-vivid)` }) as CSSProperties;
 
+/** Colour of each sidebar icon. */
 export const NAV_HUE = {
   home: "accent",
   inbox: "rose",

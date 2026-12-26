@@ -41,7 +41,7 @@ export function SetPasswordForm({ token, oldPassword, onDone, onCancel }: { toke
       <Field label={t.login.confirmPassword} required>
         {(p) => <Input {...p} type="password" autoComplete="new-password" value={again} onChange={(e) => setAgain(e.target.value)} />}
       </Field>
-      {error && <p role="alert" className="text-[12.5px] font-medium text-danger">{error}</p>}
+      {error && <p role="alert" className="text-[13px] font-medium text-danger">{error}</p>}
       <Button type="submit" variant="primary" loading={busy} disabled={!pw || !again}>{t.setPassword.submit}</Button>
       {onCancel && <Button variant="ghost" disabled={busy} onClick={onCancel}>{t.forgot.back}</Button>}
     </form>

@@ -14,8 +14,8 @@ export function RoleChip({ role, size = "sm" }: { role: Pick<RoleResponse, "name
     <span
       style={hueVars(asHue(role.color))}
       title={role.description || role.name}
-      className={`inline-flex max-w-[160px] shrink-0 items-center gap-1 truncate rounded-full border border-(--hl) bg-(--hs) font-medium text-(--h) ${
-        size === "xs" ? "h-[18px] px-1.5 text-[10.5px]" : "h-[22px] px-2 text-[11.5px]"
+      className={`inline-flex max-w-[160px] shrink-0 items-center gap-1 truncate rounded-sm bg-(--hs) font-medium text-(--h) ${
+        size === "xs" ? "h-[18px] px-1.5 text-[12px]" : "h-[22px] px-2 text-[12.5px]"
       }`}
     >
       <span className="size-1.5 shrink-0 rounded-full bg-(--hv)" aria-hidden="true" />
@@ -33,7 +33,7 @@ export function RoleChips({ roles, ids, max = 3, size = "sm" }: { roles: RoleRes
   return (
     <span className="flex min-w-0 flex-wrap items-center gap-1">
       {shown.map((r) => <RoleChip key={r.id} role={r} size={size} />)}
-      {rest > 0 && <span className="text-[11px] text-ink-faint" title={held.slice(max).map((r) => r.name).join(", ")}>+{rest}</span>}
+      {rest > 0 && <span className="text-[12px] text-ink-faint" title={held.slice(max).map((r) => r.name).join(", ")}>+{rest}</span>}
     </span>
   );
 }

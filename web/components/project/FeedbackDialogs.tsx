@@ -129,12 +129,12 @@ function Detail({ feedback: f, projectId, onClose }: { feedback: ProjectFeedback
     .slice(0, 6);
 
   return (
-    <div className="flex flex-col gap-4 text-[13px]">
+    <div className="flex flex-col gap-4 text-[14px]">
       <div className="flex flex-wrap items-center gap-2">
         <Badge>{FEEDBACK_TYPE_LABEL[f.feedbackType]}</Badge>
         <Badge>{PRIORITY_META[PRIORITY_LEVELS.find((l) => PRIORITY_META[l].api === f.priority) ?? 3].tag}</Badge>
         <span className="text-ink-muted">{f.submitterName}{f.submitterCompany ? ` · ${f.submitterCompany}` : ""}</span>
-        <span className="ml-auto font-mono text-[11.5px] text-ink-faint">{fmtDateTime(f.createdAt)}</span>
+        <span className="ml-auto tabular-nums text-[12.5px] text-ink-faint">{fmtDateTime(f.createdAt)}</span>
       </div>
       <p className="whitespace-pre-wrap rounded-md bg-hover p-3 leading-relaxed text-ink-2">{f.content}</p>
       {(f.images ?? []).length > 0 && (
@@ -156,16 +156,16 @@ function Detail({ feedback: f, projectId, onClose }: { feedback: ProjectFeedback
         )}
       </Field>
 
-      <div className="flex flex-col gap-2 rounded-lg border border-line p-3">
-        <p className="text-[12px] font-medium text-ink-2">{tr().fbDialog.responseVisible}</p>
+      <div className="flex flex-col gap-2 border-t border-line pt-3">
+        <p className="text-[13px] font-medium text-ink-2">{tr().fbDialog.responseVisible}</p>
         <Textarea aria-label={tr().fbDialog.response} rows={3} value={response} onChange={(e) => setResponse(e.target.value)} placeholder={tr().fbDialog.responsePh} />
         <div className="flex flex-wrap items-center gap-2">
-          <label className="flex items-center gap-2 text-[12px] text-ink-muted">
+          <label className="flex items-center gap-2 text-[13px] text-ink-muted">
             {tr().fbDialog.expected}
-            <input type="date" max="9999-12-31" value={fixDate} onChange={(e) => setFixDate(e.target.value)} className="h-ctl-sm rounded-md border border-line-strong bg-surface px-2 font-mono text-[12px] text-ink" />
+            <input type="date" max="9999-12-31" value={fixDate} onChange={(e) => setFixDate(e.target.value)} className="h-ctl-sm rounded-md bg-surface-sunken px-2 tabular-nums text-[13px] text-ink" />
           </label>
           <span className="flex-1" />
-          {f.respondedAt && <span className="text-[11.5px] text-ink-faint">{tr().fbDialog.responded(fmtDate(f.respondedAt), f.respondedBy?.name ?? "")}</span>}
+          {f.respondedAt && <span className="text-[12.5px] text-ink-faint">{tr().fbDialog.responded(fmtDate(f.respondedAt), f.respondedBy?.name ?? "")}</span>}
           <Button
             size="sm"
             variant="primary"
@@ -180,7 +180,7 @@ function Detail({ feedback: f, projectId, onClose }: { feedback: ProjectFeedback
 
       <div className="flex flex-col gap-2">
         <div className="flex items-center gap-2">
-          <p className="text-[12px] font-medium text-ink-2">{tr().fbDialog.tasks}</p>
+          <p className="text-[13px] font-medium text-ink-2">{tr().fbDialog.tasks}</p>
           <span className="flex-1" />
           <Button
             size="sm"
@@ -197,8 +197,8 @@ function Detail({ feedback: f, projectId, onClose }: { feedback: ProjectFeedback
           {(f.tasks ?? []).map((t) => {
             const full = byCode.get(t.code);
             return (
-              <span key={t.code} className="inline-flex items-center gap-1.5 rounded-md border border-line px-2 py-1 text-[12px]">
-                <span className="font-mono text-ink-faint">{t.code}</span>
+              <span key={t.code} className="inline-flex items-center gap-1.5 rounded-md bg-surface-sunken px-2 py-1 text-[13px]">
+                <span className="tabular-nums text-ink-faint">{t.code}</span>
                 <StatusChip status={t.status as TaskResponse["status"]} size="sm" />
                 {full && (
                   <button type="button" aria-label={tr().fbDialog.unlink(t.code)} onClick={() => unlink.mutate({ id: f.id, taskId: full.id }, err)} className="text-ink-faint hover:text-danger">
@@ -215,7 +215,7 @@ function Detail({ feedback: f, projectId, onClose }: { feedback: ProjectFeedback
             {candidates.map((t) => (
               <li key={t.id}>
                 <button type="button" onClick={() => link.mutate({ id: f.id, taskId: t.id }, { onSuccess: () => setQ(""), ...err })} className="flex h-8 w-full items-center gap-2 rounded-md px-2 text-left hover:bg-hover">
-                  <span className="font-mono text-[11.5px] text-ink-faint">{t.code}</span>
+                  <span className="tabular-nums text-[12.5px] text-ink-faint">{t.code}</span>
                   <span className="truncate">{t.title}</span>
                 </button>
               </li>

@@ -35,18 +35,18 @@ export function LateLogs() {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center"><h2 className="text-[13px] font-semibold">{tr().lateLogs.title(list.length)}</h2><span className="flex-1" /><Button size="sm" variant="primary" onClick={() => setEdit("new")}><IconPlus size={13} /> {tr().lateLogs.add}</Button></div>
-      {q.isLoading ? <Skeleton className="h-32" /> : list.length === 0 ? <EmptyState icon={<IconClock size={26} />} title={tr().lateLogs.none} className="rounded-lg border border-line bg-surface py-10" /> : (
-        <ul className="overflow-hidden rounded-lg border border-line bg-surface">
+      <div className="flex items-center"><h2 className="text-[14px] font-semibold">{tr().lateLogs.title(list.length)}</h2><span className="flex-1" /><Button size="sm" variant="primary" onClick={() => setEdit("new")}><IconPlus size={13} /> {tr().lateLogs.add}</Button></div>
+      {q.isLoading ? <Skeleton className="h-32" /> : list.length === 0 ? <EmptyState icon={<IconClock size={26} />} title={tr().lateLogs.none} className="py-10" /> : (
+        <ul className="overflow-hidden bleed border-t border-line">
           {list.map((l) => (
             <li key={l.id} className="flex items-start gap-3 border-b border-line-row px-4 py-3 last:border-b-0">
               <Avatar link person={{ id: l.lateUser.id, name: l.lateUser.name, avatar: l.lateUser.avatar }} size="md" />
               <div className="min-w-0 flex-1">
-                <p className="text-[13px]"><span className="font-semibold">{l.lateUser.name}</span> <span className="font-mono text-[12px] text-ink-muted">· {fmtDateTime(l.lateTime)}</span></p>
-                <p className="whitespace-pre-wrap break-words text-[12.5px] text-ink-2">{l.content}</p>
-                <p className="mt-0.5 text-[11.5px] text-ink-faint">{tr().lateLogs.by(l.creator.name)}</p>
+                <p className="text-[14px]"><span className="font-semibold">{l.lateUser.name}</span> <span className="tabular-nums text-[13px] text-ink-muted">· {fmtDateTime(l.lateTime)}</span></p>
+                <p className="whitespace-pre-wrap break-words text-[13px] text-ink-2">{l.content}</p>
+                <p className="mt-0.5 text-[12.5px] text-ink-faint">{tr().lateLogs.by(l.creator.name)}</p>
               </div>
-              <span className="font-mono text-[12.5px] font-medium">{l.estimate}h</span>
+              <span className="tabular-nums text-[13px] font-medium">{l.estimate}h</span>
               {(canManagePerformance || l.creator.id === user?.id) && (
                 <span className="flex">
                   <IconButton label={tr().lateLogs.edit} variant="ghost" size="sm" onClick={() => setEdit(l)}><IconEdit size={13} /></IconButton>
@@ -83,7 +83,7 @@ function Form({ log, onClose }: { log: LateLogResponse | null; onClose: () => vo
       {!log && <Field label={tr().lateLogs.person} required>{(p) => <Select {...p} value={userId} onChange={(e) => setUserId(e.target.value)}><option value="">{tr().lateLogs.pickMember}</option>{members.map((m) => <option key={m.userId} value={m.userId}>{m.userName}</option>)}</Select>}</Field>}
       <div className="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
         <Field label={tr().lateLogs.time} required>{(p) => <Input {...p} type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} />}</Field>
-        <Field label={tr().lateLogs.estimate} required>{(p) => <Input {...p} type="number" min={0} step="0.5" className="font-mono" value={estimate} onChange={(e) => setEstimate(e.target.value)} />}</Field>
+        <Field label={tr().lateLogs.estimate} required>{(p) => <Input {...p} type="number" min={0} step="0.5" className="tabular-nums" value={estimate} onChange={(e) => setEstimate(e.target.value)} />}</Field>
       </div>
       <Field label={tr().lateLogs.content} required>{(p) => <Textarea {...p} rows={3} value={content} onChange={(e) => setContent(e.target.value)} />}</Field>
       <div className="flex justify-end gap-2"><Button onClick={onClose}>{tr().lateLogs.cancel}</Button><Button type="submit" variant="primary" loading={createLateLog.isPending || updateLateLog.isPending} disabled={!ok}>{tr().lateLogs.save}</Button></div>

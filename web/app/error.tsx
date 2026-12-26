@@ -17,13 +17,13 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
         <IconAlert size={22} />
       </span>
       <h1 className="text-[22px] font-semibold text-ink">{tr().errors.errorTitle}</h1>
-      <p className="max-w-[380px] text-[14px] text-ink-muted">
+      <p className="max-w-[380px] text-[15px] text-ink-muted">
         {tr().errors.errorDesc}
       </p>
       <button
         type="button"
         onClick={() => reset()}
-        className="mt-2 inline-flex h-ctl items-center gap-2 rounded-md bg-accent px-4 text-[13px] font-medium text-accent-on shadow-accent hover:bg-accent-hover"
+        className="mt-2 inline-flex h-ctl items-center gap-2 rounded-md bg-accent px-4 text-[14px] font-medium text-accent-on hover:bg-accent-hover"
       >
         <IconArrowLeft size={15} /> {tr().errors.retry}
       </button>

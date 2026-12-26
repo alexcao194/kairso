@@ -28,7 +28,7 @@ const messages: Modules["ui"] = {
     uploadFailed: (status: number) => `Échec de l’envoi (${status})`,
     workspaceLinkReadonly: "Les liens de l’espace de travail ne sont pas modifiables — supprimez le lien et recréez-le",
     overdue: "En retard",
-    overdueSr: " (en retard)",
+    lateDays: (n: number) => `${n} j de retard`,
     today: "Aujourd’hui",
     noTasks: "Aucune tâche pour le moment",
     addTaskTo: (col: string) => `Ajouter une tâche à ${col}`,

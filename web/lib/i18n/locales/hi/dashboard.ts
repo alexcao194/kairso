@@ -13,6 +13,8 @@ const messages: Modules["dashboard"] = {
     people: "लोग",
     plan: "महीने का प्लान",
     planHint: "इस महीने ड्यू टास्क",
+    pace: "पूरे हुए और नियत, महीने का कुल जोड़",
+    due: "नियत",
     planNone: "इस महीने कोई टास्क ड्यू नहीं है।",
     planLeft: (n: number) => `${n} बाकी`,
     planDone: "पूरे",

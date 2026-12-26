@@ -7,19 +7,19 @@ type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size = "md" | "sm";
 
 const variantClass: Record<Variant, string> = {
-  primary: "bg-accent text-accent-on border-transparent shadow-accent font-medium hover:bg-accent-hover",
-  secondary: "bg-surface text-ink border-line-strong hover:bg-accent-soft hover:border-accent-border hover:text-accent-ink",
-  ghost: "bg-transparent text-ink-2 border-transparent hover:bg-hover",
-  danger: "bg-surface text-danger border-danger-border hover:bg-danger-bg",
+  primary: "bg-accent text-accent-on font-semibold hover:bg-accent-hover",
+  secondary: "bg-surface-sunken text-ink font-medium hover:bg-hover",
+  ghost: "bg-transparent text-ink-2 font-medium hover:bg-hover hover:text-ink",
+  danger: "bg-danger-bg text-danger font-semibold hover:brightness-95",
 };
 
 const sizeClass: Record<Size, string> = {
-  md: "h-ctl px-3.5 text-[13px]",
-  sm: "h-ctl-sm px-2.5 text-[12px]",
+  md: "h-ctl px-3.5 text-[14px]",
+  sm: "h-ctl-sm px-2.5 text-[13px]",
 };
 
 const base =
-  "relative inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md border transition-colors disabled:cursor-not-allowed disabled:border-line disabled:bg-hover disabled:text-ink-disabled";
+  "relative inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md transition-colors disabled:cursor-not-allowed disabled:bg-surface-sunken disabled:text-ink-disabled";
 
 export function Button({
   variant = "secondary",
@@ -89,7 +89,7 @@ export function IconButton({
       type="button"
       aria-label={label}
       title={label}
-      className={`inline-flex shrink-0 items-center justify-center rounded-md border transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+      className={`inline-flex shrink-0 items-center justify-center rounded-md transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
         variant === "secondary" ? "text-ink-2" : ""
       } ${variantClass[variant]} ${size === "md" ? "size-ctl" : "size-ctl-sm"} ${className}`}
       {...rest}

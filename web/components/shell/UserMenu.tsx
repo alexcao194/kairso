@@ -23,8 +23,8 @@ export function UserMenu({ collapsed, onNavigate }: { collapsed?: boolean; onNav
       <Avatar person={{ id: user?.id, name: user?.name, avatar: user?.avatar }} size="md" />
       {!collapsed && (
         <span className="flex min-w-0 flex-1 flex-col leading-tight">
-          <span className="truncate text-[12.5px] font-medium text-ink">{user?.name ?? t.userMenu.userFallback}</span>
-          <span className="truncate text-[10.5px] text-ink-faint">{user?.email ?? `@${user?.alias ?? ""}`}</span>
+          <span className="truncate text-[13px] font-medium text-ink">{user?.name ?? t.userMenu.userFallback}</span>
+          <span className="truncate text-[12px] text-ink-faint">{user?.email ?? `@${user?.alias ?? ""}`}</span>
         </span>
       )}
     </Link>

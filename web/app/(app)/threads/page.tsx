@@ -42,7 +42,7 @@ export default function ThreadsPage() {
       <TopBar>
         <Breadcrumb items={[{ label: tr().threads.title }]} />
         <TopBarSpacer />
-        <span className="font-mono text-[12px] text-ink-muted">{tr().threads.count(threads.length)}</span>
+        <span className="tabular-nums text-[13px] text-ink-muted">{tr().threads.count(threads.length)}</span>
       </TopBar>
       <div className="flex min-h-0 flex-1">
         <div className={`flex w-[400px] shrink-0 flex-col border-r border-line bg-surface max-lg:w-full ${id ? "max-lg:hidden" : ""}`}>
@@ -80,18 +80,18 @@ export default function ThreadsPage() {
                     >
                       {active && <span className="absolute inset-y-0 left-0 w-0.5 bg-accent" aria-hidden="true" />}
                       <span className="flex items-center gap-2">
-                        <span className="font-mono text-[11px] text-ink-faint">{t.code}</span>
-                        <span className="truncate text-[11.5px] text-ink-faint">{projectById(t.projectId)?.name}</span>
+                        <span className="tabular-nums text-[12px] text-ink-faint">{t.code}</span>
+                        <span className="truncate text-[12.5px] text-ink-faint">{projectById(t.projectId)?.name}</span>
                         <span className="flex-1" />
                         {t.mentioned && <Badge tone="accent">{tr().threads.mentioned}</Badge>}
                         {!!t.unreadCommentCount && <Badge tone="danger">{tr().threads.newCount(t.unreadCommentCount)}</Badge>}
                       </span>
-                      <span className="truncate text-[13px] font-semibold text-ink">{t.title}</span>
+                      <span className="truncate text-[14px] font-semibold text-ink">{t.title}</span>
                       {c && (
                         <span className="flex items-start gap-2">
                           <Avatar person={{ id: c.authorId, name: c.authorName, avatar: c.authorAvatar }} size="xs" />
-                          <span className="line-clamp-2 min-w-0 flex-1 text-[12.5px] text-ink-2"><span className="font-medium">{c.authorName}: </span>{plain(c.content ?? "") || tr().threads.attachment}</span>
-                          <span className="shrink-0 text-[11px] text-ink-faint">{fmtRelative(c.createdAt)}</span>
+                          <span className="line-clamp-2 min-w-0 flex-1 text-[13px] text-ink-2"><span className="font-medium">{c.authorName}: </span>{plain(c.content ?? "") || tr().threads.attachment}</span>
+                          <span className="shrink-0 text-[12px] text-ink-faint">{fmtRelative(c.createdAt)}</span>
                         </span>
                       )}
                     </button>
@@ -120,14 +120,14 @@ function ThreadPane({ taskId, onBack }: { taskId: string; onBack: () => void }) 
         {task.isLoading ? <Skeleton className="h-8 w-64" /> : t ? (
           <>
             <div className="min-w-0 flex-1">
-              <p className="flex items-center gap-2 text-[11.5px] text-ink-faint"><span className="font-mono">{t.code}</span><StatusChip status={t.status} size="sm" /></p>
-              <h2 className="truncate text-[14px] font-semibold">{t.title}</h2>
+              <p className="flex items-center gap-2 text-[12.5px] text-ink-faint"><span className="tabular-nums">{t.code}</span><StatusChip status={t.status} size="sm" /></p>
+              <h2 className="truncate text-[15px] font-semibold">{t.title}</h2>
             </div>
-            <Link href={`/projects/${t.projectId}/tasks?task=${t.id}`} className="inline-flex h-ctl-sm items-center gap-1.5 rounded-md border border-line-strong px-2.5 text-[12px] text-ink-2 hover:bg-hover">
+            <Link href={`/projects/${t.projectId}/tasks?task=${t.id}`} className="inline-flex h-ctl-sm items-center gap-1.5 rounded-md bg-surface-sunken px-2.5 text-[13px] text-ink-2 hover:bg-hover">
               <IconExternal size={12} /> {tr().threads.openTask}
             </Link>
           </>
-        ) : <span className="text-[13px] text-danger">{tr().threads.loadFailed}</span>}
+        ) : <span className="text-[14px] text-danger">{tr().threads.loadFailed}</span>}
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto"><CommentList taskId={taskId} /></div>
       <CommentComposer taskId={taskId} />

@@ -53,13 +53,13 @@ export function WorkspaceSwitcher({ collapsed }: { collapsed?: boolean }) {
           {workspace?.avatar ? (
             <Avatar person={{ id: workspace.id, name: workspace.name, avatar: workspace.avatar }} size="md" />
           ) : (
-            <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-accent text-[14px] font-bold text-accent-on">
+            <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-accent text-[15px] font-bold text-accent-on">
               {initial}
             </span>
           )}
           {!collapsed && (
             <>
-              <span className="flex-1 truncate text-[13px] font-semibold">{workspace?.name ?? "Kairso"}</span>
+              <span className="flex-1 truncate text-[15px] font-bold tracking-[-0.01em]">{workspace?.name ?? "Kairso"}</span>
               {pending.length > 0 && <span className="size-2 rounded-full bg-danger" aria-label={tr().wsSwitcher.newInvite} />}
               <IconChevronDown size={14} className={`text-ink-faint transition-transform ${open ? "rotate-180" : ""}`} />
             </>
@@ -69,7 +69,7 @@ export function WorkspaceSwitcher({ collapsed }: { collapsed?: boolean }) {
     >
       {(close) => (
         <div className="flex w-[264px] flex-col">
-          <p className="px-2 py-1 text-[11px] font-medium uppercase tracking-wide text-ink-faint">{tr().system.words.workspace}</p>
+          <p className="px-2 py-1 text-[12px] font-medium text-ink-faint">{tr().system.words.workspace}</p>
           {workspaces.map((w) => (
             <button
               key={w.id}
@@ -78,14 +78,14 @@ export function WorkspaceSwitcher({ collapsed }: { collapsed?: boolean }) {
                 setWorkspaceId(w.id);
                 close();
               }}
-              className={`flex h-9 items-center gap-2 rounded-md px-2 text-left text-[13px] hover:bg-hover ${
+              className={`flex h-9 items-center gap-2 rounded-md px-2 text-left text-[14px] hover:bg-hover ${
                 w.id === workspace?.id ? "font-medium text-ink" : "text-ink-2"
               }`}
             >
               {w.avatar ? (
                 <Avatar person={{ id: w.id, name: w.name, avatar: w.avatar }} size="sm" />
               ) : (
-                <span className="inline-flex size-5 shrink-0 items-center justify-center rounded bg-accent text-[11px] font-bold text-accent-on">
+                <span className="inline-flex size-5 shrink-0 items-center justify-center rounded bg-accent text-[12px] font-bold text-accent-on">
                   {w.name.charAt(0).toUpperCase()}
                 </span>
               )}
@@ -97,12 +97,12 @@ export function WorkspaceSwitcher({ collapsed }: { collapsed?: boolean }) {
           {pending.length > 0 && (
             <>
               <div className="my-1 h-px bg-line" />
-              <p className="px-2 py-1 text-[11px] font-medium uppercase tracking-wide text-ink-faint">
+              <p className="px-2 py-1 text-[12px] font-medium text-ink-faint">
                 {tr().wsSwitcher.invites(pending.length)}
               </p>
               {pending.map((inv) => (
                 <div key={inv.id} className="flex flex-col gap-1.5 rounded-md px-2 py-1.5">
-                  <p className="text-[12.5px] text-ink">
+                  <p className="text-[13px] text-ink">
                     <span className="font-medium">{inv.inviterName}</span> {tr().wsSwitcher.invitedYouTo}{" "}
                     <span className="font-medium">{inv.workspaceName}</span>
                   </p>
@@ -135,7 +135,7 @@ export function WorkspaceSwitcher({ collapsed }: { collapsed?: boolean }) {
               close();
               openCreateWorkspace();
             }}
-            className="flex h-9 items-center gap-2 rounded-md px-2 text-[13px] text-ink-2 hover:bg-hover"
+            className="flex h-9 items-center gap-2 rounded-md px-2 text-[14px] text-ink-2 hover:bg-hover"
           >
             <IconPlus size={14} className="text-ink-faint" />
             {tr().wsSwitcher.createNew}

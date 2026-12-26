@@ -43,7 +43,7 @@ export default function ProjectFeedbackPage({ params }: { params: Promise<{ proj
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <section aria-label={tr().fbPage.publicLink} className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-surface px-4 py-2.5">
-        <span className="flex items-center gap-2 text-[13px] font-medium"><IconGlobe size={14} className="text-ink-faint" /> {tr().fbPage.publicPage}</span>
+        <span className="flex items-center gap-2 text-[14px] font-medium"><IconGlobe size={14} className="text-ink-faint" /> {tr().fbPage.publicPage}</span>
         {isManager ? (
           <Switch
             label={tr().fbPage.enablePublic}
@@ -56,7 +56,7 @@ export default function ProjectFeedbackPage({ params }: { params: Promise<{ proj
         )}
         {settings.data?.enabled && publicUrl && (
           <>
-            <code className="max-w-[320px] truncate rounded bg-hover px-2 py-1 font-mono text-[11.5px] text-ink-2">{publicUrl}</code>
+            <code className="max-w-[320px] truncate rounded bg-hover px-2 py-1 font-mono text-[12.5px] text-ink-2">{publicUrl}</code>
             <Button size="sm" onClick={() => navigator.clipboard.writeText(publicUrl).then(() => toast.success(tr().fbPage.copied), () => toast.error(tr().fbPage.copyFailed))}>
               <IconCopy size={13} /> {tr().fbPage.copy}
             </Button>
@@ -72,7 +72,7 @@ export default function ProjectFeedbackPage({ params }: { params: Promise<{ proj
                 >
                   <IconRefresh size={13} /> {tr().fbPage.regen}
                 </Button>
-                <label className="flex items-center gap-2 text-[12.5px] text-ink-2">
+                <label className="flex items-center gap-2 text-[13px] text-ink-2">
                   <Switch label={tr().fbPage.showTimelineLabel} checked={!!settings.data.showModuleTimeline} onChange={(v) => sm.showTimeline.mutate(v, fail)} />
                   {tr().fbPage.showTimeline}
                 </label>
@@ -104,7 +104,7 @@ export default function ProjectFeedbackPage({ params }: { params: Promise<{ proj
           {FEEDBACK_TYPES.map((t) => <option key={t} value={t}>{FEEDBACK_TYPE_LABEL[t]}</option>)}
         </Select>
         <span className="flex-1" />
-        <span className="shrink-0 font-mono text-[12px] text-ink-muted">{tr().fbPage.count(list.data?.stats?.totalCount ?? items.length)}</span>
+        <span className="shrink-0 tabular-nums text-[13px] text-ink-muted">{tr().fbPage.count(list.data?.stats?.totalCount ?? items.length)}</span>
         <Button size="sm" variant="primary" onClick={() => setCreating(true)}><IconPlus size={13} /> {tr().fbPage.add}</Button>
       </div>
 
@@ -121,18 +121,18 @@ export default function ProjectFeedbackPage({ params }: { params: Promise<{ proj
             return (
               <li key={f.id} className="border-b border-line-row">
                 <button type="button" onClick={() => setOpen(f.id)} className="flex min-h-[52px] w-full items-center gap-3 px-4 py-2 text-left hover:bg-row-hover">
-                  <span className="w-[84px] shrink-0 font-mono text-[12px] text-ink-faint">{f.code}</span>
+                  <span className="w-[84px] shrink-0 tabular-nums text-[13px] text-ink-faint">{f.code}</span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">
-                      <span className="truncate text-[13px] font-medium text-ink">{f.featureName}</span>
+                      <span className="truncate text-[14px] font-medium text-ink">{f.featureName}</span>
                       <Badge tone={FEEDBACK_TYPE_TONE[f.feedbackType]}>{FEEDBACK_TYPE_LABEL[f.feedbackType]}</Badge>
-                      {lvl !== null && <span className="font-mono text-[11px]" style={{ color: PRIORITY_META[lvl].color }}>{PRIORITY_META[lvl].tag}</span>}
+                      {lvl !== null && <span className="tabular-nums text-[12px]" style={{ color: PRIORITY_META[lvl].color }}>{PRIORITY_META[lvl].tag}</span>}
                     </span>
-                    <span className="block truncate text-[12px] text-ink-muted">{f.submitterName}{f.submitterCompany ? ` · ${f.submitterCompany}` : ""} — {f.content}</span>
+                    <span className="block truncate text-[13px] text-ink-muted">{f.submitterName}{f.submitterCompany ? ` · ${f.submitterCompany}` : ""} — {f.content}</span>
                   </span>
-                  {(f.tasks ?? []).length > 0 && <span className="shrink-0 font-mono text-[11.5px] text-ink-muted max-sm:hidden">{tr().system.words.taskCount(f.tasks.length)}</span>}
+                  {(f.tasks ?? []).length > 0 && <span className="shrink-0 tabular-nums text-[12.5px] text-ink-muted max-sm:hidden">{tr().system.words.taskCount(f.tasks.length)}</span>}
                   <Badge tone={FEEDBACK_STATUS_TONE[f.status]}>{FEEDBACK_STATUS_LABEL[f.status]}</Badge>
-                  <span className="w-[68px] shrink-0 text-right font-mono text-[11.5px] text-ink-faint max-sm:hidden">{fmtDate(f.createdAt)}</span>
+                  <span className="w-[68px] shrink-0 text-right tabular-nums text-[12.5px] text-ink-faint max-sm:hidden">{fmtDate(f.createdAt)}</span>
                 </button>
               </li>
             );

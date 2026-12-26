@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { Pile } from "@/components/seasonal/Cover";
 import { IconAlert } from "@/components/icons";
 import { Button } from "./Button";
-import { hueVars, type Hue } from "@/lib/domain/hue";
 import { tr } from "@/lib/i18n";
 
 export function Spinner({ size = 16 }: { size?: number }) {
@@ -28,7 +27,7 @@ export function Skeleton({ className = "", style }: { className?: string; style?
   return <div aria-hidden="true" style={style} className={`animate-pulse rounded-md bg-hover ${className}`} />;
 }
 
-export function SkeletonRows({ rows = 6, height = 36 }: { rows?: number; height?: number }) {
+export function SkeletonRows({ rows = 6, height = 44 }: { rows?: number; height?: number }) {
   return (
     <div role="status" aria-label={tr().ui.loading}>
       {Array.from({ length: rows }, (_, i) => (
@@ -45,29 +44,26 @@ export function EmptyState({
   title,
   description,
   action,
-  hue = "accent",
   className = "",
 }: {
   icon?: ReactNode;
   title: string;
   description?: string;
   action?: ReactNode;
-  hue?: Hue;
   className?: string;
 }) {
   return (
     <div className={`flex flex-col items-center justify-center gap-2 px-6 py-14 text-center ${className}`}>
       {icon && (
         <span
-          style={hueVars(hue)}
-          className="relative mb-1 inline-flex size-16 items-center justify-center rounded-2xl bg-(--hs) text-(--h) ring-8 ring-(--hs)/50"
+          className="relative mb-1 inline-flex items-center justify-center text-ink-faint"
         >
           {icon}
           <Pile size="sm" />
         </span>
       )}
-      <p className="text-[14px] font-semibold text-ink">{title}</p>
-      {description && <p className="max-w-[360px] text-[13px] text-ink-muted">{description}</p>}
+      <p className="text-[16px] font-semibold text-ink">{title}</p>
+      {description && <p className="max-w-[360px] text-[14px] text-ink-muted">{description}</p>}
       {action && <div className="mt-2">{action}</div>}
     </div>
   );
@@ -88,8 +84,8 @@ export function ErrorState({
       <span className="text-danger">
         <IconAlert size={20} />
       </span>
-      <p className="text-[14px] font-semibold text-ink">{tr().ui.loadFailed}</p>
-      <p className="max-w-[420px] text-[13px] text-ink-muted">{msg}</p>
+      <p className="text-[16px] font-semibold text-ink">{tr().ui.loadFailed}</p>
+      <p className="max-w-[420px] text-[14px] text-ink-muted">{msg}</p>
       {onRetry && (
         <Button size="sm" onClick={onRetry} className="mt-1">
           {tr().common.retry}
@@ -101,16 +97,16 @@ export function ErrorState({
 
 type AlertTone = "info" | "warning" | "danger";
 const alertClass: Record<AlertTone, string> = {
-  info: "border-accent-border bg-accent-soft text-accent-ink",
-  warning: "border-warning-border bg-warning-bg text-warning",
-  danger: "border-danger-border bg-danger-bg text-danger",
+  info: "bg-accent-soft text-accent-ink",
+  warning: "bg-warning-bg text-warning",
+  danger: "bg-danger-bg text-danger",
 };
 
 export function Alert({ tone = "info", children, className = "" }: { tone?: AlertTone; children: ReactNode; className?: string }) {
   return (
     <div
       role={tone === "danger" ? "alert" : "note"}
-      className={`flex items-start gap-2 rounded-md border px-3 py-2 text-[12.5px] ${alertClass[tone]} ${className}`}
+      className={`flex items-start gap-2 rounded-md px-3 py-2.5 text-[13px] ${alertClass[tone]} ${className}`}
     >
       <IconAlert size={14} className="mt-0.5 shrink-0" />
       <div className="min-w-0 flex-1">{children}</div>
@@ -120,17 +116,17 @@ export function Alert({ tone = "info", children, className = "" }: { tone?: Aler
 
 type BadgeTone = "neutral" | "accent" | "success" | "warning" | "danger";
 const badgeClass: Record<BadgeTone, string> = {
-  neutral: "bg-hover text-ink-muted border-line",
-  accent: "bg-accent-soft text-accent-ink border-accent-border",
-  success: "bg-success-bg text-success border-transparent",
-  warning: "bg-warning-bg text-warning border-warning-border",
-  danger: "bg-danger-bg text-danger border-danger-border",
+  neutral: "bg-hover text-ink-muted",
+  accent: "bg-accent-soft text-accent-ink",
+  success: "bg-success-bg text-success",
+  warning: "bg-warning-bg text-warning",
+  danger: "bg-danger-bg text-danger",
 };
 
 export function Badge({ tone = "neutral", children, className = "" }: { tone?: BadgeTone; children: ReactNode; className?: string }) {
   return (
     <span
-      className={`inline-flex h-5 items-center gap-1 whitespace-nowrap rounded-full border px-2 text-[11px] font-medium ${badgeClass[tone]} ${className}`}
+      className={`inline-flex h-5 items-center gap-1 whitespace-nowrap rounded-sm px-1.5 text-[12px] font-medium ${badgeClass[tone]} ${className}`}
     >
       {children}
     </span>

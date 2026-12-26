@@ -1,9 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { avatarColor, initials } from "@/lib/domain/format";
+import { avatarColor, avatarInk, initials } from "@/lib/domain/format";
 import { tr } from "@/lib/i18n";
 
-const sizeMap = { xs: 18, sm: 22, md: 28, lg: 36, xl: 56, "2xl": 80 } as const;
+const sizeMap = { xs: 18, sm: 24, md: 32, lg: 36, xl: 56, "2xl": 80 } as const;
 const fontMap = { xs: 9, sm: 10, md: 11, lg: 13, xl: 20, "2xl": 28 } as const;
 type AvatarSize = keyof typeof sizeMap;
 
@@ -53,8 +53,8 @@ export function Avatar({
   }
   return (
     <span
-      className="inline-flex shrink-0 items-center justify-center rounded-full font-semibold text-white"
-      style={{ ...style, fontSize: fontMap[size], background: avatarColor(person.id || name) }}
+      className="inline-flex shrink-0 items-center justify-center rounded-full font-semibold"
+      style={{ ...style, fontSize: fontMap[size], background: avatarColor(person.id || name), color: avatarInk(person.id || name) }}
       title={name}
     >
       {initials(name)}
@@ -82,13 +82,13 @@ export function AvatarGroup({ people, max = 3, size = "sm", link = false }: { pe
   return (
     <span className="flex items-center" aria-label={people.map((p) => p.name).join(", ")}>
       {shown.map((p, i) => (
-        <span key={p.id ?? i} style={{ marginLeft: i === 0 ? 0 : -6 }}>
+        <span key={p.id ?? i} style={{ marginLeft: i === 0 ? 0 : -7 }}>
           <Avatar person={p} size={size} ring link={link} />
         </span>
       ))}
       {rest > 0 && (
         <span
-          className="inline-flex items-center justify-center rounded-full bg-hover text-[10px] font-semibold text-ink-2"
+          className="inline-flex items-center justify-center rounded-full bg-hover text-[11px] font-semibold text-ink-2"
           style={{ width: px, height: px, marginLeft: -6, boxShadow: "0 0 0 2px var(--surface)" }}
         >
           +{rest}

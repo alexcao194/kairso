@@ -173,7 +173,7 @@ export function OrgChart() {
             onClick={() => setCollapsed((s) => { const x = new Set(s); if (x.has(n.id)) x.delete(n.id); else x.add(n.id); return x; })}
             aria-expanded={!isCollapsed}
             aria-label={isCollapsed ? t.expand : t.collapse}
-            className="relative z-[1] -mt-2.5 flex h-5 min-w-5 items-center justify-center gap-0.5 rounded-full border border-line-strong bg-surface px-1.5 text-[10.5px] font-medium text-ink-muted hover:text-ink"
+            className="relative z-[1] -mt-2.5 flex h-5 min-w-5 items-center justify-center gap-0.5 rounded-full border border-line-strong bg-surface px-1.5 text-[12px] font-medium text-ink-muted hover:text-ink"
           >
             {isCollapsed ? <>{kids.length}<IconChevronDown size={11} /></> : <IconChevronUp size={11} />}
           </button>
@@ -193,9 +193,9 @@ export function OrgChart() {
             <Button size="sm" variant="primary" onClick={() => setAdding({ kind: "unit" })}><IconPlus size={13} /> {t.addUnit}</Button>
             <Button size="sm" onClick={() => setAdding({ kind: "person" })}><IconUser size={13} /> {t.addPerson}</Button>
           </div>
-          <p className="px-3 pt-3 text-[11px] font-medium uppercase tracking-wide text-ink-faint">{t.unplaced} · {unplaced.length}</p>
+          <p className="px-3 pt-3 text-[12px] font-medium text-ink-faint">{t.unplaced} · {unplaced.length}</p>
           <ul className="min-h-0 flex-1 overflow-y-auto p-2">
-            {unplaced.length === 0 && <li className="px-1 py-2 text-[12px] text-ink-faint">{t.allPlaced}</li>}
+            {unplaced.length === 0 && <li className="px-1 py-2 text-[13px] text-ink-faint">{t.allPlaced}</li>}
             {unplaced.map((x) => (
               <li
                 key={x.userId}
@@ -206,13 +206,13 @@ export function OrgChart() {
               >
                 <Avatar link person={{ id: x.userId, name: x.userName, avatar: x.userAvatar }} size="sm" />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[12.5px] font-medium">{x.userName}</span>
+                  <span className="block truncate text-[13px] font-medium">{x.userName}</span>
                   <RoleChips roles={roles} ids={heldBy.get(x.userId)} max={2} size="xs" />
                 </span>
               </li>
             ))}
           </ul>
-          <p className="border-t border-line p-3 text-[11.5px] leading-snug text-ink-faint">{t.dragHint}</p>
+          <p className="border-t border-line p-3 text-[12.5px] leading-snug text-ink-faint">{t.dragHint}</p>
         </aside>
       )}
 
@@ -227,7 +227,7 @@ export function OrgChart() {
             </span>
           )}
           <IconButton size="sm" variant="ghost" label={t.zoomOut} onClick={() => setZoom((z) => clampZoom(z - 0.1))}><IconMinus size={13} /></IconButton>
-          <button type="button" onClick={() => setZoom(1)} title={t.zoomReset} className="h-ctl-sm w-12 rounded-md font-mono text-[11.5px] text-ink-muted hover:bg-hover">{Math.round(zoom * 100)}%</button>
+          <button type="button" onClick={() => setZoom(1)} title={t.zoomReset} className="h-ctl-sm w-12 rounded-md tabular-nums text-[12.5px] text-ink-muted hover:bg-hover">{Math.round(zoom * 100)}%</button>
           <IconButton size="sm" variant="ghost" label={t.zoomIn} onClick={() => setZoom((z) => clampZoom(z + 0.1))}><IconPlus size={13} /></IconButton>
           <IconButton size="sm" variant="ghost" label={t.fit} onClick={fit}><IconMaximize size={13} /></IconButton>
         </div>
@@ -274,7 +274,7 @@ function RootDrop({ active, onDrop, children, big }: { active: boolean; onDrop: 
       onDragOver={(e) => { if (!active) return; e.preventDefault(); setOver(true); }}
       onDragLeave={() => setOver(false)}
       onDrop={(e) => { e.preventDefault(); setOver(false); const d = readDrag(e); if (d) onDrop(d); }}
-      className={big ? `flex h-full items-center justify-center p-6 ${over ? "bg-accent-softer" : ""}` : `mb-5 flex h-12 w-full max-w-[520px] items-center justify-center rounded-lg border-2 border-dashed text-[12.5px] ${over ? "border-accent bg-accent-soft text-accent-ink" : "border-line-strong text-ink-muted"}`}
+      className={big ? `flex h-full items-center justify-center p-6 ${over ? "bg-accent-softer" : ""}` : `mb-5 flex h-12 w-full max-w-[520px] items-center justify-center rounded-lg border-2 border-dashed text-[13px] ${over ? "border-accent bg-accent-soft text-accent-ink" : "border-line-strong text-ink-muted"}`}
     >
       {children ?? tr().org.dropRoot}
     </div>
@@ -331,24 +331,23 @@ function Card({
       onDrop={(e) => { if (!accepts) return; e.preventDefault(); e.stopPropagation(); const z = zoneAt(e); setZone(null); const d = readDrag(e); if (d) onDrop(z, d); }}
       onDoubleClick={canEdit ? onEdit : undefined}
       style={isUnit ? hueVars(hue) : undefined}
-      className={`group relative w-[208px] rounded-lg border bg-surface text-left shadow-sm transition-[box-shadow,opacity] ${
+      className={`group relative w-[208px] rounded-lg text-left transition-[box-shadow,opacity] ${isUnit ? "bg-(--hs)" : "bg-surface-sunken"} ${
         canEdit ? "cursor-grab active:cursor-grabbing" : ""
       } ${dragging && "nodeId" in dragging && dragging.nodeId === node.id ? "opacity-40" : ""} ${
-        zone === "inside" ? "border-accent ring-2 ring-accent" : highlighted ? "border-accent ring-2 ring-accent-border" : "border-line"
+        zone === "inside" ? "ring-2 ring-accent" : highlighted ? "ring-2 ring-accent" : ""
       }`}
     >
       {zone === "before" && <span className="absolute -left-[9px] top-1 bottom-1 w-[3px] rounded-full bg-accent" aria-hidden="true" />}
       {zone === "after" && <span className="absolute -right-[9px] top-1 bottom-1 w-[3px] rounded-full bg-accent" aria-hidden="true" />}
       {isUnit ? (
         <div className="overflow-hidden rounded-lg">
-          <div className="h-1.5 bg-(--hv)" />
           <div className="flex items-start gap-2.5 px-3 py-2.5">
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-(--hs) text-(--h)"><IconUsers size={16} /></span>
+            <span className="flex size-8 shrink-0 items-center justify-center text-(--h)"><IconUsers size={18} /></span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[13px] font-semibold text-ink">{name}</span>
-              {node.title && <span className="block truncate text-[11.5px] text-ink-muted">{node.title}</span>}
-              <span className="block text-[11px] text-ink-faint">{t.people(peopleCount)}</span>
-              {signers?.map((x) => <span key={x} className="block truncate text-[11px] text-ink-faint" title={x}>{x}</span>)}
+              <span className="block truncate text-[14px] font-semibold text-ink">{name}</span>
+              {node.title && <span className="block truncate text-[12.5px] text-ink-muted">{node.title}</span>}
+              <span className="block text-[12px] text-ink-faint">{t.people(peopleCount)}</span>
+              {signers?.map((x) => <span key={x} className="block truncate text-[12px] text-ink-faint" title={x}>{x}</span>)}
             </span>
           </div>
         </div>
@@ -356,7 +355,7 @@ function Card({
         <div className="flex flex-col items-center gap-1 px-3 pb-2.5 pt-3 text-center">
           <ProfileLink person={{ id: member?.userId, name }} className="flex w-full flex-col items-center gap-1 !rounded-md">
             <Avatar person={{ id: member?.userId, name, avatar: member?.userAvatar }} size="lg" />
-            <span className="w-full truncate text-[13px] font-semibold text-ink">{name}</span>
+            <span className="w-full truncate text-[14px] font-semibold text-ink">{name}</span>
           </ProfileLink>
           <span className="flex min-h-[18px] w-full justify-center"><RoleChips roles={roles} ids={held} max={2} size="xs" /></span>
         </div>
@@ -477,7 +476,7 @@ function AddNodeModal({ kind, parentId, tree, memberById, roles, heldBy, unplace
         <Field label={t.parent}>{(p) => <ParentSelect id={p.id} value={parent} onChange={setParent} tree={tree} memberById={memberById} />}</Field>
         {kind === "unit" && <KpiSignersFields tree={tree} parentId={parent} memberById={memberById} controller={controller} approver={approver} onController={setController} onApprover={setApprover} />}
         {kind === "unit" && (
-          <div className="flex flex-col gap-1.5"><span className="text-[12px] font-medium text-ink-2">{t.color}</span><HuePicker value={color} onChange={setColor} label={t.color} /></div>
+          <div className="flex flex-col gap-1.5"><span className="text-[13px] font-medium text-ink-2">{t.color}</span><HuePicker value={color} onChange={setColor} label={t.color} /></div>
         )}
       </form>
       {creating && <RoleModal role={null} onClose={() => setCreating(false)} onSaved={(r) => setPicked([...chosen, r.id])} />}
@@ -535,7 +534,7 @@ function EditNodeModal({ node, tree, memberById, roles, heldBy, onClose }: {
         ) : (
           <div className="flex items-center gap-2.5">
             <Avatar person={{ id: member?.userId, name: member?.userName, avatar: member?.userAvatar }} size="md" />
-            <span className="text-[13px] font-medium">{member?.userName}</span>
+            <span className="text-[14px] font-medium">{member?.userName}</span>
           </div>
         )}
         {isUnit ? (
@@ -546,7 +545,7 @@ function EditNodeModal({ node, tree, memberById, roles, heldBy, onClose }: {
         <Field label={t.parent}>{(p) => <ParentSelect id={p.id} value={parent} onChange={setParent} tree={tree} memberById={memberById} exclude={exclude} />}</Field>
         {isUnit && <KpiSignersFields tree={tree} parentId={parent} memberById={memberById} controller={controller} approver={approver} onController={setController} onApprover={setApprover} />}
         {isUnit && (
-          <div className="flex flex-col gap-1.5"><span className="text-[12px] font-medium text-ink-2">{t.color}</span><HuePicker value={color} onChange={setColor} label={t.color} /></div>
+          <div className="flex flex-col gap-1.5"><span className="text-[13px] font-medium text-ink-2">{t.color}</span><HuePicker value={color} onChange={setColor} label={t.color} /></div>
         )}
       </form>
       {creating && <RoleModal role={null} onClose={() => setCreating(false)} onSaved={(r) => setPicked([...chosen, r.id])} />}
@@ -583,13 +582,13 @@ function KpiSignersFields({ tree, parentId, memberById, controller, approver, on
     );
   };
   return (
-    <fieldset className="flex flex-col gap-2 rounded-md border border-line p-3">
-      <legend className="px-1 text-[12px] font-medium text-ink-2">{t.orgTitle}</legend>
+    <fieldset className="flex flex-col gap-2 border-t border-line pt-3">
+      <legend className="px-1 text-[13px] font-medium text-ink-2">{t.orgTitle}</legend>
       <div className="flex flex-col gap-3">
         {field(t.orgController, "kpiControllerId", controller, onController)}
         {field(t.orgApprover, "kpiApproverId", approver, onApprover)}
       </div>
-      <p className="text-[12px] text-ink-faint">{t.orgHint}</p>
+      <p className="text-[13px] text-ink-faint">{t.orgHint}</p>
     </fieldset>
   );
 }
@@ -614,18 +613,18 @@ function PersonRolesField({ target, roles, value, onChange, onCreate }: {
 
   return (
     <fieldset className="flex flex-col gap-1.5">
-      <legend className="mb-1.5 text-[12px] font-medium text-ink-2">{t.personRoles}</legend>
+      <legend className="mb-1.5 text-[13px] font-medium text-ink-2">{t.personRoles}</legend>
       {!canAssign ? (
         <>
-          {value.length > 0 ? <RoleChips roles={roles} ids={value} max={6} /> : <span className="text-[12.5px] text-ink-faint">—</span>}
-          <p className="text-[12px] text-ink-faint">{t.personRolesReadOnly}</p>
+          {value.length > 0 ? <RoleChips roles={roles} ids={value} max={6} /> : <span className="text-[13px] text-ink-faint">—</span>}
+          <p className="text-[13px] text-ink-faint">{t.personRolesReadOnly}</p>
         </>
       ) : (
         <>
           {roles.length === 0 ? (
-            <p className="text-[12.5px] text-ink-muted">{t.personNoRoles}</p>
+            <p className="text-[13px] text-ink-muted">{t.personNoRoles}</p>
           ) : (
-            <div className="flex max-h-[200px] flex-col overflow-y-auto rounded-md border border-line p-1">
+            <div className="flex max-h-[200px] flex-col overflow-y-auto border-t border-line pt-3">
               {roles.map((r) => {
                 const on = value.includes(r.id);
                 const ok = allowed(r);
@@ -642,10 +641,10 @@ function PersonRolesField({ target, roles, value, onChange, onCreate }: {
             </div>
           )}
           <div className="flex flex-wrap items-center gap-2">
-            <p className="mr-auto text-[12px] text-ink-faint">{t.personRolesHint}</p>
+            <p className="mr-auto text-[13px] text-ink-faint">{t.personRolesHint}</p>
             {isHolder
               ? <Button size="sm" variant="ghost" onClick={onCreate}><IconPlus size={13} /> {t.newRole}</Button>
-              : <p className="w-full text-[12px] text-ink-faint">{t.holderOnlyRoles}</p>}
+              : <p className="w-full text-[13px] text-ink-faint">{t.holderOnlyRoles}</p>}
           </div>
         </>
       )}

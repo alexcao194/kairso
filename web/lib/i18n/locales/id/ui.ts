@@ -26,7 +26,7 @@ const messages: Modules["ui"] = {
     uploadFailed: (status: number) => `Gagal mengunggah (${status})`,
     workspaceLinkReadonly: "Tautan workspace tidak bisa diedit — hapus lalu buat ulang",
     overdue: "Terlambat",
-    overdueSr: " (terlambat)",
+    lateDays: (n: number) => `telat ${n} hari`,
     today: "Hari ini",
     noTasks: "Belum ada tugas",
     addTaskTo: (col: string) => `Tambah tugas ke ${col}`,

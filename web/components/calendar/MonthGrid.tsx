@@ -45,7 +45,7 @@ export function MonthGrid({ month, days, selected, onSelect }: { month: Date; da
 
   return (
     <div>
-      <div className="grid grid-cols-7 border-b border-line text-center text-[11px] font-medium uppercase tracking-wide text-ink-faint" aria-hidden="true">
+      <div className="grid grid-cols-7 border-b border-line text-center text-[12px] font-medium text-ink-faint" aria-hidden="true">
         {weekHeaders().map((d) => <div key={d} className="py-2">{d}</div>)}
       </div>
       <div className="grid grid-cols-7" role="grid" aria-label={tr().monthGrid.aria(monthTitle(month))}>
@@ -69,25 +69,25 @@ export function MonthGrid({ month, days, selected, onSelect }: { month: Date; da
               className={`relative flex h-[88px] flex-col gap-1 border-b border-r border-line-row p-1.5 text-left transition-[filter] hover:brightness-[0.97] max-sm:h-[64px] ${STATE_TINT[info.state] ? "" : weekend ? "bg-surface-sunken" : "bg-surface"} ${!inMonth ? "opacity-45" : ""} ${selected === key ? "outline outline-2 -outline-offset-2 outline-accent" : ""} ${isToday ? "ring-2 ring-inset ring-accent" : ""}`}
             >
               <span className="flex items-center gap-1.5">
-                <span className={`font-mono text-[12px] ${isToday ? "font-bold text-accent-ink" : "text-ink-2"}`}>{d.getDate()}</span>
+                <span className={`tabular-nums text-[13px] ${isToday ? "font-bold text-accent-ink" : "text-ink-2"}`}>{d.getDate()}</span>
                 {info.state !== "off" && <span className="size-2 rounded-full" style={{ background: STATE_DOT[info.state] }} aria-hidden="true" />}
-                {info.isLate && <span className="text-[9.5px] font-semibold text-warning max-sm:hidden">{tr().monthGrid.late}</span>}
-                {info.isEarlyLeave && <span className="text-[9.5px] font-semibold text-warning max-sm:hidden">{tr().monthGrid.early}</span>}
+                {info.isLate && <span className="text-[11px] font-semibold text-warning max-sm:hidden">{tr().monthGrid.late}</span>}
+                {info.isEarlyLeave && <span className="text-[11px] font-semibold text-warning max-sm:hidden">{tr().monthGrid.early}</span>}
               </span>
               {info.hours > 0 ? (
-                <span className="font-mono text-[11px] text-ink-muted" title={info.presence - info.hours >= 0.05 ? tr().monthGrid.presence(info.presence.toFixed(1), info.hours.toFixed(1)) : undefined}>
+                <span className="tabular-nums text-[12px] text-ink-muted" title={info.presence - info.hours >= 0.05 ? tr().monthGrid.presence(info.presence.toFixed(1), info.hours.toFixed(1)) : undefined}>
                   {info.hours.toFixed(1)}h
                 </span>
               ) : (
-                info.state === "extra" && <span className="font-mono text-[11px] text-ink-faint">{tr().monthGrid.offSchedule(info.presence.toFixed(1))}</span>
+                info.state === "extra" && <span className="tabular-nums text-[12px] text-ink-faint">{tr().monthGrid.offSchedule(info.presence.toFixed(1))}</span>
               )}
-              {info.state === "missed" && <span className="text-[10.5px] font-medium text-danger max-sm:hidden">{tr().monthGrid.missed}</span>}
-              {events[0] && <span className="truncate rounded bg-hover px-1 text-[10px] text-ink-muted max-sm:hidden">{events[0].title}</span>}
+              {info.state === "missed" && <span className="text-[12px] font-medium text-danger max-sm:hidden">{tr().monthGrid.missed}</span>}
+              {events[0] && <span className="truncate rounded bg-hover px-1 text-[11px] text-ink-muted max-sm:hidden">{events[0].title}</span>}
             </button>
           );
         })}
       </div>
-      <ul className="flex flex-wrap gap-x-4 gap-y-1 px-3 py-2 text-[11.5px] text-ink-muted" aria-label={tr().monthGrid.legend}>
+      <ul className="flex flex-wrap gap-x-4 gap-y-1 px-3 py-2 text-[12.5px] text-ink-muted" aria-label={tr().monthGrid.legend}>
         {(["full", "late", "missed", "extra", "pending", "upcoming"] as DayState[]).map((s) => (
           <li key={s} className="flex items-center gap-1.5"><span className="size-2 rounded-full" style={{ background: STATE_DOT[s] }} aria-hidden="true" />{DAY_STATE_LABEL[s]}</li>
         ))}

@@ -29,21 +29,13 @@ export function SidebarNavItem({
     <Link
       href={href}
       onClick={onNavigate}
-      style={hueVars(hue)}
       aria-current={active ? "page" : undefined}
       title={collapsed ? label : undefined}
-      className={`group relative flex h-[34px] items-center rounded-lg text-[13px] transition-colors max-sm:h-11 ${
+      className={`group relative flex h-9 items-center rounded-md text-[14px] transition-colors max-sm:h-11 ${
         collapsed ? "justify-center px-0" : "gap-2.5 px-2"
-      } ${active ? "bg-accent-soft font-semibold text-accent-ink" : "text-ink-2 hover:bg-hover hover:text-ink"}`}
+      } ${active ? "bg-accent-soft font-semibold text-accent-ink" : "font-medium text-ink-2 hover:bg-hover hover:text-ink"}`}
     >
-      {active && !collapsed && <span className="absolute -left-2.5 top-1.5 bottom-1.5 w-[3px] rounded-full bg-accent" aria-hidden="true" />}
-      <span
-        className={`inline-flex size-6 shrink-0 items-center justify-center rounded-md transition-colors ${
-          active ? "bg-accent text-accent-on shadow-sm" : "bg-(--hs) text-(--h) group-hover:bg-(--hl)"
-        }`}
-      >
-        {icon}
-      </span>
+      <span style={hueVars(hue)} className="inline-flex size-5 shrink-0 items-center justify-center text-(--hv) [&>svg]:size-[17px]">{icon}</span>
       {collapsed ? <span className="sr-only">{label}</span> : <span className="flex-1 truncate">{label}</span>}
       {count !== undefined &&
         (collapsed ? (

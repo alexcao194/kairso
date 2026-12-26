@@ -23,17 +23,17 @@ import { tr } from "@/lib/i18n";
 export function AttachmentLink({ url, name, type, size }: { url: string; name: string; type?: string; size?: number }) {
   if (isImage(type, name)) {
     return (
-      <a href={url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-md border border-line">
+      <a href={url} target="_blank" rel="noreferrer" className="block overflow-hidden border-t border-line">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={url} alt={name} className="max-h-40 max-w-[220px] object-cover" />
       </a>
     );
   }
   return (
-    <a href={url} target="_blank" rel="noreferrer" className="inline-flex max-w-full items-center gap-1.5 rounded-md border border-line px-2 py-1 text-[12px] text-ink-2 hover:bg-hover">
+    <a href={url} target="_blank" rel="noreferrer" className="inline-flex max-w-full items-center gap-1.5 rounded-md bg-surface-sunken px-2 py-1 text-[13px] text-ink-2 hover:bg-hover">
       <IconFile size={13} className="shrink-0 text-ink-faint" />
       <span className="truncate">{name}</span>
-      {size ? <span className="shrink-0 font-mono text-[11px] text-ink-faint">{fmtBytes(size)}</span> : null}
+      {size ? <span className="shrink-0 tabular-nums text-[12px] text-ink-faint">{fmtBytes(size)}</span> : null}
     </a>
   );
 }
@@ -56,9 +56,9 @@ function CommentItem({ c, taskId, members }: { c: TaskCommentResponse; taskId: s
       <Avatar link person={{ id: c.authorId, name: c.authorName, avatar: c.authorAvatar }} size="md" />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
-          <span className="text-[13px] font-semibold text-ink">{c.authorName ?? c.authorAlias}</span>
-          <span className="text-[11.5px] text-ink-faint">{fmtRelative(c.createdAt)}</span>
-          {edited && <span className="text-[11px] text-ink-faint">{tr().comments.edited}</span>}
+          <span className="text-[14px] font-semibold text-ink">{c.authorName ?? c.authorAlias}</span>
+          <span className="text-[12.5px] text-ink-faint">{fmtRelative(c.createdAt)}</span>
+          {edited && <span className="text-[12px] text-ink-faint">{tr().comments.edited}</span>}
           {mine && !editing && (
             <span className="ml-auto">
               <Menu
@@ -202,7 +202,7 @@ export function CommentComposer({ taskId }: { taskId: string }) {
   return (
     <div className="relative border-t border-line bg-surface p-3">
       {suggestions.length > 0 && (
-        <ul role="listbox" aria-label={tr().comments.suggestions} className="absolute inset-x-3 bottom-full z-30 mb-1 max-h-64 overflow-y-auto rounded-lg border border-line-strong bg-surface shadow-overlay">
+        <ul role="listbox" aria-label={tr().comments.suggestions} className="absolute inset-x-3 bottom-full z-30 mb-1 max-h-64 overflow-y-auto rounded-lg bg-surface shadow-overlay">
           {suggestions.map((m, i) => (
             <li key={m.userId} role="presentation">
               <button
@@ -210,11 +210,11 @@ export function CommentComposer({ taskId }: { taskId: string }) {
                 role="option"
                 aria-selected={i === active}
                 onMouseDown={(e) => (e.preventDefault(), pick(m))}
-                className={`flex h-9 w-full items-center gap-2 px-2.5 text-left text-[13px] ${i === active ? "bg-accent-soft" : "hover:bg-hover"}`}
+                className={`flex h-9 w-full items-center gap-2 px-2.5 text-left text-[14px] ${i === active ? "bg-accent-soft" : "hover:bg-hover"}`}
               >
                 <Avatar person={{ id: m.userId, name: m.userName, avatar: m.userAvatar }} />
                 <span className="truncate">{m.userName}</span>
-                <span className="font-mono text-[11px] text-ink-faint">@{m.userAlias}</span>
+                <span className="tabular-nums text-[12px] text-ink-faint">@{m.userAlias}</span>
               </button>
             </li>
           ))}
@@ -223,7 +223,7 @@ export function CommentComposer({ taskId }: { taskId: string }) {
       {files.length > 0 && (
         <div className="mb-2 flex flex-wrap gap-1.5">
           {files.map((f, i) => (
-            <span key={f.fileUrl} className="inline-flex items-center gap-1 rounded-md border border-line bg-hover px-2 py-0.5 text-[12px]">
+            <span key={f.fileUrl} className="inline-flex items-center gap-1 rounded-md bg-surface-sunken px-2 py-0.5 text-[13px]">
               <span className="max-w-[160px] truncate">{f.fileName}</span>
               <button type="button" aria-label={tr().comments.removeFile(f.fileName)} onClick={() => setFiles((p) => p.filter((_, j) => j !== i))} className="text-ink-faint hover:text-ink">
                 <IconClose size={11} />

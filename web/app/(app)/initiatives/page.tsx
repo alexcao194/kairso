@@ -27,7 +27,7 @@ export default function InitiativesPage() {
   return (
     <>
       <TopBar><Breadcrumb items={[{ label: tr().initiatives.title }]} /><TopBarSpacer /></TopBar>
-      <Tabs label={tr().initiatives.tabs} value={isFb ? "feedbacks" : "initiatives"} onChange={(v) => setTab(v === "initiatives" ? null : v)} className="bg-surface px-3" tabs={[{ value: "initiatives", label: tr().initiatives.title }, { value: "feedbacks", label: tr().initiatives.feedback }]} />
+      <Tabs label={tr().initiatives.tabs} value={isFb ? "feedbacks" : "initiatives"} onChange={(v) => setTab(v === "initiatives" ? null : v)} className="px-5 max-sm:px-4" tabs={[{ value: "initiatives", label: tr().initiatives.title }, { value: "feedbacks", label: tr().initiatives.feedback }]} />
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-[1000px] p-5 max-sm:p-3">{isFb ? <Feedbacks /> : <Initiatives />}</div>
       </div>
@@ -57,17 +57,17 @@ function Initiatives() {
         <Button size="sm" variant="primary" onClick={() => setEdit("new")}><IconPlus size={13} /> {tr().initiatives.propose}</Button>
       </div>
       {q.isLoading ? <SkeletonRows rows={5} height={72} /> : q.isError ? <ErrorState error={q.error} onRetry={() => q.refetch()} /> : list.length === 0 ? (
-        <EmptyState icon={<IconBulb size={28} />} title={tr().initiatives.none} description={tr().initiatives.noneDesc} className="rounded-lg border border-line bg-surface py-12" />
+        <EmptyState icon={<IconBulb size={28} />} title={tr().initiatives.none} description={tr().initiatives.noneDesc} className="py-12" />
       ) : (
-        <ul className="overflow-hidden rounded-lg border border-line bg-surface">
+        <ul className="overflow-hidden bleed border-t border-line">
           {list.map((i) => (
             <li key={i.id} className="flex items-start gap-3 border-b border-line-row px-4 py-3 last:border-b-0">
               <Avatar link person={{ id: i.proposer.id, name: i.proposer.name, avatar: i.proposer.avatar }} size="md" />
               <div className="min-w-0 flex-1">
-                <p className="flex flex-wrap items-center gap-2 text-[13px]"><span className="font-semibold">{i.proposer.name}</span><Badge tone={INITIATIVE_TONE[i.status]}>{INITIATIVE_LABEL[i.status]}</Badge><span className="text-[11.5px] text-ink-faint">{fmtRelative(i.createdAt)}</span></p>
-                <p className="whitespace-pre-wrap break-words text-[13px] text-ink-2">{i.content}</p>
-                <p className="mt-1 text-[12px] text-ink-muted">{tr().initiatives.relatedLabel} {i.refMember.name} · {tr().initiatives.estimateLabel} <span className="font-mono">{i.estimate}h</span>{i.earliestApprovalDate ? tr().initiatives.earliestOn(fmtDate(i.earliestApprovalDate)) : ""}</p>
-                {i.changesAfter && <p className="mt-1 rounded-md bg-hover px-2 py-1 text-[12.5px]"><span className="font-medium">{tr().initiatives.after}</span> {i.changesAfter}</p>}
+                <p className="flex flex-wrap items-center gap-2 text-[14px]"><span className="font-semibold">{i.proposer.name}</span><Badge tone={INITIATIVE_TONE[i.status]}>{INITIATIVE_LABEL[i.status]}</Badge><span className="text-[12.5px] text-ink-faint">{fmtRelative(i.createdAt)}</span></p>
+                <p className="whitespace-pre-wrap break-words text-[14px] text-ink-2">{i.content}</p>
+                <p className="mt-1 text-[13px] text-ink-muted">{tr().initiatives.relatedLabel} {i.refMember.name} · {tr().initiatives.estimateLabel} <span className="tabular-nums">{i.estimate}h</span>{i.earliestApprovalDate ? tr().initiatives.earliestOn(fmtDate(i.earliestApprovalDate)) : ""}</p>
+                {i.changesAfter && <p className="mt-1 rounded-md bg-hover px-2 py-1 text-[13px]"><span className="font-medium">{tr().initiatives.after}</span> {i.changesAfter}</p>}
               </div>
               <div className="flex shrink-0 items-center gap-1">
                 {canManagePerformance && (
@@ -113,7 +113,7 @@ function InitiativeForm({ item, onClose }: { item: InitiativeResponse | null; on
       <Field label={tr().initiatives.content} required>{(p) => <Textarea {...p} autoFocus rows={4} value={content} onChange={(e) => setContent(e.target.value)} />}</Field>
       <div className="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
         <Field label={tr().initiatives.related} required>{(p) => <Select {...p} value={ref} onChange={(e) => setRef(e.target.value)}><option value="">{tr().initiatives.pick}</option>{members.map((m) => <option key={m.userId} value={m.userId}>{m.userName}</option>)}</Select>}</Field>
-        <Field label={tr().initiatives.estimate} required>{(p) => <Input {...p} type="number" min={0} className="font-mono" value={estimate} onChange={(e) => setEstimate(e.target.value)} />}</Field>
+        <Field label={tr().initiatives.estimate} required>{(p) => <Input {...p} type="number" min={0} className="tabular-nums" value={estimate} onChange={(e) => setEstimate(e.target.value)} />}</Field>
         <Field label={tr().initiatives.earliest}>{(p) => <Input {...p} type="date" value={date} onChange={(e) => setDate(e.target.value)} />}</Field>
       </div>
       {item && <Field label={tr().initiatives.changesAfter}>{(p) => <Textarea {...p} rows={2} value={after} onChange={(e) => setAfter(e.target.value)} />}</Field>}
@@ -136,17 +136,17 @@ function Feedbacks() {
     <div className="flex flex-col gap-3">
       <div className="flex"><span className="flex-1" /><Button size="sm" variant="primary" onClick={() => setEdit("new")}><IconPlus size={13} /> {tr().initiatives.logFeedback}</Button></div>
       {q.isLoading ? <SkeletonRows rows={5} height={72} /> : q.isError ? <ErrorState error={q.error} onRetry={() => q.refetch()} /> : list.length === 0 ? (
-        <EmptyState icon={<IconChat size={28} />} title={tr().initiatives.noFeedback} className="rounded-lg border border-line bg-surface py-12" />
+        <EmptyState icon={<IconChat size={28} />} title={tr().initiatives.noFeedback} className="py-12" />
       ) : (
-        <ul className="overflow-hidden rounded-lg border border-line bg-surface">
+        <ul className="overflow-hidden bleed border-t border-line">
           {list.map((f) => (
             <li key={f.id} className="flex items-start gap-3 border-b border-line-row px-4 py-3 last:border-b-0">
               <Avatar link person={{ id: f.creator.id, name: f.creator.name, avatar: f.creator.avatar }} size="md" />
               <div className="min-w-0 flex-1">
-                <p className="text-[13px]"><span className="font-semibold">{f.creator.name}</span> <span className="text-[11.5px] text-ink-faint">{fmtRelative(f.createdAt)}</span></p>
-                <p className="whitespace-pre-wrap text-[13px] text-ink-2">{f.content}</p>
-                {f.feedbackText && <p className="mt-1 rounded-md bg-hover px-2 py-1 text-[12.5px] italic text-ink-2">“{f.feedbackText}”</p>}
-                <p className="mt-1 flex flex-wrap items-center gap-2 text-[12px] text-ink-muted">{tr().initiatives.beneficiariesLabel} {(f.beneficiaries ?? []).map((b) => `${b.name} ×${b.weight}`).join(", ") || "—"} · <span className="font-mono">{f.estimate}h</span></p>
+                <p className="text-[14px]"><span className="font-semibold">{f.creator.name}</span> <span className="text-[12.5px] text-ink-faint">{fmtRelative(f.createdAt)}</span></p>
+                <p className="whitespace-pre-wrap text-[14px] text-ink-2">{f.content}</p>
+                {f.feedbackText && <p className="mt-1 rounded-md bg-hover px-2 py-1 text-[13px] italic text-ink-2">“{f.feedbackText}”</p>}
+                <p className="mt-1 flex flex-wrap items-center gap-2 text-[13px] text-ink-muted">{tr().initiatives.beneficiariesLabel} {(f.beneficiaries ?? []).map((b) => `${b.name} ×${b.weight}`).join(", ") || "—"} · <span className="tabular-nums">{f.estimate}h</span></p>
               </div>
               {(canManagePerformance || f.creator.id === user?.id) && (
                 <span className="flex">
@@ -183,17 +183,17 @@ function FeedbackForm({ item, onClose }: { item: FeedbackResponse | null; onClos
     }} className="flex flex-col gap-3.5">
       <Field label={tr().initiatives.fbContent} required>{(p) => <Textarea {...p} autoFocus rows={3} value={content} onChange={(e) => setContent(e.target.value)} />}</Field>
       <Field label={tr().initiatives.quote}>{(p) => <Textarea {...p} rows={2} value={text} onChange={(e) => setText(e.target.value)} />}</Field>
-      <Field label={tr().initiatives.estimate} required>{(p) => <Input {...p} type="number" min={0} className="w-28 font-mono" value={estimate} onChange={(e) => setEstimate(e.target.value)} />}</Field>
+      <Field label={tr().initiatives.estimate} required>{(p) => <Input {...p} type="number" min={0} className="w-28 tabular-nums" value={estimate} onChange={(e) => setEstimate(e.target.value)} />}</Field>
       <fieldset>
-        <legend className="mb-1 text-[12px] font-medium text-ink-2">{tr().initiatives.beneficiaries}</legend>
-        <ul className="max-h-[200px] overflow-y-auto rounded-md border border-line">
+        <legend className="mb-1 text-[13px] font-medium text-ink-2">{tr().initiatives.beneficiaries}</legend>
+        <ul className="max-h-[200px] overflow-y-auto border-t border-line">
           {members.map((m) => {
             const on = m.userId in ben;
             return (
               <li key={m.userId} className="flex h-9 items-center gap-2 border-b border-line-row px-2 last:border-b-0">
                 <input type="checkbox" id={`b-${m.userId}`} checked={on} onChange={() => setBen((b) => { const n = { ...b }; if (on) delete n[m.userId]; else n[m.userId] = 1; return n; })} className="size-4 accent-[var(--accent)]" />
-                <label htmlFor={`b-${m.userId}`} className="flex-1 cursor-pointer text-[13px]">{m.userName}</label>
-                {on && <input type="number" min={1} aria-label={tr().initiatives.weightOf(m.userName)} value={ben[m.userId]} onChange={(e) => setBen((b) => ({ ...b, [m.userId]: Math.max(1, Number(e.target.value) || 1) }))} className="h-6 w-14 rounded border border-line-strong bg-surface px-1 text-center font-mono text-[12px]" />}
+                <label htmlFor={`b-${m.userId}`} className="flex-1 cursor-pointer text-[14px]">{m.userName}</label>
+                {on && <input type="number" min={1} aria-label={tr().initiatives.weightOf(m.userName)} value={ben[m.userId]} onChange={(e) => setBen((b) => ({ ...b, [m.userId]: Math.max(1, Number(e.target.value) || 1) }))} className="h-6 w-14 rounded bg-surface-sunken px-1 text-center tabular-nums text-[13px]" />}
               </li>
             );
           })}

@@ -13,6 +13,8 @@ const messages: Modules["dashboard"] = {
     people: "사람",
     plan: "이달 계획",
     planHint: "이번 달 마감인 작업",
+    pace: "완료와 마감, 이달 누계",
+    due: "마감",
     planNone: "이번 달 마감인 작업이 없습니다.",
     planLeft: (n: number) => `${n}개 남음`,
     planDone: "완료",

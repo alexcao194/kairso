@@ -82,8 +82,8 @@ export default function ProjectModulesPage({ params }: { params: Promise<{ proje
         <Gantt rows={rows} defaultZoom="month" empty={<EmptyState title={tr().modulesPage.noStart} description={tr().modulesPage.noStartDesc} className="flex-1" />} />
       ) : (
         <div className="min-h-0 flex-1 overflow-auto bg-surface">
-          <table className="w-full min-w-[960px] border-collapse text-[13px]">
-            <thead className="sticky top-0 z-10 bg-surface-sunken text-left text-[11px] font-medium uppercase tracking-wide text-ink-faint">
+          <table className="w-full min-w-[960px] border-collapse text-[14px]">
+            <thead className="sticky top-0 z-10 bg-surface text-left text-[12px] font-medium text-ink-faint">
               <tr className="h-thead border-b border-line">
                 <th className="px-4">{tr().system.words.module}</th>
                 <th className="px-2">{tr().modulesPage.status}</th>
@@ -109,7 +109,7 @@ export default function ProjectModulesPage({ params }: { params: Promise<{ proje
                     <td className="px-2">
                       <Menu
                         trigger={({ ref, open: _o, ...p }) => (
-                          <button ref={ref} type="button" aria-label={tr().modulesPage.changeStatus(m.name)} {...p} className="inline-flex h-ctl-sm items-center gap-1.5 rounded-md px-1.5 text-[12px] hover:bg-hover">
+                          <button ref={ref} type="button" aria-label={tr().modulesPage.changeStatus(m.name)} {...p} className="inline-flex h-ctl-sm items-center gap-1.5 rounded-md px-1.5 text-[13px] hover:bg-hover">
                             <span className="size-2 rounded-full" style={{ background: MODULE_STATUS_COLOR[m.status] }} aria-hidden="true" />
                             {MODULE_STATUS_LABEL[m.status]}
                           </button>
@@ -125,17 +125,17 @@ export default function ProjectModulesPage({ params }: { params: Promise<{ proje
                       />
                     </td>
                     <td className="px-2">
-                      <button type="button" onClick={() => setDetailId(m.id)} className={`inline-flex h-ctl-sm items-center gap-1.5 rounded-md px-1.5 text-[12px] hover:bg-hover ${sprintLate ? "font-medium text-danger" : running ? "text-ink" : "text-ink-muted"}`}>
+                      <button type="button" onClick={() => setDetailId(m.id)} className={`inline-flex h-ctl-sm items-center gap-1.5 rounded-md px-1.5 text-[13px] hover:bg-hover ${sprintLate ? "font-medium text-danger" : running ? "text-ink" : "text-ink-muted"}`}>
                         {running && <span className="size-2 rounded-full" style={{ background: sprintLate ? "var(--danger)" : SPRINT_STATUS_COLOR.active }} aria-hidden="true" />}
                         {sprintSummary(m)}
                       </button>
                     </td>
-                    <td className="px-2 font-mono text-[12px] text-ink-muted">{fmtDate(m.startDate)}</td>
-                    <td className={`px-2 font-mono text-[12px] ${overdue ? "font-medium text-danger" : "text-ink-muted"}`} title={m.status === "released" && m.releasedAt ? tr().modulesPage.releasedOn(fmtDate(m.releasedAt)) : overdue ? tr().modulesPage.pastRelease : tr().modulesPage.releaseDate}>
+                    <td className="px-2 tabular-nums text-[13px] text-ink-muted">{fmtDate(m.startDate)}</td>
+                    <td className={`px-2 tabular-nums text-[13px] ${overdue ? "font-medium text-danger" : "text-ink-muted"}`} title={m.status === "released" && m.releasedAt ? tr().modulesPage.releasedOn(fmtDate(m.releasedAt)) : overdue ? tr().modulesPage.pastRelease : tr().modulesPage.releaseDate}>
                       {m.status === "released" && m.releasedAt ? fmtDate(m.releasedAt) : fmtDate(m.endDate)}
                     </td>
-                    <td className="px-2 text-right font-mono text-[12px]">{m.taskCount}</td>
-                    <td className="px-2 text-right font-mono text-[12px]">{m.totalEstimation ? `${m.totalEstimation}h` : "—"}</td>
+                    <td className="px-2 text-right tabular-nums text-[13px]">{m.taskCount}</td>
+                    <td className="px-2 text-right tabular-nums text-[13px]">{m.totalEstimation ? `${m.totalEstimation}h` : "—"}</td>
                     <td className="px-2"><ModuleDocsCell module={m} onOpen={() => setDetailId(m.id, "files")} /></td>
                     <td className="px-2">
                       <Menu

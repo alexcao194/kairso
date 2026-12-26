@@ -58,7 +58,6 @@ function ensure(c: Hsl, bg: string, min: number): Hsl {
   return cur;
 }
 
-const rgba = (c: string, a: number) => { const [r, g, b] = hexToRgb(c); return `rgba(${r}, ${g}, ${b}, ${a})`; };
 const WHITE = "#FFFFFF";
 const NEAR_BLACK = "#111827";
 
@@ -70,7 +69,7 @@ export function normalizeBrand(v?: string | null): string | null {
 }
 
 export const DEFAULT_BRAND = "#4F46E5";
-const DARK_SURFACE = "#19191C";
+const DARK_SURFACE = "#131417";
 
 /** Accent tokens for the app UI (light theme). */
 function lightTokens(base: Hsl): Record<string, string> {
@@ -97,7 +96,6 @@ function lightTokens(base: Hsl): Record<string, string> {
   const border = hsl(accent.h, Math.min(s, 0.65), 0.85);
   // Hero banner: the brand colour itself, deepened along the same hue, always with white text.
   const hero = ensure(base, WHITE, 4.6);
-  const heroEnd = hsl(hero.h, hero.s * 0.85, hero.l - 0.1);
   return {
     "--accent": accentHex,
     "--accent-hover": hex(hover),
@@ -107,8 +105,7 @@ function lightTokens(base: Hsl): Record<string, string> {
     "--accent-border": hex(border),
     "--accent-on": on,
     "--on-white": hex(ensure(hsl(accent.h, accent.s, Math.min(accent.l, 0.42)), WHITE, 5.5)),
-    "--hero-bg": `linear-gradient(135deg, ${hex(hero)} 0%, ${hex(heroEnd)} 100%)`,
-    "--sh-accent": `0 2px 8px ${rgba(accentHex, 0.22)}`,
+    "--hero-bg": hex(hero),
   };
 }
 
@@ -124,7 +121,6 @@ function darkTokens(base: Hsl): Record<string, string> {
   const soft = hsl(accent.h, s * 0.5, 0.18);
   const ink = ensure(hsl(accent.h, s, 0.76), hex(soft), 5);
   const hero = hsl(base.h, s * 0.75, 0.3);
-  const heroEnd = hsl(base.h, s * 0.75, 0.21);
   return {
     "--accent": accentHex,
     "--accent-hover": hex(hover),
@@ -134,8 +130,7 @@ function darkTokens(base: Hsl): Record<string, string> {
     "--accent-border": hex(hsl(accent.h, s * 0.45, 0.34)),
     "--accent-on": on,
     "--on-white": hex(ensure(hsl(accent.h, accent.s, 0.4), WHITE, 5.5)),
-    "--hero-bg": `linear-gradient(135deg, ${hex(hero)} 0%, ${hex(heroEnd)} 100%)`,
-    "--sh-accent": `0 2px 10px ${rgba(accentHex, 0.2)}`,
+    "--hero-bg": hex(hero),
   };
 }
 

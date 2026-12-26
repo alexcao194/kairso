@@ -56,7 +56,7 @@ export function WhatsNewDialog() {
       width={600}
       footer={
         <>
-          <Link href="/settings/whats-new" onClick={close} className="mr-auto text-[12.5px] text-accent-ink hover:underline">
+          <Link href="/profile?tab=whats-new" onClick={close} className="mr-auto text-[13px] text-accent-ink hover:underline">
             {tr().whatsNew.previous}
           </Link>
           <Button variant="primary" onClick={close}>{tr().whatsNew.gotIt}</Button>

@@ -5,14 +5,14 @@ export const TASK_STATUSES: TaskStatus[] = ["backlog", "todo", "in_progress", "r
 
 export const STATUS_META: Record<
   TaskStatus,
-  { label: string; bg: string; fg: string; dot: string; chart: string }
+  { label: string; bg: string; fg: string; dot: string; chart: string; bar: string; barInk: string }
 > = {
-  backlog: { get label() { return tr().taskStatus.backlog; }, bg: "var(--st-backlog-bg)", fg: "var(--st-backlog-fg)", dot: "var(--st-backlog-dot)", chart: "var(--chart-st-backlog)" },
-  todo: { get label() { return tr().taskStatus.todo; }, bg: "var(--st-todo-bg)", fg: "var(--st-todo-fg)", dot: "var(--st-todo-dot)", chart: "var(--chart-st-todo)" },
-  in_progress: { get label() { return tr().taskStatus.in_progress; }, bg: "var(--st-doing-bg)", fg: "var(--st-doing-fg)", dot: "var(--st-doing-dot)", chart: "var(--chart-st-doing)" },
-  review: { get label() { return tr().taskStatus.review; }, bg: "var(--st-review-bg)", fg: "var(--st-review-fg)", dot: "var(--st-review-dot)", chart: "var(--chart-st-review)" },
-  done: { get label() { return tr().taskStatus.done; }, bg: "var(--st-done-bg)", fg: "var(--st-done-fg)", dot: "var(--st-done-dot)", chart: "var(--chart-st-done)" },
-  canceled: { get label() { return tr().taskStatus.canceled; }, bg: "var(--st-cancel-bg)", fg: "var(--st-cancel-fg)", dot: "var(--st-cancel-dot)", chart: "var(--chart-st-backlog)" },
+  backlog: { get label() { return tr().taskStatus.backlog; }, bg: "var(--st-backlog-bg)", fg: "var(--st-backlog-fg)", dot: "var(--st-backlog-dot)", chart: "var(--chart-st-backlog)", bar: "var(--bar-backlog)", barInk: "var(--bar-backlog-ink)" },
+  todo: { get label() { return tr().taskStatus.todo; }, bg: "var(--st-todo-bg)", fg: "var(--st-todo-fg)", dot: "var(--st-todo-dot)", chart: "var(--chart-st-todo)", bar: "var(--bar-todo)", barInk: "var(--bar-todo-ink)" },
+  in_progress: { get label() { return tr().taskStatus.in_progress; }, bg: "var(--st-doing-bg)", fg: "var(--st-doing-fg)", dot: "var(--st-doing-dot)", chart: "var(--chart-st-doing)", bar: "var(--bar-doing)", barInk: "var(--bar-doing-ink)" },
+  review: { get label() { return tr().taskStatus.review; }, bg: "var(--st-review-bg)", fg: "var(--st-review-fg)", dot: "var(--st-review-dot)", chart: "var(--chart-st-review)", bar: "var(--bar-review)", barInk: "var(--bar-review-ink)" },
+  done: { get label() { return tr().taskStatus.done; }, bg: "var(--st-done-bg)", fg: "var(--st-done-fg)", dot: "var(--st-done-dot)", chart: "var(--chart-st-done)", bar: "var(--bar-done)", barInk: "var(--bar-done-ink)" },
+  canceled: { get label() { return tr().taskStatus.canceled; }, bg: "var(--st-cancel-bg)", fg: "var(--st-cancel-fg)", dot: "var(--st-cancel-dot)", chart: "var(--chart-st-backlog)", bar: "var(--bar-cancel)", barInk: "var(--bar-cancel-ink)" },
 };
 
 export const isClosedStatus = (s: TaskStatus | undefined) => s === "done" || s === "canceled";

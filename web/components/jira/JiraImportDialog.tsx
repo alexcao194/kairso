@@ -118,7 +118,7 @@ function SourceStep({ workspaceId, projectId, onStarted }: { workspaceId: string
       {source === "csv" ? (
         <div className="flex flex-col gap-3">
           <div className="flex flex-col gap-1">
-            <span className="text-[12px] font-medium text-ink-2">{t.csvFile}</span>
+            <span className="text-[13px] font-medium text-ink-2">{t.csvFile}</span>
             <div className="flex flex-wrap items-center gap-2">
               <input
                 ref={fileRef}
@@ -131,9 +131,9 @@ function SourceStep({ workspaceId, projectId, onStarted }: { workspaceId: string
               <Button onClick={() => fileRef.current?.click()}>
                 <IconFile size={14} /> {t.csvPick}
               </Button>
-              {file && <span className="text-[12.5px] text-ink-2">{t.csvChosen(file.name, Math.ceil(file.size / 1024))}</span>}
+              {file && <span className="text-[13px] text-ink-2">{t.csvChosen(file.name, Math.ceil(file.size / 1024))}</span>}
             </div>
-            <p className="text-[12px] text-ink-faint">{t.csvHint}</p>
+            <p className="text-[13px] text-ink-faint">{t.csvHint}</p>
           </div>
           {tooBig && <Alert tone="warning">{t.csvTooBig}</Alert>}
           {error && <Alert tone="danger">{error}</Alert>}
@@ -154,14 +154,14 @@ function SourceStep({ workspaceId, projectId, onStarted }: { workspaceId: string
               {(p) => <Input {...p} type="password" value={token} onChange={(e) => setToken(e.target.value)} autoComplete="new-password" />}
             </Field>
           </div>
-          <p className="-mt-1 text-[12px] text-ink-faint">
+          <p className="-mt-1 text-[13px] text-ink-faint">
             {t.tokenHint}{" "}
             <a href="https://id.atlassian.com/manage-profile/security/api-tokens" target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 font-medium text-accent-ink hover:underline">
               {t.tokenLink} <IconExternal size={11} />
             </a>
           </p>
           <Field label={t.query} required hint={t.queryHint}>
-            {(p) => <Input {...p} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="SHOP" autoComplete="off" spellCheck={false} className="font-mono" />}
+            {(p) => <Input {...p} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="SHOP" autoComplete="off" spellCheck={false} className="tabular-nums" />}
           </Field>
           {error && <Alert tone="danger">{error}</Alert>}
           <div>
@@ -181,7 +181,7 @@ function Progress({ imp }: { imp: JiraImportResponse }) {
   const pct = imp.total > 0 ? Math.min(100, Math.round((imp.progress / imp.total) * 100)) : 0;
   return (
     <div className="flex flex-col gap-3 py-4" aria-live="polite">
-      <p className="text-[13px] font-medium">{reading ? t.reading : t.importing}</p>
+      <p className="text-[14px] font-medium">{reading ? t.reading : t.importing}</p>
       <div
         role="progressbar"
         aria-valuemin={0}
@@ -192,10 +192,10 @@ function Progress({ imp }: { imp: JiraImportResponse }) {
       >
         <div className={`h-full rounded-full bg-accent transition-[width] ${imp.total === 0 ? "w-1/4 animate-pulse" : ""}`} style={imp.total > 0 ? { width: `${pct}%` } : undefined} />
       </div>
-      <p className="text-[12.5px] text-ink-muted">
+      <p className="text-[13px] text-ink-muted">
         {reading ? t.readingCount(imp.progress, imp.total) : t.importingCount(imp.progress, imp.total)}
       </p>
-      <p className="text-[12px] text-ink-faint">{t.closeHint}</p>
+      <p className="text-[13px] text-ink-faint">{t.closeHint}</p>
     </div>
   );
 }
@@ -278,20 +278,20 @@ function MappingStep({
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
-        <p className="text-[14px] font-semibold">{t.found(s.issues)}</p>
-        {stats.length > 0 && <p className="text-[12.5px] text-ink-muted">{stats.join(" · ")}</p>}
-        {s.account && <p className="text-[12px] text-ink-faint">{t.account(s.account)}</p>}
+        <p className="text-[15px] font-semibold">{t.found(s.issues)}</p>
+        {stats.length > 0 && <p className="text-[13px] text-ink-muted">{stats.join(" · ")}</p>}
+        {s.account && <p className="text-[13px] text-ink-faint">{t.account(s.account)}</p>}
       </div>
       {imp.error && <Alert tone="danger"><b>{t.lastError}:</b> {imp.error}</Alert>}
       {s.linked > 0 && <Alert tone="info">{t.linked(s.linked)}</Alert>}
 
       {s.sample.length > 0 && (
-        <details className="rounded-md border border-line">
-          <summary className="cursor-pointer px-3 py-2 text-[12.5px] font-medium text-ink-2">{t.sample}</summary>
+        <details className="border-t border-line">
+          <summary className="cursor-pointer px-3 py-2 text-[13px] font-medium text-ink-2">{t.sample}</summary>
           <ul className="divide-y divide-line border-t border-line">
             {s.sample.map((x) => (
-              <li key={x.key} className="flex min-h-row items-center gap-3 px-3 py-1 text-[12.5px]">
-                <span className="w-24 shrink-0 font-mono text-ink-muted">{x.key}</span>
+              <li key={x.key} className="flex min-h-row items-center gap-3 px-3 py-1 text-[13px]">
+                <span className="w-24 shrink-0 tabular-nums text-ink-muted">{x.key}</span>
                 <span className="w-20 shrink-0 truncate text-ink-faint">{x.type}</span>
                 <span className="min-w-0 flex-1 truncate">{x.summary}</span>
                 <span className="shrink-0 text-ink-faint">{x.status}</span>
@@ -349,7 +349,7 @@ function MappingStep({
       )}
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-[12px] font-medium text-ink-2">{t.options}</legend>
+        <legend className="mb-1 text-[13px] font-medium text-ink-2">{t.options}</legend>
         {s.comments > 0 && <Checkbox label={t.optComments(s.comments)} checked={comments} onChange={(e) => setComments(e.target.checked)} />}
         {s.attachments > 0 && (
           <Checkbox
@@ -363,8 +363,8 @@ function MappingStep({
       </fieldset>
 
       {isApi && attachments && !creds.token && (
-        <div className="flex flex-wrap gap-3 rounded-md border border-line p-3">
-          <p className="basis-full text-[12.5px] text-ink-2">{t.tokenAgain}</p>
+        <div className="flex flex-wrap gap-3 border-t border-line pt-3">
+          <p className="basis-full text-[13px] text-ink-2">{t.tokenAgain}</p>
           <Field label={t.email} className="min-w-[200px] flex-1">
             {(p) => <Input {...p} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" />}
           </Field>
@@ -395,11 +395,11 @@ function MapTable({ title, hint, children }: { title: string; hint?: string; chi
   return (
     <div className="flex flex-col gap-1.5">
       <div>
-        <h3 className="text-[13px] font-medium">{title}</h3>
-        {hint && <p className="text-[12px] text-ink-faint">{hint}</p>}
+        <h3 className="text-[14px] font-medium">{title}</h3>
+        {hint && <p className="text-[13px] text-ink-faint">{hint}</p>}
       </div>
-      <div role="table" aria-label={title} className="rounded-md border border-line">
-        <div role="row" className="flex h-thead items-center gap-3 border-b border-line bg-hover px-3 text-[11.5px] font-medium text-ink-muted">
+      <div role="table" aria-label={title} className="border-t border-line">
+        <div role="row" className="flex h-thead items-center gap-3 border-b border-line bg-hover px-3 text-[12.5px] font-medium text-ink-muted">
           <span role="columnheader" className="flex-1">{t.jiraColumn}</span>
           <span role="columnheader" className="w-[260px] shrink-0 max-sm:w-[160px]">{t.kairsoColumn}</span>
         </div>
@@ -413,7 +413,7 @@ function MapRow({ name, sub, count, children }: { name: string; sub?: string; co
   const t = useT().jira;
   return (
     <div role="row" className="flex min-h-row items-center gap-3 px-3 py-1">
-      <span role="cell" className="min-w-0 flex-1 text-[12.5px]">
+      <span role="cell" className="min-w-0 flex-1 text-[13px]">
         <span className="font-medium">{name}</span>
         {sub && <span className="ml-1.5 text-ink-faint">{sub}</span>}
         <span className="ml-1.5 text-ink-faint">· {t.issuesCount(count)}</span>
@@ -437,9 +437,9 @@ function DoneStep({ imp, projectId, onClose }: { imp: JiraImportResponse; projec
   ].filter(Boolean);
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-[14px] font-semibold">{t.doneTitle}</p>
-      <p className="text-[13px]">{t.doneCreated(r.created, r.firstCode ?? "", r.lastCode ?? "")}</p>
-      {parts.length > 0 && <p className="text-[12.5px] text-ink-muted">{parts.join(" · ")}</p>}
+      <p className="text-[15px] font-semibold">{t.doneTitle}</p>
+      <p className="text-[14px]">{t.doneCreated(r.created, r.firstCode ?? "", r.lastCode ?? "")}</p>
+      {parts.length > 0 && <p className="text-[13px] text-ink-muted">{parts.join(" · ")}</p>}
       {r.warnings && r.warnings.length > 0 && (
         <Alert tone="warning">
           <b>{t.warnings}</b>

@@ -80,8 +80,8 @@ export function ParticipantPicker({
 
   return (
     <div className="relative flex flex-col gap-1">
-      <label htmlFor={id} className="text-[12px] font-medium text-ink-2">{label}</label>
-      <div className="flex min-h-ctl flex-wrap items-center gap-1 rounded-md border border-line-strong bg-surface px-1.5 py-1 focus-within:border-accent focus-within:ring-1 focus-within:ring-accent">
+      <label htmlFor={id} className="text-[13px] font-medium text-ink-2">{label}</label>
+      <div className="flex min-h-ctl flex-wrap items-center gap-1 rounded-md bg-surface-sunken px-1.5 py-1 focus-within:ring-2 focus-within:ring-inset focus-within:ring-accent">
         {value.map((p, i) => (
           <span
             key={keyOf(p)}
@@ -103,7 +103,7 @@ export function ParticipantPicker({
               setOver(null);
             }}
             onDragEnd={() => (setDrag(null), setOver(null))}
-            className={`inline-flex h-6 cursor-grab items-center gap-1 rounded-md bg-hover pl-1 pr-0.5 text-[12px] text-ink active:cursor-grabbing ${drag === i ? "opacity-40" : ""} ${over === i && drag !== null && drag !== i ? "ring-1 ring-accent" : ""}`}
+            className={`inline-flex h-6 cursor-grab items-center gap-1 rounded-md bg-hover pl-1 pr-0.5 text-[13px] text-ink active:cursor-grabbing ${drag === i ? "opacity-40" : ""} ${over === i && drag !== null && drag !== i ? "ring-1 ring-accent" : ""}`}
           >
             {p.userId ? <Avatar person={{ name: p.name, avatar: members.find((m) => m.userId === p.userId)?.userAvatar }} size="xs" /> : <IconUsers size={12} className="text-ink-faint" />}
             {p.name}
@@ -142,11 +142,11 @@ export function ParticipantPicker({
             else if (e.key === "Backspace" && !q && value.length) onChange(value.slice(0, -1));
           }}
           placeholder={value.length ? "" : placeholder}
-          className="h-6 min-w-[120px] flex-1 bg-transparent px-1 text-[13px] text-ink outline-none placeholder:text-ink-placeholder"
+          className="h-6 min-w-[120px] flex-1 bg-transparent px-1 text-[14px] text-ink outline-none placeholder:text-ink-placeholder"
         />
       </div>
       {open && count > 0 && (
-        <ul id={`${id}-list`} role="listbox" aria-label={label} className="absolute left-0 right-0 top-full z-20 mt-1 max-h-64 overflow-y-auto rounded-lg border border-line bg-surface p-1 shadow-overlay">
+        <ul id={`${id}-list`} role="listbox" aria-label={label} className="absolute left-0 right-0 top-full z-20 mt-1 max-h-64 overflow-y-auto rounded-lg bg-surface p-1 shadow-overlay">
           {options.map((o, i) => (
             <li
               key={o.key}
@@ -154,11 +154,11 @@ export function ParticipantPicker({
               aria-selected={i === active}
               onMouseDown={(e) => (e.preventDefault(), add(o.value))}
               onMouseEnter={() => setActive(i)}
-              className={`flex h-8 cursor-pointer items-center gap-2 rounded-md px-2 text-[13px] ${i === active ? "bg-hover" : ""}`}
+              className={`flex h-8 cursor-pointer items-center gap-2 rounded-md px-2 text-[14px] ${i === active ? "bg-hover" : ""}`}
             >
               {o.value.userId ? <Avatar person={{ name: o.value.name, avatar: o.avatar }} size="xs" /> : <IconUsers size={13} className="text-ink-faint" />}
               <span className="truncate">{o.value.name}</span>
-              <span className="ml-auto shrink-0 text-[11.5px] text-ink-faint">{o.hint}</span>
+              <span className="ml-auto shrink-0 text-[12.5px] text-ink-faint">{o.hint}</span>
             </li>
           ))}
           {canAddFree && (
@@ -167,7 +167,7 @@ export function ParticipantPicker({
               aria-selected={active === options.length}
               onMouseDown={(e) => (e.preventDefault(), pick(options.length))}
               onMouseEnter={() => setActive(options.length)}
-              className={`flex h-8 cursor-pointer items-center gap-2 rounded-md px-2 text-[13px] ${active === options.length ? "bg-hover" : ""}`}
+              className={`flex h-8 cursor-pointer items-center gap-2 rounded-md px-2 text-[14px] ${active === options.length ? "bg-hover" : ""}`}
             >
               <IconPlus size={13} className="text-ink-faint" />
               {tr().participants.addName(q.trim())}

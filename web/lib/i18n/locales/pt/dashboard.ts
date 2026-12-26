@@ -13,6 +13,8 @@ const messages: Modules["dashboard"] = {
     people: "Pessoas",
     plan: "Plano do mês",
     planHint: "Tarefas com prazo neste mês",
+    pace: "Concluídas e com vencimento, acumulado do mês",
+    due: "Com vencimento",
     planNone: "Nenhuma tarefa vence neste mês.",
     planLeft: (n: number) => `${n} ${n === 1 ? "restante" : "restantes"}`,
     planDone: "concluído",

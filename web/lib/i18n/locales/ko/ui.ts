@@ -26,7 +26,7 @@ const messages: Modules["ui"] = {
     uploadFailed: (status: number) => `업로드 실패 (${status})`,
     workspaceLinkReadonly: "워크스페이스 링크는 수정할 수 없습니다. 삭제한 뒤 다시 만들어 주세요",
     overdue: "기한 초과",
-    overdueSr: " (기한 초과)",
+    lateDays: (n: number) => `${n}일 지남`,
     today: "오늘",
     noTasks: "아직 작업이 없습니다",
     addTaskTo: (col: string) => `${col}에 작업 추가`,

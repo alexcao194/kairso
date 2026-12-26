@@ -47,17 +47,17 @@ export function Modal({
       }}
       aria-labelledby="modal-title"
       style={{ maxWidth: width }}
-      className="m-auto w-[calc(100%-32px)] overflow-visible rounded-xl border border-line bg-surface p-0 text-ink shadow-overlay backdrop:bg-[var(--scrim)] max-sm:mb-0 max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none"
+      className="m-auto w-[calc(100%-32px)] overflow-visible rounded-xl bg-surface p-0 text-ink shadow-overlay backdrop:bg-[var(--scrim)] max-sm:mb-0 max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none"
     >
       {/* The dialog itself does not clip: the seasonal pile rests on its top edge. */}
       {open && (
         <div className="flex max-h-[86vh] flex-col overflow-hidden rounded-[inherit]">
-          <header className="flex items-start gap-3 border-b border-line px-5 py-3.5">
+          <header className="flex items-start gap-3 px-6 pb-1 pt-5">
             <div className="min-w-0 flex-1">
-              <h2 id="modal-title" className="text-[15px] font-semibold">
+              <h2 id="modal-title" className="text-[18px] font-bold tracking-[-0.015em]">
                 {title}
               </h2>
-              {description && <p className="mt-0.5 text-[12.5px] text-ink-muted">{description}</p>}
+              {description && <p className="mt-0.5 text-[13px] text-ink-muted">{description}</p>}
             </div>
             <IconButton label={tr().ui.close} variant="ghost" size="sm" onClick={onClose}>
               <IconClose size={14} />
@@ -65,9 +65,9 @@ export function Modal({
           </header>
           {/* relative: absolutely positioned content (e.g. an sr-only file input) belongs to this
               scroll area; otherwise it is laid out against the <dialog>, which then scrolls too. */}
-          <div className="relative min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
+          <div className="relative min-h-0 flex-1 overflow-y-auto px-6 py-4">{children}</div>
           {footer && (
-            <footer className="flex items-center justify-end gap-2 border-t border-line px-5 py-3">{footer}</footer>
+            <footer className="flex items-center justify-end gap-2 px-6 pb-5 pt-2">{footer}</footer>
           )}
         </div>
       )}

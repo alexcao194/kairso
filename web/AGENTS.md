@@ -14,15 +14,16 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 danh sách component kèm props, quy tắc từng màn, định nghĩa Done.
 
 `docs/design/*.dc.html` là bản thiết kế gốc (17 artboard). Mỗi file là HTML với inline
-style — lấy đúng số px và màu trong đó, đừng làm tròn. `docs/design/canvas.json` liệt kê
+style. Chúng vẽ theo giao diện cũ (nhiều thẻ, viền): chỉ dùng để xem bố cục và nội dung từng màn;
+màu, cỡ chữ, chiều cao theo spec và `globals.css`. `docs/design/canvas.json` liệt kê
 artboard nào ứng với màn nào.
 
 Luật cứng:
 - Không hardcode màu. Chỉ dùng biến CSS khai báo trong `app/globals.css`
   (`--ink`, `--surface`, `--accent`, `--st-*`, `--p0..p3`…) hoặc utility Tailwind ánh xạ
   từ chúng (`bg-surface`, `text-ink-muted`, `border-line`…). Cần màu mới thì thêm token trước.
-- Không tự nghĩ khoảng cách/chiều cao. Dùng token mật độ: `h-topbar` 44, `h-toolbar` 42,
-  `h-thead` 32, `h-row` 36, `h-ghead` 28, `h-ctl` 32, `h-ctl-sm` 28, `w-sidebar` 240, `w-panel` 460.
+- Không tự nghĩ khoảng cách/chiều cao. Dùng token mật độ: `h-topbar` 52, `h-toolbar` 52,
+  `h-thead` 38, `h-row` 44, `h-ghead` 44, `h-ctl` 38, `h-ctl-sm` 32, `w-sidebar` 240, `w-panel` 500.
 - Icon là inline SVG trong `components/icons.tsx` (stroke 1.8, viewBox 24). Không emoji,
   không thêm thư viện icon.
 - Control phải là `<button>` / `<a href>` / `<input>` + `<label>` thật. Icon-only dùng
@@ -30,7 +31,8 @@ Luật cứng:
 - Điều hướng chỉ truyền id qua URL; màn đích tự fetch dữ liệu và quyền.
 - Lọc/nhóm/sắp xếp/cột hiển thị để trong query string.
 - Màu biểu đồ trong mục 5 của spec đã kiểm định mù màu — không đổi.
-- Bảng màu "tươi": dùng bộ 9 màu ngữ nghĩa qua `lib/domain/hue.ts` (`hueVars(hue)` rồi `text-(--h) bg-(--hs) border-(--hl) bg-(--hv)`) và `components/ui/IconTile`. Màu mới của một loại mục → thêm vào `NAV_HUE`/`KIND_HUE`, đừng chọn màu tại chỗ. Thêm/đổi token màu phải kiểm tương phản ≥ 4.5:1 ở cả hai theme.
+- Giao diện phẳng: không card, viền bao, bóng hay gradient; tách khối bằng khoảng trống và vạch ngang (`bleed`). Chỉ lớp nổi có bóng.
+- Chỗ nào màu giúp phân loại thì phải có màu: dùng bộ 9 màu ngữ nghĩa qua `lib/domain/hue.ts` (`hueVars(hue)` rồi `text-(--h) bg-(--hs) border-(--hl) bg-(--hv)`) và `components/ui/IconTile`. Màu mới của một loại mục → thêm vào `NAV_HUE`/`KIND_HUE`, đừng chọn màu tại chỗ. Thêm/đổi token màu phải kiểm tương phản ≥ 4.5:1 ở cả hai theme.
 
 ## Dữ liệu & kiến trúc (đã nối backend thật)
 

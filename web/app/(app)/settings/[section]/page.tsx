@@ -3,10 +3,9 @@
 import { use } from "react";
 import { notFound } from "next/navigation";
 import { Invites, Members, Roles } from "@/components/settings/People";
-import { AttendanceSection, AuditSection, IntegrationsSection, KpiSection, LabelsSection, NotificationsSection, ResourcesSection, ShiftsSection, WhatsNewSection, WorkspaceSection } from "@/components/settings/Ops";
+import { AttendanceSection, AuditSection, IntegrationsSection, KpiSection, LabelsSection, ResourcesSection, ShiftsSection, WorkspaceSection } from "@/components/settings/Ops";
 import { WebhooksSection } from "@/components/settings/Webhooks";
 import { ApiKeysSection } from "@/components/settings/ApiKeys";
-import { FestiveSection } from "@/components/settings/Festive";
 import { tr } from "@/lib/i18n";
 
 const SECTIONS: Record<string, { title: string; el: () => React.ReactNode }> = {
@@ -19,13 +18,10 @@ const SECTIONS: Record<string, { title: string; el: () => React.ReactNode }> = {
   attendance: { get title() { return tr().sectionTitle.attendance; }, el: () => <AttendanceSection /> },
   shifts: { get title() { return tr().sectionTitle.shifts; }, el: () => <ShiftsSection /> },
   kpi: { title: "KPI", el: () => <KpiSection /> },
-  notifications: { get title() { return tr().sectionTitle.notifications; }, el: () => <NotificationsSection /> },
   integrations: { get title() { return tr().sectionTitle.integrations; }, el: () => <IntegrationsSection /> },
   webhooks: { get title() { return tr().sectionTitle.webhooks; }, el: () => <WebhooksSection /> },
   ai: { get title() { return tr().sectionTitle.ai; }, el: () => <ApiKeysSection /> },
   audit: { get title() { return tr().sectionTitle.audit; }, el: () => <AuditSection /> },
-  festive: { get title() { return tr().festive.settings; }, el: () => <FestiveSection /> },
-  "whats-new": { get title() { return tr().sectionTitle.whatsNew; }, el: () => <WhatsNewSection /> },
 };
 
 export default function SettingsSectionPage({ params }: { params: Promise<{ section: string }> }) {
@@ -34,7 +30,7 @@ export default function SettingsSectionPage({ params }: { params: Promise<{ sect
   if (!s) notFound();
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-[20px] font-semibold">{s.title}</h1>
+      <h1 className="text-[22px] font-semibold">{s.title}</h1>
       {s.el()}
     </div>
   );

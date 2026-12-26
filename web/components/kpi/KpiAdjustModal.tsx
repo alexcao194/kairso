@@ -113,17 +113,17 @@ function Editor({ month, sheets }: { month: string; sheets: KPISheetResponse[] }
       setBusy("");
     }
   };
-  const box = (changed: boolean) => `text-right font-mono ${changed ? "font-semibold !border-accent !bg-accent-softer" : ""}`;
+  const box = (changed: boolean) => `text-right tabular-nums ${changed ? "font-semibold !border-accent !bg-accent-softer" : ""}`;
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-[12.5px] text-ink-muted">{month >= monthKey(new Date()) ? t.bulkRunning : t.bulkCloses}</p>
-      <div className="max-h-[52vh] overflow-auto rounded-lg border border-line">
-        <table className="w-full min-w-[980px] text-[13px]">
-          <thead className="sticky top-0 z-10 bg-surface text-left text-[11.5px] font-medium text-ink-muted shadow-[0_1px_0_var(--line)]">
+      <p className="text-[13px] text-ink-muted">{month >= monthKey(new Date()) ? t.bulkRunning : t.bulkCloses}</p>
+      <div className="max-h-[52vh] overflow-auto border-t border-line">
+        <table className="w-full min-w-[980px] text-[14px]">
+          <thead className="sticky top-0 z-10 bg-surface text-left text-[12.5px] font-medium text-ink-muted shadow-[0_1px_0_var(--line)]">
             <tr>
               <th className="px-3 py-2">{a.members}</th>
-              {columns.map((c) => <th key={c.key} className="px-1.5 py-2 text-right leading-tight">{names[c.key] ?? c.label}<span className="block font-mono font-normal text-ink-faint">/{round1(c.weight)}</span></th>)}
+              {columns.map((c) => <th key={c.key} className="px-1.5 py-2 text-right leading-tight">{names[c.key] ?? c.label}<span className="block tabular-nums font-normal text-ink-faint">/{round1(c.weight)}</span></th>)}
               <th className="px-1.5 py-2 text-right">{t.total}</th>
               <th className="px-2 py-2">{t.reason}</th>
               <th className="w-9" />
@@ -138,20 +138,20 @@ function Editor({ month, sheets }: { month: string; sheets: KPISheetResponse[] }
               return (
                 <tr key={s.memberId} className="border-b border-line-row align-top last:border-b-0">
                   <td className="px-3 py-2">
-                    <span className="flex items-center gap-2"><Avatar person={{ id: s.memberId, name: s.memberName, avatar: s.memberAvatar }} /><span className="min-w-0"><span className="block truncate font-medium text-ink">{s.memberName}</span><span className="block truncate text-[11.5px] text-ink-faint">{s.closedAt ? t.closedOn(fmtDateTime(s.closedAt), s.closedBy) : t.notClosed}</span></span></span>
+                    <span className="flex items-center gap-2"><Avatar person={{ id: s.memberId, name: s.memberName, avatar: s.memberAvatar }} /><span className="min-w-0"><span className="block truncate font-medium text-ink">{s.memberName}</span><span className="block truncate text-[12.5px] text-ink-faint">{s.closedAt ? t.closedOn(fmtDateTime(s.closedAt), s.closedBy) : t.notClosed}</span></span></span>
                   </td>
                   {columns.map((c) => {
                     const v = d.cells[c.key];
                     return (
                       <td key={c.key} className="px-1.5 py-2 text-right">
                         <Input small inputMode="decimal" invalid={v !== undefined && !valid(v)} aria-label={t.cellOf(names[c.key] ?? c.label, s.memberName)} className={box(v !== undefined)} value={v ?? String(round1(real[c.key] ?? 0))} onChange={(e) => setCell(s.memberId, c.key, real[c.key] ?? 0, e.target.value)} />
-                        {v !== undefined && <span className="block text-[11px] text-ink-faint">{t.real(String(round1(real[c.key] ?? 0)))}</span>}
+                        {v !== undefined && <span className="block text-[12px] text-ink-faint">{t.real(String(round1(real[c.key] ?? 0)))}</span>}
                       </td>
                     );
                   })}
                   <td className="px-1.5 py-2 text-right">
                     <Input small inputMode="decimal" invalid={d.total !== undefined && !valid(d.total)} aria-label={t.cellOf(t.total, s.memberName)} className={`${box(d.total !== undefined)} !font-bold ${kpiToneClass(total)}`} value={d.total ?? String(round1(total))} onChange={(e) => patch(s.memberId, (x) => ({ ...x, total: e.target.value }))} onBlur={() => d.total?.trim() === "" && patch(s.memberId, (x) => ({ ...x, total: undefined }))} />
-                    {on && <span className="block text-[11px] text-ink-faint">{t.real(String(round1(s.totalKpi)))}</span>}
+                    {on && <span className="block text-[12px] text-ink-faint">{t.real(String(round1(s.totalKpi)))}</span>}
                   </td>
                   <td className="min-w-[150px] px-2 py-2"><Input small disabled={!on} maxLength={500} aria-label={t.reasonOf(s.memberName)} value={d.note} onChange={(e) => patch(s.memberId, (x) => ({ ...x, note: e.target.value }))} /></td>
                   <td className="py-2 pr-2">{on && <IconButton label={t.reset(s.memberName)} variant="ghost" size="sm" onClick={() => patch(s.memberId, () => EMPTY)}><IconUndo size={13} /></IconButton>}</td>
@@ -163,7 +163,7 @@ function Editor({ month, sheets }: { month: string; sheets: KPISheetResponse[] }
       </div>
       {bad && <Alert tone="danger">{t.badValue}</Alert>}
       <div className="flex flex-wrap items-center gap-2">
-        <p className="mr-auto text-[12.5px] text-ink-muted">{t.edited(count)}</p>
+        <p className="mr-auto text-[13px] text-ink-muted">{t.edited(count)}</p>
         <Button title={t.recalcHint} loading={busy === "recalc"} disabled={bad || !!busy} onClick={() => run("recalc")}><IconRefresh size={13} /> {t.recalc}</Button>
         <Button loading={busy === "save"} disabled={bad || !!busy} onClick={() => run("save")}>{t.saveOnly}</Button>
         <Button loading={busy === "pdf"} disabled={bad || !!busy} onClick={() => run("pdf")}><IconDownload size={13} /> {t.dlPdf}</Button>

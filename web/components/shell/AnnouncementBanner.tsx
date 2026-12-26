@@ -43,7 +43,7 @@ export function AnnouncementBanner() {
   const level = data?.announcementLevel ?? "info";
 
   return (
-    <div role={level === "danger" ? "alert" : "status"} className={`flex items-center gap-2 border-b px-4 py-1.5 text-[12.5px] ${announcementTone(level)}`}>
+    <div role={level === "danger" ? "alert" : "status"} className={`flex items-center gap-2 border-b px-4 py-1.5 text-[13px] ${announcementTone(level)}`}>
       <AnnouncementIcon level={level} className="shrink-0" />
       <p className="min-w-0 flex-1">{text}</p>
       {level !== "danger" && (

@@ -35,14 +35,14 @@ export function BrandColorCard() {
   const vars = previewTokens(draft) as CSSProperties;
 
   return (
-    <section aria-labelledby="brand-h" className="rounded-lg border border-line bg-surface p-4">
-      <h2 id="brand-h" className="text-[14px] font-semibold">{tr().ops.brand}</h2>
-      <p className="mb-3 mt-0.5 text-[12.5px] text-ink-muted">{tr().ops.brandDesc}</p>
+    <section aria-labelledby="brand-h" className="py-2">
+      <h2 id="brand-h" className="text-[15px] font-semibold">{tr().ops.brand}</h2>
+      <p className="mb-3 mt-0.5 text-[13px] text-ink-muted">{tr().ops.brandDesc}</p>
       <div className="flex flex-wrap items-start gap-5">
         <div className="flex flex-col gap-3">
           <div className="flex items-end gap-3">
             <label className="flex flex-col gap-1">
-              <span className="text-[12px] font-medium text-ink-2">{tr().ops.brandPick}</span>
+              <span className="text-[13px] font-medium text-ink-2">{tr().ops.brandPick}</span>
               <input
                 type="color"
                 disabled={!canEditWorkspace}
@@ -77,13 +77,13 @@ export function BrandColorCard() {
           )}
         </div>
 
-        <div style={vars} className="min-w-[260px] flex-1 rounded-lg border border-line bg-surface-sunken p-3">
-          <p className="mb-2 text-[11.5px] font-medium text-ink-muted">{tr().ops.brandPreview}</p>
+        <div style={vars} className="min-w-[260px] flex-1 rounded-md bg-surface-sunken p-3">
+          <p className="mb-2 text-[12.5px] font-medium text-ink-muted">{tr().ops.brandPreview}</p>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex h-ctl items-center rounded-md bg-accent px-3 text-[13px] font-medium text-accent-on">{tr().ops.brandPreviewBtn}</span>
-            <span className="inline-flex h-6 items-center rounded-full border border-accent-border bg-accent-soft px-2.5 text-[12px] font-medium text-accent-ink">{tr().ops.brandPreviewTag}</span>
+            <span className="inline-flex h-ctl items-center rounded-md bg-accent px-3 text-[14px] font-medium text-accent-on">{tr().ops.brandPreviewBtn}</span>
+            <span className="inline-flex h-6 items-center rounded-full bg-accent-soft px-2.5 text-[13px] font-medium text-accent-ink">{tr().ops.brandPreviewTag}</span>
           </div>
-          <div className="mt-3 rounded-md px-3 py-2.5 text-[12.5px] font-semibold text-white" style={{ background: "linear-gradient(90deg, var(--doc-brand, #C8102E), var(--doc-brand-2, #E11D2E))" }}>
+          <div className="mt-3 rounded-md px-3 py-2.5 text-[13px] font-semibold text-white" style={{ background: "linear-gradient(90deg, var(--doc-brand, #C8102E), var(--doc-brand-2, #E11D2E))" }}>
             {tr().ops.brandPreviewDoc}
           </div>
         </div>

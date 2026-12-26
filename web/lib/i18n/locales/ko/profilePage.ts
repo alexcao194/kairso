@@ -3,6 +3,7 @@ import type { Modules } from "../../dict";
 const messages: Modules["profilePage"] = {
   profilePage: {
     title: "프로필",
+    pay: "급여 및 계좌",
     viewOf: (n: string) => `${n}님의 프로필 보기`,
     info: "개인 정보",
     menu: "계정 및 설정",

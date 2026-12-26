@@ -32,8 +32,8 @@ export function CustomRolesSection({ permissions }: { permissions: string[] }) {
     <section className="flex flex-col gap-2">
       <div className="flex flex-wrap items-end gap-2">
         <div className="mr-auto min-w-0">
-          <h2 className="text-[14px] font-semibold">{t.customRoles}</h2>
-          <p className="max-w-[640px] text-[12.5px] text-ink-muted">{t.customRolesDesc}</p>
+          <h2 className="text-[15px] font-semibold">{t.customRoles}</h2>
+          <p className="max-w-[640px] text-[13px] text-ink-muted">{t.customRolesDesc}</p>
         </div>
         {isHolder && (
           <Button size="sm" variant="primary" onClick={() => setEditing("new")}>
@@ -41,17 +41,17 @@ export function CustomRolesSection({ permissions }: { permissions: string[] }) {
           </Button>
         )}
       </div>
-      <div className="overflow-hidden rounded-lg border border-line bg-surface">
+      <div className="overflow-hidden bleed border-t border-line">
         {(roles.data ?? []).length === 0 ? (
-          <p className="px-4 py-6 text-center text-[13px] text-ink-muted">{t.noRoles}</p>
+          <p className="px-4 py-6 text-center text-[14px] text-ink-muted">{t.noRoles}</p>
         ) : (
           <ul>
             {roles.data!.map((r) => (
               <li key={r.id} className="flex min-h-row items-center gap-3 border-b border-line-row px-4 py-2 last:border-b-0">
                 <RoleChip role={r} />
-                <span className="min-w-0 flex-1 truncate text-[12.5px] text-ink-muted">{r.description}</span>
-                <span className="shrink-0 text-[12px] text-ink-faint">{t.roleMembers(r.memberIds.length)}</span>
-                <span className="shrink-0 text-[12px] text-ink-faint">
+                <span className="min-w-0 flex-1 truncate text-[13px] text-ink-muted">{r.description}</span>
+                <span className="shrink-0 text-[13px] text-ink-faint">{t.roleMembers(r.memberIds.length)}</span>
+                <span className="shrink-0 text-[13px] text-ink-faint">
                   {r.permissions.length > 0 ? r.permissions.map((p) => tr().people.perms[p]?.[0] ?? p).join(", ") : "—"}
                 </span>
                 {isHolder && (
@@ -74,7 +74,7 @@ export function CustomRolesSection({ permissions }: { permissions: string[] }) {
           </ul>
         )}
       </div>
-      {!isHolder && <p className="text-[12px] text-ink-faint">{t.holderOnlyRoles}</p>}
+      {!isHolder && <p className="text-[13px] text-ink-faint">{t.holderOnlyRoles}</p>}
       {editing && <RoleModal role={editing === "new" ? null : editing} permissions={permissions} onClose={() => setEditing(null)} />}
     </section>
   );
@@ -128,15 +128,15 @@ export function RoleModal({ role, permissions: given, onClose, onSaved }: {
           {(p) => <Textarea {...p} rows={2} value={description} onChange={(e) => setDescription(e.target.value)} />}
         </Field>
         <div className="flex flex-col gap-1.5">
-          <span className="text-[12px] font-medium text-ink-2">{t.roleColor}</span>
+          <span className="text-[13px] font-medium text-ink-2">{t.roleColor}</span>
           <div className="flex items-center gap-3">
             <HuePicker value={color} onChange={setColor} label={t.roleColor} />
             <RoleChip role={{ name: name.trim() || t.roleNamePh, color, description }} />
           </div>
         </div>
         <fieldset className="flex flex-col gap-1">
-          <legend className="text-[12px] font-medium text-ink-2">{t.rolePerms}</legend>
-          <p className="mb-1 text-[12px] text-ink-muted">{t.rolePermsHint}</p>
+          <legend className="text-[13px] font-medium text-ink-2">{t.rolePerms}</legend>
+          <p className="mb-1 text-[13px] text-ink-muted">{t.rolePermsHint}</p>
           {permissions.map((p) => {
             const [label, desc] = tr().people.perms[p] ?? [p, ""];
             const on = perms.includes(p);
@@ -144,8 +144,8 @@ export function RoleModal({ role, permissions: given, onClose, onSaved }: {
               <label key={p} className="flex cursor-pointer items-start gap-2.5 rounded-md px-1.5 py-1 hover:bg-hover">
                 <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-[var(--accent)]" checked={on} onChange={(e) => setPerms(e.target.checked ? [...perms, p] : perms.filter((x) => x !== p))} />
                 <span className="min-w-0">
-                  <span className="block text-[13px] font-medium text-ink">{label}</span>
-                  {desc && <span className="block text-[12px] text-ink-muted">{desc}</span>}
+                  <span className="block text-[14px] font-medium text-ink">{label}</span>
+                  {desc && <span className="block text-[13px] text-ink-muted">{desc}</span>}
                 </span>
               </label>
             );
@@ -186,7 +186,7 @@ export function MemberRolesCell({ userId, userName, roles, held, canAssign }: {
           aria-label={t.rolesOf(userName)}
           className="flex min-h-[26px] min-w-0 max-w-[280px] items-center gap-1 rounded-md border border-dashed border-transparent px-1 hover:border-line-strong"
         >
-          {held.length > 0 ? <RoleChips roles={roles} ids={held} max={3} /> : <span className="flex items-center gap-1 text-[12px] text-ink-faint"><IconPlus size={12} /> {t.assignRoles}</span>}
+          {held.length > 0 ? <RoleChips roles={roles} ids={held} max={3} /> : <span className="flex items-center gap-1 text-[13px] text-ink-faint"><IconPlus size={12} /> {t.assignRoles}</span>}
         </button>
       )}
     >

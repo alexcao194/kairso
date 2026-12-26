@@ -106,14 +106,14 @@ function SprintCard({
 }) {
   const overdue = isSprintOverdue(s);
   return (
-    <li className="flex flex-col gap-1.5 rounded-lg border border-line p-3" style={s.status === "active" ? { borderColor: SPRINT_STATUS_COLOR.active } : undefined}>
+    <li className="flex flex-col gap-1.5 border-t border-line pt-3" style={s.status === "active" ? { borderColor: SPRINT_STATUS_COLOR.active } : undefined}>
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[13px] font-semibold">{s.name}</span>
-        <span className="inline-flex items-center gap-1.5 text-[12px] text-ink-2">
+        <span className="text-[14px] font-semibold">{s.name}</span>
+        <span className="inline-flex items-center gap-1.5 text-[13px] text-ink-2">
           <span className="size-2 rounded-full" style={{ background: SPRINT_STATUS_COLOR[s.status] }} aria-hidden="true" />
           {SPRINT_STATUS_LABEL[s.status]}
         </span>
-        <span className={`font-mono text-[12px] ${overdue ? "font-medium text-danger" : "text-ink-muted"}`}>
+        <span className={`tabular-nums text-[13px] ${overdue ? "font-medium text-danger" : "text-ink-muted"}`}>
           {ddmm(s.startDate)} → {ddmm(s.endDate)} · {tr().sprints.days(sprintDays(s))}{overdue && tr().sprints.overdueSuffix}
         </span>
         <span className="flex-1" />
@@ -130,9 +130,9 @@ function SprintCard({
         <IconButton label={tr().sprints.editOf(s.name)} variant="ghost" size="sm" onClick={onEdit}><IconEdit size={13} /></IconButton>
         <IconButton label={tr().sprints.deleteOf(s.name)} variant="ghost" size="sm" onClick={onDelete}><IconTrash size={13} /></IconButton>
       </div>
-      {s.goal ? <p className="text-[12.5px] text-ink-2"><span className="text-ink-faint">Sprint Goal:</span> {s.goal}</p> : s.status !== "completed" && <p className="text-[12px] text-ink-faint">{tr().sprints.noGoal}</p>}
-      {s.reviewNote && <p className="whitespace-pre-line text-[12.5px] text-ink-2"><span className="text-ink-faint">Review:</span> {s.reviewNote}</p>}
-      {s.retroNote && <p className="whitespace-pre-line text-[12.5px] text-ink-2"><span className="text-ink-faint">Retrospective:</span> {s.retroNote}</p>}
+      {s.goal ? <p className="text-[13px] text-ink-2"><span className="text-ink-faint">Sprint Goal:</span> {s.goal}</p> : s.status !== "completed" && <p className="text-[13px] text-ink-faint">{tr().sprints.noGoal}</p>}
+      {s.reviewNote && <p className="whitespace-pre-line text-[13px] text-ink-2"><span className="text-ink-faint">Review:</span> {s.reviewNote}</p>}
+      {s.retroNote && <p className="whitespace-pre-line text-[13px] text-ink-2"><span className="text-ink-faint">Retrospective:</span> {s.retroNote}</p>}
     </li>
   );
 }
@@ -176,7 +176,7 @@ function SprintForm({
       }}
       className="flex flex-col gap-3 rounded-lg border border-accent-border bg-accent-soft/30 p-3"
     >
-      {finishing && <p className="text-[12.5px] font-medium">{tr().sprints.finishing(sprint.name)}</p>}
+      {finishing && <p className="text-[13px] font-medium">{tr().sprints.finishing(sprint.name)}</p>}
       <div className="grid grid-cols-[1fr_140px_140px] gap-2 max-sm:grid-cols-1">
         <Field label={tr().sprints.name} required>{(p) => <Input {...p} small value={d.name} onChange={(e) => set("name", e.target.value)} maxLength={120} />}</Field>
         <Field label={tr().sprints.startDate} required>{(p) => <Input {...p} small type="date" value={d.startDate} onChange={(e) => set("startDate", e.target.value)} />}</Field>
@@ -195,7 +195,7 @@ function SprintForm({
           </Field>
         </div>
       )}
-      {problem && <p role="alert" className="text-[12px] text-danger">{problem}</p>}
+      {problem && <p role="alert" className="text-[13px] text-danger">{problem}</p>}
       <div className="flex justify-end gap-2">
         <Button size="sm" onClick={onCancel}>{tr().sprints.cancel}</Button>
         <Button size="sm" type="submit" variant="primary" loading={busy} disabled={!ok}>

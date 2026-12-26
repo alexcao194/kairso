@@ -3,6 +3,7 @@ import type { Modules } from "../../dict";
 const messages: Modules["profilePage"] = {
   profilePage: {
     title: "个人资料",
+    pay: "工资与银行账户",
     viewOf: (n: string) => `查看${n}的个人资料`,
     info: "个人信息",
     menu: "账户与设置",

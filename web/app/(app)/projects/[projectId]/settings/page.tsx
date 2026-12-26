@@ -97,15 +97,15 @@ export default function ProjectSettingsPage({ params }: { params: Promise<{ proj
       <div className="mx-auto flex w-full max-w-[820px] flex-col gap-6 p-5">
         {!canManage && <Alert tone="info">{tr().projSettings.readOnly}</Alert>}
 
-        <section aria-labelledby="ps-general" className="rounded-lg border border-line bg-surface p-4">
-          <h2 id="ps-general" className="mb-3 text-[14px] font-semibold">{tr().projSettings.general}</h2>
+        <section aria-labelledby="ps-general" className="py-2">
+          <h2 id="ps-general" className="mb-3 text-[15px] font-semibold">{tr().projSettings.general}</h2>
           {/* Avatar on its own row: side by side with the name field, the two labels sat at different heights. */}
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-1">
-              <span className="text-[12px] font-medium text-ink-2">{tr().projSettings.avatar}</span>
+              <span className="text-[13px] font-medium text-ink-2">{tr().projSettings.avatar}</span>
               <div className="flex items-center gap-3">
                 {project.avatar ? <Avatar person={{ id: project.id, name: project.name, avatar: project.avatar }} size="xl" /> : (
-                  <span className="inline-flex size-14 items-center justify-center rounded-lg text-[20px] font-bold text-white" style={{ background: projectColor(project.id) }}>{project.name.charAt(0).toUpperCase()}</span>
+                  <span className="inline-flex size-14 items-center justify-center rounded-lg text-[22px] font-bold text-white" style={{ background: projectColor(project.id) }}>{project.name.charAt(0).toUpperCase()}</span>
                 )}
                 {canManage && (
                   <>
@@ -133,8 +133,8 @@ export default function ProjectSettingsPage({ params }: { params: Promise<{ proj
 
         <JiraProjectSection workspaceId={workspaceId} projectId={projectId} projectName={project.name} />
 
-        <section aria-labelledby="ps-members" className="rounded-lg border border-line bg-surface">
-          <h2 id="ps-members" className="border-b border-line px-4 py-3 text-[14px] font-semibold">{members.data ? tr().projSettings.membersTitle(members.data.items?.length ?? 0) : tr().projSettings.membersHeading}</h2>
+        <section aria-labelledby="ps-members" className="bleed">
+          <h2 id="ps-members" className="border-b border-line px-4 py-3 text-[15px] font-semibold">{members.data ? tr().projSettings.membersTitle(members.data.items?.length ?? 0) : tr().projSettings.membersHeading}</h2>
           {members.isLoading ? <div className="p-4"><Skeleton className="h-16" /></div> : members.isError ? (
             <ErrorState error={members.error} onRetry={() => members.refetch()} className="p-4" />
           ) : (
@@ -142,7 +142,7 @@ export default function ProjectSettingsPage({ params }: { params: Promise<{ proj
               {(members.data?.items ?? []).map((m) => (
                 <li key={m.userId} className="flex min-h-[48px] items-center gap-3 border-b border-line-row px-4 py-1.5 last:border-b-0">
                   <Avatar link person={{ id: m.userId, name: m.userName, avatar: m.userAvatar }} size="md" />
-                  <span className="min-w-0 flex-1"><span className="block truncate text-[13px] font-medium">{m.userName}</span><span className="block truncate text-[11.5px] text-ink-faint">@{m.userAlias}</span></span>
+                  <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-medium">{m.userName}</span><span className="block truncate text-[12.5px] text-ink-faint">@{m.userAlias}</span></span>
                   <Select small aria-label={tr().projSettings.roleOf(m.userName)} className="w-36" disabled={!canManage || m.userId === user?.id || !canManageRole(wsRole, m.role)} value={m.role} onChange={(e) => setRole.mutate({ userId: m.userId, role: e.target.value as ProjectRole }, fail)}>
                     {ROLES.filter((r) => !wsRole || roleRank(wsRole) >= roleRank(r)).map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
                   </Select>
@@ -167,15 +167,15 @@ export default function ProjectSettingsPage({ params }: { params: Promise<{ proj
           )}
         </section>
 
-        <section aria-labelledby="ps-history" className="rounded-lg border border-line bg-surface">
-          <h2 id="ps-history" className="border-b border-line px-4 py-3 text-[14px] font-semibold">{tr().projSettings.history}</h2>
+        <section aria-labelledby="ps-history" className="bleed">
+          <h2 id="ps-history" className="border-b border-line px-4 py-3 text-[15px] font-semibold">{tr().projSettings.history}</h2>
           <ul className="max-h-[260px] overflow-y-auto">
             {history.isLoading && <li className="p-4"><Skeleton className="h-10" /></li>}
             {(history.data ?? []).map((h) => (
-              <li key={h.id} className="flex items-center gap-2 border-b border-line-row px-4 py-2 text-[12.5px] last:border-b-0">
+              <li key={h.id} className="flex items-center gap-2 border-b border-line-row px-4 py-2 text-[13px] last:border-b-0">
                 <span className="font-medium">{h.changedBy?.name}</span>
                 <span className="text-ink-muted">{tr().projSettings.changedField(h.field)}</span>
-                <span className="ml-auto text-[11.5px] text-ink-faint">{fmtRelative(h.createdAt)}</span>
+                <span className="ml-auto text-[12.5px] text-ink-faint">{fmtRelative(h.createdAt)}</span>
               </li>
             ))}
             {history.data?.length === 0 && <li className="px-4 py-6 text-center text-ink-muted">{tr().projSettings.noHistory}</li>}
@@ -183,9 +183,9 @@ export default function ProjectSettingsPage({ params }: { params: Promise<{ proj
         </section>
 
         {canManage && (
-          <section aria-labelledby="ps-danger" className="rounded-lg border border-danger-border p-4">
-            <h2 id="ps-danger" className="mb-1 text-[14px] font-semibold text-danger">{tr().projSettings.danger}</h2>
-            <p className="mb-3 text-[13px] text-ink-muted">{tr().projSettings.dangerDesc}</p>
+          <section aria-labelledby="ps-danger" className="border-t border-line pt-6">
+            <h2 id="ps-danger" className="mb-1 text-[15px] font-semibold text-danger">{tr().projSettings.danger}</h2>
+            <p className="mb-3 text-[14px] text-ink-muted">{tr().projSettings.dangerDesc}</p>
             <Button variant="danger" onClick={() => setConfirmDelete(true)}><IconTrash size={13} /> {tr().projSettings.delete}</Button>
           </section>
         )}

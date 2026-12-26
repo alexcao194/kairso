@@ -117,7 +117,7 @@ function PasswordLinkDialog({ link, onClose }: { link: AdminPasswordLinkResponse
           {t.copy}
         </Button>
       </div>
-      <p className="mt-2 text-[12px] text-ink-muted">{t.passwordLinkWarn}</p>
+      <p className="mt-2 text-[13px] text-ink-muted">{t.passwordLinkWarn}</p>
     </Modal>
   );
 }
@@ -200,7 +200,7 @@ function UserDetail({ id, onClose, actions }: { id: string; onClose: () => void;
         <div className="flex flex-col gap-4">
           <div className="flex items-center gap-3">
             <Avatar person={{ id: u.id, name: u.name, avatar: u.avatar }} size="lg" />
-            <div className="flex min-w-0 flex-1 flex-col gap-1 text-[12.5px] text-ink-muted">
+            <div className="flex min-w-0 flex-1 flex-col gap-1 text-[13px] text-ink-muted">
               <StatusBadges u={{ isAdmin: !!u.isAdmin, disabled: !!u.disabled }} />
               <span>{t.colProvider}: {u.provider || "—"}{u.hasPassword ? ` · ${t.hasPassword}` : ""}</span>
               {u.email && !u.emailVerified && <span>{t.emailUnverified}</span>}
@@ -208,13 +208,13 @@ function UserDetail({ id, onClose, actions }: { id: string; onClose: () => void;
             </div>
           </div>
           <div>
-            <h3 className="mb-2 text-[13px] font-semibold text-ink">{t.userWorkspaces}</h3>
+            <h3 className="mb-2 text-[14px] font-semibold text-ink">{t.userWorkspaces}</h3>
             {u.workspaceList.length === 0 ? (
-              <p className="text-[12.5px] text-ink-muted">{t.noWorkspaces}</p>
+              <p className="text-[13px] text-ink-muted">{t.noWorkspaces}</p>
             ) : (
-              <ul className="flex flex-col divide-y divide-line rounded-md border border-line">
+              <ul className="flex flex-col divide-y divide-line border-t border-line">
                 {u.workspaceList.map((w) => (
-                  <li key={w.id} className="flex h-row items-center justify-between px-3 text-[13px]">
+                  <li key={w.id} className="flex h-row items-center justify-between px-3 text-[14px]">
                     <span className="truncate">{w.name}</span>
                     <Badge>{w.role}</Badge>
                   </li>
@@ -306,14 +306,14 @@ export function AdminUsers() {
                   <span className="flex min-w-0 flex-col leading-tight">
                     <span className="truncate font-medium text-ink">
                       {u.name}
-                      {u.id === me?.id && <span className="ml-1 text-[11px] text-ink-faint">({t.you})</span>}
+                      {u.id === me?.id && <span className="ml-1 text-[12px] text-ink-faint">({t.you})</span>}
                     </span>
-                    <span className="truncate text-[11.5px] text-ink-faint">{u.email || `@${u.alias}`}</span>
+                    <span className="truncate text-[12.5px] text-ink-faint">{u.email || `@${u.alias}`}</span>
                   </span>
                 </button>
               </Td>
               <Td className="text-ink-muted">{u.provider || "—"}</Td>
-              <Td className="font-mono">{u.workspaces}</Td>
+              <Td className="tabular-nums">{u.workspaces}</Td>
               <Td className="text-ink-muted">{u.lastSignInAt ? fmtRelative(u.lastSignInAt) : t.never}</Td>
               <Td className="text-ink-muted">{fmtDate(u.createdAt)}</Td>
               <Td><StatusBadges u={u} /></Td>

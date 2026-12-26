@@ -98,14 +98,14 @@ export function AdminSettings() {
               { value: "closed", label: t.signupClosed },
             ]}
           />
-          <p className="text-[12.5px] text-ink-muted">{modeDesc}</p>
+          <p className="text-[13px] text-ink-muted">{modeDesc}</p>
           {f.signupMode === "restricted" && (
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label={t.allowedDomains} hint={t.allowedDomainsHint}>
-                {(p) => <Textarea {...p} rows={4} value={f.domains} onChange={(e) => set("domains", e.target.value)} className="font-mono" />}
+                {(p) => <Textarea {...p} rows={4} value={f.domains} onChange={(e) => set("domains", e.target.value)} className="tabular-nums" />}
               </Field>
               <Field label={t.allowedEmails} hint={t.allowedEmailsHint}>
-                {(p) => <Textarea {...p} rows={4} value={f.emails} onChange={(e) => set("emails", e.target.value)} className="font-mono" />}
+                {(p) => <Textarea {...p} rows={4} value={f.emails} onChange={(e) => set("emails", e.target.value)} className="tabular-nums" />}
               </Field>
             </div>
           )}
@@ -141,8 +141,8 @@ export function AdminSettings() {
           />
           {f.announcement.trim() && (
             <div className="flex flex-col gap-1">
-              <span className="text-[12px] font-medium text-ink-2">{t.preview}</span>
-              <div className={`flex items-center gap-2 rounded-md border px-3 py-2 text-[12.5px] ${announcementTone(f.level)}`}>
+              <span className="text-[13px] font-medium text-ink-2">{t.preview}</span>
+              <div className={`flex items-center gap-2 rounded-md border px-3 py-2 text-[13px] ${announcementTone(f.level)}`}>
                 <AnnouncementIcon level={f.level} className="shrink-0" />
                 <p className="min-w-0 flex-1">{f.announcement}</p>
               </div>

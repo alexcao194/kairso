@@ -27,7 +27,7 @@ const messages: Modules["ui"] = {
     uploadFailed: (status: number) => `Не удалось загрузить файл (${status})`,
     workspaceLinkReadonly: "Ссылки рабочего пространства нельзя изменить — удалите и создайте заново",
     overdue: "Просрочено",
-    overdueSr: " (просрочено)",
+    lateDays: (n: number) => `−${n} дн.`,
     today: "Сегодня",
     noTasks: "Задач пока нет",
     addTaskTo: (col: string) => `Добавить задачу в «${col}»`,

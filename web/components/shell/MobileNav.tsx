@@ -16,7 +16,7 @@ export function MobileNav({ onMenu }: { onMenu: () => void }) {
     { href: "/my-tasks", label: tr().system.words.task, icon: <IconCheckSquare size={20} />, badge: myTasksCount, match: (p) => p.startsWith("/my-tasks") },
     { href: "/calendar", label: tr().mobileNav.calendar, icon: <IconCalendar size={20} />, match: (p) => p.startsWith("/calendar") },
   ];
-  const cls = "relative flex h-[60px] flex-1 flex-col items-center justify-center gap-0.5 text-[10.5px]";
+  const cls = "relative flex h-[60px] flex-1 flex-col items-center justify-center gap-0.5 text-[12px]";
   return (
     <nav aria-label={tr().mobileNav.label} className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-surface sm:hidden">
       {tabs.map((t) => {
@@ -26,7 +26,7 @@ export function MobileNav({ onMenu }: { onMenu: () => void }) {
             {t.icon}
             {t.label}
             {!!t.badge && (
-              <span className="absolute right-[calc(50%-18px)] top-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-semibold text-white">
+              <span className="absolute right-[calc(50%-18px)] top-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-(--badge) px-1 text-[11px] font-semibold text-white">
                 {t.badge > 99 ? "99+" : t.badge}
               </span>
             )}

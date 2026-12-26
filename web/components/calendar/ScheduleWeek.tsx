@@ -98,7 +98,7 @@ export function ScheduleWeek({ memberId: fixedMember }: { memberId?: string }) {
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
         <IconButton label={tr().schedWeek.prevWeek} onClick={() => setAnchor((a) => addDays(a, -7))}><IconChevronLeft size={14} /></IconButton>
-        <span className="min-w-[150px] text-center font-mono text-[13px]">{days[0].getDate()}/{days[0].getMonth() + 1} – {days[6].getDate()}/{days[6].getMonth() + 1}/{days[6].getFullYear()}</span>
+        <span className="min-w-[150px] text-center tabular-nums text-[14px]">{days[0].getDate()}/{days[0].getMonth() + 1} – {days[6].getDate()}/{days[6].getMonth() + 1}/{days[6].getFullYear()}</span>
         <IconButton label={tr().schedWeek.nextWeek} onClick={() => setAnchor((a) => addDays(a, 7))}><IconChevronRight size={14} /></IconButton>
         <Button size="sm" variant="ghost" onClick={() => setAnchor(startOfWeek(new Date()))}>{tr().schedWeek.thisWeek}</Button>
         <span className="flex-1" />
@@ -118,12 +118,12 @@ export function ScheduleWeek({ memberId: fixedMember }: { memberId?: string }) {
       </div>
 
       <label className="flex flex-col gap-1">
-        <span className="text-[12.5px] font-medium text-ink-muted">{tr().schedWeek.weekNote} <span className="text-ink-faint">{tr().schedWeek.optional}</span></span>
+        <span className="text-[13px] font-medium text-ink-muted">{tr().schedWeek.weekNote} <span className="text-ink-faint">{tr().schedWeek.optional}</span></span>
         <Textarea rows={2} value={weekNote} onChange={(e) => setWeekNote(e.target.value)} placeholder={tr().schedWeek.weekNotePh} />
       </label>
 
       {q.isLoading ? <Skeleton className="h-64" /> : (
-        <ul className="overflow-hidden rounded-lg border border-line bg-surface">
+        <ul className="overflow-hidden bleed border-t border-line">
           {days.map((d) => {
             const key = localDateKey(d);
             const s = server.get(key);
@@ -131,17 +131,17 @@ export function ScheduleWeek({ memberId: fixedMember }: { memberId?: string }) {
             const past = key < localDateKey();
             return (
               <li key={key} className="flex flex-wrap items-start gap-3 border-b border-line-row px-4 py-2.5 last:border-b-0">
-                <div className="w-[120px] shrink-0 pt-1"><p className="text-[13px] font-medium">{weekdayName(d)}</p><p className="font-mono text-[11.5px] text-ink-faint">{d.getDate()}/{d.getMonth() + 1}</p></div>
+                <div className="w-[120px] shrink-0 pt-1"><p className="text-[14px] font-medium">{weekdayName(d)}</p><p className="tabular-nums text-[12.5px] text-ink-faint">{d.getDate()}/{d.getMonth() + 1}</p></div>
                 <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                   {list.map((ss, i) => (
                     <div key={i} className="flex items-center gap-2">
-                      <input type="time" aria-label={tr().schedWeek.shiftStart(i + 1, weekdayName(d))} disabled={past && !isManagerEdit(memberId)} value={ss.start} onChange={(e) => setDraft((x) => ({ ...x, [key]: list.map((v, j) => (j === i ? { ...v, start: e.target.value } : v)) }))} className="h-ctl-sm rounded-md border border-line-strong bg-surface px-2 font-mono text-[12.5px]" />
+                      <input type="time" aria-label={tr().schedWeek.shiftStart(i + 1, weekdayName(d))} disabled={past && !isManagerEdit(memberId)} value={ss.start} onChange={(e) => setDraft((x) => ({ ...x, [key]: list.map((v, j) => (j === i ? { ...v, start: e.target.value } : v)) }))} className="h-ctl-sm rounded-md bg-surface-sunken px-2 tabular-nums text-[13px]" />
                       <span className="text-ink-faint">→</span>
-                      <input type="time" aria-label={tr().schedWeek.shiftEnd(i + 1, weekdayName(d))} disabled={past && !isManagerEdit(memberId)} value={ss.end} onChange={(e) => setDraft((x) => ({ ...x, [key]: list.map((v, j) => (j === i ? { ...v, end: e.target.value } : v)) }))} className={`h-ctl-sm rounded-md border bg-surface px-2 font-mono text-[12.5px] ${ss.end && ss.end <= ss.start ? "border-danger" : "border-line-strong"}`} />
+                      <input type="time" aria-label={tr().schedWeek.shiftEnd(i + 1, weekdayName(d))} disabled={past && !isManagerEdit(memberId)} value={ss.end} onChange={(e) => setDraft((x) => ({ ...x, [key]: list.map((v, j) => (j === i ? { ...v, end: e.target.value } : v)) }))} className={`h-ctl-sm rounded-md border bg-surface px-2 tabular-nums text-[13px] ${ss.end && ss.end <= ss.start ? "border-danger" : "border-line-strong"}`} />
                       <button type="button" aria-label={tr().schedWeek.removeShift} onClick={() => setDraft((x) => ({ ...x, [key]: list.filter((_, j) => j !== i) }))} className="text-ink-faint hover:text-danger"><IconClose size={12} /></button>
                     </div>
                   ))}
-                  {list.length === 0 && <span className="pt-1 text-[12.5px] text-ink-muted">{tr().schedWeek.off}</span>}
+                  {list.length === 0 && <span className="pt-1 text-[13px] text-ink-muted">{tr().schedWeek.off}</span>}
                   <div className="flex flex-wrap items-center gap-2">
                     {list.length < MAX_SESSIONS && <Button size="sm" variant="ghost" onClick={() => setDraft((x) => ({ ...x, [key]: [...list, { start: "08:00", end: "17:00" }] }))}><IconPlus size={12} /> {tr().schedWeek.addShift}</Button>}
                     <Input small aria-label={tr().schedWeek.dayNote(weekdayName(d))} className="min-w-0 flex-1" value={notes[key] ?? ""} onChange={(e) => setNotes((x) => ({ ...x, [key]: e.target.value }))} placeholder={tr().schedWeek.dayNotePh} />

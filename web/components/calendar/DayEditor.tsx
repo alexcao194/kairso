@@ -26,7 +26,7 @@ const STATUS: Record<string, { label: string; tone: "success" | "warning" | "dan
 };
 
 const timeInput =
-  "h-ctl-sm w-[92px] rounded-md border border-line-strong bg-surface px-2 font-mono text-[12.5px] text-ink outline-none focus:border-accent focus:ring-1 focus:ring-accent disabled:bg-hover disabled:text-ink-disabled";
+  "h-ctl-sm w-[92px] rounded-md bg-surface-sunken px-2 tabular-nums text-[13px] text-ink outline-none focus:ring-2 focus:ring-inset focus:ring-accent disabled:bg-hover disabled:text-ink-disabled";
 
 export function DayEditor({ date, day, memberId, isSelf, isManager }: { date: string; day?: CalendarDayResponse; memberId: string; isSelf: boolean; isManager: boolean }) {
   return (
@@ -48,13 +48,13 @@ function DailyReportView({ date, memberId, isSelf }: { date: string; memberId: s
   const Row = ({ label, value }: { label: string; value: string }) =>
     value ? (
       <div className="flex flex-col gap-0.5">
-        <span className="text-[11.5px] font-medium uppercase tracking-wide text-ink-faint">{label}</span>
-        <p className="whitespace-pre-wrap text-[12.5px] text-ink-2">{value}</p>
+        <span className="text-[12.5px] font-medium text-ink-faint">{label}</span>
+        <p className="whitespace-pre-wrap text-[13px] text-ink-2">{value}</p>
       </div>
     ) : null;
   return (
     <section aria-label={tr().dayEditor.report} className="flex flex-col gap-2 border-t border-line pt-3">
-      <h4 className="text-[12.5px] font-semibold">{tr().dayEditor.report}</h4>
+      <h4 className="text-[13px] font-semibold">{tr().dayEditor.report}</h4>
       <Row label={tr().dayEditor.done} value={report.done} />
       <Row label={tr().dayEditor.doing} value={report.inProgress} />
       <Row label={tr().dayEditor.issues} value={report.issues} />
@@ -91,10 +91,10 @@ function ScheduleEditor({ date, day, memberId, isManager }: { date: string; day?
   return (
     <section aria-label={tr().dayEditor.schedule} className="flex flex-col gap-2 border-t border-line pt-3">
       <div className="flex items-center gap-2">
-        <h4 className="text-[12.5px] font-semibold">{tr().dayEditor.schedule}</h4>
+        <h4 className="text-[13px] font-semibold">{tr().dayEditor.schedule}</h4>
         {status && <Badge tone={status.tone}>{status.label}</Badge>}
       </div>
-      {rows.length === 0 && <p className="text-[12.5px] text-ink-muted">{tr().dayEditor.dayOff}</p>}
+      {rows.length === 0 && <p className="text-[13px] text-ink-muted">{tr().dayEditor.dayOff}</p>}
       {rows.map((r, i) => (
         <div key={i} className="flex items-center gap-1.5">
           <input type="time" aria-label={tr().dayEditor.shiftStart(i + 1)} value={r.start} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, start: e.target.value } : x)))} className={timeInput} />
@@ -103,7 +103,7 @@ function ScheduleEditor({ date, day, memberId, isManager }: { date: string; day?
           <IconButton label={tr().dayEditor.removeShift(i + 1)} variant="ghost" size="sm" onClick={() => setRows(rows.filter((_, j) => j !== i))}><IconTrash size={13} /></IconButton>
         </div>
       ))}
-      {problem && <p role="alert" className="text-[12px] text-danger">{problem}</p>}
+      {problem && <p role="alert" className="text-[13px] text-danger">{problem}</p>}
       <div className="flex flex-wrap items-center gap-2">
         {rows.length < MAX_SESSIONS && (
           <Button size="sm" variant="ghost" onClick={() => setRows([...rows, rows.length ? { start: "14:00", end: "18:00" } : { start: "09:00", end: "12:00" }])}>
@@ -113,7 +113,7 @@ function ScheduleEditor({ date, day, memberId, isManager }: { date: string; day?
         <span className="flex-1" />
         <Button size="sm" variant="primary" disabled={!dirty || !!problem} loading={busy || m.saveMySchedules.isPending} onClick={save}>{tr().dayEditor.saveSchedule}</Button>
       </div>
-      {!isManager && <p className="text-[11.5px] text-ink-faint">{tr().dayEditor.selfEditNote}</p>}
+      {!isManager && <p className="text-[12.5px] text-ink-faint">{tr().dayEditor.selfEditNote}</p>}
     </section>
   );
 }
@@ -159,8 +159,8 @@ function SessionsEditor({ date, day, memberId }: { date: string; day?: CalendarD
 
   return (
     <section aria-label={tr().dayEditor.sessions} className="flex flex-col gap-2 border-t border-line pt-3">
-      <h4 className="text-[12.5px] font-semibold">{tr().dayEditor.sessions}</h4>
-      {rows.length === 0 && <p className="text-[12.5px] text-ink-muted">{tr().dayEditor.noSessions}</p>}
+      <h4 className="text-[13px] font-semibold">{tr().dayEditor.sessions}</h4>
+      {rows.length === 0 && <p className="text-[13px] text-ink-muted">{tr().dayEditor.noSessions}</p>}
       {rows.map((r, i) => {
         const orig = initial[i];
         const changed = !orig || orig.in !== r.in || orig.out !== r.out;
@@ -168,23 +168,23 @@ function SessionsEditor({ date, day, memberId }: { date: string; day?: CalendarD
         return (
           <div key={i} className="flex flex-col gap-1">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="w-7 text-[12px] text-ink-faint">{tr().dayEditor.in}</span>
+              <span className="w-7 text-[13px] text-ink-faint">{tr().dayEditor.in}</span>
               <input type="time" aria-label={tr().dayEditor.sessionIn(i + 1)} value={r.in} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, in: e.target.value } : x)))} className={timeInput} />
-              <span className="w-5 text-right text-[12px] text-ink-faint">{tr().system.words.out}</span>
+              <span className="w-5 text-right text-[13px] text-ink-faint">{tr().system.words.out}</span>
               <input type="time" aria-label={tr().dayEditor.sessionOut(i + 1)} value={r.out} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, out: e.target.value } : x)))} className={timeInput} />
               <IconButton label={tr().dayEditor.removeSession(i + 1)} variant="ghost" size="sm" disabled={saving !== null} onClick={() => remove(i)}><IconTrash size={13} /></IconButton>
               {changed && (
                 <Button size="sm" variant="primary" disabled={!!problem || saving !== null} loading={saving === i} onClick={() => save(i)}>{tr().dayEditor.save}</Button>
               )}
             </div>
-            {changed && problem && <p role="alert" className="text-[12px] text-danger">{problem}</p>}
+            {changed && problem && <p role="alert" className="text-[13px] text-danger">{problem}</p>}
           </div>
         );
       })}
       <div>
         <Button size="sm" variant="ghost" onClick={() => setRows([...rows, { in: "", out: "" }])}><IconPlus size={13} /> {tr().dayEditor.addSession}</Button>
       </div>
-      <p className="text-[11.5px] text-ink-faint">{tr().dayEditor.clearHint}</p>
+      <p className="text-[12.5px] text-ink-faint">{tr().dayEditor.clearHint}</p>
     </section>
   );
 }

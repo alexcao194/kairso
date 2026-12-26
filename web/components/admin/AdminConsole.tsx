@@ -42,7 +42,7 @@ export function AdminConsole() {
       <TopBar>
         <Breadcrumb items={[{ label: t.title }]} />
         <TopBarSpacer />
-        {inst.data && <span className="truncate text-[12px] text-ink-faint">{inst.data.name} · {inst.data.version}</span>}
+        {inst.data && <span className="truncate text-[13px] text-ink-faint">{inst.data.name} · {inst.data.version}</span>}
       </TopBar>
       <div className="min-h-0 flex-1 overflow-y-auto">
         {inst.isLoading ? (

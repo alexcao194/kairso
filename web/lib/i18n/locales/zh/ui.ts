@@ -26,7 +26,7 @@ const messages: Modules["ui"] = {
     uploadFailed: (status: number) => `上传失败 (${status})`,
     workspaceLinkReadonly: "工作区链接无法编辑——请删除后重新创建",
     overdue: "已逾期",
-    overdueSr: "（已逾期）",
+    lateDays: (n: number) => `逾期 ${n} 天`,
     today: "今天",
     noTasks: "暂无任务",
     addTaskTo: (col: string) => `添加任务到“${col}”`,

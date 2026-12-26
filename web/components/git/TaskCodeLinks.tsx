@@ -22,7 +22,7 @@ export function TaskCodeButtons({ task }: { task: TaskResponse }) {
         title={t.copyCode}
         aria-label={t.copyCode}
         onClick={() => copy(plainCode(task.code), t.branchCopied(plainCode(task.code)))}
-        className="rounded px-1 font-mono text-[12px] text-ink-faint hover:bg-hover hover:text-ink"
+        className="min-w-0 truncate rounded px-1 tabular-nums text-[13px] text-ink-faint hover:bg-hover hover:text-ink"
       >
         {task.code}
       </button>
@@ -45,32 +45,32 @@ export function TaskCodeLinks({ task, workspaceId }: { task: TaskResponse; works
 
   return (
     <section aria-labelledby={`code-${task.id}`} className="flex flex-col gap-1.5">
-      <p id={`code-${task.id}`} className="flex items-center gap-1.5 text-[12px] font-medium text-ink-2">
+      <p id={`code-${task.id}`} className="flex items-center gap-1.5 text-[13px] font-medium text-ink-2">
         <IconCode size={13} /> {t.codeSection}
         {items.length > 0 && <span className="text-ink-faint">({items.length})</span>}
       </p>
       {links.isLoading ? (
         <Skeleton className="h-10" />
       ) : items.length === 0 ? (
-        <p className="text-[12.5px] text-ink-faint">{t.noLinks(words.mr)}</p>
+        <p className="text-[13px] text-ink-faint">{t.noLinks(words.mr)}</p>
       ) : (
-        <ul className="flex flex-col rounded-md border border-line">
+        <ul className="flex flex-col border-t border-line">
           {items.map((l) => {
             const mr = l.kind === "merge_request";
             return (
-              <li key={l.id} className="flex min-h-row flex-wrap items-center gap-2 border-b border-line-row px-2.5 py-1.5 text-[12.5px] last:border-b-0">
+              <li key={l.id} className="flex min-h-row flex-wrap items-center gap-2 border-b border-line-row px-2.5 py-1.5 text-[13px] last:border-b-0">
                 {mr ? <IconGitMerge size={14} className="shrink-0 text-ink-muted" /> : <IconGitCommit size={14} className="shrink-0 text-ink-muted" />}
                 {mr ? (
-                  <span className="shrink-0 font-mono text-[12px] text-ink-muted">{mrRef(provider, l.externalId)}</span>
+                  <span className="shrink-0 font-mono text-[13px] text-ink-muted">{mrRef(provider, l.externalId)}</span>
                 ) : (
-                  <span className="shrink-0 font-mono text-[12px] text-ink-muted">{shortSha(l.sha || l.externalId)}</span>
+                  <span className="shrink-0 font-mono text-[13px] text-ink-muted">{shortSha(l.sha || l.externalId)}</span>
                 )}
                 <a href={l.url} target="_blank" rel="noreferrer" className="min-w-0 flex-1 truncate hover:underline" title={l.title}>
                   {l.title || l.ref}
                 </a>
                 {mr && <MrStateBadge state={l.state} />}
                 <PipelineBadge status={l.pipelineStatus} provider={provider} />
-                <span className="shrink-0 text-[11.5px] text-ink-faint" title={fmtDateTime(l.updatedAt)}>
+                <span className="shrink-0 text-[12.5px] text-ink-faint" title={fmtDateTime(l.updatedAt)}>
                   {l.authorName ? `${l.authorName} · ` : ""}
                   {fmtRelative(l.updatedAt)}
                 </span>
@@ -85,7 +85,7 @@ export function TaskCodeLinks({ task, workspaceId }: { task: TaskResponse; works
         </ul>
       )}
       {conn.data?.connected && (
-        <p className="flex items-center gap-1 text-[11.5px] text-ink-faint">
+        <p className="flex items-center gap-1 text-[12.5px] text-ink-faint">
           {t.codeHint(plainCode(task.code).replace(/-\d+$/, ""), words.mr)}
         </p>
       )}

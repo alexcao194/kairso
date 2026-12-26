@@ -61,7 +61,7 @@ const FIELD_LABEL: Record<string, string> = liveLabels(() => tr().taskField);
 
 const Row = ({ label, children }: { label: string; children: React.ReactNode }) => (
   <div className="flex min-h-8 items-start gap-3 max-sm:flex-col max-sm:gap-1">
-    <span className="w-[108px] shrink-0 pt-1.5 text-[12px] text-ink-muted">{label}</span>
+    <span className="w-[108px] shrink-0 pt-1.5 text-[13px] text-ink-muted">{label}</span>
     <div className="min-w-0 flex-1">{children}</div>
   </div>
 );
@@ -174,7 +174,7 @@ function Loaded({
     <Shell variant={variant}>
       <header className="flex h-topbar shrink-0 items-center gap-1 border-b border-line px-3">
         <TaskCodeButtons task={task} />
-        {project && <span className="truncate text-[12px] text-ink-faint">· {project.name}</span>}
+        {project && <span className="truncate text-[13px] text-ink-faint">· {project.name}</span>}
         <span className="flex-1" />
         {onPrev && (
           <IconButton label={tr().taskDetail.prev} variant="ghost" size="sm" onClick={onPrev}>
@@ -353,7 +353,7 @@ function EstimateField({ value, onCommit }: { value: number; onCommit: (n: numbe
       type="number"
       min={0}
       aria-label={tr().taskDetail.estimate}
-      className="w-24 font-mono"
+      className="w-24 tabular-nums"
       value={v}
       placeholder="0"
       onChange={(e) => setV(e.target.value)}
@@ -375,7 +375,7 @@ function Description({ task, onSave }: { task: TaskResponse; onSave: (d: string)
   if (editing)
     return (
       <div className="flex flex-col gap-2">
-        <p className="text-[12px] font-medium text-ink-2">{tr().taskDetail.description}</p>
+        <p className="text-[13px] font-medium text-ink-2">{tr().taskDetail.description}</p>
         <MarkdownEditor
           autoFocus
           label={tr().taskDetail.descriptionLabel}
@@ -389,14 +389,14 @@ function Description({ task, onSave }: { task: TaskResponse; onSave: (d: string)
         <div className="flex items-center gap-2">
           <Button size="sm" variant="primary" onClick={save}>{tr().taskDetail.save}</Button>
           <Button size="sm" onClick={() => (setText(task.description ?? ""), setEditing(false))}>{tr().taskDetail.cancel}</Button>
-          <span className="ml-auto text-[11px] text-ink-faint max-sm:hidden">{tr().taskDetail.saveShortcut}</span>
+          <span className="ml-auto text-[12px] text-ink-faint max-sm:hidden">{tr().taskDetail.saveShortcut}</span>
         </div>
       </div>
     );
   return (
     <div>
       <div className="mb-1 flex items-center">
-        <p className="text-[12px] font-medium text-ink-2">{tr().taskDetail.description}</p>
+        <p className="text-[13px] font-medium text-ink-2">{tr().taskDetail.description}</p>
         <Button size="sm" variant="ghost" className="ml-auto" onClick={() => setEditing(true)}>
           <IconEdit size={12} /> {task.description ? tr().taskDetail.edit : tr().taskDetail.addDescription}
         </Button>
@@ -433,7 +433,7 @@ function Attachments({ taskId }: { taskId: string }) {
   return (
     <div>
       <div className="mb-1.5 flex items-center gap-2">
-        <p className="text-[12px] font-medium text-ink-2">{tr().taskDetail.attachments(list.data?.length ?? 0)}</p>
+        <p className="text-[13px] font-medium text-ink-2">{tr().taskDetail.attachments(list.data?.length ?? 0)}</p>
         <input ref={ref} type="file" multiple className="sr-only" aria-label={tr().taskDetail.pickFile} onChange={(e) => onFiles(e.target.files)} />
         <Button size="sm" variant="ghost" loading={busy} onClick={() => ref.current?.click()}>
           <IconPaperclip size={13} /> {tr().taskDetail.addFile}
@@ -468,16 +468,16 @@ function LinkedFeedback({ task }: { task: TaskResponse }) {
   if (!task.linkedFeedbackCount) return null;
   return (
     <div>
-      <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="flex items-center gap-1.5 text-[12.5px] font-medium text-accent-ink">
+      <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="flex items-center gap-1.5 text-[13px] font-medium text-accent-ink">
         {open ? <IconChevronUp size={12} /> : <IconChevronDown size={12} />}
         {tr().taskDetail.linkedFeedback(task.linkedFeedbackCount)}
       </button>
       {open && (
         <ul className="mt-2 flex flex-col gap-2">
           {(q.data ?? []).map((f) => (
-            <li key={f.id} className="rounded-md border border-line p-2.5 text-[12.5px]">
+            <li key={f.id} className="border-t border-line pt-3 text-[13px]">
               <div className="flex items-center gap-2">
-                <span className="font-mono text-[11px] text-ink-faint">{f.code}</span>
+                <span className="tabular-nums text-[12px] text-ink-faint">{f.code}</span>
                 <span className="font-medium">{f.featureName}</span>
                 <Badge className="ml-auto">{f.submitterName}</Badge>
               </div>
@@ -503,8 +503,8 @@ function Subtasks({ task }: { task: TaskResponse }) {
         {(q.data ?? []).map((s) => (
           <li key={s.id}>
             <Link href={`/projects/${s.projectId}/tasks?task=${s.id}`} className="flex h-9 items-center gap-2 rounded-md px-2 hover:bg-hover">
-              <span className="font-mono text-[12px] text-ink-faint">{s.code}</span>
-              <span className="min-w-0 flex-1 truncate text-[13px]">{s.title}</span>
+              <span className="tabular-nums text-[13px] text-ink-faint">{s.code}</span>
+              <span className="min-w-0 flex-1 truncate text-[14px]">{s.title}</span>
               <PriorityTag priority={s.priority} showLabel={false} />
               <StatusChip status={s.status} size="sm" />
             </Link>
@@ -536,7 +536,7 @@ function History({ taskId }: { taskId: string }) {
   return (
     <ul className="flex flex-col gap-3 p-4">
       {q.data.map((h) => (
-        <li key={h.id} className="flex gap-2.5 text-[12.5px]">
+        <li key={h.id} className="flex gap-2.5 text-[13px]">
           <Avatar link person={{ id: h.changedBy.id, name: h.changedBy.name, avatar: h.changedBy.avatar }} />
           <div className="min-w-0 flex-1">
             <p className="text-ink-2">
@@ -548,7 +548,7 @@ function History({ taskId }: { taskId: string }) {
                 <> {tr().taskDetail.from} <span className="text-ink-muted">{show(h.field, h.oldValue)}</span> {tr().taskDetail.to} <span className="font-medium">{show(h.field, h.newValue)}</span></>
               )}
             </p>
-            <p className="text-[11.5px] text-ink-faint">{fmtRelative(h.createdAt)}</p>
+            <p className="text-[12.5px] text-ink-faint">{fmtRelative(h.createdAt)}</p>
           </div>
         </li>
       ))}

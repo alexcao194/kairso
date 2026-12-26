@@ -56,7 +56,7 @@ function Board({ token }: { token: string }) {
           label: (
             <span className="flex min-w-0 items-center gap-2">
               <span className="min-w-0 flex-1 truncate font-medium">{m.name}</span>
-              <span className="inline-flex shrink-0 items-center gap-1 text-[11.5px] text-ink-muted"><span className="size-2 rounded-full" style={{ background: MODULE_STATUS_COLOR[status] }} aria-hidden="true" />{MODULE_STATUS_LABEL[status] ?? m.status}</span>
+              <span className="inline-flex shrink-0 items-center gap-1 text-[12.5px] text-ink-muted"><span className="size-2 rounded-full" style={{ background: MODULE_STATUS_COLOR[status] }} aria-hidden="true" />{MODULE_STATUS_LABEL[status] ?? m.status}</span>
             </span>
           ),
           bars: moduleTimelineBars({ ...m, sprints: (m.sprints ?? []).map((s) => ({ ...s, status: s.status as SprintStatus })) }, fmtDate),
@@ -70,8 +70,8 @@ function Board({ token }: { token: string }) {
     <div className="min-h-dvh">
       <header className="border-b border-line bg-surface">
         <div className="mx-auto flex h-14 max-w-[960px] items-center gap-3 px-4">
-          <span className="inline-flex size-7 items-center justify-center rounded-md bg-accent text-[13px] font-bold text-accent-on">K</span>
-          <h1 className="min-w-0 flex-1 truncate text-[15px] font-semibold">{project.data?.projectName ?? tr().publicFb.fallbackTitle}</h1>
+          <span className="inline-flex size-7 items-center justify-center rounded-md bg-accent text-[14px] font-bold text-accent-on">K</span>
+          <h1 className="min-w-0 flex-1 truncate text-[16px] font-semibold">{project.data?.projectName ?? tr().publicFb.fallbackTitle}</h1>
           <LangToggle />
           {project.data?.enabled && <Button variant="primary" onClick={() => setOpen(true)}><IconPlus size={14} /> {tr().publicFb.send}</Button>}
         </div>
@@ -84,11 +84,11 @@ function Board({ token }: { token: string }) {
         ) : (
           <>
             {project.data?.showModuleTimeline && (modules.data ?? []).length > 0 && (
-              <section aria-labelledby="pf-mod" className="overflow-hidden rounded-lg border border-line bg-surface">
-                <h2 id="pf-mod" className="px-4 pt-3 pb-2 text-[13px] font-semibold">{tr().publicFb.progress}</h2>
-                <Gantt rows={moduleRows} defaultZoom="month" scrollToToday empty={<p className="px-4 pb-4 text-[13px] text-ink-muted">{tr().publicFb.noSprints}</p>} />
+              <section aria-labelledby="pf-mod" className="overflow-hidden bleed">
+                <h2 id="pf-mod" className="px-4 pt-3 pb-2 text-[14px] font-semibold">{tr().publicFb.progress}</h2>
+                <Gantt rows={moduleRows} defaultZoom="month" empty={<p className="px-4 pb-4 text-[14px] text-ink-muted">{tr().publicFb.noSprints}</p>} />
                 {moduleRows.length > 0 && (
-                  <ul className="flex flex-wrap gap-x-4 gap-y-1 border-t border-line px-4 py-2.5 text-[12px] text-ink-muted" aria-label={tr().publicFb.legend}>
+                  <ul className="flex flex-wrap gap-x-4 gap-y-1 border-t border-line px-4 py-2.5 text-[13px] text-ink-muted" aria-label={tr().publicFb.legend}>
                     {hasSprints && (["completed", "active", "planned"] as SprintStatus[]).map((s) => (
                       <li key={s} className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm" style={{ background: SPRINT_STATUS_COLOR[s] }} aria-hidden="true" />Sprint {SPRINT_STATUS_LABEL[s].toLowerCase()}</li>
                     ))}
@@ -98,8 +98,8 @@ function Board({ token }: { token: string }) {
               </section>
             )}
             {hasFiles && (
-              <section aria-labelledby="pf-files" className="overflow-hidden rounded-lg border border-line bg-surface">
-                <h2 id="pf-files" className="px-4 pt-3 pb-2 text-[13px] font-semibold">{tr().publicFb.docs}</h2>
+              <section aria-labelledby="pf-files" className="overflow-hidden bleed">
+                <h2 id="pf-files" className="px-4 pt-3 pb-2 text-[14px] font-semibold">{tr().publicFb.docs}</h2>
                 <div className="px-2 pb-3">
                   {files.data?.folders?.map((n) => <PublicFolder key={n.id} node={n} depth={0} />)}
                   {files.data?.rootFiles?.map((f) => <PublicFile key={f.id} file={f} depth={0} />)}
@@ -107,8 +107,8 @@ function Board({ token }: { token: string }) {
               </section>
             )}
             {(questions.data ?? []).length > 0 && (
-              <section aria-labelledby="pf-qa" className="overflow-hidden rounded-lg border border-line bg-surface">
-                <h2 id="pf-qa" className="px-4 pt-3 pb-2 text-[13px] font-semibold">{tr().publicFb.qaTitle}</h2>
+              <section aria-labelledby="pf-qa" className="overflow-hidden bleed">
+                <h2 id="pf-qa" className="px-4 pt-3 pb-2 text-[14px] font-semibold">{tr().publicFb.qaTitle}</h2>
                 <ul>{(questions.data ?? []).map((qn) => <QuestionItem key={qn.id} token={token} q={qn} />)}</ul>
               </section>
             )}
@@ -117,25 +117,25 @@ function Board({ token }: { token: string }) {
               <Select small aria-label={tr().publicFb.filterStatus} className="w-40" value={status} onChange={(e) => setStatus(e.target.value)}><option value="">{tr().publicFb.allStatuses}</option>{FEEDBACK_STATUSES.map((s) => <option key={s} value={s}>{FEEDBACK_STATUS_LABEL[s]}</option>)}</Select>
               <Select small aria-label={tr().publicFb.filterType} className="w-36" value={type} onChange={(e) => setType(e.target.value)}><option value="">{tr().publicFb.allTypes}</option>{FEEDBACK_TYPES.map((t) => <option key={t} value={t}>{FEEDBACK_TYPE_LABEL[t]}</option>)}</Select>
             </div>
-            {list.isLoading ? <Skeleton className="h-64" /> : items.length === 0 ? <EmptyState icon={<IconChat size={28} />} title={tr().publicFb.none} description={tr().publicFb.noneDesc} className="rounded-lg border border-line bg-surface py-14" /> : (
+            {list.isLoading ? <Skeleton className="h-64" /> : items.length === 0 ? <EmptyState icon={<IconChat size={28} />} title={tr().publicFb.none} description={tr().publicFb.noneDesc} className="py-14" /> : (
               <ul className="flex flex-col gap-3">
                 {items.map((f) => (
-                  <li key={f.id} className="rounded-lg border border-line bg-surface p-4">
+                  <li key={f.id} className="py-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-[11.5px] text-ink-faint">{f.code}</span>
-                      <h3 className="min-w-0 flex-1 text-[14px] font-semibold">{f.featureName}</h3>
+                      <span className="tabular-nums text-[12.5px] text-ink-faint">{f.code}</span>
+                      <h3 className="min-w-0 flex-1 text-[15px] font-semibold">{f.featureName}</h3>
                       <Badge tone={FEEDBACK_TYPE_TONE[f.feedbackType]}>{FEEDBACK_TYPE_LABEL[f.feedbackType]}</Badge>
                       <Badge tone={FEEDBACK_STATUS_TONE[f.status]}>{FEEDBACK_STATUS_LABEL[f.status]}</Badge>
                     </div>
-                    <p className="mt-1.5 whitespace-pre-wrap break-words text-[13px] text-ink-2">{f.content}</p>
+                    <p className="mt-1.5 whitespace-pre-wrap break-words text-[14px] text-ink-2">{f.content}</p>
                     {(f.images ?? []).length > 0 && <div className="mt-2 flex flex-wrap gap-2">{(f.images ?? []).map((src) => <a key={src} href={src} target="_blank" rel="noreferrer">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={src} alt={tr().publicFb.image} className="h-20 rounded-md border border-line object-cover" /></a>)}</div>}
                     {f.response && (
-                      <div className="mt-3 rounded-md border-l-2 border-accent bg-accent-soft px-3 py-2 text-[13px]">
-                        <p className="text-[11.5px] font-medium text-accent-ink">{tr().publicFb.teamResponse(f.expectedFixDate ? fmtDate(f.expectedFixDate) : "")}</p>
+                      <div className="mt-3 rounded-md border-l-2 border-accent bg-accent-soft px-3 py-2 text-[14px]">
+                        <p className="text-[12.5px] font-medium text-accent-ink">{tr().publicFb.teamResponse(f.expectedFixDate ? fmtDate(f.expectedFixDate) : "")}</p>
                         <p className="whitespace-pre-wrap text-ink-2">{f.response}</p>
                       </div>
                     )}
-                    <p className="mt-2 text-[11.5px] text-ink-faint">{f.submitterName}{f.submitterCompany ? ` · ${f.submitterCompany}` : ""} · {fmtDate(f.createdAt)}</p>
+                    <p className="mt-2 text-[12.5px] text-ink-faint">{f.submitterName}{f.submitterCompany ? ` · ${f.submitterCompany}` : ""} · {fmtDate(f.createdAt)}</p>
                   </li>
                 ))}
                 {list.hasNextPage && <li className="text-center"><Button loading={list.isFetchingNextPage} onClick={() => list.fetchNextPage()}>{tr().publicFb.loadMore}</Button></li>}
@@ -165,13 +165,13 @@ function QuestionItem({ token, q }: { token: string; q: ProjectQuestionResponse 
   });
   return (
     <li className="border-t border-line-row px-4 py-3">
-      <p className="whitespace-pre-wrap break-words text-[13.5px] font-medium text-ink">{q.question}</p>
+      <p className="whitespace-pre-wrap break-words text-[14px] font-medium text-ink">{q.question}</p>
       {(q.answers ?? []).length > 0 ? (
         <ul className="mt-2 flex flex-col gap-1.5">
           {(q.answers ?? []).map((a) => (
-            <li key={a.id} className="rounded-md border-l-2 border-accent bg-accent-soft px-3 py-2 text-[13px]">
+            <li key={a.id} className="rounded-md border-l-2 border-accent bg-accent-soft px-3 py-2 text-[14px]">
               <p className="whitespace-pre-wrap break-words text-ink-2">{a.answer}</p>
-              <p className="mt-1 text-[11.5px] text-ink-muted">{tr().publicFb.qaAnsweredBy([a.answeredByName, a.answeredByCompany].filter(Boolean).join(" · "), fmtDate(a.answeredAt))}</p>
+              <p className="mt-1 text-[12.5px] text-ink-muted">{tr().publicFb.qaAnsweredBy([a.answeredByName, a.answeredByCompany].filter(Boolean).join(" · "), fmtDate(a.answeredAt))}</p>
             </li>
           ))}
         </ul>
@@ -185,7 +185,7 @@ function QuestionItem({ token, q }: { token: string; q: ProjectQuestionResponse 
             <Field label={tr().publicFb.qaName} required>{(p) => <Input {...p} maxLength={150} value={f.answererName} onChange={(e) => setF((s) => ({ ...s, answererName: e.target.value }))} />}</Field>
             <Field label={tr().publicFb.qaCompany}>{(p) => <Input {...p} maxLength={150} value={f.answererCompany} onChange={(e) => setF((s) => ({ ...s, answererCompany: e.target.value }))} />}</Field>
           </div>
-          <p className="text-[11.5px] text-ink-muted">{tr().publicFb.qaOncePerPerson}</p>
+          <p className="text-[12.5px] text-ink-muted">{tr().publicFb.qaOncePerPerson}</p>
           <div className="flex justify-end gap-2"><Button size="sm" onClick={() => setOpen(false)}>{tr().publicFb.qaCancel}</Button><Button size="sm" type="submit" variant="primary" loading={send.isPending} disabled={!ok}>{tr().publicFb.qaSubmit}</Button></div>
         </form>
       ) : (
@@ -209,13 +209,13 @@ function PublicFolder({ node, depth }: { node: TreeNode; depth: number }) {
       >
         <IconChevronRight size={13} className={`shrink-0 text-ink-faint transition-transform ${open ? "rotate-90" : ""}`} />
         <IconFolder size={15} className="shrink-0 text-accent-ink" />
-        <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium text-ink">{name}</span>
+        <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-ink">{name}</span>
       </button>
       {open && (
         <div>
           {node.children?.map((c) => <PublicFolder key={c.id} node={c} depth={depth + 1} />)}
           {node.files?.map((f) => <PublicFile key={f.id} file={f} depth={depth + 1} />)}
-          {empty && <p className="py-1 text-[11.5px] text-ink-faint" style={{ paddingLeft: (depth + 1) * 16 + 24 }}>{tr().publicFb.empty}</p>}
+          {empty && <p className="py-1 text-[12.5px] text-ink-faint" style={{ paddingLeft: (depth + 1) * 16 + 24 }}>{tr().publicFb.empty}</p>}
         </div>
       )}
     </div>
@@ -233,8 +233,8 @@ function PublicFile({ file, depth }: { file: FileResponse; depth: number }) {
       style={{ paddingLeft: depth * 16 + 24 }}
     >
       <IconFile size={15} className="shrink-0 text-ink-faint" />
-      <span className="min-w-0 flex-1 truncate text-[12.5px] text-ink">{file.name ?? ""}</span>
-      <span className="hidden shrink-0 font-mono text-[11px] text-ink-faint sm:block">{fmtBytes(file.sizeBytes)}</span>
+      <span className="min-w-0 flex-1 truncate text-[13px] text-ink">{file.name ?? ""}</span>
+      <span className="hidden shrink-0 tabular-nums text-[12px] text-ink-faint sm:block">{fmtBytes(file.sizeBytes)}</span>
       <IconDownload size={14} className="shrink-0 text-ink-faint group-hover:text-ink" />
     </a>
   );

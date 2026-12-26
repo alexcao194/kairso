@@ -99,8 +99,8 @@ function QuoteList() {
         <EmptyState className="flex-1" icon={<IconFile size={28} />} title={t.quotes.empty} description={t.quotes.emptyDesc} />
       ) : (
         <div className="min-h-0 flex-1 overflow-auto">
-          <table className="w-full min-w-[900px] border-collapse text-[13px]">
-            <thead className="sticky top-0 z-10 bg-surface-sunken text-left text-[11px] font-medium uppercase tracking-wide text-ink-faint">
+          <table className="w-full min-w-[900px] border-collapse text-[14px]">
+            <thead className="sticky top-0 z-10 bg-surface text-left text-[12px] font-medium text-ink-faint">
               <tr className="h-thead border-b border-line">
                 <th className="px-4">{t.quotes.colNumber}</th>
                 <th className="px-2">{t.quotes.colTitle}</th>
@@ -115,16 +115,16 @@ function QuoteList() {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id} className="h-row border-b border-line-row hover:bg-row-hover">
-                  <td className="px-4 font-mono text-[12px]">
+                  <td className="px-4 tabular-nums text-[13px]">
                     <Link href={`/quotes/${r.id}`} className="font-medium text-ink hover:text-accent-ink">{r.number}</Link>
-                    {r.version > 1 && <span className="ml-1.5 rounded-full border border-line px-1.5 text-[11px] text-ink-muted">v{r.version}</span>}
+                    {r.version > 1 && <span className="ml-1.5 rounded-full bg-surface-sunken px-1.5 text-[12px] text-ink-muted">v{r.version}</span>}
                   </td>
                   <td className="max-w-64 truncate px-2">{r.title || "—"}</td>
                   <td className="max-w-56 truncate px-2 text-ink-2">{r.projectName} · {r.moduleName}</td>
                   <td className="max-w-48 truncate px-2">{r.customerName || "—"}</td>
                   <td className="px-2 text-ink-2">{fmtDate(r.issueDate)}</td>
                   <td className="px-2 text-ink-2">{r.validUntil ? fmtDate(r.validUntil) : "—"}</td>
-                  <td className="px-2 text-right font-mono text-[12px]">{formatMoney(r.grandTotal, r.currency, r.minorUnits, lang)}</td>
+                  <td className="px-2 text-right tabular-nums text-[13px]">{formatMoney(r.grandTotal, r.currency, r.minorUnits, lang)}</td>
                   <td className="px-4"><QuoteStatusBadge status={r.status} /></td>
                 </tr>
               ))}
@@ -163,8 +163,8 @@ function CustomersTab() {
         <EmptyState className="flex-1" icon={<IconUsers size={28} />} title={t.customersTab.empty} />
       ) : (
         <div className="min-h-0 flex-1 overflow-auto">
-          <table className="w-full min-w-[800px] border-collapse text-[13px]">
-            <thead className="sticky top-0 z-10 bg-surface-sunken text-left text-[11px] font-medium uppercase tracking-wide text-ink-faint">
+          <table className="w-full min-w-[800px] border-collapse text-[14px]">
+            <thead className="sticky top-0 z-10 bg-surface text-left text-[12px] font-medium text-ink-faint">
               <tr className="h-thead border-b border-line">
                 <th className="px-4">{t.customersTab.name}</th>
                 <th className="px-2">{t.customersTab.taxCode}</th>
@@ -178,7 +178,7 @@ function CustomersTab() {
               {(q.data ?? []).map((c) => (
                 <tr key={c.id} className="h-row border-b border-line-row hover:bg-row-hover">
                   <td className="px-4 font-medium">{c.name}</td>
-                  <td className="px-2 font-mono text-[12px]">{c.taxCode || "—"}</td>
+                  <td className="px-2 tabular-nums text-[13px]">{c.taxCode || "—"}</td>
                   <td className="px-2">{c.contactName || "—"}</td>
                   <td className="px-2">{c.email || "—"}</td>
                   <td className="px-2">{c.phone || "—"}</td>
@@ -282,7 +282,7 @@ function SettingsTab() {
       <div className="mx-auto flex max-w-3xl flex-col gap-6 p-6">
         {ro && <Alert>{t.quoteSettings.managerOnly}</Alert>}
         <section className="flex flex-col gap-3">
-          <h2 className="text-[14px] font-semibold">{t.quoteSettings.company}</h2>
+          <h2 className="text-[15px] font-semibold">{t.quoteSettings.company}</h2>
           <div className="grid grid-cols-2 gap-3">
             <Field label={t.quoteSettings.companyName} className="col-span-2">{(p) => <Input {...p} disabled={ro} value={form.companyName} onChange={text("companyName")} />}</Field>
             <Field label={t.quoteSettings.taxCode}>{(p) => <Input {...p} disabled={ro} value={form.taxCode} onChange={text("taxCode")} />}</Field>
@@ -294,7 +294,7 @@ function SettingsTab() {
           </div>
         </section>
         <section className="flex flex-col gap-3">
-          <h2 className="text-[14px] font-semibold">{t.quoteSettings.defaults}</h2>
+          <h2 className="text-[15px] font-semibold">{t.quoteSettings.defaults}</h2>
           <div className="grid grid-cols-2 gap-3">
             <Field label={t.quoteSettings.numberPrefix} hint={t.quoteSettings.numberHint(form.numberPrefix || "BG")}>{(p) => <Input {...p} disabled={ro} maxLength={16} value={form.numberPrefix} onChange={text("numberPrefix")} />}</Field>
             <Field label={t.quoteSettings.defaultCurrency}>{(p) => <CurrencySelect {...p} disabled={ro} value={form.defaultCurrency} onChange={(c) => set("defaultCurrency", c)} />}</Field>

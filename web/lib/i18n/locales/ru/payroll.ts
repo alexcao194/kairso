@@ -4,6 +4,8 @@ import { pl } from "./plural";
 const messages: Modules["payroll"] = {
   payroll: {
     title: "Зарплата",
+    showAmounts: "Показать суммы",
+    hideAmounts: "Скрыть суммы",
     mine: "Моя",
     company: "Ведомость",
     confidential: "Конфиденциально. Страница видна только тем, у кого есть право «Управление зарплатами».",

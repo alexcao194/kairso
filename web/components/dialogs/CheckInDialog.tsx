@@ -95,7 +95,7 @@ function Body({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="flex flex-col items-center gap-4">
-      <p className="font-mono text-[34px] font-semibold tracking-tight">{now.toLocaleTimeString("en-GB", { hour12: false })}</p>
+      <p className="tabular-nums text-[34px] font-semibold tracking-tight">{now.toLocaleTimeString("en-GB", { hour12: false })}</p>
       {settings.isLoading ? (
         <Skeleton className="h-10 w-full" />
       ) : wifiRequired ? (
@@ -110,23 +110,23 @@ function Body({ onClose }: { onClose: () => void }) {
           {!status.isConfigured && <Alert tone="info" className="w-full">{tr().checkIn.notConfigured}</Alert>}
           {!isIn && (
             <div className="flex w-full flex-col gap-3 border-t border-line pt-3">
-              <p className="text-[13px] font-semibold">{tr().checkIn.report} <span className="font-normal text-ink-muted">{tr().checkIn.reportRequired}</span></p>
+              <p className="text-[14px] font-semibold">{tr().checkIn.report} <span className="font-normal text-ink-muted">{tr().checkIn.reportRequired}</span></p>
               <label className="flex flex-col gap-1">
-                <span className="text-[12.5px] text-ink-muted">{tr().checkIn.doneQ}</span>
+                <span className="text-[13px] text-ink-muted">{tr().checkIn.doneQ}</span>
                 <Textarea rows={2} value={report.done} onChange={(e) => setReport((x) => ({ ...x, done: e.target.value }))} placeholder={tr().checkIn.donePh} />
               </label>
               <label className="flex flex-col gap-1">
-                <span className="text-[12.5px] text-ink-muted">{tr().checkIn.doingQ}</span>
+                <span className="text-[13px] text-ink-muted">{tr().checkIn.doingQ}</span>
                 <Textarea rows={2} value={report.inProgress} onChange={(e) => setReport((x) => ({ ...x, inProgress: e.target.value }))} placeholder={tr().checkIn.doingPh} />
               </label>
               <label className="flex flex-col gap-1">
-                <span className="text-[12.5px] text-ink-muted">{tr().checkIn.issuesQ} <span className="text-ink-faint">{tr().checkIn.optional}</span></span>
+                <span className="text-[13px] text-ink-muted">{tr().checkIn.issuesQ} <span className="text-ink-faint">{tr().checkIn.optional}</span></span>
                 <Textarea rows={2} value={report.issues} onChange={(e) => setReport((x) => ({ ...x, issues: e.target.value }))} placeholder={tr().checkIn.issuesPh} />
               </label>
-              {!reportValid && <p className="text-[12px] text-ink-faint">{tr().checkIn.fillReport}</p>}
+              {!reportValid && <p className="text-[13px] text-ink-faint">{tr().checkIn.fillReport}</p>}
             </div>
           )}
-          <Button variant="primary" className="h-11 w-full text-[14px]" loading={busy} disabled={!status.valid || (!isIn && !reportValid)} onClick={act}>
+          <Button variant="primary" className="h-11 w-full text-[15px]" loading={busy} disabled={!status.valid || (!isIn && !reportValid)} onClick={act}>
             <IconClock size={15} /> {isIn ? tr().system.words.checkIn : tr().system.words.checkOut}
           </Button>
         </>

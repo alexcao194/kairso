@@ -45,7 +45,9 @@ function hashIndex(seed: string, mod: number): number {
 
 const AVATAR_COUNT = 8;
 export const avatarColor = (seed: string) => `var(--avatar-${hashIndex(seed, AVATAR_COUNT) + 1})`;
-export const projectColor = (seed: string) => `var(--avatar-${hashIndex(`p:${seed}`, AVATAR_COUNT) + 1})`;
+/** Text colour that goes with avatarColor. */
+export const avatarInk = (seed: string) => `var(--avatar-${hashIndex(seed, AVATAR_COUNT) + 1}-ink)`;
+export const projectColor = (seed: string) => `var(--project-${hashIndex(`p:${seed}`, AVATAR_COUNT) + 1})`;
 
 export function startOfWeek(d: Date): Date {
   const r = new Date(d.getFullYear(), d.getMonth(), d.getDate());

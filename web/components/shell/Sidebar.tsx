@@ -60,19 +60,19 @@ const SectionLabel = ({
   hidden ? (
     <div className="mx-3 my-2 h-px bg-line" />
   ) : (
-    <div className="flex items-center justify-between px-[19px] pb-1.5 pt-4">
+    <div className="flex items-center justify-between px-[18px] pb-1 pt-5">
       {onToggle ? (
         <button
           type="button"
           onClick={onToggle}
           aria-expanded={!folded}
-          className="-ml-1 flex items-center gap-1 rounded px-1 text-[10px] font-bold uppercase tracking-[0.09em] text-accent-ink/80 hover:text-accent-ink"
+          className="-ml-1 flex items-center gap-1 rounded px-1 text-[13px] font-medium text-ink-faint hover:text-ink"
         >
           {folded ? <IconChevronRight size={11} /> : <IconChevronDown size={11} />}
           {children}
         </button>
       ) : (
-        <span className="text-[10px] font-bold uppercase tracking-[0.09em] text-accent-ink/80">{children}</span>
+        <span className="text-[13px] font-medium text-ink-faint">{children}</span>
       )}
       {action}
     </div>
@@ -123,7 +123,7 @@ export function Sidebar({
   });
 
   return (
-    <aside className={`flex h-full shrink-0 flex-col border-r border-line bg-sidebar ${collapsed ? "w-rail" : "w-sidebar"}`}>
+    <aside className={`flex h-full shrink-0 flex-col bg-sidebar ${collapsed ? "w-rail" : "w-sidebar"}`}>
       <div className="shrink-0">
         <WorkspaceSwitcher collapsed={collapsed} />
         <div className={collapsed ? "flex justify-center pb-2 pt-1.5" : "px-2.5 pb-2 pt-1.5"}>
@@ -138,11 +138,11 @@ export function Sidebar({
                 onNavigate?.();
                 openCommandPalette();
               }}
-              className="flex h-ctl-sm w-full items-center gap-2 rounded-md border border-line-strong bg-surface px-2.5 text-left text-[12px] text-ink-placeholder hover:border-ink-disabled max-sm:h-11"
+              className="flex h-ctl-sm w-full items-center gap-2 rounded-md bg-hover px-2.5 text-left text-[13px] text-ink-faint hover:text-ink max-sm:h-11"
             >
               <IconSearch size={13} className="shrink-0 text-ink-faint" />
               <span className="flex-1">{tr.sidebarExtra.quickFind}</span>
-              <kbd className="font-mono text-[10px]">⌘K</kbd>
+              <kbd className="font-mono text-[11px]">⌘K</kbd>
             </button>
           )}
         </div>
@@ -183,9 +183,9 @@ export function Sidebar({
                   href={`/projects/${p.id}/tasks`}
                   title={p.name}
                   aria-current={onRoute ? "page" : undefined}
-                  className={`flex h-[30px] items-center justify-center rounded-md hover:bg-hover ${onRoute ? "bg-accent-soft ring-1 ring-accent-border" : ""}`}
+                  className={`flex h-9 items-center justify-center rounded-md hover:bg-hover ${onRoute ? "bg-accent-soft" : ""}`}
                 >
-                  <span className="size-3 rounded-[4px] shadow-sm" style={{ background: projectColor(p.id) }} />
+                  <span className="size-3 rounded-[4px]" style={{ background: projectColor(p.id) }} />
                   <span className="sr-only">{p.name}</span>
                 </Link>
               );
@@ -193,8 +193,8 @@ export function Sidebar({
             return (
               <div key={p.id} className="flex flex-col gap-px">
                 <div
-                  className={`flex h-[30px] items-center gap-2 rounded-md px-2 text-[13px] max-sm:h-11 ${
-                    onRoute ? "bg-hover font-medium text-ink" : "text-ink-2 hover:bg-hover"
+                  className={`flex h-9 items-center gap-2 rounded-md px-2 text-[14px] max-sm:h-11 ${
+                    onRoute ? "font-semibold text-ink" : "font-medium text-ink-2 hover:bg-hover"
                   }`}
                 >
                   <button
@@ -206,11 +206,11 @@ export function Sidebar({
                   >
                     {expanded ? <IconChevronDown size={13} /> : <IconChevronRight size={13} />}
                   </button>
-                  <span className="size-2.5 shrink-0 rounded-[3px] shadow-sm" style={{ background: projectColor(p.id) }} />
+                  <span className="size-2.5 shrink-0 rounded-[3px]" style={{ background: projectColor(p.id) }} />
                   <Link href={`/projects/${p.id}/tasks`} onClick={onNavigate} className="flex-1 truncate">
                     {p.name}
                   </Link>
-                  <span className="font-mono text-[11px] text-ink-placeholder">{p.taskCount}</span>
+                  <span className="tabular-nums text-[12px] text-ink-placeholder">{p.taskCount}</span>
                 </div>
                 {expanded && (
                   <div className="flex flex-col gap-px pl-6">
@@ -224,8 +224,8 @@ export function Sidebar({
                           href={href}
                           onClick={onNavigate}
                           aria-current={active ? "page" : undefined}
-                          className={`flex h-[27px] items-center gap-2 rounded-md px-2.5 text-[12.5px] max-sm:h-11 ${
-                            active ? "bg-accent-soft font-medium text-accent-ink" : "text-ink-2 hover:bg-hover"
+                          className={`flex h-8 items-center gap-2 rounded-md px-2.5 text-[13.5px] max-sm:h-11 ${
+                            active ? "bg-accent-soft font-semibold text-accent-ink" : "text-ink-2 hover:bg-hover"
                           }`}
                         >
                           <span className="flex-1 truncate">{tr.sidebar.tabs[t.slug]}</span>
@@ -239,13 +239,13 @@ export function Sidebar({
             );
           })}
           {projects.length === 0 && !collapsed && (
-            <p className="px-3 py-2 text-[12px] text-ink-muted">{tr.sidebarExtra.noProjects}</p>
+            <p className="px-3 py-2 text-[13px] text-ink-muted">{tr.sidebarExtra.noProjects}</p>
           )}
           {!showAll && !collapsed && projects.length > 4 && (
             <button
               type="button"
               onClick={() => setShowAll(true)}
-              className="flex h-[26px] items-center rounded-md pl-7 pr-2.5 text-left text-[12px] text-ink-faint hover:bg-hover hover:text-ink"
+              className="flex h-8 items-center rounded-md pl-7 pr-2.5 text-left text-[13px] text-ink-faint hover:bg-hover hover:text-ink"
             >
               {tr.sidebarExtra.showAll(projects.length)}
             </button>
@@ -266,7 +266,7 @@ export function Sidebar({
       </div>
 
       {festive && !collapsed && <SidebarScene theme={festive.id} />}
-      <div className={`flex shrink-0 items-center border-t border-line px-2.5 py-2 ${collapsed ? "flex-col gap-1" : "gap-1"}`}>
+      <div className={`flex shrink-0 items-center px-2.5 py-2.5 ${collapsed ? "flex-col gap-1" : "gap-1"}`}>
         <UserMenu collapsed={collapsed} onNavigate={onNavigate} />
         <LangToggle />
         <ThemeToggle />

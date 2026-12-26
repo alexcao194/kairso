@@ -21,7 +21,7 @@ export function ModuleDocsCell({ module: m, onOpen }: { module: ModuleResponse; 
         type="button"
         onClick={onOpen}
         aria-label={tr().moduleDocs.count(m.name, count)}
-        className={`inline-flex h-ctl-sm items-center gap-1 rounded-md px-1.5 font-mono text-[12px] hover:bg-hover ${count ? "text-ink" : "text-ink-faint"}`}
+        className={`inline-flex h-ctl-sm items-center gap-1 rounded-md px-1.5 tabular-nums text-[13px] hover:bg-hover ${count ? "text-ink" : "text-ink-faint"}`}
       >
         <IconPaperclip size={13} /> {count}
       </button>

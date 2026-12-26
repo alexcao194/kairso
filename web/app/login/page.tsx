@@ -156,53 +156,48 @@ const t = useT();
       <Ground hint={t.festive.sweepHint} at={0.86} />
       {/* Left Panel: giới thiệu sản phẩm (ẩn trên màn nhỏ) */}
       <div
-        style={{ background: "var(--hero-grad)" }}
+        style={{ background: "var(--brand-mark)" }}
         className="relative hidden flex-col justify-between overflow-hidden p-12 pb-20 text-white lg:flex lg:w-1/2"
       >
-        <span className="pointer-events-none absolute -right-24 -top-24 size-[420px] rounded-full bg-white/12" aria-hidden="true" />
-        <span className="pointer-events-none absolute -bottom-32 -left-20 size-[380px] rounded-full bg-white/10" aria-hidden="true" />
         <Veil />
-        {festive ? (
+        {festive && (
           <Ornament theme={festive.id} className="pointer-events-none absolute bottom-14 right-12 h-[120px] w-[168px] opacity-95" />
-        ) : (
-          <span className="pointer-events-none absolute bottom-40 right-16 size-24 rounded-3xl bg-white/15 rotate-12" aria-hidden="true" />
         )}
 
         <div className="relative z-10 flex items-center gap-3">
-          <div className="flex size-10 items-center justify-center rounded-xl bg-white text-lg font-bold text-on-white shadow-md">K</div>
+          <div className="flex size-10 items-center justify-center rounded-xl bg-white text-lg font-bold text-on-white">K</div>
           <span className="text-xl font-bold tracking-tight">KAIRSO</span>
         </div>
 
         <div className="relative z-10 max-w-lg space-y-6">
-          <h1 className="text-[40px] font-extrabold leading-[1.15] tracking-tight">
+          <h1 className="text-[40px] font-bold leading-[1.15] tracking-tight">
             {t.login.heroTitle1}<br />{t.login.heroTitle2}
           </h1>
           <p className="text-[15px] leading-relaxed text-white/90">
             {t.login.heroDesc}
           </p>
-          <ul className="grid grid-cols-2 gap-3 pt-2">
+          <ul className="grid grid-cols-2 gap-x-8 gap-y-5 pt-4">
             {t.login.features.map(([title, d]) => (
-              <li key={title} className="relative rounded-2xl border border-white/25 bg-white/15 p-3.5 backdrop-blur-sm">
-                <p className="text-[13.5px] font-semibold">{title}</p>
-                <p className="mt-0.5 text-[12px] text-white/85">{d}</p>
-                <Pile size="md" />
+              <li key={title} className="relative">
+                <p className="text-[15px] font-semibold">{title}</p>
+                <p className="mt-0.5 text-[14px] text-white/85">{d}</p>
               </li>
             ))}
           </ul>
         </div>
 
-        <p className="relative z-10 text-xs text-white/75">{t.login.tagline}</p>
+        <p className="relative z-10 text-[14px] text-white/75">{t.login.tagline}</p>
       </div>
 
       {/* Right Panel: Authentication Card */}
-      <div className="flex w-full items-center justify-center bg-surface/80 p-6 pb-20 backdrop-blur sm:p-12 sm:pb-20 lg:w-1/2">
+      <div className="flex w-full items-center justify-center bg-surface p-6 pb-20 sm:p-12 sm:pb-20 lg:w-1/2">
         <div className="w-full max-w-[420px] space-y-6">
           {/* Header Mobile Brand */}
           <div className="flex justify-end">
             <LangToggle />
           </div>
           <div className="flex lg:hidden items-center gap-2 mb-4">
-            <div style={{ background: "var(--brand-grad)" }} className="flex size-8 items-center justify-center rounded-lg text-white font-bold text-sm shadow-accent">
+            <div style={{ background: "var(--brand-mark)" }} className="flex size-8 items-center justify-center rounded-lg text-white font-bold text-sm">
               K
             </div>
             <span className="text-lg font-bold tracking-tight text-ink">KAIRSO</span>
@@ -212,7 +207,7 @@ const t = useT();
             <h2 className="text-2xl font-bold text-ink tracking-tight">
               {passwordToken ? t.setPassword.title : mode === "login" ? t.login.welcomeBack : t.login.createAccount}
             </h2>
-            <p className="text-xs text-ink-muted mt-1">
+            <p className="text-[14px] text-ink-muted mt-1">
               {passwordToken
                 ? t.setPassword.migrateDesc
                 : mode === "login"
@@ -234,16 +229,16 @@ const t = useT();
           ) : (
           <>
           {/* Mode Switcher */}
-          <div className="relative flex rounded-lg border border-line bg-surface-sunken p-1">
+          <div className="relative flex rounded-md bg-surface-sunken p-1">
             <button
               type="button"
               onClick={() => {
                 setMode("login");
                 setErrorMsg(null);
               }}
-              className={`flex-1 h-8 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+              className={`flex-1 h-8 rounded-md text-[14px] font-semibold transition-colors cursor-pointer ${
                 mode === "login"
-                  ? "bg-surface text-ink shadow-xs"
+                  ? "bg-surface text-ink"
                   : "text-ink-muted hover:text-ink"
               }`}
             >
@@ -255,9 +250,9 @@ const t = useT();
                 setMode("register");
                 setErrorMsg(null);
               }}
-              className={`flex-1 h-8 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+              className={`flex-1 h-8 rounded-md text-[14px] font-semibold transition-colors cursor-pointer ${
                 mode === "register"
-                  ? "bg-surface text-ink shadow-xs"
+                  ? "bg-surface text-ink"
                   : "text-ink-muted hover:text-ink"
               }`}
             >
@@ -267,26 +262,26 @@ const t = useT();
           </div>
 
           {isLiveMode && user && (
-            <div className="rounded-xl border border-accent/30 bg-accent-soft p-4 space-y-2.5">
+            <div className="rounded-md bg-accent-soft p-4 space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-accent-ink">{t.login.activeSession}</span>
+                <span className="text-[14px] font-semibold text-accent-ink">{t.login.activeSession}</span>
                 <span className="size-2 rounded-full bg-accent animate-pulse" />
               </div>
-              <p className="text-xs text-ink-2">
+              <p className="text-[14px] text-ink-2">
                 {t.login.signedInAs} <strong>{user.email || user.name}</strong>.
               </p>
               <div className="flex items-center gap-2 pt-1">
                 <button
                   type="button"
                   onClick={() => router.push(nextPath())}
-                  className="flex-1 h-8 rounded-md bg-accent text-white text-xs font-medium hover:bg-accent-hover transition-colors cursor-pointer"
+                  className="flex-1 h-8 rounded-md bg-accent text-white text-[14px] font-medium hover:bg-accent-hover transition-colors cursor-pointer"
                 >
                   {t.login.enterWorkspace}
                 </button>
                 <button
                   type="button"
                   onClick={logout}
-                  className="px-3 h-8 rounded-md border border-line bg-surface hover:bg-hover text-danger text-xs font-medium transition-colors cursor-pointer"
+                  className="px-3 h-8 border-t border-line bg-surface hover:bg-hover text-danger text-[14px] font-medium transition-colors cursor-pointer"
                 >
                   {t.login.signOut}
                 </button>
@@ -295,13 +290,13 @@ const t = useT();
           )}
 
           {errorMsg && (
-            <div className="rounded-lg border border-danger/30 bg-danger/10 px-3.5 py-2.5 text-xs text-danger font-medium animate-in fade-in">
+            <div className="rounded-md bg-danger/10 px-3.5 py-2.5 text-[14px] text-danger font-medium animate-in fade-in">
               {errorMsg}
             </div>
           )}
 
           {successMsg && (
-            <div className="rounded-lg border border-success/30 bg-success/10 px-3.5 py-2.5 text-xs text-success font-medium animate-in fade-in">
+            <div className="rounded-md bg-success/10 px-3.5 py-2.5 text-[14px] text-success font-medium animate-in fade-in">
               {successMsg}
             </div>
           )}
@@ -313,7 +308,7 @@ const t = useT();
             type="button"
             disabled={isLoading}
             onClick={handleGoogleSignIn}
-            className="w-full h-10 rounded-lg border border-line bg-surface hover:bg-hover text-ink text-xs font-medium flex items-center justify-center gap-2.5 transition-colors shadow-xs cursor-pointer disabled:opacity-50"
+            className="w-full h-10 border-t border-line bg-surface hover:bg-hover text-ink text-[14px] font-medium flex items-center justify-center gap-2.5 transition-colors cursor-pointer disabled:opacity-50"
           >
             <IconGoogle />
             <span>{t.login.google}</span>
@@ -334,20 +329,20 @@ const t = useT();
           {/* Email / Password Form */}
           <form onSubmit={handleSubmit} className="space-y-3.5">
             <div>
-              <label className="block text-xs font-medium text-ink-2 mb-1">{t.login.workEmail}</label>
+              <label className="block text-[14px] font-medium text-ink-2 mb-1">{t.login.workEmail}</label>
               <input
                 type="email"
                 required
                 placeholder={t.login.emailPlaceholder}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full h-9 px-3 text-xs bg-surface border border-line rounded-lg text-ink placeholder:text-ink-placeholder outline-none focus:border-accent"
+                className="w-full h-10 px-3 text-[14px] bg-surface-sunken rounded-lg text-ink placeholder:text-ink-placeholder outline-none focus:ring-2 focus:ring-inset focus:ring-accent"
               />
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="text-xs font-medium text-ink-2">{t.login.password}</label>
+                <label className="text-[14px] font-medium text-ink-2">{t.login.password}</label>
                 {mode === "login" && (
                   <Link
                     href="/forgot-password"
@@ -364,7 +359,7 @@ const t = useT();
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full h-9 px-3 pr-9 text-xs bg-surface border border-line rounded-lg text-ink placeholder:text-ink-placeholder outline-none focus:border-accent font-mono"
+                  className="w-full h-10 px-3 pr-9 text-[14px] bg-surface-sunken rounded-lg text-ink placeholder:text-ink-placeholder outline-none focus:ring-2 focus:ring-inset focus:ring-accent font-mono"
                 />
                 <button
                   type="button"
@@ -379,7 +374,7 @@ const t = useT();
 
             {mode === "register" && (
               <div>
-                <label className="block text-xs font-medium text-ink-2 mb-1">
+                <label className="block text-[14px] font-medium text-ink-2 mb-1">
                   {t.login.confirmPassword}
                 </label>
                 <input
@@ -388,21 +383,21 @@ const t = useT();
                   placeholder="••••••••"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full h-9 px-3 text-xs bg-surface border border-line rounded-lg text-ink placeholder:text-ink-placeholder outline-none focus:border-accent font-mono"
+                  className="w-full h-10 px-3 text-[14px] bg-surface-sunken rounded-lg text-ink placeholder:text-ink-placeholder outline-none focus:ring-2 focus:ring-inset focus:ring-accent font-mono"
                 />
               </div>
             )}
 
             {mode === "register" && methods?.setupRequired && (
               <div>
-                <label htmlFor="setup-code" className="block text-xs font-medium text-ink-2 mb-1">{t.login.setupCode}</label>
+                <label htmlFor="setup-code" className="block text-[14px] font-medium text-ink-2 mb-1">{t.login.setupCode}</label>
                 <input
                   id="setup-code"
                   required
                   autoComplete="off"
                   value={setupCode}
                   onChange={(e) => setSetupCode(e.target.value)}
-                  className="w-full h-9 px-3 text-xs bg-surface border border-line rounded-lg text-ink outline-none focus:border-accent font-mono"
+                  className="w-full h-10 px-3 text-[14px] bg-surface-sunken rounded-lg text-ink outline-none focus:ring-2 focus:ring-inset focus:ring-accent font-mono"
                 />
                 <p className="mt-1 text-[11px] text-ink-muted">{t.login.setupCodeHint}</p>
               </div>
@@ -411,7 +406,7 @@ const t = useT();
             <button
               type="submit"
               disabled={isLoading}
-              className="mt-2 h-10 w-full cursor-pointer rounded-lg bg-accent text-xs font-semibold text-accent-on shadow-accent transition-colors hover:bg-accent-hover disabled:opacity-50"
+              className="mt-2 h-10 w-full cursor-pointer rounded-lg bg-accent text-[14px] font-semibold text-accent-on transition-colors hover:bg-accent-hover disabled:opacity-50"
             >
               {isLoading
                 ? t.login.processing
@@ -428,7 +423,7 @@ const t = useT();
             <button
               type="button"
               onClick={() => setShowTokenInput(!showTokenInput)}
-              className="w-full text-center text-xs text-ink-muted hover:text-accent-ink flex items-center justify-center gap-1.5 cursor-pointer py-1"
+              className="w-full text-center text-[14px] text-ink-muted hover:text-accent-ink flex items-center justify-center gap-1.5 cursor-pointer py-1"
             >
               <IconZap size={13} />
               <span>
@@ -445,7 +440,7 @@ const t = useT();
                   placeholder={t.login.tokenPlaceholder}
                   value={tokenInput}
                   onChange={(e) => setTokenInput(e.target.value)}
-                  className="w-full p-2 text-xs bg-surface-sunken border border-line rounded-lg text-ink font-mono placeholder:text-ink-placeholder outline-none focus:border-accent"
+                  className="w-full p-2 text-[14px] bg-surface-sunken rounded-lg text-ink font-mono placeholder:text-ink-placeholder outline-none focus:ring-2 focus:ring-inset focus:ring-accent"
                 />
                 <p className="text-[11px] text-warning">
                   {t.login.tokenWarning}
@@ -453,7 +448,7 @@ const t = useT();
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full h-8 rounded-md bg-surface border border-accent/40 text-accent-ink hover:bg-accent/10 text-xs font-medium transition-colors cursor-pointer"
+                  className="w-full h-8 rounded-md bg-accent-soft text-accent-ink hover:bg-accent/10 text-[14px] font-medium transition-colors cursor-pointer"
                 >
                   {t.login.connect}
                 </button>

@@ -27,7 +27,7 @@ export default function VerifyEmailPage() {
   const desc = state.ok ? t.verifyEmail.done : state.error ?? (token ? t.verifyEmail.working : t.setPassword.badLink);
   return (
     <AuthCard title={t.verifyEmail.title} desc={desc}>
-      <Link href="/" className="text-[12.5px] font-medium text-accent-ink hover:underline">{t.verifyEmail.open}</Link>
+      <Link href="/" className="text-[13px] font-medium text-accent-ink hover:underline">{t.verifyEmail.open}</Link>
     </AuthCard>
   );
 }

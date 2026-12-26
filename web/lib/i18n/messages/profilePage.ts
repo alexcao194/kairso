@@ -4,6 +4,7 @@ export const profilePage = defineMessages({
   vi: {
     profilePage: {
       title: "Hồ sơ",
+      pay: "Lương & ngân hàng",
       viewOf: (n: string) => `Xem hồ sơ của ${n}`,
       info: "Thông tin cá nhân",
       menu: "Tài khoản và cài đặt",
@@ -17,6 +18,7 @@ export const profilePage = defineMessages({
   en: {
     profilePage: {
       title: "Profile",
+      pay: "Pay & bank",
       viewOf: (n: string) => `View ${n}'s profile`,
       info: "Personal information",
       menu: "Account and settings",

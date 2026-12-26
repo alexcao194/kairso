@@ -18,9 +18,9 @@ export function GitIntegrationsCard() {
   const byProject = new Map((q.data ?? []).map((c) => [c.projectId, c]));
 
   return (
-    <section className="rounded-lg border border-line bg-surface p-4">
-      <h2 className="flex items-center gap-2 text-[14px] font-semibold"><IconGitBranch size={15} /> {t.title}</h2>
-      <p className="mb-3 text-[12.5px] text-ink-muted">{t.cardHint}</p>
+    <section className="py-2">
+      <h2 className="flex items-center gap-2 text-[15px] font-semibold"><IconGitBranch size={15} /> {t.title}</h2>
+      <p className="mb-3 text-[13px] text-ink-muted">{t.cardHint}</p>
       {q.isLoading ? (
         <Skeleton className="h-20" />
       ) : q.isError ? (
@@ -37,24 +37,24 @@ export function GitIntegrationsCard() {
             else if (c) badge = <Badge tone="accent">{t.waiting}</Badge>;
             return (
               <li key={p.id} className="flex flex-wrap items-center gap-3 py-2.5">
-                <span className="min-w-[140px] flex-1 text-[13px] font-medium">{p.name}</span>
+                <span className="min-w-[140px] flex-1 text-[14px] font-medium">{p.name}</span>
                 {c ? (
-                  <a href={c.repoUrl} target="_blank" rel="noreferrer" className="inline-flex min-w-0 items-center gap-1.5 font-mono text-[12px] text-ink-2 hover:underline" title={c.lastError || providerName(c.provider)}>
+                  <a href={c.repoUrl} target="_blank" rel="noreferrer" className="inline-flex min-w-0 items-center gap-1.5 font-mono text-[13px] text-ink-2 hover:underline" title={c.lastError || providerName(c.provider)}>
                     <ProviderIcon provider={c.provider} size={13} className="shrink-0 text-ink-muted" />
                     <span className="truncate">{c.repoPath}</span>
                   </a>
                 ) : null}
-                {c?.lastEventAt && <span className="text-[11.5px] text-ink-faint">{fmtRelative(c.lastEventAt)}</span>}
+                {c?.lastEventAt && <span className="text-[12.5px] text-ink-faint">{fmtRelative(c.lastEventAt)}</span>}
                 {badge}
                 {isManager && (
-                  <Link href={`/projects/${p.id}/settings#ps-git`} className="text-[12.5px] font-medium text-accent-ink">
+                  <Link href={`/projects/${p.id}/settings#ps-git`} className="text-[13px] font-medium text-accent-ink">
                     {c ? t.manage : t.connect}
                   </Link>
                 )}
               </li>
             );
           })}
-          {projects.length === 0 && <li className="py-3 text-[13px] text-ink-muted">{t.noConnections}</li>}
+          {projects.length === 0 && <li className="py-3 text-[14px] text-ink-muted">{t.noConnections}</li>}
         </ul>
       )}
     </section>

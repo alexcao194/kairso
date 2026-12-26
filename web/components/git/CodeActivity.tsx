@@ -85,7 +85,7 @@ export function CodeActivity({ workspaceId, projectId }: { workspaceId: string; 
       ) : items.length === 0 ? (
         <EmptyState icon={<IconGitCommit size={28} />} title={t.emptyFeed} description={t.emptyFeedDesc(providerName(provider))} className="py-12" />
       ) : (
-        <ul className="overflow-hidden rounded-lg border border-line bg-surface">
+        <ul className="overflow-hidden bleed border-t border-line">
           {items.map((e) => <EventRow key={e.id} e={e} provider={provider} codeById={codeById} />)}
         </ul>
       )}
@@ -125,13 +125,13 @@ function EventRow({ e, provider, codeById }: { e: GitEventResponse; provider?: s
   }
 
   return (
-    <li className="flex min-h-row flex-wrap items-center gap-x-3 gap-y-1 border-b border-line-row px-4 py-2 text-[13px] last:border-b-0">
-      <span className="w-[64px] shrink-0 text-[11.5px] text-ink-faint" title={fmtDateTime(e.createdAt)}>{fmtRelative(e.createdAt)}</span>
+    <li className="flex min-h-row flex-wrap items-center gap-x-3 gap-y-1 border-b border-line-row px-4 py-2 text-[14px] last:border-b-0">
+      <span className="w-[64px] shrink-0 text-[12.5px] text-ink-faint" title={fmtDateTime(e.createdAt)}>{fmtRelative(e.createdAt)}</span>
       <span className="shrink-0 text-ink-muted">{icon}</span>
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="truncate">{text}</span>
         {e.title && (
-          <span className="truncate text-[12px] text-ink-muted">
+          <span className="truncate text-[13px] text-ink-muted">
             {e.kind === "push" && e.sha ? <span className="mr-1.5 font-mono">{shortSha(e.sha)}</span> : null}
             {e.title}
           </span>
@@ -141,12 +141,12 @@ function EventRow({ e, provider, codeById }: { e: GitEventResponse; provider?: s
       {e.kind === "merge_request" && e.action === "merged" && <Badge tone="success">{t.states.merged}</Badge>}
       {e.taskIds.length > 0 ? (
         e.taskIds.map((id) => (
-          <Link key={id} href={taskHref(id)} scroll={false} className="rounded border border-line px-1.5 font-mono text-[11.5px] text-accent-ink hover:bg-hover">
+          <Link key={id} href={taskHref(id)} scroll={false} className="rounded bg-surface-sunken px-1.5 tabular-nums text-[12.5px] text-accent-ink hover:bg-hover">
             {codeById.get(id) ?? "#…"}
           </Link>
         ))
       ) : (
-        <span className="text-[11.5px] text-ink-faint">{t.noTask}</span>
+        <span className="text-[12.5px] text-ink-faint">{t.noTask}</span>
       )}
       {e.url && (
         <a href={e.url} target="_blank" rel="noreferrer" aria-label={words.openIn} className="text-ink-faint hover:text-ink">

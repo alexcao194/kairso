@@ -6,6 +6,7 @@ import { STATUS_META, TASK_STATUSES } from "@/lib/domain/task";
 import { useUpdateTask } from "@/lib/hooks/tasks";
 import { useToast } from "@/lib/toast/ToastProvider";
 import { AvatarGroup } from "@/components/ui/Avatar";
+import { StatusGlyph } from "@/components/kairso/StatusChip";
 import { PriorityTag } from "@/components/kairso/PriorityTag";
 import { DueDate } from "@/components/kairso/DueDate";
 import { ModuleChip } from "@/components/kairso/ModuleChip";
@@ -61,13 +62,13 @@ export function BoardView({
               if (dragId) move(dragId, s);
               setDragId(null);
             }}
-            style={{ background: `color-mix(in srgb, ${meta.dot} 7%, var(--surface))`, borderTopColor: meta.dot }}
-            className={`relative flex w-[280px] shrink-0 flex-col rounded-xl border border-t-[3px] shadow-sm ${over === s ? "border-accent ring-2 ring-accent-border" : "border-line"}`}
+            style={{ background: `color-mix(in srgb, ${meta.dot} 11%, var(--surface))` }}
+            className={`relative flex w-[288px] shrink-0 flex-col rounded-xl ${over === s ? "ring-2 ring-inset ring-accent" : ""}`}
           >
-            <header className="flex h-10 items-center gap-2 px-3">
-              <span className="size-2.5 rounded-full" style={{ background: meta.dot }} aria-hidden="true" />
-              <h3 className="text-[13px] font-semibold" style={{ color: meta.fg }}>{meta.label}</h3>
-              <span className="rounded-full px-1.5 font-mono text-[11px] font-semibold" style={{ background: meta.bg, color: meta.fg }}>{col.length}</span>
+            <header className="flex h-12 items-center gap-2 px-3.5">
+              <StatusGlyph status={s} />
+              <h3 className="text-[15px] font-semibold" style={{ color: meta.fg }}>{meta.label}</h3>
+              <span className="text-[14px] font-medium tabular-nums text-ink-faint">{col.length}</span>
               <span className="flex-1" />
               <button type="button" aria-label={tr().ui.addTaskTo(meta.label)} onClick={() => openCreateTask({ projectId, status: s })} className="text-ink-faint hover:text-ink">
                 <IconPlus size={14} />
@@ -80,16 +81,15 @@ export function BoardView({
                   draggable
                   onDragStart={(e) => (e.dataTransfer.effectAllowed = "move", setDragId(t.id))}
                   onDragEnd={() => (setDragId(null), setOver(null))}
-                  style={{ borderLeftColor: meta.dot }}
-                  className={`rounded-lg border border-l-[3px] bg-surface p-2.5 shadow-sm transition-shadow ${t.id === selectedId ? "border-y-accent border-r-accent ring-1 ring-accent" : "border-y-line border-r-line"} ${dragId === t.id ? "opacity-50" : "hover:shadow-md"}`}
+                  className={`rounded-lg bg-surface p-3 transition-colors ${t.id === selectedId ? "ring-2 ring-inset ring-accent" : ""} ${dragId === t.id ? "opacity-50" : ""}`}
                 >
                   <div className="mb-1 flex items-center gap-2">
-                    <span className="font-mono text-[11px] text-ink-faint">{t.code}</span>
+                    <span className="min-w-0 truncate tabular-nums text-[12px] text-ink-faint" title={t.code}>{t.code}</span>
                     <PriorityTag priority={t.priority} showLabel={false} />
                     <span className="flex-1" />
-                    <StatusPicker bare value={t.status} onChange={(st) => move(t.id, st)} />
+                    <StatusPicker bare iconOnly value={t.status} onChange={(st) => move(t.id, st)} />
                   </div>
-                  <button type="button" onClick={() => onOpen(t)} className="line-clamp-3 w-full text-left text-[13px] font-medium leading-snug text-ink hover:text-accent-ink">
+                  <button type="button" onClick={() => onOpen(t)} className="line-clamp-3 w-full text-left text-[14px] font-medium leading-snug text-ink hover:text-accent-ink">
                     {t.title}
                   </button>
                   <div className="mt-2 flex items-center gap-2">
@@ -100,7 +100,7 @@ export function BoardView({
                   </div>
                 </li>
               ))}
-              {col.length === 0 && <li className="rounded-md border border-dashed border-line-strong py-5 text-center text-[12px] text-ink-faint">{tr().ui.dropHere}</li>}
+              {col.length === 0 && <li className="py-5 text-center text-[13px] text-ink-faint">{tr().ui.dropHere}</li>}
             </ul>
             <Pile size="sm" />
           </section>

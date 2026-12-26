@@ -83,7 +83,7 @@ function Shell({ children }: { children: ReactNode }) {
               type="button"
               aria-label={tr().ui.closeMenu}
               onClick={() => setDrawer(false)}
-              className="absolute -right-11 top-2 flex size-9 items-center justify-center rounded-full bg-surface text-ink shadow-md"
+              className="absolute -right-11 top-2 flex size-9 items-center justify-center rounded-full bg-surface text-ink"
             >
               <IconClose size={16} />
             </button>

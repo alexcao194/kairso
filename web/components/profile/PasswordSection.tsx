@@ -44,11 +44,11 @@ export function PasswordSection() {
   const differs = next !== again;
 
   return (
-    <section className="flex flex-col gap-3 rounded-xl border border-line bg-surface px-5 py-4 shadow-sm">
+    <section className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h2 className="text-[14px] font-semibold text-ink">{t.password.title}</h2>
-          <p className="text-[12px] text-ink-muted">{has ? t.password.has : t.password.none}</p>
+          <h2 className="text-[17px] font-bold tracking-[-0.015em] text-ink">{t.password.title}</h2>
+          <p className="text-[13px] text-ink-muted">{has ? t.password.has : t.password.none}</p>
         </div>
         {!open && <Button size="sm" onClick={() => setOpen(true)}>{has ? t.password.change : t.password.add}</Button>}
       </div>
@@ -72,7 +72,7 @@ export function PasswordSection() {
           <Field label={t.login.confirmPassword} required error={touched && !short && differs ? t.login.pwMismatch : null}>
             {(p) => <Input {...p} type="password" autoComplete="new-password" value={again} onChange={(e) => setAgain(e.target.value)} />}
           </Field>
-          <p className="text-[12px] text-ink-muted">{t.password.note}</p>
+          <p className="text-[13px] text-ink-muted">{t.password.note}</p>
           <div className="flex justify-end gap-2">
             <Button size="sm" onClick={() => setOpen(false)}>{t.common.cancel}</Button>
             <Button size="sm" type="submit" variant="primary" loading={save.isPending} disabled={!next || !again || (has && !current)}>{t.password.submit}</Button>

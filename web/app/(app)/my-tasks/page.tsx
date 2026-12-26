@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/Button";
 import { Checkbox, SearchInput, SegmentedControl, Select } from "@/components/ui/form";
 import { Tabs } from "@/components/ui/Tabs";
 import { EmptyState, ErrorState, SkeletonRows } from "@/components/ui/feedback";
+import { StatusGlyph } from "@/components/kairso/StatusChip";
 import { TaskTable } from "@/components/project/TaskTable";
 import { TaskCards } from "@/components/project/TaskCards";
 import { Gantt, type GanttRow } from "@/components/project/Gantt";
@@ -117,8 +118,16 @@ export default function MyTasksPage() {
           id: t.id,
           title: `${t.code} · ${t.title}`,
           onOpen: () => setTaskId(t.id),
-          label: <span className="flex min-w-0 items-center gap-2"><span className="font-mono text-[11px] text-ink-faint">{t.code}</span><span className="truncate">{t.title}</span></span>,
-          bars: [{ start: s, end: e < s ? s : e, color: STATUS_META[t.status].chart, label: t.title }],
+          label: (
+            <span className="flex min-w-0 items-center gap-3">
+              <StatusGlyph status={t.status} size={18} />
+              <span className="min-w-0">
+                <span className="block truncate font-medium text-ink">{t.title}</span>
+                <span className="block truncate text-[12px] tabular-nums text-ink-faint">{t.code}</span>
+              </span>
+            </span>
+          ),
+          bars: [{ start: s, end: e < s ? s : e, color: STATUS_META[t.status].bar, ink: STATUS_META[t.status].barInk, label: t.title }],
         };
       }),
     [list, setTaskId],
@@ -135,7 +144,7 @@ export default function MyTasksPage() {
         label={tr().myTasks.tabs}
         value={tab as Tab}
         onChange={(v) => setTab(v === "assigned" ? null : v)}
-        className="bg-surface px-3"
+        className="px-5 max-sm:px-4"
         tabs={[
           { value: "assigned", label: tr().myTasks.assigned, count: counts.assigned },
           { value: "review", label: tr().myTasks.review, count: counts.review },
@@ -143,7 +152,7 @@ export default function MyTasksPage() {
           { value: "done", label: tr().myTasks.done },
         ]}
       />
-      <div className="flex h-toolbar shrink-0 items-center gap-2 overflow-x-auto border-b border-line bg-surface px-4">
+      <div className="flex h-toolbar shrink-0 items-center gap-2 overflow-x-auto bg-surface px-5 max-sm:px-4">
         <SearchInput value={q} onChange={setQ} placeholder={tr().myTasks.searchPh} label={tr().myTasks.search} className="w-[220px] shrink-0 max-sm:w-[150px]" />
         <Select small aria-label={tr().myTasks.filterProject} className="w-44 shrink-0" value={project} onChange={(e) => setProject(e.target.value || null)}>
           <option value="">{tr().myTasks.allProjects}</option>
@@ -158,7 +167,7 @@ export default function MyTasksPage() {
         {tab === "created" && <Checkbox label={tr().myTasks.hideDone} checked={hideDone} onChange={(e) => setHideDone(e.target.checked)} className="shrink-0" />}
         <span className="flex-1" />
         <span className="hidden sm:block"><SegmentedControl label={tr().myTasks.view} size="sm" value={view === "timeline" ? "timeline" : "table"} onChange={(v) => setView(v === "table" ? null : v)} options={[{ value: "table", label: tr().myTasks.table }, { value: "timeline", label: tr().sidebar.tabs.timeline }]} /></span>
-        <span className="shrink-0 font-mono text-[12px] text-ink-muted">{tr().system.words.taskCount(list.length)}</span>
+        <span className="shrink-0 tabular-nums text-[13px] text-ink-muted">{tr().system.words.taskCount(list.length)}</span>
       </div>
 
       <div className="flex min-h-0 flex-1">

@@ -104,7 +104,7 @@ export function Popover({
             minWidth,
             visibility: pos ? "visible" : "hidden",
           }}
-          className="z-50 overflow-y-auto rounded-lg border border-line-strong bg-surface p-1 shadow-overlay"
+          className="z-50 overflow-y-auto rounded-lg bg-surface p-1.5 shadow-overlay"
         >
           {children(close)}
         </div>,
@@ -153,13 +153,13 @@ export function Menu({
                   close();
                   it.onSelect?.();
                 }}
-                className={`flex h-8 w-full items-center gap-2 rounded-md px-2.5 text-left text-[13px] disabled:cursor-not-allowed disabled:text-ink-disabled ${
+                className={`flex h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-left text-[14px] disabled:cursor-not-allowed disabled:text-ink-disabled ${
                   it.danger ? "text-danger hover:bg-danger-bg" : "text-ink hover:bg-hover"
                 }`}
               >
                 {it.icon && <span className="shrink-0 text-ink-faint">{it.icon}</span>}
                 <span className="min-w-0 flex-1 truncate">{it.label}</span>
-                {it.hint && <span className="font-mono text-[11px] text-ink-faint">{it.hint}</span>}
+                {it.hint && <span className="tabular-nums text-[12px] text-ink-faint">{it.hint}</span>}
                 {it.checked && <IconCheck size={14} className="text-accent" />}
               </button>
             </li>

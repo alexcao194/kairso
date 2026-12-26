@@ -58,16 +58,16 @@ export function OAuthConsent() {
 
   return (
     <main className="flex min-h-dvh items-center justify-center bg-canvas px-4 py-10">
-      <div className="flex w-full max-w-[440px] flex-col gap-5 rounded-xl border border-line bg-surface p-6 shadow-sm">
+      <div className="flex w-full max-w-[440px] flex-col gap-5 p-6">
         <div className="flex items-center gap-2">
-          <div style={{ background: "var(--brand-grad)" }} className="flex size-8 items-center justify-center rounded-lg text-sm font-bold text-white">K</div>
+          <div style={{ background: "var(--brand-mark)" }} className="flex size-8 items-center justify-center rounded-lg text-sm font-bold text-white">K</div>
           <span className="text-lg font-bold tracking-tight text-ink">KAIRSO</span>
         </div>
 
         {invalid ? (
           <div className="flex flex-col gap-2">
             <h1 className="text-[18px] font-semibold text-ink">{t.invalid}</h1>
-            <p className="text-[13px] text-ink-2">{t.invalidDesc}</p>
+            <p className="text-[14px] text-ink-2">{t.invalidDesc}</p>
           </div>
         ) : client.isLoading || !client.data ? (
           <SkeletonRows rows={3} height={20} />
@@ -75,16 +75,16 @@ export function OAuthConsent() {
           <>
             <div className="flex flex-col gap-2">
               <h1 className="text-[18px] font-semibold text-ink">{t.title(client.data.name)}</h1>
-              <p className="text-[13px] text-ink-2">{t.body(user?.email || user?.name || "")}</p>
-              <p className="text-[12.5px] text-ink-muted">{t.redirectNote(client.data.redirectHost)}</p>
-              <p className="text-[12.5px] text-ink-muted">{t.revokeNote}</p>
+              <p className="text-[14px] text-ink-2">{t.body(user?.email || user?.name || "")}</p>
+              <p className="text-[13px] text-ink-muted">{t.redirectNote(client.data.redirectHost)}</p>
+              <p className="text-[13px] text-ink-muted">{t.revokeNote}</p>
             </div>
             {allow.isError && <Alert tone="danger">{allow.error instanceof Error ? allow.error.message : String(allow.error)}</Alert>}
             <div className="flex justify-end gap-2">
               <Button variant="ghost" disabled={leaving || allow.isPending} onClick={deny}>{t.deny}</Button>
               <Button variant="primary" loading={allow.isPending || leaving} onClick={() => allow.mutate()}>{t.allow}</Button>
             </div>
-            <button type="button" onClick={() => logout()} className="self-start text-[12px] text-ink-muted underline-offset-2 hover:underline">
+            <button type="button" onClick={() => logout()} className="self-start text-[13px] text-ink-muted underline-offset-2 hover:underline">
               {t.notMe}
             </button>
           </>

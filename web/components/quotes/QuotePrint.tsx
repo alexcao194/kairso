@@ -128,7 +128,7 @@ export function QuotePrint({ id }: { id: string }) {
 
       <div className={`mx-auto w-[210mm] max-w-full ${fit ? "overflow-hidden" : ""}`} style={fit ? { height: boxH } : undefined}>
       <div ref={inner} style={fit ? { width: `${210 / scale}mm`, transform: `scale(${scale})`, transformOrigin: "top left" } : undefined}>
-      <article className="doc relative mx-auto w-full overflow-hidden bg-(--doc-paper) font-sans text-(--doc-ink) shadow-overlay print:shadow-none">
+      <article className="doc relative mx-auto w-full overflow-hidden bg-(--doc-paper) font-doc text-(--doc-ink) shadow-overlay print:shadow-none">
         {quote.status === "draft" && (
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 grid place-items-center">
             <span className="-rotate-30 select-none text-[110px] font-bold tracking-[0.15em] text-(--doc-tint-line) opacity-60">{p.draftMark}</span>

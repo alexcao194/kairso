@@ -29,9 +29,9 @@ import { SignaturesPanel, type SignRole } from "@/components/kairso/DocSignature
 import { downloadFile } from "@/lib/download";
 
 const cellText =
-  "block w-full resize-y rounded-md border border-transparent bg-transparent px-1.5 py-1 text-[13px] leading-snug text-ink outline-none [field-sizing:content] placeholder:text-ink-placeholder hover:border-line-strong focus:border-accent focus:bg-surface focus:ring-1 focus:ring-accent";
+  "block w-full resize-y rounded-md border border-transparent bg-transparent px-1.5 py-1 text-[14px] leading-snug text-ink outline-none [field-sizing:content] placeholder:text-ink-placeholder hover:border-line-strong focus:border-accent focus:bg-surface focus:ring-1 focus:ring-accent";
 const cellInput =
-  "h-ctl-sm w-full rounded-md border border-transparent bg-transparent px-1.5 text-[12.5px] text-ink outline-none placeholder:text-ink-placeholder hover:border-line-strong focus:border-accent focus:bg-surface focus:ring-1 focus:ring-accent";
+  "h-ctl-sm w-full rounded-md border border-transparent bg-transparent px-1.5 text-[13px] text-ink outline-none placeholder:text-ink-placeholder hover:border-line-strong focus:border-accent focus:bg-surface focus:ring-1 focus:ring-accent";
 
 export function MeetingEditor({ scope, meeting, onClose, onCreated }: { scope: ResourceScope; meeting: MeetingMinutesResponse | null; onClose: () => void; onCreated: (id: string) => void }) {
   const toast = useToast();
@@ -194,12 +194,12 @@ export function MeetingEditor({ scope, meeting, onClose, onCreated }: { scope: R
       )}
 
       <div className="sticky -bottom-4 z-10 -mx-5 -mb-4 flex flex-wrap items-center gap-2 border-t border-line bg-surface px-5 py-3">
-        {meeting && <span className="text-[11.5px] text-ink-faint max-sm:hidden">{tr().meetingEd.editedAgo(meeting.createdBy?.name ?? "", fmtRelative(meeting.updatedAt))}</span>}
-        <span role="status" className={`text-[12px] ${state === "error" ? "text-danger" : "text-ink-muted"}`}>
+        {meeting && <span className="text-[12.5px] text-ink-faint max-sm:hidden">{tr().meetingEd.editedAgo(meeting.createdBy?.name ?? "", fmtRelative(meeting.updatedAt))}</span>}
+        <span role="status" className={`text-[13px] ${state === "error" ? "text-danger" : "text-ink-muted"}`}>
           {restored && localOnly && state !== "error" ? `${tr().meetingEd.restored} ` : ""}
           {status}
         </span>
-        {missingContent && <span role="alert" className="text-[12px] text-danger">{tr().meetingEd.emptyRow}</span>}
+        {missingContent && <span role="alert" className="text-[13px] text-danger">{tr().meetingEd.emptyRow}</span>}
         <span className="flex-1" />
         <Button size="sm" variant="ghost" onClick={copyMarkdown}><IconCopy size={13} /> Markdown</Button>
         {meeting && (
@@ -209,7 +209,7 @@ export function MeetingEditor({ scope, meeting, onClose, onCreated }: { scope: R
             rel="noreferrer"
             aria-disabled={!!savedBlock}
             title={savedBlock ? tr().meetingEd.blockedPdf(savedBlock === "new") : undefined}
-            className={`inline-flex h-ctl-sm items-center gap-1.5 rounded-md border border-line-strong px-2.5 text-[12.5px] font-medium text-ink ${savedBlock ? "pointer-events-none opacity-50" : "hover:bg-hover"}`}
+            className={`inline-flex h-ctl-sm items-center gap-1.5 rounded-md bg-surface-sunken px-2.5 text-[13px] font-medium text-ink ${savedBlock ? "pointer-events-none opacity-50" : "hover:bg-hover"}`}
           >
             <IconExternal size={13} /> {tr().meetingEd.printPreview}
           </a>
@@ -294,17 +294,17 @@ function SectionTable({
   return (
     <section aria-labelledby={`sec-${section}`} className="flex flex-col gap-2">
       <div className="flex items-baseline gap-2">
-        <span className="grid size-5 shrink-0 place-items-center rounded-full bg-accent text-[11px] font-semibold text-accent-on">{index}</span>
-        <h3 id={`sec-${section}`} className="text-[14px] font-semibold">{meta.label}</h3>
-        <span className="font-mono text-[11.5px] text-ink-faint">{items.length}</span>
+        <span className="grid size-5 shrink-0 place-items-center rounded-full bg-accent text-[12px] font-semibold text-accent-on">{index}</span>
+        <h3 id={`sec-${section}`} className="text-[15px] font-semibold">{meta.label}</h3>
+        <span className="tabular-nums text-[12.5px] text-ink-faint">{items.length}</span>
         {priorityCount > 0 && <Badge tone="danger">{tr().meetingEd.priorityCount(priorityCount)}</Badge>}
-        <span className="truncate text-[12px] text-ink-faint max-sm:hidden">— {meta.hint}</span>
+        <span className="truncate text-[13px] text-ink-faint max-sm:hidden">— {meta.hint}</span>
       </div>
 
       {items.length > 0 && (
-        <div className="overflow-x-auto rounded-lg border border-line">
-          <table className="w-full min-w-[760px] border-collapse text-[13px]">
-            <thead className="bg-surface-sunken text-left text-[11px] font-medium uppercase tracking-wide text-ink-faint">
+        <div className="overflow-x-auto border-t border-line">
+          <table className="w-full min-w-[760px] border-collapse text-[14px]">
+            <thead className="bg-surface text-left text-[12px] font-medium text-ink-faint">
               <tr className="h-thead border-b border-line">
                 <th className="w-10 px-2">{tr().system.words.no}</th>
                 <th className="w-40 px-1.5">{tr().meetingEd.module}</th>
@@ -319,7 +319,7 @@ function SectionTable({
             <tbody>
               {items.map((it, i) => (
                 <tr key={it.id} className="border-b border-line-row align-top last:border-b-0">
-                  <td className="px-2 py-1.5 font-mono text-[12px] text-ink-faint">{i + 1}</td>
+                  <td className="px-2 py-1.5 tabular-nums text-[13px] text-ink-faint">{i + 1}</td>
                   <td className="px-0.5 py-1">
                     <input aria-label={tr().meetingEd.rowModule(i + 1)} list={moduleListId} value={it.module} onChange={(e) => onChange(it.id, { module: e.target.value })} placeholder={tr().meetingEd.module} className={`${cellInput} font-medium`} />
                   </td>
@@ -335,7 +335,7 @@ function SectionTable({
                     />
                   </td>
                   <td className="px-0.5 py-1">
-                    <textarea aria-label={tr().meetingEd.rowNote(i + 1)} rows={1} value={it.note} onChange={(e) => onChange(it.id, { note: e.target.value })} placeholder="—" className={`${cellText} text-[12.5px] text-ink-2`} />
+                    <textarea aria-label={tr().meetingEd.rowNote(i + 1)} rows={1} value={it.note} onChange={(e) => onChange(it.id, { note: e.target.value })} placeholder="—" className={`${cellText} text-[13px] text-ink-2`} />
                   </td>
                   {meta.tasks && (
                     <td className="px-0.5 py-1 text-center">
@@ -389,7 +389,7 @@ function SectionTable({
           value={note}
           onChange={(e) => onNote(e.target.value)}
           placeholder={tr().meetingEd.sectionNotePh}
-          className={`${cellText} min-w-[240px] flex-1 border-dashed border-line text-[12.5px]`}
+          className={`${cellText} min-w-[240px] flex-1 border-dashed border-line text-[13px]`}
         />
       </div>
     </section>
@@ -404,8 +404,8 @@ function ItemTasks({ item, tasks, blocked, onUnlink, onCreate, onPick }: { item:
       {refs.map((r) => {
         const t = tasks.get(r.id);
         return (
-          <span key={r.id} className="flex items-center gap-1.5 text-[12px]">
-            <Link href={t ? `/projects/${t.projectId}/tasks?task=${t.id}` : "#"} className="font-mono text-accent-ink hover:underline">{t?.code ?? r.code}</Link>
+          <span key={r.id} className="flex items-center gap-1.5 text-[13px]">
+            <Link href={t ? `/projects/${t.projectId}/tasks?task=${t.id}` : "#"} className="tabular-nums text-accent-ink hover:underline">{t?.code ?? r.code}</Link>
             {t ? <StatusChip status={t.status} size="sm" /> : <span className="text-ink-faint">{tr().meetingEd.deleted}</span>}
             <button type="button" aria-label={tr().meetingEd.unlink(r.code)} onClick={() => onUnlink(r.id)} className="ml-auto text-ink-faint hover:text-danger">
               <IconClose size={11} />
@@ -414,7 +414,7 @@ function ItemTasks({ item, tasks, blocked, onUnlink, onCreate, onPick }: { item:
         );
       })}
       {(owners.length > 0 || due) && (
-        <span className="text-[11.5px] leading-snug text-ink-muted">
+        <span className="text-[12.5px] leading-snug text-ink-muted">
           {owners.length > 0 && owners.join(", ")}
           {owners.length > 0 && due && " · "}
           {due && tr().meetingEd.dueOn(fmtDate(due))}
@@ -425,11 +425,11 @@ function ItemTasks({ item, tasks, blocked, onUnlink, onCreate, onPick }: { item:
         disabled={!!blocked || !item.content.trim()}
         title={blocked ?? (!item.content.trim() ? tr().meetingEd.needContent : undefined)}
         onClick={onCreate}
-        className="inline-flex w-fit items-center gap-1 rounded-md px-1 text-[12px] text-ink-muted hover:bg-hover hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
+        className="inline-flex w-fit items-center gap-1 rounded-md px-1 text-[13px] text-ink-muted hover:bg-hover hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
       >
         <IconPlus size={12} /> {refs.length ? tr().meetingEd.addTask : tr().meetingEd.createTask}
       </button>
-      <button type="button" onClick={onPick} className="inline-flex w-fit items-center gap-1 rounded-md px-1 text-[12px] text-ink-muted hover:bg-hover hover:text-ink">
+      <button type="button" onClick={onPick} className="inline-flex w-fit items-center gap-1 rounded-md px-1 text-[13px] text-ink-muted hover:bg-hover hover:text-ink">
         <IconSearch size={12} /> {tr().meetingEd.pickExisting}
       </button>
     </div>

@@ -71,7 +71,7 @@ function Form({ module, projectId, onClose }: { module: ModuleResponse | null; p
           {(p) => <Input {...p} type="date" value={end} onChange={(e) => setEnd(e.target.value)} />}
         </Field>
       </div>
-      {!module && <p className="text-[12px] text-ink-faint">{tr().moduleForm.afterCreate}</p>}
+      {!module && <p className="text-[13px] text-ink-faint">{tr().moduleForm.afterCreate}</p>}
       <div className="flex justify-end gap-2 border-t border-line pt-3">
         <Button onClick={onClose}>{tr().moduleForm.cancel}</Button>
         <Button type="submit" variant="primary" loading={busy} disabled={!name.trim() || !!problem}>

@@ -62,7 +62,7 @@ export default function CalendarPage() {
         label={tr().calPage.title}
         value={t}
         onChange={(v) => setTab(v === "attendance" ? null : v)}
-        className="bg-surface px-3"
+        className="px-5 max-sm:px-4"
         tabs={[
           { value: "attendance", label: tr().calPage.attendance },
           { value: "schedule", label: tr().calPage.schedule },
@@ -117,16 +117,16 @@ function Attendance() {
   const statsLoading = memberId ? memberStats.isLoading : myStats.isLoading;
 
   return (
-    <div className="grid grid-cols-[1fr_320px] gap-5 max-lg:grid-cols-1">
-      <section className="min-w-0 overflow-hidden rounded-lg border border-line bg-surface">
-        <div className="flex items-center gap-2 border-b border-line px-3 py-2">
+    <div className="grid grid-cols-[1fr_300px] gap-12 max-lg:gap-6 max-lg:grid-cols-1">
+      <section className="min-w-0 overflow-hidden bleed">
+        <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2">
           <IconButton label={tr().calPage.prevMonth} variant="ghost" onClick={() => go(-1)}><IconChevronLeft size={14} /></IconButton>
-          <h2 className="min-w-[130px] text-center text-[14px] font-semibold">{monthTitle(month)}</h2>
+          <h2 className="min-w-[130px] text-center text-[15px] font-semibold">{monthTitle(month)}</h2>
           <IconButton label={tr().calPage.nextMonth} variant="ghost" onClick={() => go(1)}><IconChevronRight size={14} /></IconButton>
           <Button size="sm" variant="ghost" onClick={() => setMonthParam(null)}>{tr().calPage.today}</Button>
           <span className="flex-1" />
           {canViewTeam && (
-            <Select small aria-label={tr().calPage.viewOf} className="w-44" value={memberId} onChange={(e) => setMemberId(e.target.value || null)}>
+            <Select small aria-label={tr().calPage.viewOf} className="w-44 max-sm:w-full" value={memberId} onChange={(e) => setMemberId(e.target.value || null)}>
               <option value="">{tr().calPage.mine}</option>
               {members.map((m) => <option key={m.userId} value={m.userId}>{m.userName}</option>)}
             </Select>
@@ -151,25 +151,25 @@ function Attendance() {
             { label: tr().calPage.taskHours, value: t ? Math.round(t.estimatedTaskHours * 10) / 10 : statsLoading ? "…" : 0, hint: tr().calPage.taskHoursHint },
           ]}
         />
-        <section aria-labelledby="cal-day" className="rounded-lg border border-line bg-surface p-4">
-          <h3 id="cal-day" className="mb-2 text-[13px] font-semibold">{selected ? tr().calPage.dayTitle(selected.split("-").reverse().join("/")) : tr().calPage.dayDetail}</h3>
-          {!selected ? <p className="text-[13px] text-ink-muted">{tr().calPage.pickDay}</p> : (
-            <div className="flex flex-col gap-2 text-[13px]">
+        <section aria-labelledby="cal-day" className="py-2">
+          <h3 id="cal-day" className="mb-2 text-[14px] font-semibold">{selected ? tr().calPage.dayTitle(selected.split("-").reverse().join("/")) : tr().calPage.dayDetail}</h3>
+          {!selected ? <p className="text-[14px] text-ink-muted">{tr().calPage.pickDay}</p> : (
+            <div className="flex flex-col gap-2 text-[14px]">
               {info && <p><span className="text-ink-muted">{tr().calPage.status}</span> <span className="font-medium">{DAY_STATE_LABEL[info.state]}</span></p>}
               {info && info.presence > 0 && (
-                <p className="font-mono text-[12px] text-ink-2">
+                <p className="tabular-nums text-[13px] text-ink-2">
                   {tr().calPage.hoursLine(info.hours.toFixed(1), info.presence.toFixed(1))}
-                  {info.presence - info.hours >= 0.05 && <span className="block font-sans text-[11.5px] text-ink-faint">{tr().calPage.inShiftOnly}</span>}
+                  {info.presence - info.hours >= 0.05 && <span className="block font-sans text-[12.5px] text-ink-faint">{tr().calPage.inShiftOnly}</span>}
                 </p>
               )}
-              {sel?.schedule && <p className="font-mono text-[12px] text-ink-2">{tr().calPage.shifts} {(sel.schedule.sessions ?? []).map((s) => `${fmtTime(s.startAt)}–${fmtTime(s.endAt)}`).join(" · ")}</p>}
-              {(sel?.sessions ?? []).map((s, i) => <p key={i} className="font-mono text-[12px] text-ink-2">{tr().calPage.in} {s.checkIn ? fmtTime(s.checkIn.recordedAt) : "—"} · {tr().calPage.out} {s.checkOut ? fmtTime(s.checkOut.recordedAt) : "—"}</p>)}
-              {(sel?.events ?? []).map((e) => <p key={e.id} className="text-[12.5px] text-ink-2">• {e.title}</p>)}
+              {sel?.schedule && <p className="tabular-nums text-[13px] text-ink-2">{tr().calPage.shifts} {(sel.schedule.sessions ?? []).map((s) => `${fmtTime(s.startAt)}–${fmtTime(s.endAt)}`).join(" · ")}</p>}
+              {(sel?.sessions ?? []).map((s, i) => <p key={i} className="tabular-nums text-[13px] text-ink-2">{tr().calPage.in} {s.checkIn ? fmtTime(s.checkIn.recordedAt) : "—"} · {tr().calPage.out} {s.checkOut ? fmtTime(s.checkOut.recordedAt) : "—"}</p>)}
+              {(sel?.events ?? []).map((e) => <p key={e.id} className="text-[13px] text-ink-2">• {e.title}</p>)}
               {!sel && <EmptyState title={tr().calPage.noData} className="py-3" />}
               {user && (canManageAttendance || canViewTeam || !memberId) && (
                 <DayEditor key={`${memberId || user.id}-${selected}-${JSON.stringify([sel?.schedule ?? null, sel?.sessions ?? []])}`} date={selected} day={sel} memberId={memberId || user.id} isSelf={!memberId} isManager={canManageAttendance} />
               )}
-              {!memberId && !canManageAttendance && selected < new Date().toISOString().slice(0, 10) && <Link href={`/calendar?tab=requests&date=${selected}`} className="mt-1 text-[12.5px] font-medium text-accent-ink">{tr().calPage.requestForDay}</Link>}
+              {!memberId && !canManageAttendance && selected < new Date().toISOString().slice(0, 10) && <Link href={`/calendar?tab=requests&date=${selected}`} className="mt-1 text-[13px] font-medium text-accent-ink">{tr().calPage.requestForDay}</Link>}
             </div>
           )}
         </section>

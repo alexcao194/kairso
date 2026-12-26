@@ -15,6 +15,8 @@ const messages: Modules["dashboard"] = {
     people: "Personnes",
     plan: "Plan du mois",
     planHint: "Tâches à échéance ce mois-ci",
+    pace: "Terminées et à échéance, cumul du mois",
+    due: "À échéance",
     planNone: "Aucune tâche n’est à échéance ce mois-ci.",
     planLeft: (n: number) => `${n} restante${s(n)}`,
     planDone: "terminé",

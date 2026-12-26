@@ -13,12 +13,15 @@ import { useMemberBankAccounts } from "@/lib/hooks/payroll";
 import { useT } from "@/lib/i18n";
 import { qk } from "@/lib/query/keys";
 import { useToast } from "@/lib/toast/ToastProvider";
+import { useUrlState } from "@/lib/hooks/useUrlState";
 import { useWorkspace } from "@/lib/workspace/WorkspaceContext";
 import { IconCopy, IconEdit, IconUser, IconWallet } from "@/components/icons";
 import { RoleChips } from "@/components/org/RoleChips";
 import { MonthNav } from "@/components/kairso/MonthNav";
 import { AccountLine, BankAccounts } from "@/components/payroll/BankAccounts";
 import { MyPay } from "@/components/payroll/MyPay";
+import { FestiveSection } from "@/components/settings/Festive";
+import { WhatsNewSection } from "@/components/settings/Ops";
 import { Breadcrumb } from "@/components/shell/Breadcrumb";
 import { TopBar, TopBarSpacer } from "@/components/shell/TopBar";
 import { Avatar } from "@/components/ui/Avatar";
@@ -26,17 +29,19 @@ import { Button, IconButton } from "@/components/ui/Button";
 import { Badge, EmptyState, ErrorState, Skeleton } from "@/components/ui/feedback";
 import { PasswordSection } from "./PasswordSection";
 import { ProfileForm } from "./ProfileForm";
-import { ProfileMenu } from "./ProfileMenu";
+import { NotificationSettings } from "./NotificationSettings";
+import { AccountActions, ProfileMenu, useProfileTabs, type ProfileTab } from "./ProfileMenu";
 
 type Profile = Omit<MemberProfileResponse, "role"> & { role?: MemberProfileResponse["role"] | null };
 
-const CARD = "rounded-xl border border-line bg-surface shadow-sm";
-
-/** A member's profile. One's own is editable and has the account menu beside it. */
+/** A member's profile. One's own is editable and is split into pages (?tab=): personal things live here, workspace things in Settings. */
 export function ProfileScreen({ memberId }: { memberId?: string }) {
   const { user } = useAuth();
   const { workspaceId, role } = useWorkspace();
   const t = useT();
+  const [wanted] = useUrlState("tab", "info");
+  const tabs = useProfileTabs();
+  const tab = tabs.find((x) => x.value === wanted)?.value ?? "info";
   const mine = !!user && (!memberId || memberId === user.id);
   const other = useQuery({
     queryKey: qk.memberProfile(workspaceId, memberId ?? ""),
@@ -51,19 +56,17 @@ export function ProfileScreen({ memberId }: { memberId?: string }) {
     <>
       <TopBar><Breadcrumb items={[{ label: t.profilePage.title }, ...(p && !mine ? [{ label: p.name }] : [])]} /><TopBarSpacer /></TopBar>
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className={`mx-auto flex w-full flex-col gap-4 p-5 max-sm:p-3 ${mine ? "max-w-[1080px]" : "max-w-[760px]"}`}>
+        <div className={`mx-auto flex w-full flex-col gap-8 px-8 pb-12 pt-4 max-sm:px-4 ${mine ? "max-w-[1080px]" : "max-w-[760px]"}`}>
           {p ? (
             <>
               <Header p={p} />
               {mine ? (
-                <div className="grid grid-cols-[264px_minmax(0,1fr)] items-start gap-4 max-md:grid-cols-1">
-                  <ProfileMenu />
-                  <div className="flex min-w-0 flex-col gap-4">
-                    <Info p={p} editable />
-                    {workspaceId && <OwnPay />}
-                    {workspaceId && <BankAccounts />}
-                    <PasswordSection />
+                <div className="grid grid-cols-[232px_minmax(0,1fr)] grid-rows-[auto_1fr] items-start gap-x-14 gap-y-3 max-md:grid-cols-1 max-md:grid-rows-none max-md:gap-y-6">
+                  <ProfileMenu current={tab} />
+                  <div className="flex min-w-0 flex-col gap-9 md:col-start-2 md:row-span-2 md:row-start-1">
+                    <OwnTab tab={tab} p={p} />
                   </div>
+                  <AccountActions />
                 </div>
               ) : (
                 <>
@@ -85,15 +88,27 @@ export function ProfileScreen({ memberId }: { memberId?: string }) {
   );
 }
 
+function OwnTab({ tab, p }: { tab: ProfileTab; p: Profile }) {
+  const label = useProfileTabs().find((x) => x.value === tab)?.label;
+  if (tab === "info") return <><Info p={p} editable /><PasswordSection /></>;
+  if (tab === "pay") return <><OwnPay /><BankAccounts /></>;
+  return (
+    <section aria-labelledby="profile-tab">
+      <h2 id="profile-tab" className="flex min-h-[52px] items-center text-[17px] font-bold tracking-[-0.015em]">{label}</h2>
+      {tab === "notifications" ? <NotificationSettings /> : tab === "festive" ? <FestiveSection /> : <WhatsNewSection />}
+    </section>
+  );
+}
+
 function Header({ p }: { p: Profile }) {
   const { workspaceId } = useWorkspace();
   const roles = useCustomRoles(workspaceId).data;
   return (
-    <header className={`flex items-center gap-4 p-5 ${CARD}`}>
+    <header className={"flex items-center gap-5 py-2"}>
       <Avatar person={{ id: p.userId, name: p.name, avatar: p.avatar }} size="2xl" />
       <div className="min-w-0 flex-1">
-        <h1 className="break-words text-[20px] font-bold leading-tight text-ink">{p.name}</h1>
-        <p className="truncate text-[13px] text-ink-muted">@{p.alias}{p.nickname && ` · ${p.nickname}`}</p>
+        <h1 className="break-words text-[28px] font-bold leading-tight tracking-[-0.025em] text-ink">{p.name}</h1>
+        <p className="truncate text-[14px] text-ink-muted">@{p.alias}{p.nickname && ` · ${p.nickname}`}</p>
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
           {p.role && <Badge>{ROLE_LABEL[p.role]}</Badge>}
           <RoleChips roles={roles} ids={rolesByMember(roles).get(p.userId)} max={6} />
@@ -114,17 +129,17 @@ function Info({ p, editable = false }: { p: Profile; editable?: boolean }) {
     [t.profile.bio, p.bio && <span className="whitespace-pre-wrap">{p.bio}</span>],
   ];
   return (
-    <section aria-labelledby="profile-info" className={CARD}>
-      <div className="flex min-h-[52px] items-center gap-3 border-b border-line px-5 py-2.5">
-        <h2 id="profile-info" className="flex-1 text-[14px] font-semibold">{t.profilePage.info}</h2>
+    <section aria-labelledby="profile-info">
+      <div className="flex min-h-[52px] items-center gap-3">
+        <h2 id="profile-info" className="flex-1 text-[17px] font-bold tracking-[-0.015em]">{t.profilePage.info}</h2>
         {editable && !editing && <Button size="sm" onClick={() => setEditing(true)}><IconEdit size={13} /> {t.common.edit}</Button>}
       </div>
       {editing ? (
-        <div className="p-5"><ProfileForm onClose={() => setEditing(false)} /></div>
+        <div><ProfileForm onClose={() => setEditing(false)} /></div>
       ) : (
         <dl>
           {rows.map(([label, value]) => (
-            <div key={label} className="grid grid-cols-[140px_minmax(0,1fr)] gap-3 border-b border-line-row px-5 py-2.5 text-[13px] last:border-b-0 max-sm:grid-cols-[104px_minmax(0,1fr)]">
+            <div key={label} className="grid grid-cols-[140px_minmax(0,1fr)] gap-3 border-t border-line-row py-3 text-[14px] max-sm:grid-cols-[104px_minmax(0,1fr)]">
               <dt className="text-ink-muted">{label}</dt>
               <dd className="min-w-0 break-words text-ink">{value || <span className="text-ink-faint">—</span>}</dd>
             </div>
@@ -161,14 +176,14 @@ function MemberAccounts({ memberId }: { memberId: string }) {
     }
   };
   return (
-    <section aria-labelledby="member-bank" className={CARD}>
-      <h2 id="member-bank" className="border-b border-line px-5 py-3.5 text-[14px] font-semibold">{t.payroll.accounts}</h2>
+    <section aria-labelledby="member-bank">
+      <h2 id="member-bank" className="py-3 text-[17px] font-bold tracking-[-0.015em]">{t.payroll.accounts}</h2>
       {q.isLoading && <div className="p-4"><Skeleton className="h-12" /></div>}
       {q.isError && <ErrorState error={q.error} onRetry={() => q.refetch()} className="p-4" />}
       {q.data?.length === 0 && <EmptyState icon={<IconWallet size={26} />} title={t.payroll.noAccounts} className="py-8" />}
       <ul>
         {(q.data ?? []).map((a) => (
-          <li key={a.id} className="flex items-center gap-2 border-b border-line-row px-5 py-3 last:border-b-0">
+          <li key={a.id} className="flex items-center gap-2 border-t border-line-row py-3">
             <AccountLine a={a} />
             <IconButton label={t.profilePage.copyAccount(a.accountNumber)} variant="ghost" size="sm" onClick={() => copy(a.accountNumber)}><IconCopy size={14} /></IconButton>
           </li>

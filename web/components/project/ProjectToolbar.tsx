@@ -39,7 +39,7 @@ function CheckGroup({
   if (options.length === 0) return null;
   return (
     <fieldset className="px-2 py-1.5">
-      <legend className="pb-1 text-[11px] font-medium uppercase tracking-wide text-ink-faint">{title}</legend>
+      <legend className="pb-1 text-[12px] font-medium text-ink-faint">{title}</legend>
       <div className="flex flex-wrap gap-1">
         {options.map((o) => {
           const on = value.includes(o.value);
@@ -49,8 +49,8 @@ function CheckGroup({
               type="button"
               aria-pressed={on}
               onClick={() => onChange(on ? value.filter((v) => v !== o.value) : [...value, o.value])}
-              className={`h-6 max-w-[160px] truncate rounded-full border px-2.5 text-[12px] ${
-                on ? "border-accent-border bg-accent-soft font-medium text-accent-ink" : "border-line-strong text-ink-2 hover:bg-hover"
+              className={`h-7 max-w-[160px] truncate rounded-md px-2.5 text-[13px] ${
+                on ? "bg-accent-soft font-semibold text-accent-ink" : "bg-surface-sunken text-ink-2 hover:bg-hover"
               }`}
             >
               {o.label}
@@ -96,16 +96,16 @@ export function ProjectToolbar({
   }, [q, view.q, setParams]);
 
   const nFilters = activeFilterCount(view);
-  const chip = "inline-flex h-ctl-sm shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-line-strong bg-surface px-2.5 text-[12px] text-ink-2 hover:bg-hover";
+  const chip = "inline-flex h-ctl-sm shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-[14px] font-medium text-ink-2 hover:bg-surface-sunken";
 
   return (
-    <div className="flex h-toolbar shrink-0 items-center gap-2 overflow-x-auto border-b border-line bg-surface px-4">
+    <div className="flex h-toolbar shrink-0 items-center gap-2 overflow-x-auto bg-surface px-5 max-sm:px-4">
       <SearchInput value={q} onChange={setQ} placeholder={tr().toolbar.searchPh} label={tr().toolbar.search} className="w-[220px] shrink-0 max-sm:w-[150px]" />
 
       <Popover
         trigger={({ ref, open: _o, ...p }) => (
-          <button ref={ref} type="button" {...p} className={`${chip} ${nFilters ? "border-accent-border bg-accent-soft text-accent-ink" : ""}`}>
-            <IconFilter size={13} /> {tr().toolbar.filter}{nFilters > 0 && <span className="font-mono text-[11px]">{nFilters}</span>}
+          <button ref={ref} type="button" {...p} className={`${chip} ${nFilters ? "bg-accent-soft text-accent-ink" : ""}`}>
+            <IconFilter size={13} /> {tr().toolbar.filter}{nFilters > 0 && <span className="tabular-nums text-[12px]">{nFilters}</span>}
           </button>
         )}
       >
@@ -117,7 +117,7 @@ export function ProjectToolbar({
             <CheckGroup title={tr().toolbar.workers} value={view.worker} onChange={(v) => setParams({ worker: listParam(v) })} options={[{ value: "none", label: tr().toolbar.unassigned }, ...members.map((m) => ({ value: m.userId, label: m.userName }))]} />
             <CheckGroup title={tr().toolbar.labels} value={view.label} onChange={(v) => setParams({ label: listParam(v) })} options={labels.map((l) => ({ value: l.id, label: l.name }))} />
             <div className="flex items-center gap-2 px-2 py-1.5">
-              <label htmlFor="flt-arch" className="text-[12px] text-ink-2">
+              <label htmlFor="flt-arch" className="text-[13px] text-ink-2">
                 {tr().toolbar.archive}
               </label>
               <Select id="flt-arch" small className="w-36" value={view.archived} onChange={(e) => setParams({ archived: e.target.value === "active" ? null : e.target.value })}>
@@ -158,7 +158,7 @@ export function ProjectToolbar({
                     close();
                     setParams({ group: g === "status" ? null : g });
                   }}
-                  className={`flex h-8 w-full items-center rounded-md px-2.5 text-left text-[13px] hover:bg-hover ${view.group === g ? "font-medium text-accent-ink" : ""}`}
+                  className={`flex h-8 w-full items-center rounded-md px-2.5 text-left text-[14px] hover:bg-hover ${view.group === g ? "font-medium text-accent-ink" : ""}`}
                 >
                   {GROUP_LABEL[g]}
                 </button>
@@ -236,7 +236,7 @@ export function ProjectToolbar({
           {() => (
             <div className="w-52 p-1">
               {COLUMN_ORDER.map((c) => (
-                <label key={c} className="flex h-8 cursor-pointer items-center gap-2 rounded-md px-2 text-[13px] hover:bg-hover">
+                <label key={c} className="flex h-8 cursor-pointer items-center gap-2 rounded-md px-2 text-[14px] hover:bg-hover">
                   <input
                     type="checkbox"
                     disabled={COLUMN_META[c].locked}
@@ -258,7 +258,7 @@ export function ProjectToolbar({
       )}
 
       <span className="flex-1" />
-      <span className="shrink-0 font-mono text-[12px] text-ink-muted">
+      <span className="shrink-0 tabular-nums text-[13px] text-ink-muted">
         {tr().system.words.taskCount(count)}{totalEstimation > 0 && <> · {totalEstimation}h</>}
       </span>
     </div>

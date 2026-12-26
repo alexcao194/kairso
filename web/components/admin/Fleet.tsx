@@ -51,7 +51,7 @@ export function AdminFleet() {
           </div>
         </>
       )}
-      <p className="text-[12px] text-ink-faint">
+      <p className="text-[13px] text-ink-faint">
         {t.fleetNote} {t.fleetRegistered(d.registeredTotal)}.
       </p>
     </div>
@@ -63,12 +63,12 @@ function Bars({ items }: { items: FleetCount[] }) {
   return (
     <ul className="flex flex-col gap-2">
       {items.map((i) => (
-        <li key={i.label} className="grid grid-cols-[96px_1fr_40px] items-center gap-3 text-[13px]">
-          <span className="truncate font-mono text-ink-muted">{i.label}</span>
+        <li key={i.label} className="grid grid-cols-[96px_1fr_40px] items-center gap-3 text-[14px]">
+          <span className="truncate tabular-nums text-ink-muted">{i.label}</span>
           <span className="h-2 rounded-full bg-surface-sunken">
             <span className="block h-full rounded-full bg-accent" style={{ width: `${(i.instances / max) * 100}%` }} />
           </span>
-          <span className="text-right font-mono text-ink">{i.instances}</span>
+          <span className="text-right tabular-nums text-ink">{i.instances}</span>
         </li>
       ))}
     </ul>

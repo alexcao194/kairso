@@ -42,7 +42,7 @@ export function FolderTree(p: Props) {
     });
 
   return (
-    <nav aria-label={t.folderTree} className="flex flex-col gap-px text-[13px]">
+    <nav aria-label={t.folderTree} className="flex flex-col gap-px text-[14px]">
       <button
         type="button"
         onClick={() => p.onOpen("")}

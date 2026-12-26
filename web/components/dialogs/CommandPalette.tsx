@@ -80,6 +80,7 @@ function Palette({ onClose }: { onClose: () => void }) {
     out.push({ key: "a-task", section: "action", label: tr().palette.newTask, hint: "C", run: () => { onClose(); openCreateTask(); } });
     out.push({ key: "a-proj", section: "action", label: tr().palette.newProject, run: () => { onClose(); openCreateProject(); } });
     NAV.map(([k, href]) => [tr().sidebar[k] as string, href] as const).filter(([l]) => match(l)).forEach(([l, href]) => out.push({ key: `n-${href}`, section: "nav", label: l, run: go(href) }));
+    if (match(tr().profilePage.title)) out.push({ key: "n-/profile", section: "nav", label: tr().profilePage.title, run: go("/profile") });
     projects.filter((p) => match(p.name)).forEach((p) =>
       out.push({
         key: `p-${p.id}`,
@@ -129,7 +130,7 @@ function Palette({ onClose }: { onClose: () => void }) {
         role="combobox"
         aria-expanded="true"
         aria-controls="cmd-list"
-        className="h-10 rounded-md border border-line-strong bg-surface px-3 text-[14px] outline-none focus:border-accent focus:ring-1 focus:ring-accent"
+        className="h-10 rounded-md bg-surface-sunken px-3 text-[15px] outline-none focus:ring-2 focus:ring-inset focus:ring-accent"
       />
       <ul id="cmd-list" ref={listRef} role="listbox" className="max-h-[340px] overflow-y-auto">
         {entries.map((e, i) => {
@@ -137,7 +138,7 @@ function Palette({ onClose }: { onClose: () => void }) {
           lastSection = e.section;
           return (
             <li key={e.key} role="presentation">
-              {header && <p className="px-2 pb-1 pt-2 text-[11px] font-medium uppercase tracking-wide text-ink-faint">{tr().palette[header]}</p>}
+              {header && <p className="px-2 pb-1 pt-2 text-[12px] font-medium text-ink-faint">{tr().palette[header]}</p>}
               <button
                 type="button"
                 role="option"
@@ -145,16 +146,16 @@ function Palette({ onClose }: { onClose: () => void }) {
                 data-idx={i}
                 onMouseMove={() => setActive(i)}
                 onClick={e.run}
-                className={`flex h-9 w-full items-center gap-2.5 rounded-md px-2 text-left text-[13px] ${i === active ? "bg-accent-soft text-accent-ink" : "text-ink hover:bg-hover"}`}
+                className={`flex h-9 w-full items-center gap-2.5 rounded-md px-2 text-left text-[14px] ${i === active ? "bg-accent-soft text-accent-ink" : "text-ink hover:bg-hover"}`}
               >
                 {e.extra}
                 <span className="min-w-0 flex-1 truncate">{e.label}</span>
-                {e.hint && <span className="font-mono text-[11px] text-ink-faint">{e.hint}</span>}
+                {e.hint && <span className="tabular-nums text-[12px] text-ink-faint">{e.hint}</span>}
               </button>
             </li>
           );
         })}
-        {entries.length === 0 && <li className="px-2 py-6 text-center text-[13px] text-ink-muted">{tasks.isFetching ? tr().palette.searching : tr().palette.noResults}</li>}
+        {entries.length === 0 && <li className="px-2 py-6 text-center text-[14px] text-ink-muted">{tasks.isFetching ? tr().palette.searching : tr().palette.noResults}</li>}
       </ul>
     </div>
   );

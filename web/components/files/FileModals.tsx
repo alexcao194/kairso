@@ -134,16 +134,16 @@ export function VersionsModal({ ws, file, isManager, onClose }: { ws: string; fi
       }
     >
       {versions.isLoading && <Skeleton className="h-16 w-full" />}
-      {versions.data && versions.data.length === 0 && <p className="text-[12.5px] text-ink-muted">{tr().fm.noVersions}</p>}
+      {versions.data && versions.data.length === 0 && <p className="text-[13px] text-ink-muted">{tr().fm.noVersions}</p>}
       <ul className="flex flex-col gap-1">
         {versions.data?.map((v, i) => (
-          <li key={v.id} className="flex items-center gap-2 rounded-md border border-line px-2.5 py-1.5">
+          <li key={v.id} className="flex items-center gap-2 rounded-md bg-surface-sunken px-2.5 py-1.5">
             <IconClock size={14} className="text-ink-faint" />
             <div className="min-w-0 flex-1">
-              <p className="text-[12.5px] text-ink">
-                {i === 0 ? tr().fm.current : tr().fm.versionN(versions.data!.length - i)} · <span className="font-mono text-[11px] text-ink-faint">{fmtBytes(v.sizeBytes)}</span>
+              <p className="text-[13px] text-ink">
+                {i === 0 ? tr().fm.current : tr().fm.versionN(versions.data!.length - i)} · <span className="tabular-nums text-[12px] text-ink-faint">{fmtBytes(v.sizeBytes)}</span>
               </p>
-              <p className="text-[11px] text-ink-faint">{new Date(v.createdAt).toLocaleString(dateLocale())}</p>
+              <p className="text-[12px] text-ink-faint">{new Date(v.createdAt).toLocaleString(dateLocale())}</p>
             </div>
             <a href={v.url} target="_blank" rel="noreferrer" download>
               <IconButton label={tr().fm.download} variant="ghost" size="sm"><IconDownload size={14} /></IconButton>

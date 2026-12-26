@@ -20,10 +20,10 @@ export function StackedBar({ segments, height = 10, showLegend = true, label }: 
       {showLegend && (
         <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
           {segments.map((s) => (
-            <li key={s.key} className="flex items-center gap-1.5 text-[12px] text-ink-2">
+            <li key={s.key} className="flex items-center gap-1.5 text-[13px] text-ink-2">
               <span className="size-2 rounded-[2px]" style={{ background: s.color }} aria-hidden="true" />
               {s.label}
-              <span className="font-mono text-ink-muted">{s.value}</span>
+              <span className="tabular-nums text-ink-muted">{s.value}</span>
             </li>
           ))}
         </ul>

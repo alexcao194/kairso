@@ -2,14 +2,14 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { ModuleResponse, TaskLabelResponse, TaskStatus } from "@/lib/api/schema";
-import { PRIORITY_LEVELS, PRIORITY_META, TASK_STATUSES, priorityLevel, priorityToApi } from "@/lib/domain/task";
+import { PRIORITY_LEVELS, PRIORITY_META, STATUS_META, TASK_STATUSES, priorityLevel, priorityToApi } from "@/lib/domain/task";
 import { DEFAULT_LABEL_COLOR, LABEL_COLORS } from "@/lib/domain/label";
 import { Popover } from "@/components/ui/Popover";
 import { Button } from "@/components/ui/Button";
 import { Avatar, AvatarGroup, AvatarPlaceholder, type Person } from "@/components/ui/Avatar";
 import { Input } from "@/components/ui/form";
 import { IconCheck, IconChevronDown, IconPlus } from "@/components/icons";
-import { StatusChip } from "./StatusChip";
+import { StatusChip, StatusGlyph } from "./StatusChip";
 import { PriorityTag } from "./PriorityTag";
 import { LabelChip } from "./LabelChip";
 import { tr } from "@/lib/i18n";
@@ -29,8 +29,8 @@ function PickerTrigger({
       type="button"
       disabled={disabled}
       {...p}
-      className={`group/pk inline-flex max-w-full items-center gap-1.5 rounded-md text-left disabled:cursor-default ${
-        bare ? "" : "h-ctl-sm border border-line-strong bg-surface px-2 hover:bg-hover"
+      className={`group/pk inline-flex max-w-full align-middle items-center gap-1.5 rounded-md text-left disabled:cursor-default ${
+        bare ? "" : "h-ctl-sm bg-surface-sunken px-2.5 hover:bg-hover"
       }`}
     >
       {children}
@@ -47,7 +47,7 @@ const OptionRow = ({ selected, onClick, children }: { selected?: boolean; onClic
     role="menuitemradio"
     aria-checked={selected}
     onClick={onClick}
-    className="flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-[13px] hover:bg-hover"
+    className="flex h-9 w-full items-center gap-2 rounded-md px-2.5 text-left text-[14px] hover:bg-hover"
   >
     <span className="min-w-0 flex-1">{children}</span>
     {selected && <IconCheck size={14} className="shrink-0 text-accent" />}
@@ -59,18 +59,21 @@ export function StatusPicker({
   onChange,
   disabled,
   bare,
+  iconOnly,
 }: {
   value: TaskStatus;
   onChange: (s: TaskStatus) => void;
   disabled?: boolean;
   bare?: boolean;
+  /** Just the glyph, where the status name is already beside it (a board column). */
+  iconOnly?: boolean;
 }) {
   return (
     <Popover
       role="menu"
       trigger={({ ref, open: _o, ...p }) => (
         <PickerTrigger ref={ref} disabled={disabled} bare={bare} {...p}>
-          <StatusChip status={value} />
+          {iconOnly ? <><StatusGlyph status={value} /><span className="sr-only">{STATUS_META[value].label}</span></> : <StatusChip status={value} />}
         </PickerTrigger>
       )}
     >
@@ -111,7 +114,7 @@ export function PriorityPicker({
       role="menu"
       trigger={({ ref, open: _o, ...p }) => (
         <PickerTrigger ref={ref} disabled={disabled} bare={bare} {...p}>
-          {cur === null ? <span className="text-[12.5px] text-ink-muted">{tr().pickers.priority}</span> : <PriorityTag priority={value} />}
+          {cur === null ? <span className="text-[13px] text-ink-muted">{tr().pickers.priority}</span> : <PriorityTag priority={value} />}
         </PickerTrigger>
       )}
     >
@@ -192,17 +195,17 @@ export function PeoplePicker({
           {selected.length === 0 ? (
             <>
               <AvatarPlaceholder />
-              <span className="text-[12.5px] text-ink-muted">{emptyLabel}</span>
+              <span className="text-[13px] text-ink-muted">{emptyLabel}</span>
             </>
           ) : selected.length === 1 ? (
             <>
               <Avatar person={selected[0]} />
-              <span className="truncate text-[13px] text-ink">{selected[0].name}</span>
+              <span className="truncate text-[14px] text-ink">{selected[0].name}</span>
             </>
           ) : (
             <>
               <AvatarGroup people={selected} />
-              <span className="text-[12.5px] text-ink-2">{tr().pickers.people(selected.length)}</span>
+              <span className="text-[13px] text-ink-2">{tr().pickers.people(selected.length)}</span>
             </>
           )}
         </PickerTrigger>
@@ -230,7 +233,7 @@ function PeopleEditor({
   const list = people.filter((p) => `${p.name} ${p.alias ?? ""}`.toLowerCase().includes(q.toLowerCase()));
   return (
     <div className="w-[300px]">
-      <p className="px-2 pb-1 pt-1.5 text-[11px] font-medium uppercase tracking-wide text-ink-faint">{title}</p>
+      <p className="px-2 pb-1 pt-1.5 text-[12px] font-medium text-ink-faint">{title}</p>
       <div className="px-1 pb-1.5">
         <Input small placeholder={tr().pickers.searchPeoplePh} aria-label={tr().pickers.searchPeople} value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
@@ -255,10 +258,10 @@ function PeopleEditor({
               />
               <label htmlFor={`pp-${p.id}`} className="flex min-w-0 flex-1 cursor-pointer items-center gap-2">
                 <Avatar person={p} />
-                <span className="truncate text-[13px]">{p.name}</span>
+                <span className="truncate text-[14px]">{p.name}</span>
               </label>
               {on && (
-                <label className="flex items-center gap-1 text-[11px] text-ink-faint">
+                <label className="flex items-center gap-1 text-[12px] text-ink-faint">
                   <span>{tr().pickers.weight}</span>
                   <input
                     type="number"
@@ -266,14 +269,14 @@ function PeopleEditor({
                     max={100}
                     value={draft[p.id]}
                     onChange={(e) => setDraft((d) => ({ ...d, [p.id]: Math.max(1, Number(e.target.value) || 1) }))}
-                    className="h-6 w-12 rounded border border-line-strong bg-surface px-1 text-center font-mono text-[12px] text-ink"
+                    className="h-6 w-12 rounded-sm bg-surface-sunken px-1 text-center tabular-nums text-[13px] text-ink"
                   />
                 </label>
               )}
             </li>
           );
         })}
-        {list.length === 0 && <li className="px-2 py-3 text-center text-[12px] text-ink-muted">{tr().pickers.nobody}</li>}
+        {list.length === 0 && <li className="px-2 py-3 text-center text-[13px] text-ink-muted">{tr().pickers.nobody}</li>}
       </ul>
     </div>
   );
@@ -300,7 +303,7 @@ export function LabelPicker({
       trigger={({ ref, open: _o, ...p }) => (
         <PickerTrigger ref={ref} disabled={disabled} bare={bare} {...p}>
           {selected.length === 0 ? (
-            <span className="text-[12.5px] text-ink-muted">{tr().pickers.addLabel}</span>
+            <span className="text-[13px] text-ink-muted">{tr().pickers.addLabel}</span>
           ) : (
             <span className="flex flex-wrap gap-1">
               {selected.map((l) => (
@@ -368,7 +371,7 @@ function LabelEditor({
             </label>
           </li>
         ))}
-        {labels.length === 0 && <li className="px-2 py-3 text-center text-[12px] text-ink-muted">{tr().pickers.noLabels}</li>}
+        {labels.length === 0 && <li className="px-2 py-3 text-center text-[13px] text-ink-muted">{tr().pickers.noLabels}</li>}
       </ul>
       {onCreate && (
         <div className="mt-1 flex flex-col gap-1.5 border-t border-line px-1 pt-2">
@@ -424,7 +427,7 @@ export function ModulePicker({
       role="menu"
       trigger={({ ref, open: _o, ...p }) => (
         <PickerTrigger ref={ref} disabled={disabled} bare={bare} {...p}>
-          <span className={`truncate text-[13px] ${cur ? "text-ink" : "text-ink-muted"}`}>{cur?.name ?? tr().pickers.noModules}</span>
+          <span className={`truncate text-[14px] ${cur ? "text-ink" : "text-ink-muted"}`}>{cur?.name ?? tr().pickers.noModules}</span>
         </PickerTrigger>
       )}
     >
@@ -497,7 +500,7 @@ export function DateField({
         if (v === "" && value !== "") onChange("");
         else if (!complete(v)) setDraft(value);
       }}
-      className="h-ctl-sm w-[128px] rounded-md border border-line-strong bg-surface px-2 font-mono text-[12px] text-ink outline-none hover:border-ink-disabled focus:border-accent focus:ring-1 focus:ring-accent disabled:bg-hover disabled:text-ink-disabled"
+      className="h-ctl-sm w-[140px] rounded-md bg-surface-sunken px-2.5 tabular-nums text-[13px] text-ink outline-none hover:bg-hover focus:ring-2 focus:ring-inset focus:ring-accent disabled:text-ink-disabled"
     />
   );
 }

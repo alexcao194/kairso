@@ -46,7 +46,7 @@ export function ScheduleReportSummary() {
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
         <IconButton label={tr().schedSum.prevWeek} onClick={() => setAnchor((a) => addDays(a, -7))}><IconChevronLeft size={14} /></IconButton>
-        <span className="min-w-[150px] text-center font-mono text-[13px]">{days[0].getDate()}/{days[0].getMonth() + 1} – {days[6].getDate()}/{days[6].getMonth() + 1}/{days[6].getFullYear()}</span>
+        <span className="min-w-[150px] text-center tabular-nums text-[14px]">{days[0].getDate()}/{days[0].getMonth() + 1} – {days[6].getDate()}/{days[6].getMonth() + 1}/{days[6].getFullYear()}</span>
         <IconButton label={tr().schedSum.nextWeek} onClick={() => setAnchor((a) => addDays(a, 7))}><IconChevronRight size={14} /></IconButton>
         <Button size="sm" variant="ghost" onClick={() => setAnchor(startOfWeek(new Date()))}>{tr().schedSum.thisWeek}</Button>
         <span className="flex-1" />
@@ -59,7 +59,7 @@ export function ScheduleReportSummary() {
       {cal.isLoading ? (
         <Skeleton className="h-64" />
       ) : rows.length === 0 ? (
-        <EmptyState title={tr().schedSum.noData} className="rounded-lg border border-line bg-surface py-12" />
+        <EmptyState title={tr().schedSum.noData} className="py-12" />
       ) : (
         <ul className="flex flex-col gap-4">
           {rows.map((mm) => {
@@ -75,21 +75,21 @@ export function ScheduleReportSummary() {
             const scheduled = entries.filter((e) => e.sessions.length > 0).length;
             const reported = entries.filter((e) => e.report).length;
             return (
-              <li key={mm.memberId} className="overflow-hidden rounded-lg border border-line bg-surface">
+              <li key={mm.memberId} className="overflow-hidden bleed border-t border-line">
                 <div className="flex items-center gap-2.5 border-b border-line px-4 py-2.5">
                   <Avatar link person={{ id: mm.memberId, name: mm.memberName, avatar: mm.memberAvatar }} size="md" />
-                  <span className="flex-1 text-[13px] font-semibold">{mm.memberName}</span>
-                  <span className="text-[12px] text-ink-muted">{tr().schedSum.counts(scheduled, reported)}</span>
+                  <span className="flex-1 text-[14px] font-semibold">{mm.memberName}</span>
+                  <span className="text-[13px] text-ink-muted">{tr().schedSum.counts(scheduled, reported)}</span>
                 </div>
                 {entries.length === 0 ? (
-                  <p className="px-4 py-3 text-[12.5px] text-ink-muted">{tr().schedSum.empty}</p>
+                  <p className="px-4 py-3 text-[13px] text-ink-muted">{tr().schedSum.empty}</p>
                 ) : (
                   <ul>
                     {entries.map(({ d, key, day, sessions, report }) => (
                       <li key={key} className="flex flex-col gap-1.5 border-b border-line-row px-4 py-2.5 last:border-b-0">
                         <div className="flex flex-wrap items-center gap-2.5">
-                          <span className="w-[112px] shrink-0 font-mono text-[12.5px]">{weekdayShort(d)} {d.getDate()}/{d.getMonth() + 1}</span>
-                          <span className="flex-1 font-mono text-[12.5px] text-ink-2">
+                          <span className="w-[112px] shrink-0 tabular-nums text-[13px]">{weekdayShort(d)} {d.getDate()}/{d.getMonth() + 1}</span>
+                          <span className="flex-1 tabular-nums text-[13px] text-ink-2">
                             {sessions.length ? sessions.map((s) => `${fmtTime(s.startAt)}–${fmtTime(s.endAt)}`).join("  ·  ") : <span className="text-ink-faint">{tr().schedSum.noShift}</span>}
                           </span>
                           {day?.schedule?.status && <Badge tone={STATUS_TONE[day.schedule.status as keyof typeof STATUS_TONE] ?? "neutral"}>{STATUS_LABEL[day.schedule.status as keyof typeof STATUS_LABEL] ?? day.schedule.status}</Badge>}
@@ -101,7 +101,7 @@ export function ScheduleReportSummary() {
                             <ReportRow label={tr().schedSum.issues} value={report.issues} />
                           </div>
                         ) : (
-                          <span className="text-[12px] text-ink-faint">{tr().schedSum.noReport}</span>
+                          <span className="text-[13px] text-ink-faint">{tr().schedSum.noReport}</span>
                         )}
                       </li>
                     ))}
@@ -120,8 +120,8 @@ function ReportRow({ label, value }: { label: string; value: string }) {
   if (!value) return null;
   return (
     <div className="flex gap-2">
-      <span className="w-[72px] shrink-0 text-[11.5px] font-medium uppercase tracking-wide text-ink-faint">{label}</span>
-      <p className="whitespace-pre-wrap text-[12.5px] text-ink-2">{value}</p>
+      <span className="w-[72px] shrink-0 text-[12.5px] font-medium text-ink-faint">{label}</span>
+      <p className="whitespace-pre-wrap text-[13px] text-ink-2">{value}</p>
     </div>
   );
 }

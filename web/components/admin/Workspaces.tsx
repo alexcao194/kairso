@@ -37,7 +37,7 @@ function UserPicker({ picked, onPick, exclude }: { picked: string | null; onPick
       {users.isLoading ? (
         <SkeletonRows rows={4} />
       ) : (
-        <ul role="listbox" aria-label={t.searchUsers} className="flex flex-col divide-y divide-line rounded-md border border-line">
+        <ul role="listbox" aria-label={t.searchUsers} className="flex flex-col divide-y divide-line border-t border-line">
           {(users.data?.items ?? []).map((u) => (
             <li key={u.id}>
               <button
@@ -46,11 +46,11 @@ function UserPicker({ picked, onPick, exclude }: { picked: string | null; onPick
                 aria-selected={picked === u.id}
                 disabled={u.id === exclude}
                 onClick={() => onPick(u.id)}
-                className={`flex h-row w-full items-center gap-2 px-3 text-left text-[13px] disabled:opacity-50 ${picked === u.id ? "bg-accent-soft text-accent-ink" : "hover:bg-hover"}`}
+                className={`flex h-row w-full items-center gap-2 px-3 text-left text-[14px] disabled:opacity-50 ${picked === u.id ? "bg-accent-soft text-accent-ink" : "hover:bg-hover"}`}
               >
                 <Avatar person={{ id: u.id, name: u.name, avatar: u.avatar }} size="sm" />
                 <span className="truncate font-medium">{u.name}</span>
-                <span className="truncate text-[11.5px] text-ink-faint">{u.email || `@${u.alias}`}</span>
+                <span className="truncate text-[12.5px] text-ink-faint">{u.email || `@${u.alias}`}</span>
               </button>
             </li>
           ))}
@@ -99,7 +99,7 @@ function WorkspaceForm({ ws, onClose }: { ws: AdminWorkspaceResponse | "new"; on
         {!old && (
           <>
             <div className="flex flex-col gap-2">
-              <span className="text-[12px] font-medium text-ink-2">{t.colOwner}</span>
+              <span className="text-[13px] font-medium text-ink-2">{t.colOwner}</span>
               <UserPicker picked={owner} onPick={setOwner} />
             </div>
             <Checkbox label={all.createWs.sample} checked={sample} onChange={(e) => setSample(e.target.checked)} />
@@ -214,16 +214,16 @@ export function AdminWorkspaces() {
                 {w.ownerId ? (
                   <span className="flex min-w-0 flex-col leading-tight">
                     <span className="truncate">{w.ownerName}</span>
-                    {w.ownerEmail && <span className="truncate text-[11.5px] text-ink-faint">{w.ownerEmail}</span>}
+                    {w.ownerEmail && <span className="truncate text-[12.5px] text-ink-faint">{w.ownerEmail}</span>}
                   </span>
                 ) : (
                   <span className="text-ink-faint">{t.noOwner}</span>
                 )}
               </Td>
-              <Td className="font-mono">{w.members}</Td>
-              <Td className="font-mono">{w.projects}</Td>
-              <Td className="font-mono">{w.tasks}</Td>
-              <Td className="font-mono text-ink-muted">{fmtBytes(w.storageBytes)}</Td>
+              <Td className="tabular-nums">{w.members}</Td>
+              <Td className="tabular-nums">{w.projects}</Td>
+              <Td className="tabular-nums">{w.tasks}</Td>
+              <Td className="tabular-nums text-ink-muted">{fmtBytes(w.storageBytes)}</Td>
               <Td className="text-ink-muted">{w.lastActivity ? fmtRelative(w.lastActivity) : "—"}</Td>
               <Td className="w-10 text-right">
                 <Menu

@@ -4,6 +4,8 @@ export const payroll = defineMessages({
   vi: {
     payroll: {
       title: "Lương",
+      showAmounts: "Hiện số tiền",
+      hideAmounts: "Che số tiền",
       mine: "Của tôi",
       company: "Bảng lương",
       confidential: "Dữ liệu mật. Chỉ người có quyền Quản lý lương xem được trang này.",
@@ -88,6 +90,8 @@ export const payroll = defineMessages({
   en: {
     payroll: {
       title: "Payroll",
+      showAmounts: "Show amounts",
+      hideAmounts: "Hide amounts",
       mine: "Mine",
       company: "Payroll",
       confidential: "Confidential. Only people with the Manage payroll permission see this page.",

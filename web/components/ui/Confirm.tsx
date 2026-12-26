@@ -49,7 +49,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
           </>
         }
       >
-        {opts?.message && <p className="text-[13px] text-ink-2">{opts.message}</p>}
+        {opts?.message && <p className="text-[14px] text-ink-2">{opts.message}</p>}
       </Modal>
     </ConfirmContext.Provider>
   );

@@ -3,6 +3,8 @@ import type { Modules } from "../../dict";
 const messages: Modules["payroll"] = {
   payroll: {
     title: "給与",
+    showAmounts: "金額を表示",
+    hideAmounts: "金額を隠す",
     mine: "自分",
     company: "給与表",
     confidential: "機密情報です。「給与の管理」権限を持つ人のみ閲覧できます。",

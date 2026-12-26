@@ -26,7 +26,7 @@ const messages: Modules["ui"] = {
     uploadFailed: (status: number) => `अपलोड नहीं हो सका (${status})`,
     workspaceLinkReadonly: "वर्कस्पेस के लिंक एडिट नहीं हो सकते — इसे हटाकर नया बनाएँ",
     overdue: "ओवरड्यू",
-    overdueSr: " (ओवरड्यू)",
+    lateDays: (n: number) => `${n} दिन देर`,
     today: "आज",
     noTasks: "अभी कोई टास्क नहीं",
     addTaskTo: (col: string) => `${col} में टास्क जोड़ें`,

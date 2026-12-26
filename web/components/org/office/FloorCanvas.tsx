@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState, type DragEvent, type PointerEvent as ReactPointerEvent } from "react";
 import type { LayoutItem, SeatResponse, WorkspaceMemberResponse } from "@/lib/api/schema";
-import { avatarColor, initials } from "@/lib/domain/format";
+import { avatarColor, avatarInk, initials } from "@/lib/domain/format";
 import { tr } from "@/lib/i18n";
 import { CATALOG, isArea, isSeat, ItemShape, itemText, layerOf, outline } from "./catalog";
 import { aabb, cornersOf, intersects, nameCorner, nearestFreeSeat, resized, rotate, round1, snapBox, snapTo, union, withPoints, type Box, type Guide } from "./geometry";
@@ -413,7 +413,7 @@ function PersonPin({ userId, member, x, y, me, focused, ghost, movable, onPointe
       ) : (
         <>
           <circle r={AVATAR_R} fill={avatarColor(userId || name)} />
-          <text textAnchor="middle" dominantBaseline="central" fontSize={14} fontWeight={600} fill="white">{initials(name)}</text>
+          <text textAnchor="middle" dominantBaseline="central" fontSize={14} fontWeight={600} fill={avatarInk(userId || name)}>{initials(name)}</text>
         </>
       )}
       <text y={AVATAR_R + 14} textAnchor="middle" fontSize={12} fontWeight={600} fill="var(--ink)" stroke="var(--surface)" strokeWidth={3} paintOrder="stroke">{first}</text>

@@ -40,7 +40,7 @@ export function Members() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="overflow-hidden rounded-lg border border-line bg-surface">
+      <div className="overflow-hidden bleed border-t border-line">
         <ul>
           {members.map((m) => {
             const self = m.userId === user?.id;
@@ -48,7 +48,7 @@ export function Members() {
             return (
               <li key={m.userId} className="flex min-h-[48px] items-center gap-3 border-b border-line-row px-4 py-1.5 last:border-b-0">
                 <Avatar link person={{ id: m.userId, name: m.userName, avatar: m.userAvatar }} size="md" />
-                <span className="min-w-0 flex-1"><span className="block truncate text-[13px] font-medium">{m.userName}{self && <span className="ml-1.5 text-[11.5px] font-normal text-ink-faint">{tr().people.you}</span>}</span><span className="block truncate text-[11.5px] text-ink-faint">@{m.userAlias}</span></span>
+                <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-medium">{m.userName}{self && <span className="ml-1.5 text-[12.5px] font-normal text-ink-faint">{tr().people.you}</span>}</span><span className="block truncate text-[12.5px] text-ink-faint">@{m.userAlias}</span></span>
                 <span className="flex min-w-0 shrink justify-end max-md:hidden">
                   <MemberRolesCell userId={m.userId} userName={m.userName} roles={customRoles} held={heldBy.get(m.userId) ?? []} canAssign={canManageMembers && (m.role !== "holder" || myRole === "holder")} />
                 </span>
@@ -89,7 +89,7 @@ function InviteBar() {
     onError: (e) => toast.error(e),
   });
   return (
-    <form onSubmit={(e) => (e.preventDefault(), alias.trim() && invite.mutate())} className="sticky bottom-0 flex flex-wrap items-center gap-2 rounded-lg border border-line bg-surface p-3">
+    <form onSubmit={(e) => (e.preventDefault(), alias.trim() && invite.mutate())} className="sticky bottom-0 flex flex-wrap items-center gap-2 py-2">
       <label htmlFor="inv-alias" className="sr-only">{tr().people.inviteAlias}</label>
       <Input id="inv-alias" small className="min-w-[200px] flex-1" placeholder={tr().people.invitePh} value={alias} onChange={(e) => setAlias(e.target.value)} />
       <Select small aria-label={tr().people.role} className="w-40" value={role} onChange={(e) => setRole(e.target.value as WorkspaceRole)}>
@@ -110,12 +110,12 @@ export function Invites() {
   const pending = all.filter((m) => m.status === "pending");
   return (
     <div className="flex flex-col gap-4">
-      {pending.length === 0 ? <p className="rounded-lg border border-line bg-surface px-4 py-8 text-center text-[13px] text-ink-muted">{tr().people.noInvites}</p> : (
-        <ul className="overflow-hidden rounded-lg border border-line bg-surface">
+      {pending.length === 0 ? <p className="bleed border-t border-line px-4 py-8 text-center text-[14px] text-ink-muted">{tr().people.noInvites}</p> : (
+        <ul className="overflow-hidden bleed border-t border-line">
           {pending.map((m) => (
             <li key={m.userId} className="flex min-h-[48px] items-center gap-3 border-b border-line-row px-4 py-1.5 last:border-b-0">
               <Avatar person={{ id: m.userId, name: m.userName, avatar: m.userAvatar }} size="md" />
-              <span className="min-w-0 flex-1 text-[13px]"><span className="font-medium">{m.userName}</span> <span className="text-ink-faint">@{m.userAlias}</span></span>
+              <span className="min-w-0 flex-1 text-[14px]"><span className="font-medium">{m.userName}</span> <span className="text-ink-faint">@{m.userAlias}</span></span>
               <Badge tone="warning">{tr().people.pending}</Badge><Badge>{ROLE_LABEL[m.role]}</Badge>
               {canManageMembers && m.invitationId && <Button size="sm" variant="ghost" loading={cancel.isPending} onClick={() => cancel.mutate(m.invitationId!)}>{tr().people.cancelInvite}</Button>}
             </li>
@@ -161,7 +161,7 @@ export function Roles() {
     onError: (e) => toast.error(e),
   });
 
-  if (!q.data) return <p className="text-[13px] text-ink-muted">{t.permLoading}</p>;
+  if (!q.data) return <p className="text-[14px] text-ink-muted">{t.permLoading}</p>;
   const data = q.data;
   const saved: Record<string, string[]> = { admin: data.roles.admin ?? [], member: data.roles.member ?? [] };
   for (const r of custom) saved[r.id] = r.permissions;
@@ -179,10 +179,10 @@ export function Roles() {
     <div className="flex flex-col gap-6">
       <CustomRolesSection permissions={data.permissions} />
       <section className="flex flex-col gap-3">
-        <h2 className="text-[14px] font-semibold">{t.permission}</h2>
-        <div className="overflow-x-auto rounded-lg border border-line bg-surface">
-          <table className="w-full text-[13px]">
-            <thead className="text-left text-[11px] font-medium uppercase tracking-wide text-ink-faint">
+        <h2 className="text-[15px] font-semibold">{t.permission}</h2>
+        <div className="overflow-x-auto bleed border-t border-line">
+          <table className="w-full text-[14px]">
+            <thead className="text-left text-[12px] font-medium text-ink-faint">
               <tr className="h-thead border-b border-line">
                 <th className="sticky left-0 z-[1] min-w-[240px] bg-surface px-4">{t.permission}</th>
                 <th className="w-24 px-2 text-center">{t.holder}</th>
@@ -196,7 +196,7 @@ export function Roles() {
                   <tr key={perm} className="border-b border-line-row last:border-b-0">
                     <td className="sticky left-0 z-[1] bg-surface px-4 py-2">
                       <p className="font-medium text-ink">{label}</p>
-                      {desc && <p className="text-[12px] text-ink-muted">{desc}</p>}
+                      {desc && <p className="text-[13px] text-ink-muted">{desc}</p>}
                     </td>
                     <td className="text-center">
                       <input type="checkbox" aria-label={t.permToggle(label, t.holder)} className="size-4 accent-[var(--accent)]" checked disabled />
@@ -218,11 +218,11 @@ export function Roles() {
               })}
             </tbody>
           </table>
-          <p className="border-t border-line px-4 py-2 text-[12px] text-ink-muted">{t.permNote}</p>
+          <p className="border-t border-line px-4 py-2 text-[13px] text-ink-muted">{t.permNote}</p>
         </div>
         {isHolder && (
           <div className="flex flex-wrap items-center gap-2">
-            <span className="mr-auto text-[12px] text-ink-muted">{t.permEditHint}</span>
+            <span className="mr-auto text-[13px] text-ink-muted">{t.permEditHint}</span>
             <Button size="sm" variant="ghost" disabled={isDefault || save.isPending} onClick={() => setDraft({ ...current, admin: data.defaults.admin ?? [], member: data.defaults.member ?? [] })}>
               {t.permReset}
             </Button>

@@ -36,12 +36,12 @@ export function TeamTimeline() {
   );
 }
 
-const STATE_CHIP: Record<LiveState, string> = {
-  working: "bg-green-soft text-green",
-  absent: "bg-danger-bg text-danger",
-  waiting: "bg-warning-bg text-warning",
-  done: "bg-accent-soft text-accent-ink",
-  off: "bg-hover text-ink-faint",
+const STATE_TEXT: Record<LiveState, string> = {
+  working: "text-success",
+  absent: "text-danger",
+  waiting: "text-warning",
+  done: "text-ink-2",
+  off: "text-ink-faint",
 };
 
 const STATE_FILTER_LABEL: Record<LiveState, string> = liveLabels(() => tr().teamTlState);
@@ -105,34 +105,34 @@ function DayTimeline({ dayKey, setDay, toggle }: { dayKey: string; setDay: (k: s
       <div className="flex flex-wrap items-center gap-2">
         <IconButton label={tr().teamTl.prevDay} onClick={() => setDay(shiftKey(dayKey, -1))}><IconChevronLeft size={14} /></IconButton>
         <label className="sr-only" htmlFor="team-day">{tr().teamTl.pickDay}</label>
-        <Input small id="team-day" type="date" className="w-[150px] font-mono" value={dayKey} onChange={(e) => e.target.value && setDay(e.target.value)} />
+        <Input small id="team-day" type="date" className="w-[150px] tabular-nums" value={dayKey} onChange={(e) => e.target.value && setDay(e.target.value)} />
         <IconButton label={tr().teamTl.nextDay} onClick={() => setDay(shiftKey(dayKey, 1))}><IconChevronRight size={14} /></IconButton>
         <Button size="sm" variant="ghost" disabled={isToday} onClick={() => setDay(localDateKey())}>{tr().teamTl.today}</Button>
-        <span className="text-[13px] text-ink-muted">{weekdayName(date)}{isToday && tr().teamTl.todaySuffix}</span>
+        <span className="text-[14px] text-ink-muted">{weekdayName(date)}{isToday && tr().teamTl.todaySuffix}</span>
         <span className="flex-1" />
         <SearchInput value={search} onChange={(v) => setSearch(v || null)} placeholder={tr().teamTl.searchPh} label={tr().teamTl.search} className="w-52 max-sm:w-full" />
         {toggle}
       </div>
 
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label={tr().teamTl.filterState}>
+      <div className="-mx-3 flex flex-wrap gap-x-1 gap-y-2" role="group" aria-label={tr().teamTl.filterState}>
         <FilterChip on={!stateFilter} onClick={() => setStateFilter(null)} label={tr().teamTl.all} count={rows.length} />
         {LIVE_STATE_ORDER.map((s) => (
-          <FilterChip key={s} on={stateFilter === s} onClick={() => setStateFilter(stateFilter === s ? null : s)} label={STATE_FILTER_LABEL[s]} count={counts[s]} tone={STATE_CHIP[s]} />
+          <FilterChip key={s} on={stateFilter === s} onClick={() => setStateFilter(stateFilter === s ? null : s)} label={STATE_FILTER_LABEL[s]} count={counts[s]} tone={counts[s] ? STATE_TEXT[s] : "text-ink-faint"} />
         ))}
       </div>
 
       {q.isLoading ? <Skeleton className="h-64" /> : rows.length === 0 ? (
-        <EmptyState title={tr().teamTl.noData} className="rounded-lg border border-line bg-surface py-10" />
+        <EmptyState title={tr().teamTl.noData} className="py-10" />
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-line bg-surface">
+        <div className="overflow-x-auto bleed border-t border-line">
           <div className="min-w-[860px]" role="table" aria-label={tr().teamTl.dayAria(`${d}/${m}/${y}`)}>
-            <div role="row" className="grid h-thead grid-cols-[240px_1fr] border-b border-line bg-surface-sunken">
-              <div role="columnheader" className="sticky left-0 z-10 flex items-center border-r border-line bg-surface-sunken px-4 text-[11px] font-medium uppercase tracking-wide text-ink-faint">{tr().teamTl.member}</div>
+            <div role="row" className="grid h-thead grid-cols-[240px_1fr] border-b border-line">
+              <div role="columnheader" className="sticky left-0 z-10 flex items-center bg-surface px-4 text-[12px] font-medium text-ink-faint">{tr().teamTl.member}</div>
               <div role="columnheader" className="relative" aria-label={tr().teamTl.axis}>
                 {ticks.map((t) => (
                   <span key={t} className="absolute top-0 flex h-full items-end pb-1.5" style={{ left: pct(t) }} aria-hidden="true">
-                    <span className={`h-2 border-l ${(t - win.from) % step === 0 ? "border-line-strong" : "border-line"}`} />
-                    {(t - win.from) % step === 0 && t < win.to && <span className="ml-1 font-mono text-[10.5px] text-ink-faint">{`${t / 60}`.padStart(2, "0")}:00</span>}
+                    <span className={`h-2 border-l ${(t - win.from) % step === 0 ? "border-line-strong" : "border-transparent"}`} />
+                    {(t - win.from) % step === 0 && t < win.to && <span className="ml-1 tabular-nums text-[12px] text-ink-faint">{`${t / 60}`.padStart(2, "0")}:00</span>}
                   </span>
                 ))}
               </div>
@@ -141,24 +141,24 @@ function DayTimeline({ dayKey, setDay, toggle }: { dayKey: string; setDay: (k: s
             {visible.length === 0 && <EmptyState title={tr().teamTl.noMatch} className="py-8" />}
             {visible.map(({ member, tl }) => (
               <div key={member.memberId} role="row" className="grid grid-cols-[240px_1fr] border-b border-line-row last:border-b-0 hover:bg-row-hover">
-                <div role="cell" className="sticky left-0 z-10 flex items-center gap-2.5 border-r border-line bg-surface px-4 py-2">
+                <div role="cell" className="sticky left-0 z-10 flex items-center gap-3 bg-surface px-4 py-2">
                   <Avatar link size="md" person={{ id: member.memberId, name: member.memberName, avatar: member.memberAvatar }} />
                   <div className="min-w-0">
-                    <Link href={`/calendar?member=${member.memberId}`} className="block truncate text-[13px] font-medium text-ink hover:text-accent-ink hover:underline" title={tr().teamTl.monthOfMember}>{member.memberName}</Link>
-                    <span className="flex items-center gap-1.5 text-[11.5px]">
-                      <span className={`rounded-full px-1.5 py-px font-medium ${STATE_CHIP[tl.state]}`}>{tl.label}</span>
-                      {tl.hours > 0 && <span className="font-mono text-ink-muted">{tl.hours.toFixed(1)}h</span>}
+                    <Link href={`/calendar?member=${member.memberId}`} className="block truncate text-[14px] font-medium text-ink hover:text-accent-ink hover:underline" title={tr().teamTl.monthOfMember}>{member.memberName}</Link>
+                    <span className="flex items-center gap-1.5 text-[12.5px]">
+                      <span className={`font-semibold ${STATE_TEXT[tl.state]}`}>{tl.label}</span>
+                      {tl.hours > 0 && <span className="tabular-nums text-ink-muted">{tl.hours.toFixed(1)}h</span>}
                       {tl.lateMinutes > 0 && <span className="font-medium text-warning">{tr().teamTl.lateMin(tl.lateMinutes)}</span>}
                     </span>
                   </div>
                 </div>
-                <div role="cell" className="relative h-[60px]">
+                <div role="cell" className="relative h-[72px]">
                   {ticks.map((t) => <span key={t} aria-hidden="true" className={`absolute inset-y-0 border-l ${(t - win.from) % step === 0 ? "border-line" : "border-line-subtle"}`} style={{ left: pct(t) }} />)}
                   {tl.schedule.map((b, i) => (
                     <span
                       key={`s${i}`}
                       title={tr().teamTl.scheduleTitle(!!b.pending, b.label)}
-                      className={`absolute top-2 flex h-[18px] items-center overflow-hidden rounded border px-1.5 font-mono text-[10.5px] font-medium whitespace-nowrap ${b.pending ? "border-dashed border-violet-line bg-violet-soft text-violet" : "border-accent-border bg-accent-soft text-accent-ink"}`}
+                      className={`absolute top-1.5 flex h-7 items-center overflow-hidden rounded-full px-3 tabular-nums text-[13px] font-semibold whitespace-nowrap ${b.pending ? "border border-dashed border-violet-line bg-violet-soft text-violet" : "bg-blue-soft text-blue"}`}
                       style={{ left: pct(b.start), width: width(b.start, b.end) }}
                     >
                       {b.label}
@@ -166,12 +166,12 @@ function DayTimeline({ dayKey, setDay, toggle }: { dayKey: string; setDay: (k: s
                   ))}
                   {tl.actual.map((b, i) =>
                     b.stray ? (
-                      <span key={`a${i}`} title={tr().teamTl.strayTitle(b.label)} className="absolute top-[34px] h-[18px] w-1.5 -translate-x-1/2 rounded-sm bg-danger" style={{ left: pct(b.start) }} />
+                      <span key={`a${i}`} title={tr().teamTl.strayTitle(b.label)} className="absolute top-[38px] h-7 w-2 -translate-x-1/2 rounded-full bg-danger" style={{ left: pct(b.start) }} />
                     ) : (
                       <span
                         key={`a${i}`}
                         title={tr().teamTl.actualTitle(!!b.open, b.label)}
-                        className={`absolute top-[34px] flex h-[18px] min-w-1.5 items-center overflow-hidden border border-green-line bg-green-soft px-1.5 font-mono text-[10.5px] font-medium whitespace-nowrap text-green ${b.open ? "rounded-l border-r-2 border-r-green-vivid" : "rounded"}`}
+                        className={`absolute top-[38px] flex h-7 min-w-1.5 items-center overflow-hidden bg-green-soft px-3 tabular-nums text-[13px] font-semibold whitespace-nowrap text-green ${b.open ? "rounded-l-full border-r-[3px] border-r-green-vivid" : "rounded-full"}`}
                         style={{ left: pct(b.start), width: width(b.start, b.end) }}
                       >
                         {b.label}
@@ -186,11 +186,11 @@ function DayTimeline({ dayKey, setDay, toggle }: { dayKey: string; setDay: (k: s
         </div>
       )}
 
-      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-ink-muted" aria-label={tr().teamTl.legend}>
-        <Legend className="border-accent-border bg-accent-soft" label={tr().dayEditor.schedule} />
+      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-ink-muted" aria-label={tr().teamTl.legend}>
+        <Legend className="border-transparent bg-blue-soft" label={tr().dayEditor.schedule} />
         <Legend className="border-dashed border-violet-line bg-violet-soft" label={tr().calPage.pending} />
-        <Legend className="border-green-line bg-green-soft" label={tr().teamTl.actual} />
-        <Legend className="border-green-line border-r-2 border-r-green-vivid bg-green-soft" label={tr().teamTl.openSession} />
+        <Legend className="border-transparent bg-green-soft" label={tr().teamTl.actual} />
+        <Legend className="border-transparent border-r-2 border-r-green-vivid bg-green-soft" label={tr().teamTl.openSession} />
         <Legend className="border-danger bg-danger" label={tr().teamTl.strayOut} />
         {isToday && <Legend className="w-0.5 border-0 bg-danger" label={tr().teamTl.now} />}
       </ul>
@@ -204,10 +204,10 @@ function FilterChip({ on, onClick, label, count, tone }: { on: boolean; onClick:
       type="button"
       aria-pressed={on}
       onClick={onClick}
-      className={`inline-flex h-ctl-sm items-center gap-1.5 rounded-full border px-3 text-[12.5px] transition-colors ${on ? "border-accent-border bg-accent-soft font-medium text-accent-ink" : "border-line-strong bg-surface text-ink-2 hover:bg-hover"}`}
+      className={`flex min-w-[104px] flex-col items-start rounded-md px-3 py-2 text-left transition-colors ${on ? "bg-surface-sunken" : "hover:bg-row-hover"}`}
     >
-      {label}
-      <span className={`rounded-full px-1.5 font-mono text-[11px] ${tone ?? "bg-hover text-ink-muted"}`}>{count}</span>
+      <span className={`text-[26px] font-bold leading-tight tracking-[-0.02em] ${tone ?? "text-ink"}`}>{count}</span>
+      <span className={`text-[13px] ${on ? "font-semibold text-ink" : "text-ink-muted"}`}>{label}</span>
     </button>
   );
 }
@@ -215,7 +215,7 @@ function FilterChip({ on, onClick, label, count, tone }: { on: boolean; onClick:
 function Legend({ className, label }: { className: string; label: string }) {
   return (
     <li className="flex items-center gap-1.5">
-      <span aria-hidden="true" className={`inline-block h-3 w-4 rounded-sm border ${className}`} />
+      <span aria-hidden="true" className={`inline-block h-3 rounded-sm border ${className.includes("w-0.5") ? "" : "w-4"} ${className}`} />
       {label}
     </li>
   );
@@ -231,16 +231,16 @@ function WeekTimeline({ toggle, openDay }: { toggle: React.ReactNode; openDay: (
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
         <IconButton label={tr().teamTl.prevWeek} onClick={() => setAnchor((a) => addDays(a, -7))}><IconChevronLeft size={14} /></IconButton>
-        <span className="min-w-[150px] text-center font-mono text-[13px]">{days[0].getDate()}/{days[0].getMonth() + 1} – {days[6].getDate()}/{days[6].getMonth() + 1}</span>
+        <span className="min-w-[150px] text-center tabular-nums text-[14px]">{days[0].getDate()}/{days[0].getMonth() + 1} – {days[6].getDate()}/{days[6].getMonth() + 1}</span>
         <IconButton label={tr().teamTl.nextWeek} onClick={() => setAnchor((a) => addDays(a, 7))}><IconChevronRight size={14} /></IconButton>
         <Button size="sm" variant="ghost" onClick={() => setAnchor(startOfWeek(new Date()))}>{tr().teamTl.thisWeek}</Button>
         <span className="flex-1" />
         {toggle}
       </div>
-      {q.isLoading ? <Skeleton className="h-48" /> : (q.data ?? []).length === 0 ? <EmptyState title={tr().teamTl.noData} className="rounded-lg border border-line bg-surface py-10" /> : (
-        <div className="overflow-x-auto rounded-lg border border-line bg-surface">
-          <table className="w-full min-w-[720px] text-[12.5px]">
-            <thead className="text-[11px] font-medium uppercase tracking-wide text-ink-faint">
+      {q.isLoading ? <Skeleton className="h-48" /> : (q.data ?? []).length === 0 ? <EmptyState title={tr().teamTl.noData} className="py-10" /> : (
+        <div className="overflow-x-auto bleed border-t border-line">
+          <table className="w-full min-w-[720px] text-[13px]">
+            <thead className="text-[12px] font-medium text-ink-faint">
               <tr className="h-thead border-b border-line">
                 <th className="px-4 text-left">{tr().teamTl.member}</th>
                 {days.map((d) => (
@@ -265,7 +265,7 @@ function WeekTimeline({ toggle, openDay }: { toggle: React.ReactNode; openDay: (
                         <td key={key} className="text-center" title={DAY_STATE_LABEL[info.state]}>
                           <span className="inline-flex flex-col items-center gap-0.5">
                             <span className="size-2 rounded-full" style={{ background: DOT[info.state] }} aria-label={DAY_STATE_LABEL[info.state]} />
-                            <span className="font-mono text-[11px] text-ink-muted">{info.hours ? `${info.hours.toFixed(1)}h` : info.state === "off" ? "" : "—"}</span>
+                            <span className="tabular-nums text-[12px] text-ink-muted">{info.hours ? `${info.hours.toFixed(1)}h` : info.state === "off" ? "" : "—"}</span>
                           </span>
                         </td>
                       );
