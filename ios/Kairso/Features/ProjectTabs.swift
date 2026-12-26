@@ -462,7 +462,7 @@ struct StatsBody: View {
                     ForEach(Array(members.sorted { ($0.totalTasks ?? 0) > ($1.totalTasks ?? 0) }.enumerated()), id: \.offset) { i, m in
                         if i > 0 { Divider() }
                         HStack(spacing: 10) {
-                            AvatarView(name: m.memberName, url: m.memberAvatar, size: 32)
+                            AvatarView(name: m.memberName, url: m.memberAvatar, size: 32, profileId: m.memberId)
                             VStack(alignment: .leading) {
                                 Text(m.memberName ?? "")
                                 Text("\(L("stats_done")) \(m.done ?? 0)/\(m.totalTasks ?? 0) · \(L("stats_overdue")) \(m.totalOverdue ?? 0) · \(L("stats_estimate")) \(fmtHours(m.totalEstimation))")

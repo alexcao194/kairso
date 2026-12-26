@@ -4,8 +4,9 @@ extension BankAccountResponse: Identifiable {}
 
 private func vnd(_ n: Int?) -> String { formatMoney(n, currency: "VND", minorUnits: 0) }
 
-/// The user's own pay of a month and the bank accounts it goes to.
-struct MyPayView: View {
+/// `top`, then the user's own pay of a month and the bank accounts it goes to.
+struct MyPayList<Top: View>: View {
+    @ViewBuilder let top: () -> Top
     @EnvironmentObject private var app: AppModel
     @EnvironmentObject private var ws: WorkspaceContext
     @StateObject private var pay = Query<MyPayResponse>()
@@ -18,28 +19,23 @@ struct MyPayView: View {
 
     var body: some View {
         List {
-            Section { MonthSwitcher(month: $month).listRowInsets(EdgeInsets()) }
+            top()
+            Section(L("payroll_title")) { MonthSwitcher(month: $month).listRowInsets(EdgeInsets()) }
             Section {
-                if let p = pay.data { payRows(p) } else { LoadingView() }
+                QueryView(query: pay) { payRows($0) }
             } footer: {
                 if let row = pay.data?.pay, row.salary != nil { Text(notes(row)) }
             }
             Section {
                 ForEach(accounts.data ?? []) { a in
                     Button { primary = a.isPrimary == true; editing = a } label: {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text([a.bankName, a.accountNumber].compactMap { $0 }.joined(separator: " ")).foregroundStyle(K.ink)
-                            Text([a.accountHolder, a.branch].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")).font(.caption).foregroundStyle(K.inkFaint)
-                            if a.isPrimary == true { Pill(text: L("bank_primary"), hue: K.green) }
-                        }
+                        BankAccountLabel(a: a)
                     }
                     .swipeActions { Button(L("common_delete")) { deleting = a }.tint(.red) }
                 }
                 Button { primary = accounts.data?.isEmpty != false; creating = true } label: { Label(L("bank_add"), systemImage: "plus") }
             } header: { Text(L("bank_accounts")) } footer: { Text(L(accounts.data?.isEmpty == true ? "bank_empty" : "bank_hint")) }
         }
-        .navigationTitle(L("nav_payroll"))
-        .navigationBarTitleDisplayMode(.inline)
         .refreshable { await pay.reload(); await accounts.reload() }
         .query(pay, id: ws.id + monthKey(month), topics: [.payroll]) { try await app.api.myPayOfAMonth(workspaceId: ws.id, month: monthKey(month)) }
         .query(accounts, id: ws.id, topics: [.payroll]) { try await app.api.myBankAccounts(workspaceId: ws.id) }

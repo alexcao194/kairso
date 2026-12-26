@@ -97,7 +97,7 @@ private struct KpiTab: View {
                     ForEach(members.sorted { ($0.totalKpi ?? 0) > ($1.totalKpi ?? 0) }) { m in
                         Button { router.go(.member(m.memberId ?? "")) } label: {
                             HStack(spacing: 10) {
-                                AvatarView(name: m.memberName, url: m.memberAvatar, size: 32)
+                                AvatarView(name: m.memberName, url: m.memberAvatar, size: 32, profileId: m.memberId)
                                 VStack(alignment: .leading) {
                                     Text(m.memberName ?? "").foregroundStyle(K.ink)
                                     Text("\(L("kpi_progress")) \(fmtNumber(m.progress?.kpi)) · \(L("kpi_quality")) \(fmtNumber(m.quality?.kpi)) · \(L("kpi_attitude")) \(fmtNumber(m.attitude?.kpi))")
@@ -179,7 +179,7 @@ private struct AttendanceStatsTab: View {
                 if list.isEmpty { Text(L("analytics_no_data")).foregroundStyle(K.inkFaint) }
                 ForEach(list, id: \.memberId) { s in
                     HStack(spacing: 10) {
-                        AvatarView(name: s.memberName, url: s.memberAvatar, size: 32)
+                        AvatarView(name: s.memberName, url: s.memberAvatar, size: 32, profileId: s.memberId)
                         VStack(alignment: .leading) {
                             Text(s.memberName ?? "")
                             Text("\(L("cal_stats_hours")) \(fmtHours(s.attendanceHours))/\(fmtHours(s.registeredHours))h · \(L("cal_stats_late_days")) \(s.lateDays ?? 0) · \(L("cal_stats_early_days")) \(s.earlyLeaveDays ?? 0)")

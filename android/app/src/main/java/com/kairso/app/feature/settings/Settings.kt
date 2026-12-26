@@ -163,7 +163,7 @@ fun SettingsScreen() {
         LazyColumn(Modifier.padding(pad).fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp)) {
             item {
                 KCard(Modifier.padding(16.dp)) {
-                    ListRow(ws.me?.name.orEmpty(), subtitle = ws.me?.email, leading = { Avatar(ws.me?.name, url = ws.me?.avatar, size = 44.dp) }, onClick = { nav.settings("profile") })
+                    ListRow(ws.me?.name.orEmpty(), subtitle = ws.me?.email, leading = { Avatar(ws.me?.name, url = ws.me?.avatar, size = 44.dp) }, onClick = { nav.profile() })
                 }
             }
             GROUPS.forEach { (title, sections) ->
@@ -174,7 +174,7 @@ fun SettingsScreen() {
                     KCard(Modifier.padding(horizontal = 16.dp)) {
                         visible.forEachIndexed { i, s ->
                             if (i > 0) KDivider(start = 56.dp)
-                            ListRow(stringResource(s.label), leading = { IconTile(s.icon, s.hue(K.colors), 30.dp) }, onClick = { nav.settings(s.key) })
+                            ListRow(stringResource(s.label), leading = { IconTile(s.icon, s.hue(K.colors), 30.dp) }, onClick = { if (s.key == "profile") nav.profile() else nav.settings(s.key) })
                         }
                     }
                 }
@@ -186,7 +186,7 @@ fun SettingsScreen() {
 @Composable
 fun SettingsSectionScreen(section: String) {
     val nav = LocalNav.current
-    Scaffold(topBar = { KTopBar(stringResource(sectionTitle(section)), onBack = { nav.back() }) }, containerColor = K.colors.bg) { pad ->
+    Scaffold(topBar = { KTopBar(stringResource(if (section == "profile") R.string.profile_info else sectionTitle(section)), onBack = { nav.back() }) }, containerColor = K.colors.bg) { pad ->
         Box(Modifier.padding(pad).fillMaxSize()) {
             when (section) {
                 "profile" -> ProfileSection()
@@ -458,6 +458,7 @@ private fun WorkspaceSection() {
 @Composable
 private fun MembersSection() {
     val app = LocalApp.current
+    val nav = LocalNav.current
     val ws = LocalWorkspace.current
     val actions = rememberActions()
     val res = LocalResources.current
@@ -491,10 +492,10 @@ private fun MembersSection() {
                     ListRow(
                         m.userName ?: m.userAlias.orEmpty(),
                         subtitle = listOfNotNull(m.userAlias?.let { "@$it" }, if (pending) stringResource(R.string.settings_invite_pending) else null).joinToString(" · "),
-                        leading = { Avatar(m.userName, url = m.userAvatar, size = 36.dp) },
+                        leading = { Avatar(m.userName, url = m.userAvatar, size = 36.dp, profileId = if (pending) null else m.userId) },
                         trailing = { Pill(stringResource(roleRes(m.role?.value)), if (m.role?.value == "holder") K.colors.violet else if (m.role?.value == "admin") K.colors.blue else K.colors.green) },
                         below = if (roles.isNotEmpty()) ({ RoleChips(roles, max = 3) }) else null,
-                        onClick = if (canEditBuiltin(m) || canAssignCustom(m)) ({ target = m }) else null,
+                        onClick = if (canEditBuiltin(m) || canAssignCustom(m)) ({ target = m }) else if (!pending && m.userId != null) ({ nav.profile(m.userId) }) else null,
                     )
                     KDivider(start = 64.dp)
                 }
@@ -909,7 +910,7 @@ private fun AuditSection() {
                 ListRow(
                     stringResource(R.string.common_changed_from_to, h.field.orEmpty(), h.oldValue ?: "—", h.newValue ?: "—"),
                     subtitle = "${h.changedBy?.name.orEmpty()} · ${relativeTime(h.createdAt)}", titleMaxLines = 3,
-                    leading = { Avatar(h.changedBy?.name, url = h.changedBy?.avatar, size = 28.dp) },
+                    leading = { Avatar(h.changedBy?.name, url = h.changedBy?.avatar, size = 28.dp, profileId = h.changedBy?.id) },
                 )
                 KDivider()
             }

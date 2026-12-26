@@ -45,7 +45,7 @@ private struct InitiativesTab: View {
             ForEach(list.items) { i in
                 Button { open = i } label: {
                     HStack(alignment: .top, spacing: 10) {
-                        AvatarView(name: i.proposer?.name, url: i.proposer?.avatar, size: 32)
+                        AvatarView(name: i.proposer?.name, url: i.proposer?.avatar, size: 32, profileId: i.proposer?.id)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(i.content ?? "").foregroundStyle(K.ink).lineLimit(3)
                             Text([i.proposer?.name, i.estimate.map { hoursShort($0) }, fmtDate(i.createdAt)].compactMap { $0 }.joined(separator: " · ")).font(.caption).foregroundStyle(K.inkFaint)

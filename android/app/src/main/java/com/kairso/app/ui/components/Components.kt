@@ -81,6 +81,7 @@ import com.kairso.app.domain.priorityHue
 import com.kairso.app.domain.priorityLabelRes
 import com.kairso.app.domain.statusColors
 import com.kairso.app.domain.statusLabelRes
+import com.kairso.app.ui.shell.LocalNav
 import com.kairso.app.ui.theme.Hue
 import com.kairso.app.ui.theme.K
 import com.kairso.app.ui.theme.MonoFamily
@@ -344,9 +345,17 @@ fun Mono(text: String, modifier: Modifier = Modifier, color: Color = K.colors.in
 // ---- People ----------------------------------------------------------------------
 
 @Composable
-fun Avatar(name: String?, modifier: Modifier = Modifier, url: String? = null, size: Dp = 28.dp, seed: String? = null) {
+fun Avatar(
+    name: String?, modifier: Modifier = Modifier, url: String? = null, size: Dp = 28.dp, seed: String? = null,
+    /** The person's user id: the avatar then opens their profile. Not for sheets, which would cover it. */
+    profileId: String? = null,
+) {
     val hue = hueFor(K.colors, seed ?: name)
-    Box(modifier.size(size).clip(CircleShape).background(hue.vivid), contentAlignment = Alignment.Center) {
+    val link = if (profileId.isNullOrEmpty()) Modifier else {
+        val nav = LocalNav.current
+        Modifier.clickable(onClickLabel = stringResource(R.string.profile_view_of, name.orEmpty()), role = Role.Button) { nav.profile(profileId) }
+    }
+    Box(modifier.size(size).clip(CircleShape).background(hue.vivid).then(link), contentAlignment = Alignment.Center) {
         Text(initials(name), color = Color.White, fontSize = (size.value * 0.38f).sp, fontWeight = FontWeight.SemiBold)
         if (!url.isNullOrBlank()) {
             AsyncImage(model = url, contentDescription = name, contentScale = ContentScale.Crop, modifier = Modifier.size(size).clip(CircleShape))

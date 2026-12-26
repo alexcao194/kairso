@@ -776,7 +776,7 @@
     <string name="org_kpi_controller">KPI 검토자: %1$s</string>
     <string name="org_kpi_approver">KPI 승인자: %1$s</string>
     <string name="perm_payroll_manage">급여 관리</string>
-    <string name="nav_payroll">급여 및 은행 계좌</string>
+    <string name="payroll_title">급여</string>
     <string name="payroll_net">실수령액</string>
     <string name="payroll_salary">월 급여</string>
     <string name="payroll_hours">체류 시간</string>
@@ -788,7 +788,7 @@
     <string name="payroll_provisional">잠정 수치입니다. 해당 월이 마감될 때까지 시간과 KPI가 계속 바뀝니다.</string>
     <string name="payroll_no_salary">아직 급여가 설정되지 않았습니다. 급여 담당자에게 문의하세요.</string>
     <string name="bank_accounts">은행 계좌</string>
-    <string name="bank_hint">급여는 기본 계좌로 입금됩니다. 본인만 수정할 수 있고, 급여 관리자는 볼 수 있습니다.</string>
+    <string name="bank_hint">워크스페이스의 모든 사람이 내 프로필에서 볼 수 있습니다. 수정은 본인만 할 수 있습니다. 급여는 기본 계좌로 입금됩니다.</string>
     <string name="bank_empty">급여를 받을 계좌를 추가하세요.</string>
     <string name="bank_add">계좌 추가</string>
     <string name="bank_name">은행</string>
@@ -797,6 +797,11 @@
     <string name="bank_branch">지점</string>
     <string name="bank_primary">기본</string>
     <string name="bank_make_primary">기본으로 설정</string>
+    <string name="profile_info">개인 정보</string>
+    <string name="profile_view_of">%1$s님의 프로필 보기</string>
+    <string name="profile_not_found">멤버를 찾을 수 없습니다</string>
+    <string name="profile_account_copied">계좌번호를 복사했습니다</string>
+    <string name="bank_none">은행 계좌가 없습니다.</string>
     <string name="lang_code">ko</string>
     <string name="file_meeting">회의록</string>
     <string name="file_quote">견적서</string>

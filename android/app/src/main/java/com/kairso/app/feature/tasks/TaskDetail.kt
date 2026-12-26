@@ -7,6 +7,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -378,6 +380,7 @@ private fun PeopleSheet(
     onAdd: (String) -> Unit,
     onRemove: (String) -> Unit,
 ) {
+    val nav = LocalNav.current
     var picking by remember { mutableStateOf(false) }
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.navigationBarsPadding().padding(bottom = 16.dp)) {
@@ -386,7 +389,12 @@ private fun PeopleSheet(
                 ListRow(
                     p.second.orEmpty(),
                     subtitle = weight?.takeIf { it > 0 }?.let { stringResource(R.string.task_weight, it) },
-                    leading = { Avatar(p.second, url = p.third, size = 32.dp) },
+                    leading = {
+                        Avatar(
+                            p.second, url = p.third, size = 32.dp,
+                            modifier = Modifier.clip(CircleShape).clickable(onClickLabel = stringResource(R.string.profile_view_of, p.second.orEmpty())) { onDismiss(); nav.profile(p.first) },
+                        )
+                    },
                     trailing = { IconButton(onClick = { onRemove(p.first) }) { Icon(Icons.Default.Close, stringResource(R.string.common_delete)) } },
                 )
             }
@@ -410,7 +418,7 @@ private fun CommentItem(taskId: String, c: com.kairso.app.data.api.generated.Tas
     Row(
         Modifier.fillMaxWidth().combinedClickable(onClick = {}, onLongClick = { if (mine) menu = true }).padding(horizontal = 16.dp, vertical = 10.dp),
     ) {
-        Avatar(c.authorName, url = c.authorAvatar, size = 30.dp)
+        Avatar(c.authorName, url = c.authorAvatar, size = 30.dp, profileId = c.authorId)
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -532,7 +540,7 @@ private fun HistoryTab(taskId: String) {
                 stringResource(R.string.common_changed_from_to, h.field.orEmpty(), h.oldValue?.ifBlank { null } ?: "—", h.newValue?.ifBlank { null } ?: "—"),
                 subtitle = "${h.changedBy?.name.orEmpty()} · ${relativeTime(h.createdAt)}",
                 titleMaxLines = 3,
-                leading = { Avatar(h.changedBy?.name, url = h.changedBy?.avatar, size = 28.dp) },
+                leading = { Avatar(h.changedBy?.name, url = h.changedBy?.avatar, size = 28.dp, profileId = h.changedBy?.id) },
             )
         }
     }

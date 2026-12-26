@@ -74,7 +74,7 @@ import com.kairso.app.feature.org.OrgScreen
 import com.kairso.app.feature.performance.PerformanceScreen
 import com.kairso.app.feature.projects.ProjectScreen
 import com.kairso.app.feature.projects.ProjectsScreen
-import com.kairso.app.feature.payroll.MyPayScreen
+import com.kairso.app.feature.profile.ProfileScreen
 import com.kairso.app.feature.quotes.CustomersScreen
 import com.kairso.app.feature.quotes.QuoteDetailScreen
 import com.kairso.app.feature.quotes.QuotesScreen
@@ -122,6 +122,8 @@ class Nav(private val controller: NavHostController, val openMenu: () -> Unit) {
     fun quote(id: String) = go("quote/$id")
     fun meeting(id: String) = go("meeting/$id")
     fun member(id: String) = go("member/$id")
+    /** Someone's profile; null is the user's own. */
+    fun profile(id: String? = null) = go(if (id == null) "profile" else "profile/$id")
     fun settings(section: String) = go("settings/$section")
 
     /**
@@ -291,7 +293,8 @@ fun MainShell(workspaceId: String, pushData: Map<String, String>?, onPushHandled
                 composable("task/{taskId}") { TaskDetailScreen(it.arguments?.getString("taskId").orEmpty()) }
                 composable("files") { FilesScreen() }
                 composable("quotes") { QuotesScreen() }
-                composable("payroll") { MyPayScreen() }
+                composable("profile") { ProfileScreen(null) }
+                composable("profile/{userId}") { ProfileScreen(it.arguments?.getString("userId")) }
                 composable("quote/{quoteId}") { QuoteDetailScreen(it.arguments?.getString("quoteId").orEmpty()) }
                 composable("customers") { CustomersScreen() }
                 composable("meetings") { MeetingsScreen() }
@@ -327,10 +330,8 @@ private data class MenuItem(val route: String, val label: Int, val icon: ImageVe
 /** Everything that doesn't fit the five tabs: the mobile stand-in for the web sidebar. */
 @Composable
 private fun WorkspaceMenuSheet(onDismiss: () -> Unit) {
-    val app = LocalApp.current
     val nav = LocalNav.current
     val ws = LocalWorkspace.current
-    val scope = rememberCoroutineScope()
     var confirmSignOut by remember { mutableStateOf(false) }
     val work = listOf(
         MenuItem("projects", R.string.nav_projects, Solar.Widget) { it.blue },
@@ -344,7 +345,6 @@ private fun WorkspaceMenuSheet(onDismiss: () -> Unit) {
     val workspace = listOf(
         MenuItem("performance", R.string.nav_initiatives, Solar.Lightbulb) { it.pink },
         MenuItem("analytics", R.string.nav_analytics, Solar.GraphUp) { it.violet },
-        MenuItem("payroll", R.string.nav_payroll, Solar.Bill) { it.green },
         MenuItem("org", R.string.nav_org, Solar.Routing) { it.teal },
         MenuItem("settings/members", R.string.nav_members, Solar.UsersGroup) { it.orange },
         MenuItem("settings", R.string.nav_settings, Solar.Settings) { it.blue },
@@ -354,10 +354,15 @@ private fun WorkspaceMenuSheet(onDismiss: () -> Unit) {
         Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding()) {
             ListRow(
                 ws.workspace?.name.orEmpty(),
-                subtitle = ws.me?.name,
                 leading = { Avatar(ws.workspace?.name, url = ws.workspace?.avatar, size = 40.dp, seed = ws.id) },
                 trailing = { Icon(Solar.Transfer, stringResource(R.string.nav_switch_workspace), tint = K.colors.inkFaint) },
                 onClick = { onDismiss(); nav.go("workspaces") },
+            )
+            ListRow(
+                ws.me?.name.orEmpty(),
+                subtitle = stringResource(R.string.settings_profile),
+                leading = { Avatar(ws.me?.name, url = ws.me?.avatar, size = 40.dp) },
+                onClick = { onDismiss(); nav.profile() },
             )
             UpdateRow()
             KDivider()
@@ -376,19 +381,25 @@ private fun WorkspaceMenuSheet(onDismiss: () -> Unit) {
             Spacer(Modifier.size(8.dp))
         }
     }
-    if (confirmSignOut) {
-        ConfirmDialog(
-            text = stringResource(R.string.nav_sign_out_confirm),
-            confirmLabel = stringResource(R.string.nav_sign_out),
-            onDismiss = { confirmSignOut = false },
-            onConfirm = {
-                scope.launch {
-                    app.push.unregister()
-                    app.auth.signOut()
-                }
-            },
-        )
-    }
+    if (confirmSignOut) SignOutDialog { confirmSignOut = false }
+}
+
+/** Asks, then signs out of this device. */
+@Composable
+fun SignOutDialog(onDismiss: () -> Unit) {
+    val app = LocalApp.current
+    val scope = rememberCoroutineScope()
+    ConfirmDialog(
+        text = stringResource(R.string.nav_sign_out_confirm),
+        confirmLabel = stringResource(R.string.nav_sign_out),
+        onDismiss = onDismiss,
+        onConfirm = {
+            scope.launch {
+                app.push.unregister()
+                app.auth.signOut()
+            }
+        },
+    )
 }
 
 @Composable

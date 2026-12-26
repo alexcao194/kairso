@@ -786,7 +786,7 @@
     <string name="org_kpi_controller">KPI रिव्यूअर: %1$s</string>
     <string name="org_kpi_approver">KPI अप्रूवर: %1$s</string>
     <string name="perm_payroll_manage">पेरोल मैनेज करना</string>
-    <string name="nav_payroll">वेतन और बैंक अकाउंट</string>
+    <string name="payroll_title">पेरोल</string>
     <string name="payroll_net">हाथ में वेतन</string>
     <string name="payroll_salary">मासिक वेतन</string>
     <string name="payroll_hours">उपस्थिति के घंटे</string>
@@ -798,7 +798,7 @@
     <string name="payroll_provisional">अस्थायी। महीना बंद होने तक घंटे और KPI बदल सकते हैं।</string>
     <string name="payroll_no_salary">आपका वेतन अभी सेट नहीं है। पेरोल मैनेज करने वाले से पूछें।</string>
     <string name="bank_accounts">बैंक अकाउंट</string>
-    <string name="bank_hint">आपका वेतन मुख्य खाते में जाता है। इन्हें सिर्फ़ आप बदल सकते हैं; पेरोल मैनेजर इन्हें देख सकते हैं।</string>
+    <string name="bank_hint">वर्कस्पेस के सभी लोग इन्हें आपकी प्रोफ़ाइल पर देख सकते हैं। एडिट सिर्फ़ आप कर सकते हैं। आपका वेतन मुख्य अकाउंट में जाता है।</string>
     <string name="bank_empty">वेतन पाने के लिए अकाउंट जोड़ें।</string>
     <string name="bank_add">अकाउंट जोड़ें</string>
     <string name="bank_name">बैंक</string>
@@ -807,6 +807,11 @@
     <string name="bank_branch">ब्रांच</string>
     <string name="bank_primary">मुख्य</string>
     <string name="bank_make_primary">मुख्य बनाएँ</string>
+    <string name="profile_info">निजी जानकारी</string>
+    <string name="profile_view_of">%1$s की प्रोफ़ाइल देखें</string>
+    <string name="profile_not_found">सदस्य नहीं मिला</string>
+    <string name="profile_account_copied">खाता नंबर कॉपी हो गया</string>
+    <string name="bank_none">कोई बैंक अकाउंट नहीं।</string>
     <string name="lang_code">hi</string>
     <string name="file_meeting">मीटिंग-मिनट्स</string>
     <string name="file_quote">कोटेशन</string>

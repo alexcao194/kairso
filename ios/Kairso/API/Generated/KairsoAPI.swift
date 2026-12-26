@@ -1122,6 +1122,12 @@ final class KairsoAPI: Sendable {
         return try await client.send("PATCH", "/v1/workspaces/\(seg(workspaceId))/members/\(seg(userId))", query: [], body: body)
     }
 
+    /// A member's profile — `GET /v1/workspaces/{workspaceId}/members/{userId}/profile`
+    @discardableResult
+    func aMembersProfile(workspaceId: String, userId: String) async throws -> MemberProfileResponse {
+        return try await client.send("GET", "/v1/workspaces/\(seg(workspaceId))/members/\(seg(userId))/profile", query: [], body: nil as Empty?)
+    }
+
     /// Set a member's custom roles — `PUT /v1/workspaces/{workspaceId}/members/{userId}/roles`
     @discardableResult
     func setAMembersCustomRoles(workspaceId: String, userId: String, body: SetMemberRolesRequest) async throws -> MemberRolesResponse {

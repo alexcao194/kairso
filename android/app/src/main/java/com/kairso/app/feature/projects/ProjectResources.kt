@@ -293,7 +293,7 @@ fun ProjectSettingsTab(projectId: String, project: ProjectResponse?) {
                     if (i > 0) KDivider(start = 60.dp)
                     ListRow(
                         m.userName.orEmpty(), subtitle = stringResource(roleRes(m.role?.value)),
-                        leading = { Avatar(m.userName, url = m.userAvatar, size = 32.dp) },
+                        leading = { Avatar(m.userName, url = m.userAvatar, size = 32.dp, profileId = m.userId) },
                         onClick = { target = m.userId; dialog = "member" },
                     )
                 }

@@ -786,7 +786,7 @@
     <string name="org_kpi_controller">KPI-Prüfer: %1$s</string>
     <string name="org_kpi_approver">KPI-Genehmiger: %1$s</string>
     <string name="perm_payroll_manage">Gehaltsabrechnung verwalten</string>
-    <string name="nav_payroll">Vergütung und Bankkonten</string>
+    <string name="payroll_title">Gehaltsabrechnung</string>
     <string name="payroll_net">Auszahlung</string>
     <string name="payroll_salary">Monatsgehalt</string>
     <string name="payroll_hours">Anwesenheitsstunden</string>
@@ -798,7 +798,7 @@
     <string name="payroll_provisional">Vorläufig. Stunden und KPI ändern sich noch, bis der Monat abgeschlossen ist.</string>
     <string name="payroll_no_salary">Für Sie wurde noch kein Gehalt festgelegt. Wenden Sie sich an die Person, die die Gehaltsabrechnung verwaltet.</string>
     <string name="bank_accounts">Bankkonten</string>
-    <string name="bank_hint">Ihr Gehalt geht auf das Hauptkonto. Nur Sie können die Konten bearbeiten; die Gehaltsverwaltung kann sie sehen.</string>
+    <string name="bank_hint">Alle im Workspace können sie in Ihrem Profil sehen. Nur Sie können sie bearbeiten. Ihre Vergütung geht auf das Hauptkonto.</string>
     <string name="bank_empty">Fügen Sie ein Konto hinzu, um Ihre Vergütung zu erhalten.</string>
     <string name="bank_add">Konto hinzufügen</string>
     <string name="bank_name">Bank</string>
@@ -807,6 +807,11 @@
     <string name="bank_branch">Filiale</string>
     <string name="bank_primary">Hauptkonto</string>
     <string name="bank_make_primary">Als Hauptkonto festlegen</string>
+    <string name="profile_info">Persönliche Angaben</string>
+    <string name="profile_view_of">Profil von %1$s ansehen</string>
+    <string name="profile_not_found">Mitglied nicht gefunden</string>
+    <string name="profile_account_copied">Kontonummer kopiert</string>
+    <string name="bank_none">Keine Bankkonten.</string>
     <string name="lang_code">de</string>
     <string name="file_meeting">Besprechungsprotokoll</string>
     <string name="file_quote">Angebot</string>

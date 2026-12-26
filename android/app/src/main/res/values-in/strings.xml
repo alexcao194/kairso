@@ -776,7 +776,7 @@
     <string name="org_kpi_controller">Pemeriksa KPI: %1$s</string>
     <string name="org_kpi_approver">Penyetuju KPI: %1$s</string>
     <string name="perm_payroll_manage">Kelola penggajian</string>
-    <string name="nav_payroll">Gaji dan rekening bank</string>
+    <string name="payroll_title">Penggajian</string>
     <string name="payroll_net">Gaji bersih</string>
     <string name="payroll_salary">Gaji bulanan</string>
     <string name="payroll_hours">Jam hadir</string>
@@ -788,7 +788,7 @@
     <string name="payroll_provisional">Sementara. Jam hadir dan KPI masih berubah hingga bulan ditutup.</string>
     <string name="payroll_no_salary">Gaji Anda belum diatur. Hubungi pengelola penggajian di perusahaan Anda.</string>
     <string name="bank_accounts">Rekening bank</string>
-    <string name="bank_hint">Gaji Anda dikirim ke rekening utama. Hanya Anda yang dapat mengubahnya; pengelola penggajian dapat melihatnya.</string>
+    <string name="bank_hint">Semua orang di workspace bisa melihatnya di profil Anda. Hanya Anda yang bisa mengeditnya. Gaji dikirim ke rekening utama.</string>
     <string name="bank_empty">Tambahkan rekening untuk menerima gaji.</string>
     <string name="bank_add">Tambah rekening</string>
     <string name="bank_name">Bank</string>
@@ -797,6 +797,11 @@
     <string name="bank_branch">Cabang</string>
     <string name="bank_primary">Utama</string>
     <string name="bank_make_primary">Jadikan utama</string>
+    <string name="profile_info">Informasi pribadi</string>
+    <string name="profile_view_of">Lihat profil %1$s</string>
+    <string name="profile_not_found">Anggota tidak ditemukan</string>
+    <string name="profile_account_copied">Nomor rekening disalin</string>
+    <string name="bank_none">Belum ada rekening bank.</string>
     <string name="lang_code">id</string>
     <string name="file_meeting">Notulen-rapat</string>
     <string name="file_quote">Penawaran</string>

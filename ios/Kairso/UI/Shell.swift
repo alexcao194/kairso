@@ -20,11 +20,13 @@ final class WorkspaceContext: ObservableObject {
 enum Route: Hashable {
     case task(String)
     case project(String, String)
-    case projects, files, quotes, customers, meetings, settings, whatsNew, workspaces, payroll
+    case projects, files, quotes, customers, meetings, settings, whatsNew, workspaces
     case quote(String)
     case meeting(String)
     case performance(String)
     case member(String)
+    /// Someone's profile; nil is the user's own.
+    case profile(String?)
     case analytics(String)
     case kpiSheet(String, String)
     case settingsSection(String)
@@ -102,7 +104,6 @@ func destination(_ r: Route) -> some View {
     case .projects: ProjectsView()
     case .files: FilesView()
     case .quotes: QuotesView()
-    case .payroll: MyPayView()
     case .quote(let id): QuoteDetailView(quoteId: id)
     case .customers: CustomersView()
     case .meetings: MeetingsView()
@@ -111,6 +112,7 @@ func destination(_ r: Route) -> some View {
     case .analytics(let tab): AnalyticsView(initialTab: tab)
     case .kpiSheet(let id, let month): KpiSheetView(memberId: id, monthKeyValue: month)
     case .member(let id): MemberBreakdownView(memberId: id)
+    case .profile(let id): ProfileView(userId: id)
     case .settings: SettingsView()
     case .settingsSection(let s): SettingsSectionView(section: s)
     case .whatsNew: WhatsNewView()
@@ -260,10 +262,18 @@ struct WorkspaceMenu: View {
                         AvatarView(name: ws.workspace?.name, url: ws.workspace?.avatar, size: 40, seed: ws.id)
                         VStack(alignment: .leading) {
                             Text(ws.workspace?.name ?? "").font(.headline).foregroundStyle(K.ink)
-                            Text(ws.me?.name ?? "").font(.caption).foregroundStyle(K.inkFaint)
                         }
                         Spacer()
                         Image(systemName: "arrow.left.arrow.right").foregroundStyle(K.inkFaint)
+                    }
+                }
+                Button { go(.profile(nil)) } label: {
+                    HStack(spacing: 12) {
+                        AvatarView(name: ws.me?.name, url: ws.me?.avatar, size: 40)
+                        VStack(alignment: .leading) {
+                            Text(ws.me?.name ?? "").font(.headline).foregroundStyle(K.ink)
+                            Text(L("settings_profile")).font(.caption).foregroundStyle(K.inkFaint)
+                        }
                     }
                 }
                 UpdateRow()
@@ -279,7 +289,6 @@ struct WorkspaceMenu: View {
                 section(L("nav_section_workspace"), [
                     Item(route: .performance("initiatives"), label: L("nav_initiatives"), icon: "lightbulb", hue: K.pink),
                     Item(route: .analytics("kpi"), label: L("nav_analytics"), icon: "chart.bar", hue: K.violet),
-                    Item(route: .payroll, label: L("nav_payroll"), icon: "banknote", hue: K.green),
                     Item(route: .org("chart"), label: L("nav_org"), icon: "building.2", hue: K.teal),
                     Item(route: .settingsSection("members"), label: L("nav_members"), icon: "person.3", hue: K.orange),
                     Item(route: .settings, label: L("nav_settings"), icon: "gearshape", hue: K.blue),

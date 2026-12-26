@@ -776,7 +776,7 @@
     <string name="org_kpi_controller">KPI kiểm soát: %1$s</string>
     <string name="org_kpi_approver">KPI phê duyệt: %1$s</string>
     <string name="perm_payroll_manage">Quản lý lương</string>
-    <string name="nav_payroll">Lương và tài khoản</string>
+    <string name="payroll_title">Lương</string>
     <string name="payroll_net">Thực nhận</string>
     <string name="payroll_salary">Mức lương tháng</string>
     <string name="payroll_hours">Giờ có mặt</string>
@@ -788,7 +788,7 @@
     <string name="payroll_provisional">Tạm tính. Giờ có mặt và KPI còn thay đổi đến khi chốt tháng.</string>
     <string name="payroll_no_salary">Bạn chưa được đặt mức lương. Liên hệ người quản lý lương trong công ty.</string>
     <string name="bank_accounts">Tài khoản ngân hàng</string>
-    <string name="bank_hint">Lương được chuyển vào tài khoản chính. Chỉ bạn sửa được, người quản lý lương xem được.</string>
+    <string name="bank_hint">Ai trong workspace cũng xem được trên hồ sơ của bạn. Chỉ bạn sửa được. Lương được chuyển vào tài khoản chính.</string>
     <string name="bank_empty">Thêm tài khoản để nhận lương.</string>
     <string name="bank_add">Thêm tài khoản</string>
     <string name="bank_name">Ngân hàng</string>
@@ -797,6 +797,11 @@
     <string name="bank_branch">Chi nhánh</string>
     <string name="bank_primary">Tài khoản chính</string>
     <string name="bank_make_primary">Đặt làm tài khoản chính</string>
+    <string name="profile_info">Thông tin cá nhân</string>
+    <string name="profile_view_of">Xem hồ sơ của %1$s</string>
+    <string name="profile_not_found">Không tìm thấy thành viên</string>
+    <string name="profile_account_copied">Đã sao chép số tài khoản</string>
+    <string name="bank_none">Chưa có tài khoản nào.</string>
     <string name="lang_code">vi</string>
     <string name="file_meeting">Bien-ban-hop</string>
     <string name="file_quote">Bao-gia</string>

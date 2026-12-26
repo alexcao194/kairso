@@ -776,7 +776,7 @@
     <string name="org_kpi_controller">KPI確認者：%1$s</string>
     <string name="org_kpi_approver">KPI承認者：%1$s</string>
     <string name="perm_payroll_manage">給与の管理</string>
-    <string name="nav_payroll">給与・銀行口座</string>
+    <string name="payroll_title">給与</string>
     <string name="payroll_net">差引支給額</string>
     <string name="payroll_salary">月給</string>
     <string name="payroll_hours">在席時間</string>
@@ -788,7 +788,7 @@
     <string name="payroll_provisional">暫定額です。在席時間とKPIは月が確定するまで変わります。</string>
     <string name="payroll_no_salary">給与額がまだ設定されていません。社内の給与管理者にお問い合わせください。</string>
     <string name="bank_accounts">銀行口座</string>
-    <string name="bank_hint">給与はメイン口座に振り込まれます。編集できるのは本人のみで、給与管理者は閲覧できます。</string>
+    <string name="bank_hint">ワークスペースの全員があなたのプロフィールで閲覧できます。編集できるのは本人のみです。給与はメイン口座に振り込まれます。</string>
     <string name="bank_empty">給与を受け取るには口座を追加してください。</string>
     <string name="bank_add">口座を追加</string>
     <string name="bank_name">銀行</string>
@@ -797,6 +797,11 @@
     <string name="bank_branch">支店</string>
     <string name="bank_primary">メイン口座</string>
     <string name="bank_make_primary">メインにする</string>
+    <string name="profile_info">個人情報</string>
+    <string name="profile_view_of">%1$sさんのプロフィールを表示</string>
+    <string name="profile_not_found">メンバーが見つかりません</string>
+    <string name="profile_account_copied">口座番号をコピーしました</string>
+    <string name="bank_none">口座はまだありません。</string>
     <string name="lang_code">ja</string>
     <string name="file_meeting">議事録</string>
     <string name="file_quote">見積書</string>

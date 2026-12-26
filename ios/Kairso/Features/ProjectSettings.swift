@@ -160,7 +160,7 @@ struct ProjectSettingsTab: View {
                     ForEach(d.members.items ?? []) { m in
                         Button { memberTarget = m } label: {
                             HStack(spacing: 10) {
-                                AvatarView(name: m.userName, url: m.userAvatar, size: 32)
+                                AvatarView(name: m.userName, url: m.userAvatar, size: 32, profileId: m.userId)
                                 Text(m.userName ?? "").foregroundStyle(K.ink)
                                 Spacer()
                                 Text(roleLabel(m.role?.rawValue)).font(.caption).foregroundStyle(K.inkFaint)

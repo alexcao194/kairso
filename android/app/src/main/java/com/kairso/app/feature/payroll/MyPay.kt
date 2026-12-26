@@ -1,19 +1,22 @@
 package com.kairso.app.feature.payroll
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -37,63 +40,62 @@ import com.kairso.app.domain.fmtNumber
 import com.kairso.app.domain.formatMoney
 import com.kairso.app.feature.analytics.MonthSwitcher
 import com.kairso.app.ui.components.ConfirmDialog
+import com.kairso.app.ui.components.ErrorState
 import com.kairso.app.ui.components.FormDialog
 import com.kairso.app.ui.components.FormField
 import com.kairso.app.ui.components.KCard
-import com.kairso.app.ui.components.KTopBar
 import com.kairso.app.ui.components.ListRow
 import com.kairso.app.ui.components.LocalApp
 import com.kairso.app.ui.components.LocalWorkspace
 import com.kairso.app.ui.components.Pill
-import com.kairso.app.ui.components.QueryContent
 import com.kairso.app.ui.components.SectionHeader
 import com.kairso.app.ui.components.rememberActions
 import com.kairso.app.ui.components.rememberQuery
 import com.kairso.app.ui.icons.Solar
-import com.kairso.app.ui.shell.LocalNav
 import com.kairso.app.ui.theme.K
 import java.time.YearMonth
 
 private fun vnd(n: Long?) = formatMoney(n, "VND", 0)
 
-/** The user's own pay of a month and the bank accounts it goes to. */
+/** [top], then the user's own pay of a month and the bank accounts it goes to. */
 @Composable
-fun MyPayScreen() {
+fun MyPayList(modifier: Modifier = Modifier, top: LazyListScope.() -> Unit) {
     val app = LocalApp.current
     val ws = LocalWorkspace.current
-    val nav = LocalNav.current
     val actions = rememberActions()
     var monthKey by rememberSaveable { mutableStateOf(YearMonth.now().toString()) }
     val pay = rememberQuery(ws.id, monthKey, topics = setOf(Topic.PAYROLL)) { app.api.myPayOfAMonth(ws.id, monthKey) }
     val accounts = rememberQuery(ws.id, topics = setOf(Topic.PAYROLL)) { app.api.myBankAccounts(ws.id) }
     var editing by remember { mutableStateOf<BankAccountResponse?>(null) }
     var deleting by remember { mutableStateOf<BankAccountResponse?>(null) }
-    Scaffold(topBar = { KTopBar(stringResource(R.string.nav_payroll), onBack = { nav.back() }) }, containerColor = K.colors.surface) { pad ->
-        Column(Modifier.padding(pad)) {
-            MonthSwitcher(YearMonth.parse(monthKey)) { monthKey = it.toString() }
-            QueryContent(pay) { p ->
-                LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp)) {
-                    item { PayCard(p) }
-                    item {
-                        SectionHeader(stringResource(R.string.bank_accounts)) {
-                            TextButton(onClick = { editing = BankAccountResponse(isPrimary = accounts.data.isNullOrEmpty()) }) { Text(stringResource(R.string.bank_add)) }
-                        }
-                        Text(
-                            stringResource(if (accounts.data?.isEmpty() == true) R.string.bank_empty else R.string.bank_hint),
-                            Modifier.padding(horizontal = 20.dp).padding(bottom = 8.dp), style = MaterialTheme.typography.bodySmall, color = K.colors.inkFaint,
-                        )
-                    }
-                    items(accounts.data.orEmpty(), key = { it.id.orEmpty() }) { a ->
-                        KCard(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
-                            ListRow(
-                                "${a.bankName.orEmpty()} ${a.accountNumber.orEmpty()}",
-                                subtitle = listOf(a.accountHolder, a.branch).filterNot { it.isNullOrBlank() }.joinToString(" · "),
-                                below = if (a.isPrimary == true) ({ Pill(stringResource(R.string.bank_primary), K.colors.green) }) else null,
-                                trailing = { IconButton(onClick = { deleting = a }) { Icon(Solar.Trash, stringResource(R.string.common_delete), tint = K.colors.inkFaint) } },
-                                onClick = { editing = a },
-                            )
-                        }
-                    }
+    LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp)) {
+        top()
+        item { SectionHeader(stringResource(R.string.payroll_title)) }
+        item { MonthSwitcher(YearMonth.parse(monthKey)) { monthKey = it.toString() } }
+        item {
+            // As tall as the pay card, so that changing the month doesn't make the page jump.
+            Box(Modifier.fillMaxWidth().heightIn(min = 280.dp)) {
+                val p = pay.data
+                when {
+                    p != null -> PayCard(p)
+                    pay.error != null -> ErrorState(pay.error, onRetry = { pay.refresh() })
+                    else -> CircularProgressIndicator(Modifier.align(Alignment.Center).size(28.dp), strokeWidth = 2.dp)
+                }
+            }
+        }
+        item {
+            SectionHeader(stringResource(R.string.bank_accounts)) {
+                TextButton(onClick = { editing = BankAccountResponse(isPrimary = accounts.data.isNullOrEmpty()) }) { Text(stringResource(R.string.bank_add)) }
+            }
+            Text(
+                stringResource(if (accounts.data?.isEmpty() == true) R.string.bank_empty else R.string.bank_hint),
+                Modifier.padding(horizontal = 20.dp).padding(bottom = 8.dp), style = MaterialTheme.typography.bodySmall, color = K.colors.inkFaint,
+            )
+        }
+        items(accounts.data.orEmpty(), key = { it.id.orEmpty() }) { a ->
+            KCard(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+                BankAccountRow(a, onClick = { editing = a }) {
+                    IconButton(onClick = { deleting = a }) { Icon(Solar.Trash, stringResource(R.string.common_delete), tint = K.colors.inkFaint) }
                 }
             }
         }
@@ -130,6 +132,16 @@ fun MyPayScreen() {
             actions.run { app.api.removeABankAccountOfMine(ws.id, a.id.orEmpty()); accounts.refresh() }
         })
     }
+}
+
+@Composable
+fun BankAccountRow(a: BankAccountResponse, onClick: (() -> Unit)? = null, trailing: @Composable () -> Unit) {
+    ListRow(
+        "${a.bankName.orEmpty()} ${a.accountNumber.orEmpty()}",
+        subtitle = listOf(a.accountHolder, a.branch).filterNot { it.isNullOrBlank() }.joinToString(" · "),
+        below = if (a.isPrimary == true) ({ Pill(stringResource(R.string.bank_primary), K.colors.green) }) else null,
+        trailing = trailing, titleMaxLines = 2, onClick = onClick,
+    )
 }
 
 @Composable

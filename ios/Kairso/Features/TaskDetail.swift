@@ -274,13 +274,15 @@ private struct PeopleSheet: View {
     let onAdd: (String) -> Void
     let onRemove: (String) -> Void
     @State private var picking = false
+    @EnvironmentObject private var router: Router
     @Environment(\.dismiss) private var dismiss
     var body: some View {
         KNavStack {
             List {
                 ForEach(Array(people.enumerated()), id: \.offset) { _, p in
                     HStack {
-                        AvatarView(name: p.0?.name, url: p.0?.avatar, size: 32)
+                        Button { dismiss(); router.go(.profile(p.0?.id ?? "")) } label: { AvatarView(name: p.0?.name, url: p.0?.avatar, size: 32) }
+                            .buttonStyle(.borderless).accessibilityLabel(L("profile_view_of", p.0?.name ?? ""))
                         VStack(alignment: .leading) {
                             Text(p.0?.name ?? "")
                             if let w = p.1, w > 0 { Text(L("task_weight", w)).font(.caption).foregroundStyle(K.inkFaint) }
@@ -313,7 +315,7 @@ private struct CommentRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
-            AvatarView(name: comment.authorName, url: comment.authorAvatar, size: 30)
+            AvatarView(name: comment.authorName, url: comment.authorAvatar, size: 30, profileId: comment.authorId)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Text(comment.authorName ?? "").font(.subheadline.weight(.semibold))
@@ -449,7 +451,7 @@ private struct HistorySection: View {
                 if items.isEmpty { Text(L("task_no_history")).foregroundStyle(K.inkFaint) }
                 ForEach(items, id: \.id) { h in
                     HStack(alignment: .top) {
-                        AvatarView(name: h.changedBy?.name, url: h.changedBy?.avatar, size: 26)
+                        AvatarView(name: h.changedBy?.name, url: h.changedBy?.avatar, size: 26, profileId: h.changedBy?.id)
                         VStack(alignment: .leading) {
                             Text(L("common_changed_from_to", h.field ?? "", h.oldValue.flatMap { $0.isEmpty ? nil : $0 } ?? "—", h.newValue.flatMap { $0.isEmpty ? nil : $0 } ?? "—")).font(.subheadline)
                             Text("\(h.changedBy?.name ?? "") · \(relativeTime(h.createdAt))").font(.caption).foregroundStyle(K.inkFaint)

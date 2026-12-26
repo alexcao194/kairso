@@ -155,7 +155,13 @@ struct AvatarView: View {
     var url: String?
     var size: CGFloat = 28
     var seed: String?
+    /// The person's user id: the avatar then opens their profile. Not for sheets, which would cover it.
+    var profileId: String?
     var body: some View {
+        if let profileId, !profileId.isEmpty { ProfileLink(userId: profileId, name: name) { circle } } else { circle }
+    }
+
+    private var circle: some View {
         ZStack {
             Circle().fill(K.hue(for: seed ?? name).vivid)
             Text(initials(name)).font(.system(size: size * 0.38, weight: .semibold)).foregroundStyle(.white)
@@ -166,6 +172,19 @@ struct AvatarView: View {
         }
         .frame(width: size, height: size)
         .accessibilityLabel(name ?? "")
+    }
+}
+
+private struct ProfileLink<Label: View>: View {
+    let userId: String
+    let name: String?
+    @ViewBuilder let label: () -> Label
+    @EnvironmentObject private var router: Router
+    var body: some View {
+        // Borderless, so that inside a List row only the avatar takes this tap.
+        Button { router.go(.profile(userId)) } label: { label().contentShape(Circle().inset(by: -6)) }
+            .buttonStyle(.borderless)
+            .accessibilityLabel(L("profile_view_of", name ?? ""))
     }
 }
 

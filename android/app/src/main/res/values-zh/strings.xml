@@ -776,7 +776,7 @@
     <string name="org_kpi_controller">KPI 审核人：%1$s</string>
     <string name="org_kpi_approver">KPI 批准人：%1$s</string>
     <string name="perm_payroll_manage">管理薪酬</string>
-    <string name="nav_payroll">工资与银行账户</string>
+    <string name="payroll_title">薪酬</string>
     <string name="payroll_net">实发工资</string>
     <string name="payroll_salary">月薪</string>
     <string name="payroll_hours">在岗工时</string>
@@ -788,7 +788,7 @@
     <string name="payroll_provisional">暂定数据。在当月锁定之前，工时和 KPI 仍会变化。</string>
     <string name="payroll_no_salary">尚未为您设置薪资。请咨询薪酬管理者。</string>
     <string name="bank_accounts">银行账户</string>
-    <string name="bank_hint">工资将发放到主账户。只有您可以编辑，薪酬管理员可以查看。</string>
+    <string name="bank_hint">工作区中的所有人都可以在您的个人资料中看到这些账户。只有您可以编辑。工资将发放到主账户。</string>
     <string name="bank_empty">添加账户以便收取工资。</string>
     <string name="bank_add">添加账户</string>
     <string name="bank_name">银行</string>
@@ -797,6 +797,11 @@
     <string name="bank_branch">支行</string>
     <string name="bank_primary">主账户</string>
     <string name="bank_make_primary">设为主账户</string>
+    <string name="profile_info">个人信息</string>
+    <string name="profile_view_of">查看%1$s的个人资料</string>
+    <string name="profile_not_found">找不到该成员</string>
+    <string name="profile_account_copied">账号已复制</string>
+    <string name="bank_none">没有银行账户。</string>
     <string name="lang_code">zh</string>
     <string name="file_meeting">会议纪要</string>
     <string name="file_quote">报价单</string>

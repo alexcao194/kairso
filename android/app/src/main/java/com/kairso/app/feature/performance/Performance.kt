@@ -122,7 +122,7 @@ private fun InitiativesTab() {
                 ListRow(
                     i.content.orEmpty(), titleMaxLines = 3,
                     subtitle = listOfNotNull(i.proposer?.name, i.estimate?.let { stringResource(R.string.common_hours_short, fmtHours(it)) }, fmtDate(i.createdAt)).joinToString(" · "),
-                    leading = { Avatar(i.proposer?.name, url = i.proposer?.avatar, size = 32.dp) },
+                    leading = { Avatar(i.proposer?.name, url = i.proposer?.avatar, size = 32.dp, profileId = i.proposer?.id) },
                     trailing = { Pill(stringResource(initiativeStatusRes(i.status)), initiativeStatusHue(K.colors, i.status)) },
                     onClick = { open = i },
                 )

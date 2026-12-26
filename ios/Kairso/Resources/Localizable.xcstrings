@@ -59517,79 +59517,79 @@
         }
       }
     },
-    "nav_payroll": {
+    "payroll_title": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pay and bank accounts"
+            "value": "Payroll"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lương và tài khoản"
+            "value": "Lương"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "工资与银行账户"
+            "value": "薪酬"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pago y cuentas bancarias"
+            "value": "Nómina"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Paie et comptes bancaires"
+            "value": "Paie"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vergütung und Bankkonten"
+            "value": "Gehaltsabrechnung"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pagamento e contas bancárias"
+            "value": "Folha de pagamento"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Зарплата и счета"
+            "value": "Зарплата"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "給与・銀行口座"
+            "value": "給与"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "급여 및 은행 계좌"
+            "value": "급여"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gaji dan rekening bank"
+            "value": "Penggajian"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "वेतन और बैंक अकाउंट"
+            "value": "पेरोल"
           }
         }
       }
@@ -60447,73 +60447,73 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your pay goes to the primary account. Only you can edit these; payroll managers can see them."
+            "value": "Everyone in the workspace can see these on your profile. Only you can edit them. Your pay goes to the primary account."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lương được chuyển vào tài khoản chính. Chỉ bạn sửa được, người quản lý lương xem được."
+            "value": "Ai trong workspace cũng xem được trên hồ sơ của bạn. Chỉ bạn sửa được. Lương được chuyển vào tài khoản chính."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "工资将发放到主账户。只有您可以编辑，薪酬管理员可以查看。"
+            "value": "工作区中的所有人都可以在您的个人资料中看到这些账户。只有您可以编辑。工资将发放到主账户。"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu pago va a la cuenta principal. Solo tú puedes editarlas; los gestores de nómina pueden verlas."
+            "value": "Todos en el espacio de trabajo pueden verlas en tu perfil. Solo tú puedes editarlas. Tu pago se ingresa en la cuenta principal."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre paie est versée sur le compte principal. Vous seul pouvez modifier ces comptes ; les gestionnaires de paie peuvent les voir."
+            "value": "Tous les membres de l’espace de travail peuvent les voir sur votre profil. Vous seul pouvez les modifier. Votre paie est versée sur le compte principal."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ihr Gehalt geht auf das Hauptkonto. Nur Sie können die Konten bearbeiten; die Gehaltsverwaltung kann sie sehen."
+            "value": "Alle im Workspace können sie in Ihrem Profil sehen. Nur Sie können sie bearbeiten. Ihre Vergütung geht auf das Hauptkonto."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seu pagamento vai para a conta principal. Só você pode editá-las; os gestores da folha podem vê-las."
+            "value": "Todos no workspace podem vê-las no seu perfil. Só você pode editá-las. Seu pagamento vai para a conta principal."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Выплаты поступают на основной счёт. Изменять счета можете только вы, ответственные за зарплату могут их видеть."
+            "value": "Их видят все участники рабочего пространства в вашем профиле. Изменять их можете только вы. Зарплата приходит на основной счёт."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "給与はメイン口座に振り込まれます。編集できるのは本人のみで、給与管理者は閲覧できます。"
+            "value": "ワークスペースの全員があなたのプロフィールで閲覧できます。編集できるのは本人のみです。給与はメイン口座に振り込まれます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "급여는 기본 계좌로 입금됩니다. 본인만 수정할 수 있고, 급여 관리자는 볼 수 있습니다."
+            "value": "워크스페이스의 모든 사람이 내 프로필에서 볼 수 있습니다. 수정은 본인만 할 수 있습니다. 급여는 기본 계좌로 입금됩니다."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gaji Anda dikirim ke rekening utama. Hanya Anda yang dapat mengubahnya; pengelola penggajian dapat melihatnya."
+            "value": "Semua orang di workspace bisa melihatnya di profil Anda. Hanya Anda yang bisa mengeditnya. Gaji dikirim ke rekening utama."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "आपका वेतन मुख्य खाते में जाता है। इन्हें सिर्फ़ आप बदल सकते हैं; पेरोल मैनेजर इन्हें देख सकते हैं।"
+            "value": "वर्कस्पेस के सभी लोग इन्हें आपकी प्रोफ़ाइल पर देख सकते हैं। एडिट सिर्फ़ आप कर सकते हैं। आपका वेतन मुख्य अकाउंट में जाता है।"
           }
         }
       }
@@ -61130,6 +61130,391 @@
           "stringUnit": {
             "state": "translated",
             "value": "मुख्य बनाएँ"
+          }
+        }
+      }
+    },
+    "profile_info": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal information"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thông tin cá nhân"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "个人信息"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Información personal"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informations personnelles"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Persönliche Angaben"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informações pessoais"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Личные данные"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "個人情報"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "개인 정보"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informasi pribadi"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "निजी जानकारी"
+          }
+        }
+      }
+    },
+    "profile_view_of": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View %@'s profile"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xem hồ sơ của %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看%@的个人资料"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver el perfil de %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voir le profil de %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profil von %@ ansehen"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver o perfil de %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть профиль: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@さんのプロフィールを表示"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@님의 프로필 보기"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lihat profil %@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ की प्रोफ़ाइल देखें"
+          }
+        }
+      }
+    },
+    "profile_not_found": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Member not found"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không tìm thấy thành viên"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找不到该成员"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontró al miembro"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Membre introuvable"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mitglied nicht gefunden"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Membro não encontrado"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Участник не найден"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メンバーが見つかりません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "멤버를 찾을 수 없습니다"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anggota tidak ditemukan"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सदस्य नहीं मिला"
+          }
+        }
+      }
+    },
+    "profile_account_copied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account number copied"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã sao chép số tài khoản"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "账号已复制"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Número de cuenta copiado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Numéro de compte copié"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontonummer kopiert"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Número da conta copiado"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Номер счёта скопирован"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "口座番号をコピーしました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계좌번호를 복사했습니다"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nomor rekening disalin"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "खाता नंबर कॉपी हो गया"
+          }
+        }
+      }
+    },
+    "bank_none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No bank accounts."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa có tài khoản nào."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有银行账户。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay cuentas bancarias."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun compte bancaire."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Bankkonten."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhuma conta bancária."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Банковских счетов нет."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "口座はまだありません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "은행 계좌가 없습니다."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belum ada rekening bank."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कोई बैंक अकाउंट नहीं।"
           }
         }
       }

@@ -3049,9 +3049,9 @@
     "Manage payroll",
     "Quản lý lương"
   ],
-  "nav_payroll": [
-    "Pay and bank accounts",
-    "Lương và tài khoản"
+  "payroll_title": [
+    "Payroll",
+    "Lương"
   ],
   "payroll_net": [
     "Take-home pay",
@@ -3098,8 +3098,8 @@
     "Tài khoản ngân hàng"
   ],
   "bank_hint": [
-    "Your pay goes to the primary account. Only you can edit these; payroll managers can see them.",
-    "Lương được chuyển vào tài khoản chính. Chỉ bạn sửa được, người quản lý lương xem được."
+    "Everyone in the workspace can see these on your profile. Only you can edit them. Your pay goes to the primary account.",
+    "Ai trong workspace cũng xem được trên hồ sơ của bạn. Chỉ bạn sửa được. Lương được chuyển vào tài khoản chính."
   ],
   "bank_empty": [
     "Add an account to be paid.",
@@ -3132,6 +3132,26 @@
   "bank_make_primary": [
     "Make primary",
     "Đặt làm tài khoản chính"
+  ],
+  "profile_info": [
+    "Personal information",
+    "Thông tin cá nhân"
+  ],
+  "profile_view_of": [
+    "View %s's profile",
+    "Xem hồ sơ của %s"
+  ],
+  "profile_not_found": [
+    "Member not found",
+    "Không tìm thấy thành viên"
+  ],
+  "profile_account_copied": [
+    "Account number copied",
+    "Đã sao chép số tài khoản"
+  ],
+  "bank_none": [
+    "No bank accounts.",
+    "Chưa có tài khoản nào."
   ],
   "lang_code": [
     "en",

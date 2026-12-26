@@ -1972,6 +1972,20 @@ data class MemberCalendarResponse(
 )
 
 @Serializable
+data class MemberProfileResponse(
+    val alias: String? = null,
+    val avatar: String? = null,
+    val bio: String? = null,
+    val birthday: String? = null,
+    val email: String? = null,
+    val name: String? = null,
+    val nickname: String? = null,
+    val phone: String? = null,
+    val role: WorkspaceRole? = null,
+    val userId: String? = null,
+)
+
+@Serializable
 data class MemberRolesResponse(
     val roleIds: List<String>? = null,
     val userId: String? = null,

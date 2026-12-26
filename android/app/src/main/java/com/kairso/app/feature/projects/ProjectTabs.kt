@@ -561,7 +561,7 @@ fun StatsTab(projectId: String) {
                             ListRow(
                                 m.memberName.orEmpty(),
                                 subtitle = "${stringResource(R.string.stats_done)} ${m.done ?: 0}/${m.totalTasks ?: 0} · ${stringResource(R.string.stats_overdue)} ${m.totalOverdue ?: 0} · ${stringResource(R.string.stats_estimate)} ${fmtHours(m.totalEstimation)}",
-                                leading = { Avatar(m.memberName, url = m.memberAvatar, size = 32.dp) },
+                                leading = { Avatar(m.memberName, url = m.memberAvatar, size = 32.dp, profileId = m.memberId) },
                             )
                         }
                     }

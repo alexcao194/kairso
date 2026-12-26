@@ -42,7 +42,7 @@ struct SettingsView: View {
     var body: some View {
         List {
             Section {
-                Button { router.go(.settingsSection("profile")) } label: {
+                Button { router.go(.profile(nil)) } label: {
                     HStack(spacing: 12) {
                         AvatarView(name: ws.me?.name, url: ws.me?.avatar, size: 44)
                         VStack(alignment: .leading) { Text(ws.me?.name ?? "").font(.headline).foregroundStyle(K.ink); Text(ws.me?.email ?? "").font(.caption).foregroundStyle(K.inkFaint) }
@@ -54,7 +54,7 @@ struct SettingsView: View {
                 if !visible.isEmpty {
                     Section(L(title)) {
                         ForEach(visible) { s in
-                            Button { router.go(.settingsSection(s.key)) } label: {
+                            Button { router.go(s.key == "profile" ? .profile(nil) : .settingsSection(s.key)) } label: {
                                 HStack(spacing: 12) { IconTile(systemImage: s.icon, hue: s.hue); Text(L(s.labelKey)).foregroundStyle(K.ink) }
                             }
                         }
@@ -89,7 +89,7 @@ struct SettingsSectionView: View {
             default: AboutSection()
             }
         }
-        .navigationTitle(L(groups.flatMap(\.1).first { $0.key == section }?.labelKey ?? "settings_title"))
+        .navigationTitle(L(section == "profile" ? "profile_info" : groups.flatMap(\.1).first { $0.key == section }?.labelKey ?? "settings_title"))
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -317,6 +317,7 @@ extension WorkspaceMemberResponse: Identifiable { var id: String { userId ?? inv
 private struct MembersSection: View {
     @EnvironmentObject private var app: AppModel
     @EnvironmentObject private var ws: WorkspaceContext
+    @EnvironmentObject private var router: Router
     @StateObject private var members = Query<[WorkspaceMemberResponse]>()
     @StateObject private var customRoles = Query<[RoleResponse]>()
     @State private var inviting = false
@@ -346,9 +347,11 @@ private struct MembersSection: View {
                 ForEach(list) { m in
                     let pending = m.status?.rawValue == "pending"
                     let roles = held[m.userId ?? ""] ?? []
-                    Button { if canEditBuiltin(m) || canAssignCustom(m) { target = m } } label: {
+                    Button {
+                        if canEditBuiltin(m) || canAssignCustom(m) { target = m } else if !pending, let uid = m.userId { router.go(.profile(uid)) }
+                    } label: {
                         HStack(spacing: 10) {
-                            AvatarView(name: m.userName, url: m.userAvatar, size: 36)
+                            AvatarView(name: m.userName, url: m.userAvatar, size: 36, profileId: pending ? nil : m.userId)
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(m.userName ?? m.userAlias ?? "").foregroundStyle(K.ink)
                                 Text([m.userAlias.map { "@\($0)" }, pending ? L("settings_invite_pending") : nil].compactMap { $0 }.joined(separator: " · ")).font(.caption).foregroundStyle(K.inkFaint)
@@ -781,7 +784,7 @@ private struct AuditSection: View {
                 if list.isEmpty { Text(L("task_no_history")).foregroundStyle(K.inkFaint) }
                 ForEach(list, id: \.id) { h in
                     HStack(alignment: .top) {
-                        AvatarView(name: h.changedBy?.name, url: h.changedBy?.avatar, size: 28)
+                        AvatarView(name: h.changedBy?.name, url: h.changedBy?.avatar, size: 28, profileId: h.changedBy?.id)
                         VStack(alignment: .leading) {
                             Text(L("common_changed_from_to", h.field ?? "", h.oldValue ?? "—", h.newValue ?? "—")).font(.subheadline)
                             Text("\(h.changedBy?.name ?? "") · \(relativeTime(h.createdAt))").font(.caption).foregroundStyle(K.inkFaint)

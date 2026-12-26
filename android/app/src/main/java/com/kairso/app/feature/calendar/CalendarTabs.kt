@@ -311,7 +311,7 @@ fun RequestsTab() {
                     ListRow(
                         r.memberName.orEmpty(),
                         subtitle = "${fmtDateTime(r.checkInAt)} → ${r.checkOutAt?.let { fmtTime(it) } ?: "—"}\n${r.reason.orEmpty()}",
-                        leading = { Avatar(r.memberName, url = r.memberAvatar, size = 32.dp) },
+                        leading = { Avatar(r.memberName, url = r.memberAvatar, size = 32.dp, profileId = r.memberId) },
                     )
                     Row(Modifier.padding(start = 12.dp, bottom = 8.dp)) {
                         TextButton(onClick = { actions.run { app.api.approveCheckRequest(ws.id, r.id.orEmpty()); data.refresh() } }) { Text(stringResource(R.string.common_approve)) }
@@ -436,7 +436,7 @@ private fun ReportCard(r: com.kairso.app.data.api.generated.DailyReportResponse,
     KCard(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (showMember) { Avatar(r.memberName, url = r.memberAvatar, size = 24.dp); Spacer(Modifier.width(8.dp)); Text(r.memberName.orEmpty(), style = MaterialTheme.typography.labelLarge) }
+                if (showMember) { Avatar(r.memberName, url = r.memberAvatar, size = 24.dp, profileId = r.memberId); Spacer(Modifier.width(8.dp)); Text(r.memberName.orEmpty(), style = MaterialTheme.typography.labelLarge) }
                 Spacer(Modifier.weight(1f))
                 Mono(fmtDate(r.date))
             }
@@ -473,7 +473,7 @@ fun TeamTab() {
         if (byMember.isEmpty()) item { EmptyState(stringResource(R.string.cal_no_requests)) }
         items(byMember.entries.toList(), key = { "pm" + it.key }) { (memberId, days) ->
             KCard(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
-                ListRow(days.first().memberName.orEmpty(), subtitle = days.joinToString(", ") { fmtDayMonth(it.date) }, leading = { Avatar(days.first().memberName, url = days.first().memberAvatar, size = 32.dp) })
+                ListRow(days.first().memberName.orEmpty(), subtitle = days.joinToString(", ") { fmtDayMonth(it.date) }, leading = { Avatar(days.first().memberName, url = days.first().memberAvatar, size = 32.dp, profileId = memberId) })
                 Row(Modifier.padding(start = 12.dp, bottom = 8.dp)) {
                     TextButton(onClick = { actions.run { app.api.approveAllWorkSchedules(ws.id, memberId); data.refresh() } }) { Text(stringResource(R.string.cal_approve_all)) }
                     TextButton(onClick = {
@@ -489,7 +489,7 @@ fun TeamTab() {
         if (cal.isEmpty()) item { EmptyState(stringResource(R.string.cal_team_empty)) }
         items(cal, key = { "c" + it.memberId }) { m ->
             Row(Modifier.fillMaxWidth().background(K.colors.surface).padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Avatar(m.memberName, url = m.memberAvatar, size = 28.dp)
+                Avatar(m.memberName, url = m.memberAvatar, size = 28.dp, profileId = m.memberId)
                 Spacer(Modifier.width(8.dp))
                 Text(m.memberName.orEmpty(), modifier = Modifier.weight(1f), maxLines = 1)
                 (0..6).forEach { i ->
@@ -509,7 +509,7 @@ fun TeamTab() {
                 ListRow(
                     s.memberName.orEmpty(),
                     subtitle = "${stringResource(R.string.cal_stats_hours)} ${fmtHours(s.attendanceHours)}/${fmtHours(s.registeredHours)}h · ${stringResource(R.string.cal_stats_late_days)} ${s.lateDays ?: 0} · ${stringResource(R.string.cal_stats_early_days)} ${s.earlyLeaveDays ?: 0}",
-                    leading = { Avatar(s.memberName, url = s.memberAvatar, size = 28.dp) },
+                    leading = { Avatar(s.memberName, url = s.memberAvatar, size = 28.dp, profileId = s.memberId) },
                 )
             }
         }
@@ -538,7 +538,7 @@ fun LateTab() {
                 ListRow(
                     log.lateUser?.name.orEmpty(),
                     subtitle = listOfNotNull(fmtDateTime(log.lateTime), log.content, log.estimate?.let { stringResource(R.string.common_hours_short, fmtHours(it)) }, log.creator?.name?.let { stringResource(R.string.common_by, it) }).joinToString(" · "),
-                    leading = { Avatar(log.lateUser?.name, url = log.lateUser?.avatar, size = 32.dp) },
+                    leading = { Avatar(log.lateUser?.name, url = log.lateUser?.avatar, size = 32.dp, profileId = log.lateUser?.id) },
                     trailing = if (ws.isAdmin) ({ IconButton(onClick = { deleting = log.id }) { Icon(Solar.Trash, stringResource(R.string.common_delete), tint = K.colors.inkFaint) } }) else null,
                 )
                 KDivider()

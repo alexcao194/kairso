@@ -324,7 +324,7 @@ private fun ChartNodeRow(
                 Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(hue?.vivid ?: K.colors.accent), contentAlignment = Alignment.Center) {
                     Icon(Solar.UsersGroup, null, tint = Color.White, modifier = Modifier.size(18.dp))
                 }
-            } else Avatar(name, url = member?.userAvatar, size = 34.dp, seed = node.userId)
+            } else Avatar(name, url = member?.userAvatar, size = 34.dp, seed = node.userId, profileId = node.userId)
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(name, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = if (unit) FontWeight.SemiBold else FontWeight.Medium), maxLines = 1, overflow = TextOverflow.Ellipsis, color = if (unit) hue?.ink ?: K.colors.ink else K.colors.ink)
@@ -369,6 +369,10 @@ private fun PersonSheet(
                     Text(seat, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                     if (onShowSeat != null) TextButton(onClick = onShowSeat) { Text(stringResource(R.string.org_tab_office)) }
                 }
+            }
+            if (!seed.isNullOrEmpty()) {
+                val nav = LocalNav.current
+                SecondaryButton(stringResource(R.string.profile_view_of, name), icon = Solar.User, modifier = Modifier.fillMaxWidth(), onClick = { onDismiss(); nav.profile(seed) })
             }
             actions?.invoke()
         }

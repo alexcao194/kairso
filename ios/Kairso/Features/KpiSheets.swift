@@ -50,7 +50,7 @@ struct KpiSheetsTab: View {
                 ForEach(all.filter { $0.canSign == true } + all.filter { $0.canSign != true }) { s in
                     Button { router.go(.kpiSheet(s.id, month)) } label: {
                         HStack(spacing: 10) {
-                            AvatarView(name: s.memberName, url: s.memberAvatar, size: 32)
+                            AvatarView(name: s.memberName, url: s.memberAvatar, size: 32, profileId: s.memberId)
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(s.memberName ?? "").foregroundStyle(K.ink)
                                 SheetStatus(sheet: s)

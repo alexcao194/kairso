@@ -261,7 +261,7 @@ private struct ChartNodeRow: View {
                     RoundedRectangle(cornerRadius: 9).fill(hue?.vivid ?? K.accent).frame(width: 34, height: 34)
                         .overlay(Image(systemName: "person.3.fill").font(.caption).foregroundStyle(.white))
                 } else {
-                    AvatarView(name: name, url: member?.userAvatar, size: 34, seed: node.userId)
+                    AvatarView(name: name, url: member?.userAvatar, size: 34, seed: node.userId, profileId: node.userId)
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(name).font(.body.weight(unit ? .semibold : .medium)).foregroundStyle(unit ? (hue?.ink ?? K.ink) : K.ink).lineLimit(1)
@@ -296,6 +296,7 @@ private struct PersonSheet<Actions: View>: View {
     let seat: String?
     var onShowSeat: (() -> Void)?
     @ViewBuilder var actions: () -> Actions
+    @EnvironmentObject private var router: Router
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -321,6 +322,12 @@ private struct PersonSheet<Actions: View>: View {
                             Spacer()
                             if let onShowSeat { Button(L("org_tab_office"), action: onShowSeat) }
                         }
+                    }
+                    if let seed, !seed.isEmpty {
+                        Button { dismiss(); router.go(.profile(seed)) } label: {
+                            Label(L("profile_view_of", name), systemImage: "person.crop.circle").frame(maxWidth: .infinity)
+                        }
+                        .secondaryAction()
                     }
                     actions()
                 }

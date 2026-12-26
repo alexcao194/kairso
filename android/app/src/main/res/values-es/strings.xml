@@ -796,7 +796,7 @@
     <string name="org_kpi_controller">Revisor de KPI: %1$s</string>
     <string name="org_kpi_approver">Aprobador de KPI: %1$s</string>
     <string name="perm_payroll_manage">Gestionar nómina</string>
-    <string name="nav_payroll">Pago y cuentas bancarias</string>
+    <string name="payroll_title">Nómina</string>
     <string name="payroll_net">Pago neto</string>
     <string name="payroll_salary">Salario mensual</string>
     <string name="payroll_hours">Horas de presencia</string>
@@ -808,7 +808,7 @@
     <string name="payroll_provisional">Provisional. Las horas y el KPI siguen cambiando hasta que se cierre el mes.</string>
     <string name="payroll_no_salary">Aún no se te ha fijado un salario. Pregunta a quien gestiona la nómina.</string>
     <string name="bank_accounts">Cuentas bancarias</string>
-    <string name="bank_hint">Tu pago va a la cuenta principal. Solo tú puedes editarlas; los gestores de nómina pueden verlas.</string>
+    <string name="bank_hint">Todos en el espacio de trabajo pueden verlas en tu perfil. Solo tú puedes editarlas. Tu pago se ingresa en la cuenta principal.</string>
     <string name="bank_empty">Añade una cuenta para recibir tu pago.</string>
     <string name="bank_add">Añadir cuenta</string>
     <string name="bank_name">Banco</string>
@@ -817,6 +817,11 @@
     <string name="bank_branch">Sucursal</string>
     <string name="bank_primary">Principal</string>
     <string name="bank_make_primary">Usar como principal</string>
+    <string name="profile_info">Información personal</string>
+    <string name="profile_view_of">Ver el perfil de %1$s</string>
+    <string name="profile_not_found">No se encontró al miembro</string>
+    <string name="profile_account_copied">Número de cuenta copiado</string>
+    <string name="bank_none">No hay cuentas bancarias.</string>
     <string name="lang_code">es</string>
     <string name="file_meeting">Acta-de-reunion</string>
     <string name="file_quote">Cotizacion</string>

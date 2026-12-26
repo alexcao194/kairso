@@ -147,7 +147,7 @@ private fun KpiTab(month: YearMonth, onMonth: (YearMonth) -> Unit) {
                     ListRow(
                         m.memberName.orEmpty(),
                         subtitle = "${stringResource(R.string.kpi_progress)} ${fmtNumber(m.progress?.kpi)} · ${stringResource(R.string.kpi_quality)} ${fmtNumber(m.quality?.kpi)} · ${stringResource(R.string.kpi_attitude)} ${fmtNumber(m.attitude?.kpi)}",
-                        leading = { Avatar(m.memberName, url = m.memberAvatar, size = 32.dp) },
+                        leading = { Avatar(m.memberName, url = m.memberAvatar, size = 32.dp, profileId = m.memberId) },
                         trailing = { Text(fmtNumber(m.totalKpi), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = K.colors.accentInk) },
                         onClick = { nav.member(m.memberId.orEmpty()) },
                     )
@@ -242,7 +242,7 @@ private fun TaskStatsTab(month: YearMonth, onMonth: (YearMonth) -> Unit) {
                                 ListRow(
                                     m.memberName.orEmpty(),
                                     subtitle = "${stringResource(R.string.stats_done)} ${m.done ?: 0}/${m.totalTasks ?: 0} · ${stringResource(R.string.stats_overdue)} ${m.totalOverdue ?: 0} · ${stringResource(R.string.stats_bugs)} ${fmtHours(m.totalBug)}",
-                                    leading = { Avatar(m.memberName, url = m.memberAvatar, size = 32.dp) },
+                                    leading = { Avatar(m.memberName, url = m.memberAvatar, size = 32.dp, profileId = m.memberId) },
                                 )
                             }
                         }

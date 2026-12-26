@@ -100,7 +100,7 @@ private fun ThreadRow(t: ThreadResponse, onClick: () -> Unit) {
     val c = t.latestComment
     val unread = (t.unreadCommentCount ?: 0) > 0
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp)) {
-        Avatar(c?.authorName, url = c?.authorAvatar, size = 36.dp)
+        Avatar(c?.authorName, url = c?.authorAvatar, size = 36.dp, profileId = c?.authorId)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {

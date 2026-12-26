@@ -780,6 +780,10 @@ class KairsoApi(private val http: ApiClient) {
     suspend fun updateMemberRoleInWorkspace(workspaceId: String, userId: String, body: UpdateMemberRoleRequest): WorkspaceMemberResponse =
         http.send<WorkspaceMemberResponse>("PATCH", "/v1/workspaces/${http.seg(workspaceId)}/members/${http.seg(userId)}", listOf(), http.encode(body))
 
+    /** A member's profile — `GET /v1/workspaces/{workspaceId}/members/{userId}/profile` */
+    suspend fun aMembersProfile(workspaceId: String, userId: String): MemberProfileResponse =
+        http.send<MemberProfileResponse>("GET", "/v1/workspaces/${http.seg(workspaceId)}/members/${http.seg(userId)}/profile", listOf(), null)
+
     /** Set a member's custom roles — `PUT /v1/workspaces/{workspaceId}/members/{userId}/roles` */
     suspend fun setAMembersCustomRoles(workspaceId: String, userId: String, body: SetMemberRolesRequest): MemberRolesResponse =
         http.send<MemberRolesResponse>("PUT", "/v1/workspaces/${http.seg(workspaceId)}/members/${http.seg(userId)}/roles", listOf(), http.encode(body))

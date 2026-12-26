@@ -3303,6 +3303,32 @@ struct MemberCalendarResponse: Codable, Hashable, Sendable {
     }
 }
 
+struct MemberProfileResponse: Codable, Hashable, Sendable {
+    var alias: String?
+    var avatar: String?
+    var bio: String?
+    var birthday: String?
+    var email: String?
+    var name: String?
+    var nickname: String?
+    var phone: String?
+    var role: WorkspaceRole?
+    var userId: String?
+
+    init(alias: String? = nil, avatar: String? = nil, bio: String? = nil, birthday: String? = nil, email: String? = nil, name: String? = nil, nickname: String? = nil, phone: String? = nil, role: WorkspaceRole? = nil, userId: String? = nil) {
+        self.alias = alias
+        self.avatar = avatar
+        self.bio = bio
+        self.birthday = birthday
+        self.email = email
+        self.name = name
+        self.nickname = nickname
+        self.phone = phone
+        self.role = role
+        self.userId = userId
+    }
+}
+
 struct MemberRolesResponse: Codable, Hashable, Sendable {
     var roleIds: [String]?
     var userId: String?

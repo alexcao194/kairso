@@ -100,7 +100,7 @@ internal fun KpiSheetsTab(month: YearMonth, onMonth: (YearMonth) -> Unit) {
                     KCard(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
                         ListRow(
                             s.memberName.orEmpty(),
-                            leading = { Avatar(s.memberName, url = s.memberAvatar, size = 32.dp) },
+                            leading = { Avatar(s.memberName, url = s.memberAvatar, size = 32.dp, profileId = s.memberId) },
                             trailing = { Text(fmtNumber(s.totalKpi) + "%", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = K.colors.accentInk) },
                             below = { SheetStatus(s) },
                             onClick = { nav.go("kpi-sheet/${s.memberId}?month=$month") },

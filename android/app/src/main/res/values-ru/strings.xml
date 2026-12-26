@@ -806,7 +806,7 @@
     <string name="org_kpi_controller">Проверяющий KPI: %1$s</string>
     <string name="org_kpi_approver">Утверждающий KPI: %1$s</string>
     <string name="perm_payroll_manage">Управление зарплатами</string>
-    <string name="nav_payroll">Зарплата и счета</string>
+    <string name="payroll_title">Зарплата</string>
     <string name="payroll_net">К выплате</string>
     <string name="payroll_salary">Месячный оклад</string>
     <string name="payroll_hours">Часы на месте</string>
@@ -818,7 +818,7 @@
     <string name="payroll_provisional">Предварительный расчёт. Часы и KPI меняются, пока месяц не закрыт.</string>
     <string name="payroll_no_salary">Вам ещё не задан оклад. Обратитесь к тому, кто управляет зарплатами.</string>
     <string name="bank_accounts">Банковские счета</string>
-    <string name="bank_hint">Выплаты поступают на основной счёт. Изменять счета можете только вы, ответственные за зарплату могут их видеть.</string>
+    <string name="bank_hint">Их видят все участники рабочего пространства в вашем профиле. Изменять их можете только вы. Зарплата приходит на основной счёт.</string>
     <string name="bank_empty">Добавьте счёт, чтобы получать зарплату.</string>
     <string name="bank_add">Добавить счёт</string>
     <string name="bank_name">Банк</string>
@@ -827,6 +827,11 @@
     <string name="bank_branch">Отделение</string>
     <string name="bank_primary">Основной</string>
     <string name="bank_make_primary">Сделать основным</string>
+    <string name="profile_info">Личные данные</string>
+    <string name="profile_view_of">Открыть профиль: %1$s</string>
+    <string name="profile_not_found">Участник не найден</string>
+    <string name="profile_account_copied">Номер счёта скопирован</string>
+    <string name="bank_none">Банковских счетов нет.</string>
     <string name="lang_code">ru</string>
     <string name="file_meeting">Протокол-встречи</string>
     <string name="file_quote">КП</string>

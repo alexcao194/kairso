@@ -796,7 +796,7 @@
     <string name="org_kpi_controller">Revisor de KPI: %1$s</string>
     <string name="org_kpi_approver">Aprovador de KPI: %1$s</string>
     <string name="perm_payroll_manage">Gerenciar folha de pagamento</string>
-    <string name="nav_payroll">Pagamento e contas bancárias</string>
+    <string name="payroll_title">Folha de pagamento</string>
     <string name="payroll_net">Valor líquido</string>
     <string name="payroll_salary">Salário mensal</string>
     <string name="payroll_hours">Horas de presença</string>
@@ -808,7 +808,7 @@
     <string name="payroll_provisional">Provisório. As horas e o KPI ainda mudam até o fechamento do mês.</string>
     <string name="payroll_no_salary">Ainda não há salário definido para você. Fale com quem gerencia a folha de pagamento.</string>
     <string name="bank_accounts">Contas bancárias</string>
-    <string name="bank_hint">Seu pagamento vai para a conta principal. Só você pode editá-las; os gestores da folha podem vê-las.</string>
+    <string name="bank_hint">Todos no workspace podem vê-las no seu perfil. Só você pode editá-las. Seu pagamento vai para a conta principal.</string>
     <string name="bank_empty">Adicione uma conta para receber.</string>
     <string name="bank_add">Adicionar conta</string>
     <string name="bank_name">Banco</string>
@@ -817,6 +817,11 @@
     <string name="bank_branch">Agência</string>
     <string name="bank_primary">Principal</string>
     <string name="bank_make_primary">Tornar principal</string>
+    <string name="profile_info">Informações pessoais</string>
+    <string name="profile_view_of">Ver o perfil de %1$s</string>
+    <string name="profile_not_found">Membro não encontrado</string>
+    <string name="profile_account_copied">Número da conta copiado</string>
+    <string name="bank_none">Nenhuma conta bancária.</string>
     <string name="lang_code">pt</string>
     <string name="file_meeting">Ata-de-reuniao</string>
     <string name="file_quote">Orcamento</string>

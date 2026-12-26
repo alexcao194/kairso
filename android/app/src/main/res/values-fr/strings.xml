@@ -796,7 +796,7 @@
     <string name="org_kpi_controller">Vérificateur KPI : %1$s</string>
     <string name="org_kpi_approver">Approbateur KPI : %1$s</string>
     <string name="perm_payroll_manage">Gérer la paie</string>
-    <string name="nav_payroll">Paie et comptes bancaires</string>
+    <string name="payroll_title">Paie</string>
     <string name="payroll_net">Net à payer</string>
     <string name="payroll_salary">Salaire mensuel</string>
     <string name="payroll_hours">Heures de présence</string>
@@ -808,7 +808,7 @@
     <string name="payroll_provisional">Provisoire. Les heures et les KPI évoluent encore jusqu’à la clôture du mois.</string>
     <string name="payroll_no_salary">Aucun salaire n’a encore été défini pour vous. Adressez-vous à la personne qui gère la paie.</string>
     <string name="bank_accounts">Comptes bancaires</string>
-    <string name="bank_hint">Votre paie est versée sur le compte principal. Vous seul pouvez modifier ces comptes ; les gestionnaires de paie peuvent les voir.</string>
+    <string name="bank_hint">Tous les membres de l’espace de travail peuvent les voir sur votre profil. Vous seul pouvez les modifier. Votre paie est versée sur le compte principal.</string>
     <string name="bank_empty">Ajoutez un compte pour être payé.</string>
     <string name="bank_add">Ajouter un compte</string>
     <string name="bank_name">Banque</string>
@@ -817,6 +817,11 @@
     <string name="bank_branch">Agence</string>
     <string name="bank_primary">Principal</string>
     <string name="bank_make_primary">Définir comme principal</string>
+    <string name="profile_info">Informations personnelles</string>
+    <string name="profile_view_of">Voir le profil de %1$s</string>
+    <string name="profile_not_found">Membre introuvable</string>
+    <string name="profile_account_copied">Numéro de compte copié</string>
+    <string name="bank_none">Aucun compte bancaire.</string>
     <string name="lang_code">fr</string>
     <string name="file_meeting">Compte-rendu-reunion</string>
     <string name="file_quote">Devis</string>

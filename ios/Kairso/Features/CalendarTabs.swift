@@ -253,7 +253,7 @@ struct RequestsTab: View {
                     Section(L("cal_to_review")) {
                         ForEach(pending, id: \.id) { r in
                             VStack(alignment: .leading, spacing: 6) {
-                                HStack { AvatarView(name: r.memberName, url: r.memberAvatar, size: 30); Text(r.memberName ?? "").font(.headline) }
+                                HStack { AvatarView(name: r.memberName, url: r.memberAvatar, size: 30, profileId: r.memberId); Text(r.memberName ?? "").font(.headline) }
                                 Text("\(fmtDateTime(r.checkInAt)) → \(r.checkOutAt.map { fmtTime($0) } ?? "—")").font(.subheadline)
                                 if let reason = r.reason { Text(reason).font(.caption).foregroundStyle(K.inkMuted) }
                                 HStack {
@@ -395,7 +395,7 @@ private struct ReportRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
-                if showMember { AvatarView(name: r.memberName, url: r.memberAvatar, size: 24); Text(r.memberName ?? "").font(.subheadline.weight(.semibold)) }
+                if showMember { AvatarView(name: r.memberName, url: r.memberAvatar, size: 24, profileId: r.memberId); Text(r.memberName ?? "").font(.subheadline.weight(.semibold)) }
                 Spacer()
                 Mono(fmtDate(r.date))
             }
@@ -426,7 +426,7 @@ struct TeamTab: View {
                     ForEach(Array(byMember.keys).sorted(), id: \.self) { mid in
                         let days = byMember[mid] ?? []
                         VStack(alignment: .leading, spacing: 6) {
-                            HStack { AvatarView(name: days.first?.memberName, url: days.first?.memberAvatar, size: 30); Text(days.first?.memberName ?? "").font(.headline) }
+                            HStack { AvatarView(name: days.first?.memberName, url: days.first?.memberAvatar, size: 30, profileId: mid); Text(days.first?.memberName ?? "").font(.headline) }
                             Text(days.map { fmtDayMonth($0.date) }.joined(separator: ", ")).font(.caption).foregroundStyle(K.inkFaint)
                             HStack {
                                 Button(L("cal_approve_all")) { act { _ = try await app.api.approveAllWorkSchedules(workspaceId: ws.id, memberId: mid) } }.buttonStyle(.borderedProminent)
@@ -442,7 +442,7 @@ struct TeamTab: View {
                     if cal.isEmpty { Text(L("cal_team_empty")).foregroundStyle(K.inkFaint) }
                     ForEach(cal, id: \.memberId) { m in
                         HStack {
-                            AvatarView(name: m.memberName, url: m.memberAvatar, size: 28)
+                            AvatarView(name: m.memberName, url: m.memberAvatar, size: 28, profileId: m.memberId)
                             Text(m.memberName ?? "").lineLimit(1)
                             Spacer()
                             ForEach(0..<7, id: \.self) { i in
@@ -457,7 +457,7 @@ struct TeamTab: View {
                     Section(L("cal_stats_title")) {
                         ForEach(members, id: \.memberId) { s in
                             HStack {
-                                AvatarView(name: s.memberName, url: s.memberAvatar, size: 28)
+                                AvatarView(name: s.memberName, url: s.memberAvatar, size: 28, profileId: s.memberId)
                                 VStack(alignment: .leading) {
                                     Text(s.memberName ?? "")
                                     Text("\(L("cal_stats_hours")) \(fmtHours(s.attendanceHours))/\(fmtHours(s.registeredHours))h · \(L("cal_stats_late_days")) \(s.lateDays ?? 0) · \(L("cal_stats_early_days")) \(s.earlyLeaveDays ?? 0)")
@@ -498,7 +498,7 @@ struct LateTab: View {
                 if l.isEmpty { Text(L("cal_late_empty")).foregroundStyle(K.inkFaint) }
                 ForEach(l, id: \.id) { log in
                     HStack(alignment: .top) {
-                        AvatarView(name: log.lateUser?.name, url: log.lateUser?.avatar, size: 32)
+                        AvatarView(name: log.lateUser?.name, url: log.lateUser?.avatar, size: 32, profileId: log.lateUser?.id)
                         VStack(alignment: .leading) {
                             Text(log.lateUser?.name ?? "")
                             Text([fmtDateTime(log.lateTime), log.content, log.estimate.map { hoursShort($0) }, log.creator?.name.map { L("common_by", $0) }].compactMap { $0 }.joined(separator: " · "))

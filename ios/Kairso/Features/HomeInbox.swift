@@ -251,7 +251,7 @@ private struct ThreadRow: View {
         let c = t.latestComment
         let unread = (t.unreadCommentCount ?? 0) > 0
         HStack(alignment: .top, spacing: 12) {
-            AvatarView(name: c?.authorName, url: c?.authorAvatar, size: 36)
+            AvatarView(name: c?.authorName, url: c?.authorAvatar, size: 36, profileId: c?.authorId)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     StatusDot(status: t.status)
