@@ -416,6 +416,18 @@
     <string name="cal_report_issues">이슈 / 장애 요소</string>
     <string name="cal_report_empty">아직 보고가 없습니다.</string>
     <string name="cal_team_empty">이번 주에는 일정이 없습니다.</string>
+    <string name="team_working">근무 중</string>
+    <string name="team_done_today">퇴근함</string>
+    <string name="team_done">출근 완료</string>
+    <string name="team_absent_today">미출근</string>
+    <string name="team_absent">결근</string>
+    <string name="team_waiting_today">근무 시작 전</string>
+    <string name="team_waiting">예정됨</string>
+    <string name="team_off">근무 없음</string>
+    <string name="team_day">일</string>
+    <string name="team_no_match">필터와 일치하는 멤버가 없습니다</string>
+    <string name="team_no_data">아직 데이터가 없습니다</string>
+    <string name="team_late_min">%1$d분 지각</string>
     <string name="cal_late_new">지각 기록</string>
     <string name="cal_late_who">지각한 사람</string>
     <string name="cal_late_time">도착 시각</string>
@@ -802,11 +814,18 @@
     <string name="profile_not_found">멤버를 찾을 수 없습니다</string>
     <string name="profile_account_copied">계좌번호를 복사했습니다</string>
     <string name="bank_none">은행 계좌가 없습니다.</string>
+    <string name="bank_qr">QR 코드</string>
+    <string name="bank_qr_add">QR 이미지 업로드</string>
+    <string name="bank_qr_change">QR 이미지 변경</string>
+    <string name="bank_qr_remove">QR 이미지 제거</string>
+    <string name="bank_qr_hint">은행 앱에서 저장한 입금용 QR 코드입니다.</string>
+    <string name="bank_qr_share">저장 또는 공유</string>
     <string name="lang_code">ko</string>
     <string name="file_meeting">회의록</string>
     <string name="file_quote">견적서</string>
     <string name="file_kpi">KPI-평가표</string>
     <string name="permission_camera">Kairso는 작업과 댓글에 사진을 첨부하기 위해 카메라를 사용합니다.</string>
     <string name="permission_location">Kairso는 출근 또는 퇴근할 때 사무실까지의 거리를 확인합니다.</string>
+    <string name="permission_photos_add">저장을 선택하면 Kairso가 은행 QR 이미지를 사진에 저장합니다.</string>
     <string name="permission_photos">Kairso는 선택한 사진을 작업과 댓글에 첨부합니다.</string>
 </resources>

@@ -27,6 +27,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -35,7 +36,9 @@ import com.kairso.app.R
 import com.kairso.app.data.api.generated.BankAccountResponse
 import com.kairso.app.data.api.generated.MyPayResponse
 import com.kairso.app.data.api.generated.SaveBankAccountRequest
+import com.kairso.app.data.readPicked
 import com.kairso.app.data.realtime.Topic
+import com.kairso.app.data.upload
 import com.kairso.app.domain.fmtNumber
 import com.kairso.app.domain.formatMoney
 import com.kairso.app.feature.analytics.MonthSwitcher
@@ -63,6 +66,7 @@ fun MyPayList(modifier: Modifier = Modifier, top: LazyListScope.() -> Unit) {
     val app = LocalApp.current
     val ws = LocalWorkspace.current
     val actions = rememberActions()
+    val ctx = LocalContext.current
     var monthKey by rememberSaveable { mutableStateOf(YearMonth.now().toString()) }
     val pay = rememberQuery(ws.id, monthKey, topics = setOf(Topic.PAYROLL)) { app.api.myPayOfAMonth(ws.id, monthKey) }
     val accounts = rememberQuery(ws.id, topics = setOf(Topic.PAYROLL)) { app.api.myBankAccounts(ws.id) }
@@ -95,6 +99,7 @@ fun MyPayList(modifier: Modifier = Modifier, top: LazyListScope.() -> Unit) {
         items(accounts.data.orEmpty(), key = { it.id.orEmpty() }) { a ->
             KCard(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
                 BankAccountRow(a, onClick = { editing = a }) {
+                    BankQrButton(a)
                     IconButton(onClick = { deleting = a }) { Icon(Solar.Trash, stringResource(R.string.common_delete), tint = K.colors.inkFaint) }
                 }
             }
@@ -104,6 +109,7 @@ fun MyPayList(modifier: Modifier = Modifier, top: LazyListScope.() -> Unit) {
         // The only account, or the current primary, stays primary until another one takes over.
         val locked = a.isPrimary == true
         var primary by remember(a) { mutableStateOf(locked) }
+        var qr by remember(a) { mutableStateOf<QrChoice>(QrChoice.Keep) }
         FormDialog(
             stringResource(if (a.id == null) R.string.bank_add else R.string.common_edit),
             listOf(
@@ -114,14 +120,20 @@ fun MyPayList(modifier: Modifier = Modifier, top: LazyListScope.() -> Unit) {
             ),
             onDismiss = { editing = null },
             extra = {
+                BankQrField(a.qrUrl, qr) { qr = it }
                 if (!locked) Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(primary, onCheckedChange = { primary = it })
                     Text(stringResource(R.string.bank_make_primary))
                 }
             },
         ) { v ->
-            val body = SaveBankAccountRequest(accountHolder = v["holder"], accountNumber = v["number"], bankName = v["bank"], branch = v["branch"], isPrimary = primary)
             actions.run {
+                val url = when (val c = qr) {
+                    QrChoice.Keep -> null
+                    QrChoice.Remove -> ""
+                    is QrChoice.New -> app.upload(readPicked(ctx, c.uri), "bank_qr").fileUrl
+                }
+                val body = SaveBankAccountRequest(accountHolder = v["holder"], accountNumber = v["number"], bankName = v["bank"], branch = v["branch"], isPrimary = primary, qrUrl = url)
                 if (a.id == null) app.api.addABankAccountOfMine(ws.id, body) else app.api.changeABankAccountOfMine(ws.id, a.id, body)
                 accounts.refresh()
             }
@@ -140,7 +152,7 @@ fun BankAccountRow(a: BankAccountResponse, onClick: (() -> Unit)? = null, traili
         "${a.bankName.orEmpty()} ${a.accountNumber.orEmpty()}",
         subtitle = listOf(a.accountHolder, a.branch).filterNot { it.isNullOrBlank() }.joinToString(" · "),
         below = if (a.isPrimary == true) ({ Pill(stringResource(R.string.bank_primary), K.colors.green) }) else null,
-        trailing = trailing, titleMaxLines = 2, onClick = onClick,
+        trailing = { Row(verticalAlignment = Alignment.CenterVertically) { trailing() } }, titleMaxLines = 2, onClick = onClick,
     )
 }
 

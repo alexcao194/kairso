@@ -26,7 +26,7 @@ suspend fun readPicked(context: Context, uri: Uri): PickedFile = withContext(Dis
 }
 
 /**
- * Upload through `POST /v1/uploads/presigned/url` (kinds: user, project_file,
+ * Upload through `POST /v1/uploads/presigned/url` (kinds: user, bank_qr, project_file,
  * workspace_file, task_file, task_comment_file, module_file), like web/lib/upload.ts.
  */
 suspend fun AppContainer.upload(file: PickedFile, kind: String, owner: String? = null): UploadedFile {

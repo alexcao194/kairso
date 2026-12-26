@@ -418,6 +418,18 @@
     <string name="cal_report_issues">Issues / blockers</string>
     <string name="cal_report_empty">No reports yet.</string>
     <string name="cal_team_empty">No schedules this week.</string>
+    <string name="team_working">Working</string>
+    <string name="team_done_today">Checked out</string>
+    <string name="team_done">Attended</string>
+    <string name="team_absent_today">Not checked in</string>
+    <string name="team_absent">Missed</string>
+    <string name="team_waiting_today">Shift not started</string>
+    <string name="team_waiting">Scheduled</string>
+    <string name="team_off">No shift</string>
+    <string name="team_day">Day</string>
+    <string name="team_no_match">No members match the filter</string>
+    <string name="team_no_data">No data yet</string>
+    <string name="team_late_min">%1$d′ late</string>
     <string name="cal_late_new">Log a late arrival</string>
     <string name="cal_late_who">Who was late</string>
     <string name="cal_late_time">Arrived at</string>
@@ -812,11 +824,18 @@
     <string name="profile_not_found">Member not found</string>
     <string name="profile_account_copied">Account number copied</string>
     <string name="bank_none">No bank accounts.</string>
+    <string name="bank_qr">QR code</string>
+    <string name="bank_qr_add">Upload QR picture</string>
+    <string name="bank_qr_change">Change QR picture</string>
+    <string name="bank_qr_remove">Remove QR picture</string>
+    <string name="bank_qr_hint">The receive-money QR saved from your banking app.</string>
+    <string name="bank_qr_share">Save or share</string>
     <string name="lang_code">en</string>
     <string name="file_meeting">Meeting-minutes</string>
     <string name="file_quote">Quote</string>
     <string name="file_kpi">KPI-sheet</string>
     <string name="permission_camera">Kairso uses the camera to attach photos to tasks and comments.</string>
     <string name="permission_location">Kairso checks your distance to the office when you check in or out.</string>
+    <string name="permission_photos_add">Kairso saves a bank QR picture to your photos when you choose to.</string>
     <string name="permission_photos">Kairso attaches photos you choose to tasks and comments.</string>
 </resources>

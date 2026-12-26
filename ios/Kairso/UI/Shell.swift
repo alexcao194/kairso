@@ -234,10 +234,23 @@ struct MenuButton: View {
     }
 }
 
+/// Toolbar button with the user's avatar that opens their own profile.
+struct ProfileButton: View {
+    @EnvironmentObject private var router: Router
+    @EnvironmentObject private var ws: WorkspaceContext
+    var body: some View {
+        Button { router.go(.profile(nil)) } label: { AvatarView(name: ws.me?.name, url: ws.me?.avatar, size: 30) }
+            .accessibilityLabel(L("settings_profile"))
+    }
+}
+
 extension View {
-    /// Standard top bar for tab roots: workspace menu on the leading side.
+    /// Standard top bar for tab roots: the user's own profile first, the workspace menu last.
     func tabRootToolbar() -> some View {
-        toolbar { ToolbarItem(placement: .navigationBarTrailing) { MenuButton() } }
+        toolbar {
+            ToolbarItem(placement: .navigationBarLeading) { ProfileButton() }
+            ToolbarItem(placement: .navigationBarTrailing) { MenuButton() }
+        }
     }
 }
 

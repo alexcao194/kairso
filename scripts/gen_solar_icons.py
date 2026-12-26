@@ -39,7 +39,7 @@ ICONS = {
     "Shield": "shieldCheck", "Refresh": "refresh", "Palette": "palette", "Stars": "stars", "Info": "infoCircle",
     "Home": "homeSmile", "History": "history", "FolderStar": "folderFavouriteStar", "Filter": "filter",
     "Feedback": "chatRoundLike", "Letter": "letter", "AddFolder": "addFolder", "Confetti": "confetti",
-    "Gift": "gift", "Send": "plain", "Tag": "tag", "Notes": "notes", "Close": "closeCircle",
+    "Gift": "gift", "Send": "plain", "Tag": "tag", "Notes": "notes", "Close": "closeCircle", "QrCode": "qrCode",
 }
 # Filled variants (selected tab in the bottom bar).
 BOLD = ["Home", "Inbox", "CheckSquare", "Chat", "Calendar"]

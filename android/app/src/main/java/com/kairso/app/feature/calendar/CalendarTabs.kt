@@ -104,13 +104,13 @@ import java.time.temporal.TemporalAdjusters
 
 private typealias Shift = Pair<LocalTime, LocalTime>
 
-private fun weekdayRes(dow: Int) = when (dow) {
+internal fun weekdayRes(dow: Int) = when (dow) {
     1 -> R.string.weekday_1; 2 -> R.string.weekday_2; 3 -> R.string.weekday_3; 4 -> R.string.weekday_4
     5 -> R.string.weekday_5; 6 -> R.string.weekday_6; else -> R.string.weekday_0
 }
 
 /** java.time Monday=1..Sunday=7 → API 0 (Sunday)..6 (Saturday). */
-private fun apiDow(d: DayOfWeek) = d.value % 7
+internal fun apiDow(d: DayOfWeek) = d.value % 7
 
 private fun shiftsFromWeek(week: WorkWeekResponse?, dow: Int): List<Shift> =
     week?.days.orEmpty().firstOrNull { it.dayOfWeek == dow }?.sessions.orEmpty().mapNotNull { s ->
@@ -118,7 +118,7 @@ private fun shiftsFromWeek(week: WorkWeekResponse?, dow: Int): List<Shift> =
     }
 
 @Composable
-private fun WeekSwitcher(monday: LocalDate, onChange: (LocalDate) -> Unit) {
+internal fun WeekSwitcher(monday: LocalDate, onChange: (LocalDate) -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = { onChange(monday.minusWeeks(1)) }) { Icon(Solar.AltArrowLeft, null) }
         Text("${fmtDayMonth(monday)} – ${fmtDate(monday.plusDays(6))}", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
@@ -443,75 +443,6 @@ private fun ReportCard(r: com.kairso.app.data.api.generated.DailyReportResponse,
             if (!r.done.isNullOrBlank()) { Text(stringResource(R.string.cal_report_done), style = MaterialTheme.typography.labelMedium, color = K.colors.inkFaint); Text(r.done) }
             if (!r.inProgress.isNullOrBlank()) { Text(stringResource(R.string.cal_report_in_progress), style = MaterialTheme.typography.labelMedium, color = K.colors.inkFaint); Text(r.inProgress) }
             if (!r.issues.isNullOrBlank()) { Text(stringResource(R.string.cal_report_issues), style = MaterialTheme.typography.labelMedium, color = K.colors.inkFaint); Text(r.issues) }
-        }
-    }
-}
-
-// ---- Team (admins) -----------------------------------------------------------------
-
-@Composable
-fun TeamTab() {
-    val app = LocalApp.current
-    val ws = LocalWorkspace.current
-    val actions = rememberActions()
-    var mondayKey by rememberSaveable { mutableStateOf(LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).toString()) }
-    val monday = LocalDate.parse(mondayKey)
-    val data = rememberQuery(ws.id, mondayKey, topics = setOf(Topic.SCHEDULES, Topic.ATTENDANCE)) {
-        coroutineScope {
-            val pending = async { runCatching { app.api.listPendingWorkSchedules(ws.id, status = "pending", limit = 200).items.orEmpty() }.getOrDefault(emptyList()) }
-            val cal = async { runCatching { app.api.listMembersCalendar(ws.id, dayKey(monday), dayKey(monday.plusDays(6)), limit = 200).items.orEmpty() }.getOrDefault(emptyList()) }
-            val stats = async { runCatching { app.api.getAttendanceStatistics(ws.id, month = monthKey(monday)) }.getOrNull() }
-            Triple(pending.await(), cal.await(), stats.await())
-        }
-    }
-    val d = data.data
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp)) {
-        if (d == null) { item { LoadingBox() }; return@LazyColumn }
-        val (pending, cal, stats) = d
-        val byMember = pending.groupBy { it.memberId.orEmpty() }
-        item { SectionHeader(stringResource(R.string.cal_pending_schedules), count = pending.size) }
-        if (byMember.isEmpty()) item { EmptyState(stringResource(R.string.cal_no_requests)) }
-        items(byMember.entries.toList(), key = { "pm" + it.key }) { (memberId, days) ->
-            KCard(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
-                ListRow(days.first().memberName.orEmpty(), subtitle = days.joinToString(", ") { fmtDayMonth(it.date) }, leading = { Avatar(days.first().memberName, url = days.first().memberAvatar, size = 32.dp, profileId = memberId) })
-                Row(Modifier.padding(start = 12.dp, bottom = 8.dp)) {
-                    TextButton(onClick = { actions.run { app.api.approveAllWorkSchedules(ws.id, memberId); data.refresh() } }) { Text(stringResource(R.string.cal_approve_all)) }
-                    TextButton(onClick = {
-                        actions.run { app.api.rejectWorkSchedules(ws.id, memberId, UpdateWorkScheduleStatusRequest(dayIds = days.mapNotNull { it.id })); data.refresh() }
-                    }) { Text(stringResource(R.string.common_reject), color = K.colors.danger) }
-                }
-            }
-        }
-        item {
-            SectionHeader(stringResource(R.string.common_week))
-            WeekSwitcher(monday) { mondayKey = it.toString() }
-        }
-        if (cal.isEmpty()) item { EmptyState(stringResource(R.string.cal_team_empty)) }
-        items(cal, key = { "c" + it.memberId }) { m ->
-            Row(Modifier.fillMaxWidth().background(K.colors.surface).padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Avatar(m.memberName, url = m.memberAvatar, size = 28.dp, profileId = m.memberId)
-                Spacer(Modifier.width(8.dp))
-                Text(m.memberName.orEmpty(), modifier = Modifier.weight(1f), maxLines = 1)
-                (0..6).forEach { i ->
-                    val date = monday.plusDays(i.toLong())
-                    val day = m.days.orEmpty().firstOrNull { it.date?.take(10) == dayKey(date) }
-                    val state = dayState(
-                        day?.let { com.kairso.app.data.api.generated.CalendarDayResponse(date = it.date, schedule = it.schedule, sessions = it.sessions) }, date,
-                    )
-                    Box(Modifier.padding(2.dp).size(14.dp).clip(CircleShape).background(dayStateHue(K.colors, state)?.vivid ?: K.colors.border))
-                }
-            }
-            KDivider()
-        }
-        stats?.members?.let { members ->
-            item { SectionHeader(stringResource(R.string.cal_stats_title)) }
-            items(members, key = { "s" + it.memberId }) { s ->
-                ListRow(
-                    s.memberName.orEmpty(),
-                    subtitle = "${stringResource(R.string.cal_stats_hours)} ${fmtHours(s.attendanceHours)}/${fmtHours(s.registeredHours)}h · ${stringResource(R.string.cal_stats_late_days)} ${s.lateDays ?: 0} · ${stringResource(R.string.cal_stats_early_days)} ${s.earlyLeaveDays ?: 0}",
-                    leading = { Avatar(s.memberName, url = s.memberAvatar, size = 28.dp, profileId = s.memberId) },
-                )
-            }
         }
     }
 }

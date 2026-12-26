@@ -94,7 +94,7 @@ fun KTopBar(
     subtitle: String? = null,
     onBack: (() -> Unit)? = null,
     navigationIcon: (@Composable () -> Unit)? = null,
-    /** Tab roots: the workspace avatar sits at the end of the bar, like an account button. */
+    /** Tab roots: the user's avatar (their profile) starts the bar, the workspace's (the menu) ends it. */
     showMenu: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
@@ -115,6 +115,7 @@ fun KTopBar(
             when {
                 onBack != null -> IconButton(onClick = onBack) { Icon(Solar.ArrowLeft, stringResource(R.string.common_back)) }
                 navigationIcon != null -> navigationIcon()
+                root -> com.kairso.app.ui.shell.ProfileButton()
             }
         },
         actions = {

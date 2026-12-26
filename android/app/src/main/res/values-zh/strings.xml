@@ -416,6 +416,18 @@
     <string name="cal_report_issues">问题 / 阻碍</string>
     <string name="cal_report_empty">暂无日报。</string>
     <string name="cal_team_empty">本周没有排班。</string>
+    <string name="team_working">工作中</string>
+    <string name="team_done_today">已下班</string>
+    <string name="team_done">已出勤</string>
+    <string name="team_absent_today">未打卡</string>
+    <string name="team_absent">缺勤</string>
+    <string name="team_waiting_today">班次未开始</string>
+    <string name="team_waiting">已排班</string>
+    <string name="team_off">无班次</string>
+    <string name="team_day">日</string>
+    <string name="team_no_match">没有符合筛选条件的成员</string>
+    <string name="team_no_data">暂无数据</string>
+    <string name="team_late_min">迟到 %1$d′</string>
     <string name="cal_late_new">记录迟到</string>
     <string name="cal_late_who">迟到人员</string>
     <string name="cal_late_time">到达时间</string>
@@ -802,11 +814,18 @@
     <string name="profile_not_found">找不到该成员</string>
     <string name="profile_account_copied">账号已复制</string>
     <string name="bank_none">没有银行账户。</string>
+    <string name="bank_qr">二维码</string>
+    <string name="bank_qr_add">上传二维码图片</string>
+    <string name="bank_qr_change">更换二维码图片</string>
+    <string name="bank_qr_remove">移除二维码图片</string>
+    <string name="bank_qr_hint">从您的银行应用保存的收款二维码。</string>
+    <string name="bank_qr_share">保存或分享</string>
     <string name="lang_code">zh</string>
     <string name="file_meeting">会议纪要</string>
     <string name="file_quote">报价单</string>
     <string name="file_kpi">KPI考核表</string>
     <string name="permission_camera">Kairso 使用相机为任务和评论附加照片。</string>
     <string name="permission_location">Kairso 会在您上班或下班打卡时核对您与办公室的距离。</string>
+    <string name="permission_photos_add">当您选择保存时，Kairso 会将银行二维码图片存入相册。</string>
     <string name="permission_photos">Kairso 会将您选择的照片附加到任务和评论。</string>
 </resources>

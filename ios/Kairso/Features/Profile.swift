@@ -59,6 +59,7 @@ private struct MemberProfile: View {
     @EnvironmentObject private var ws: WorkspaceContext
     @StateObject private var profile = Query<MemberProfileResponse>()
     @StateObject private var accounts = Query<[BankAccountResponse]>()
+    @State private var showingQR: BankAccountResponse?
 
     var body: some View {
         Group {
@@ -76,6 +77,7 @@ private struct MemberProfile: View {
                                     HStack {
                                         BankAccountLabel(a: a)
                                         Spacer()
+                                        BankQRButton(a: a) { showingQR = a }
                                         Button {
                                             UIPasteboard.general.string = a.accountNumber
                                             app.toast = L("profile_account_copied")
@@ -91,6 +93,7 @@ private struct MemberProfile: View {
                 }
             }
         }
+        .sheet(item: $showingQR) { BankQRSheet(a: $0) }
         .query(profile, id: ws.id + userId, topics: [.members]) { try await app.api.aMembersProfile(workspaceId: ws.id, userId: userId) }
         .query(accounts, id: ws.id + userId, topics: [.payroll]) { try await app.api.aMembersBankAccounts(workspaceId: ws.id, memberId: userId) }
     }

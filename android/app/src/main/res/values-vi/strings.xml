@@ -416,6 +416,18 @@
     <string name="cal_report_issues">Vấn đề / vướng mắc</string>
     <string name="cal_report_empty">Chưa có báo cáo.</string>
     <string name="cal_team_empty">Tuần này chưa có lịch.</string>
+    <string name="team_working">Đang làm</string>
+    <string name="team_done_today">Đã ra ca</string>
+    <string name="team_done">Đã chấm công</string>
+    <string name="team_absent_today">Chưa vào ca</string>
+    <string name="team_absent">Thiếu công</string>
+    <string name="team_waiting_today">Chưa tới ca</string>
+    <string name="team_waiting">Có lịch</string>
+    <string name="team_off">Không có ca</string>
+    <string name="team_day">Ngày</string>
+    <string name="team_no_match">Không có thành viên khớp bộ lọc</string>
+    <string name="team_no_data">Chưa có dữ liệu</string>
+    <string name="team_late_min">muộn %1$d′</string>
     <string name="cal_late_new">Ghi nhận đi muộn</string>
     <string name="cal_late_who">Người đi muộn</string>
     <string name="cal_late_time">Giờ đến</string>
@@ -802,11 +814,18 @@
     <string name="profile_not_found">Không tìm thấy thành viên</string>
     <string name="profile_account_copied">Đã sao chép số tài khoản</string>
     <string name="bank_none">Chưa có tài khoản nào.</string>
+    <string name="bank_qr">Mã QR</string>
+    <string name="bank_qr_add">Tải ảnh QR lên</string>
+    <string name="bank_qr_change">Đổi ảnh QR</string>
+    <string name="bank_qr_remove">Bỏ ảnh QR</string>
+    <string name="bank_qr_hint">Ảnh QR nhận tiền lưu từ app ngân hàng của bạn.</string>
+    <string name="bank_qr_share">Lưu hoặc chia sẻ</string>
     <string name="lang_code">vi</string>
     <string name="file_meeting">Bien-ban-hop</string>
     <string name="file_quote">Bao-gia</string>
     <string name="file_kpi">Phieu-KPI</string>
     <string name="permission_camera">Kairso dùng máy ảnh để đính kèm ảnh vào task và bình luận.</string>
     <string name="permission_location">Kairso kiểm tra khoảng cách từ bạn đến văn phòng khi check-in hoặc check-out.</string>
+    <string name="permission_photos_add">Kairso lưu ảnh QR ngân hàng vào thư viện ảnh khi bạn chọn lưu.</string>
     <string name="permission_photos">Kairso đính kèm những ảnh bạn chọn vào task và bình luận.</string>
 </resources>

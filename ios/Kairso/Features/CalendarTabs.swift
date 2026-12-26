@@ -7,9 +7,9 @@ struct Shift: Hashable {
     var label: String { String(format: "%02d:%02d–%02d:%02d", start.hour ?? 0, start.minute ?? 0, end.hour ?? 0, end.minute ?? 0) }
 }
 
-private func weekdayLabel(_ dow: Int) -> String { L("weekday_\(dow)") }
+func weekdayLabel(_ dow: Int) -> String { L("weekday_\(dow)") }
 /// Calendar weekday 1 (Sunday)…7 → API 0 (Sunday)…6.
-private func apiDow(_ d: Date) -> Int { Calendar.current.component(.weekday, from: d) - 1 }
+func apiDow(_ d: Date) -> Int { Calendar.current.component(.weekday, from: d) - 1 }
 
 private func at(_ day: Date, _ c: DateComponents) -> Date {
     Calendar.current.date(bySettingHour: c.hour ?? 0, minute: c.minute ?? 0, second: 0, of: day)!
@@ -26,13 +26,13 @@ private func shifts(from week: WorkWeekResponse?, dow: Int) -> [Shift] {
     }
 }
 
-private func mondayOf(_ d: Date) -> Date {
+func mondayOf(_ d: Date) -> Date {
     var cal = Calendar(identifier: .iso8601)
     cal.timeZone = .current
     return cal.date(from: cal.dateComponents([.yearForWeekOfYear, .weekOfYear], from: d))!
 }
 
-private struct WeekSwitcher: View {
+struct WeekSwitcher: View {
     @Binding var monday: Date
     var body: some View {
         HStack {
@@ -406,80 +406,6 @@ private struct ReportRow: View {
                 }
             }
         }
-    }
-}
-
-// MARK: Team (admins)
-
-struct TeamTab: View {
-    @EnvironmentObject private var app: AppModel
-    @EnvironmentObject private var ws: WorkspaceContext
-    @State private var monday = mondayOf(Date())
-    @StateObject private var data = Query<([WorkScheduleDayResponse], [MemberCalendarResponse], AttendanceStatisticsSummaryResponse?)>()
-
-    var body: some View {
-        List {
-            if case let (pending, cal, stats)? = data.data {
-                let byMember = Dictionary(grouping: pending) { $0.memberId ?? "" }
-                Section(L("cal_pending_schedules")) {
-                    if byMember.isEmpty { Text(L("cal_no_requests")).foregroundStyle(K.inkFaint) }
-                    ForEach(Array(byMember.keys).sorted(), id: \.self) { mid in
-                        let days = byMember[mid] ?? []
-                        VStack(alignment: .leading, spacing: 6) {
-                            HStack { AvatarView(name: days.first?.memberName, url: days.first?.memberAvatar, size: 30, profileId: mid); Text(days.first?.memberName ?? "").font(.headline) }
-                            Text(days.map { fmtDayMonth($0.date) }.joined(separator: ", ")).font(.caption).foregroundStyle(K.inkFaint)
-                            HStack {
-                                Button(L("cal_approve_all")) { act { _ = try await app.api.approveAllWorkSchedules(workspaceId: ws.id, memberId: mid) } }.buttonStyle(.borderedProminent)
-                                Button(L("common_reject"), role: .destructive) {
-                                    act { _ = try await app.api.rejectWorkSchedules(workspaceId: ws.id, memberId: mid, body: UpdateWorkScheduleStatusRequest(dayIds: days.compactMap(\.id))) }
-                                }.buttonStyle(.bordered)
-                            }
-                        }
-                    }
-                }
-                Section {
-                    WeekSwitcher(monday: $monday).listRowInsets(EdgeInsets())
-                    if cal.isEmpty { Text(L("cal_team_empty")).foregroundStyle(K.inkFaint) }
-                    ForEach(cal, id: \.memberId) { m in
-                        HStack {
-                            AvatarView(name: m.memberName, url: m.memberAvatar, size: 28, profileId: m.memberId)
-                            Text(m.memberName ?? "").lineLimit(1)
-                            Spacer()
-                            ForEach(0..<7, id: \.self) { i in
-                                let date = Calendar.current.date(byAdding: .day, value: i, to: monday)!
-                                let day = m.days?.first { ($0.date ?? "").hasPrefix(dayKey(date)) }
-                                Circle().fill(dayState(schedule: day?.schedule, sessions: day?.sessions, date: date).hue?.vivid ?? K.border).frame(width: 12, height: 12)
-                            }
-                        }
-                    }
-                } header: { Text(L("common_week")) }
-                if let members = stats?.members {
-                    Section(L("cal_stats_title")) {
-                        ForEach(members, id: \.memberId) { s in
-                            HStack {
-                                AvatarView(name: s.memberName, url: s.memberAvatar, size: 28, profileId: s.memberId)
-                                VStack(alignment: .leading) {
-                                    Text(s.memberName ?? "")
-                                    Text("\(L("cal_stats_hours")) \(fmtHours(s.attendanceHours))/\(fmtHours(s.registeredHours))h · \(L("cal_stats_late_days")) \(s.lateDays ?? 0) · \(L("cal_stats_early_days")) \(s.earlyLeaveDays ?? 0)")
-                                        .font(.caption).foregroundStyle(K.inkFaint)
-                                }
-                            }
-                        }
-                    }
-                }
-            } else { LoadingView() }
-        }
-        .refreshable { await data.reload() }
-        .query(data, id: dayKey(monday), topics: [.schedules, .attendance]) {
-            async let pending = (try? await app.api.listPendingWorkSchedules(workspaceId: ws.id, status: "pending", limit: 200).items) ?? []
-            async let cal = (try? await app.api.listMembersCalendar(workspaceId: ws.id, from: dayKey(monday), to: dayKey(Calendar.current.date(byAdding: .day, value: 6, to: monday)!), limit: 200).items) ?? []
-            async let stats = try? await app.api.getAttendanceStatistics(workspaceId: ws.id, month: monthKey(monday))
-            return await (pending, cal, stats ?? nil)
-        }
-    }
-
-    private func act(_ block: @escaping () async throws -> Void) {
-        Task { await app.run { try await block(); await data.reload() } }
     }
 }
 

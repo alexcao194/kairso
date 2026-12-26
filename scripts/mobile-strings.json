@@ -1649,6 +1649,54 @@
     "No schedules this week.",
     "Tuần này chưa có lịch."
   ],
+  "team_working": [
+    "Working",
+    "Đang làm"
+  ],
+  "team_done_today": [
+    "Checked out",
+    "Đã ra ca"
+  ],
+  "team_done": [
+    "Attended",
+    "Đã chấm công"
+  ],
+  "team_absent_today": [
+    "Not checked in",
+    "Chưa vào ca"
+  ],
+  "team_absent": [
+    "Missed",
+    "Thiếu công"
+  ],
+  "team_waiting_today": [
+    "Shift not started",
+    "Chưa tới ca"
+  ],
+  "team_waiting": [
+    "Scheduled",
+    "Có lịch"
+  ],
+  "team_off": [
+    "No shift",
+    "Không có ca"
+  ],
+  "team_day": [
+    "Day",
+    "Ngày"
+  ],
+  "team_no_match": [
+    "No members match the filter",
+    "Không có thành viên khớp bộ lọc"
+  ],
+  "team_no_data": [
+    "No data yet",
+    "Chưa có dữ liệu"
+  ],
+  "team_late_min": [
+    "%d′ late",
+    "muộn %d′"
+  ],
   "cal_late_new": [
     "Log a late arrival",
     "Ghi nhận đi muộn"
@@ -3153,6 +3201,30 @@
     "No bank accounts.",
     "Chưa có tài khoản nào."
   ],
+  "bank_qr": [
+    "QR code",
+    "Mã QR"
+  ],
+  "bank_qr_add": [
+    "Upload QR picture",
+    "Tải ảnh QR lên"
+  ],
+  "bank_qr_change": [
+    "Change QR picture",
+    "Đổi ảnh QR"
+  ],
+  "bank_qr_remove": [
+    "Remove QR picture",
+    "Bỏ ảnh QR"
+  ],
+  "bank_qr_hint": [
+    "The receive-money QR saved from your banking app.",
+    "Ảnh QR nhận tiền lưu từ app ngân hàng của bạn."
+  ],
+  "bank_qr_share": [
+    "Save or share",
+    "Lưu hoặc chia sẻ"
+  ],
   "lang_code": [
     "en",
     "vi"
@@ -3176,6 +3248,10 @@
   "permission_location": [
     "Kairso checks your distance to the office when you check in or out.",
     "Kairso kiểm tra khoảng cách từ bạn đến văn phòng khi check-in hoặc check-out."
+  ],
+  "permission_photos_add": [
+    "Kairso saves a bank QR picture to your photos when you choose to.",
+    "Kairso lưu ảnh QR ngân hàng vào thư viện ảnh khi bạn chọn lưu."
   ],
   "permission_photos": [
     "Kairso attaches photos you choose to tasks and comments.",

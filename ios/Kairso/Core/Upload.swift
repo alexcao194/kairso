@@ -30,7 +30,7 @@ struct UploadedFile: Sendable {
 }
 
 extension AppModel {
-    /// Upload through `POST /v1/uploads/presigned/url` (kinds: user, project_file,
+    /// Upload through `POST /v1/uploads/presigned/url` (kinds: user, bank_qr, project_file,
     /// workspace_file, task_file, task_comment_file, module_file), like web/lib/upload.ts.
     func upload(_ f: PickedFile, kind: String, owner: String? = nil) async throws -> UploadedFile {
         let p = try await api.createPresignedUploadUrl(body: CreatePresignedUploadURLRequest(contentType: f.contentType, filename: f.name, kind: kind, owner: owner))

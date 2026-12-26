@@ -64,7 +64,7 @@ func dayHours(_ day: CalendarDayResponse?) -> DayHours {
     return h
 }
 
-private func mergeIntervals(_ list: [(Date, Date)]) -> [(Date, Date)] {
+func mergeIntervals(_ list: [(Date, Date)]) -> [(Date, Date)] {
     var out: [(Date, Date)] = []
     for iv in list.sorted(by: { $0.0 < $1.0 }) {
         if let last = out.last, iv.0 <= last.1 {

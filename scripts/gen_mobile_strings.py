@@ -40,7 +40,8 @@ FORMS = {"es": {"one", "many", "other"}, "fr": {"one", "many", "other"}, "pt": {
 # Permission questions, which iOS reads from its own catalog.
 INFO_PLIST = {"NSCameraUsageDescription": "permission_camera",
               "NSLocationWhenInUseUsageDescription": "permission_location",
-              "NSPhotoLibraryUsageDescription": "permission_photos"}
+              "NSPhotoLibraryUsageDescription": "permission_photos",
+              "NSPhotoLibraryAddUsageDescription": "permission_photos_add"}
 IOS_CATALOG = ROOT / "ios" / "Kairso" / "Resources" / "Localizable.xcstrings"
 
 

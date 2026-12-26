@@ -1,5 +1,7 @@
 package com.kairso.app.ui.shell
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.offset
@@ -400,6 +402,17 @@ fun SignOutDialog(onDismiss: () -> Unit) {
             }
         },
     )
+}
+
+/** The user's own avatar, opening their profile: one tap from every tab root. */
+@Composable
+fun ProfileButton() {
+    val nav = LocalNav.current
+    val me = LocalWorkspace.current.me
+    val label = androidx.compose.ui.res.stringResource(com.kairso.app.R.string.settings_profile)
+    androidx.compose.material3.IconButton(onClick = { nav.profile() }) {
+        Avatar(me?.name, url = me?.avatar, size = 30.dp, modifier = Modifier.clearAndSetSemantics { contentDescription = label })
+    }
 }
 
 @Composable

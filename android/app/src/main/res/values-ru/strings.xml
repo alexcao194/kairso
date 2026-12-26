@@ -422,6 +422,18 @@
     <string name="cal_report_issues">Вопросы / препятствия</string>
     <string name="cal_report_empty">Отчётов пока нет.</string>
     <string name="cal_team_empty">На этой неделе графиков нет.</string>
+    <string name="team_working">Работает</string>
+    <string name="team_done_today">Смена завершена</string>
+    <string name="team_done">Отработано</string>
+    <string name="team_absent_today">Нет отметки</string>
+    <string name="team_absent">Пропуск</string>
+    <string name="team_waiting_today">Смена не началась</string>
+    <string name="team_waiting">По графику</string>
+    <string name="team_off">Нет смены</string>
+    <string name="team_day">День</string>
+    <string name="team_no_match">Нет участников, подходящих под фильтр</string>
+    <string name="team_no_data">Данных пока нет</string>
+    <string name="team_late_min">опоздание %1$d′</string>
     <string name="cal_late_new">Записать опоздание</string>
     <string name="cal_late_who">Кто опоздал</string>
     <string name="cal_late_time">Время прихода</string>
@@ -832,11 +844,18 @@
     <string name="profile_not_found">Участник не найден</string>
     <string name="profile_account_copied">Номер счёта скопирован</string>
     <string name="bank_none">Банковских счетов нет.</string>
+    <string name="bank_qr">QR-код</string>
+    <string name="bank_qr_add">Загрузить изображение QR</string>
+    <string name="bank_qr_change">Заменить изображение QR</string>
+    <string name="bank_qr_remove">Убрать изображение QR</string>
+    <string name="bank_qr_hint">QR-код для получения денег, сохранённый из приложения вашего банка.</string>
+    <string name="bank_qr_share">Сохранить или поделиться</string>
     <string name="lang_code">ru</string>
     <string name="file_meeting">Протокол-встречи</string>
     <string name="file_quote">КП</string>
     <string name="file_kpi">Лист-KPI</string>
     <string name="permission_camera">Kairso использует камеру, чтобы прикреплять фото к задачам и комментариям.</string>
     <string name="permission_location">Kairso проверяет расстояние до офиса, когда вы отмечаете приход или уход.</string>
+    <string name="permission_photos_add">Kairso сохраняет изображение банковского QR-кода в ваши фото, когда вы это выбираете.</string>
     <string name="permission_photos">Kairso прикрепляет выбранные вами фото к задачам и комментариям.</string>
 </resources>

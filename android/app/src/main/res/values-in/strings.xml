@@ -416,6 +416,18 @@
     <string name="cal_report_issues">Kendala / hambatan</string>
     <string name="cal_report_empty">Belum ada laporan.</string>
     <string name="cal_team_empty">Tidak ada jadwal minggu ini.</string>
+    <string name="team_working">Sedang bekerja</string>
+    <string name="team_done_today">Sudah check-out</string>
+    <string name="team_done">Hadir</string>
+    <string name="team_absent_today">Belum check-in</string>
+    <string name="team_absent">Tidak hadir</string>
+    <string name="team_waiting_today">Shift belum mulai</string>
+    <string name="team_waiting">Terjadwal</string>
+    <string name="team_off">Tanpa shift</string>
+    <string name="team_day">Hari</string>
+    <string name="team_no_match">Tidak ada anggota yang cocok dengan filter</string>
+    <string name="team_no_data">Belum ada data</string>
+    <string name="team_late_min">terlambat %1$d′</string>
     <string name="cal_late_new">Catat keterlambatan</string>
     <string name="cal_late_who">Siapa yang terlambat</string>
     <string name="cal_late_time">Tiba pukul</string>
@@ -802,11 +814,18 @@
     <string name="profile_not_found">Anggota tidak ditemukan</string>
     <string name="profile_account_copied">Nomor rekening disalin</string>
     <string name="bank_none">Belum ada rekening bank.</string>
+    <string name="bank_qr">Kode QR</string>
+    <string name="bank_qr_add">Unggah gambar QR</string>
+    <string name="bank_qr_change">Ganti gambar QR</string>
+    <string name="bank_qr_remove">Hapus gambar QR</string>
+    <string name="bank_qr_hint">QR penerimaan uang yang disimpan dari aplikasi bank Anda.</string>
+    <string name="bank_qr_share">Simpan atau bagikan</string>
     <string name="lang_code">id</string>
     <string name="file_meeting">Notulen-rapat</string>
     <string name="file_quote">Penawaran</string>
     <string name="file_kpi">Lembar-KPI</string>
     <string name="permission_camera">Kairso memakai kamera untuk melampirkan foto ke tugas dan komentar.</string>
     <string name="permission_location">Kairso memeriksa jarak Anda ke kantor saat check-in atau check-out.</string>
+    <string name="permission_photos_add">Kairso menyimpan gambar QR bank ke foto Anda saat Anda memilihnya.</string>
     <string name="permission_photos">Kairso melampirkan foto yang Anda pilih ke tugas dan komentar.</string>
 </resources>

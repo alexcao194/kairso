@@ -418,6 +418,18 @@
     <string name="cal_report_issues">Probleme / Hindernisse</string>
     <string name="cal_report_empty">Noch keine Berichte.</string>
     <string name="cal_team_empty">Keine Arbeitspläne in dieser Woche.</string>
+    <string name="team_working">Arbeitet</string>
+    <string name="team_done_today">Ausgecheckt</string>
+    <string name="team_done">Anwesend</string>
+    <string name="team_absent_today">Nicht eingecheckt</string>
+    <string name="team_absent">Fehlzeit</string>
+    <string name="team_waiting_today">Schicht noch nicht begonnen</string>
+    <string name="team_waiting">Geplant</string>
+    <string name="team_off">Keine Schicht</string>
+    <string name="team_day">Tag</string>
+    <string name="team_no_match">Kein Mitglied entspricht dem Filter</string>
+    <string name="team_no_data">Noch keine Daten</string>
+    <string name="team_late_min">%1$d′ verspätet</string>
     <string name="cal_late_new">Verspätung erfassen</string>
     <string name="cal_late_who">Wer war verspätet</string>
     <string name="cal_late_time">Angekommen um</string>
@@ -812,11 +824,18 @@
     <string name="profile_not_found">Mitglied nicht gefunden</string>
     <string name="profile_account_copied">Kontonummer kopiert</string>
     <string name="bank_none">Keine Bankkonten.</string>
+    <string name="bank_qr">QR-Code</string>
+    <string name="bank_qr_add">QR-Bild hochladen</string>
+    <string name="bank_qr_change">QR-Bild ändern</string>
+    <string name="bank_qr_remove">QR-Bild entfernen</string>
+    <string name="bank_qr_hint">Der QR-Code zum Geldempfang aus Ihrer Banking-App.</string>
+    <string name="bank_qr_share">Sichern oder teilen</string>
     <string name="lang_code">de</string>
     <string name="file_meeting">Besprechungsprotokoll</string>
     <string name="file_quote">Angebot</string>
     <string name="file_kpi">KPI-Bogen</string>
     <string name="permission_camera">Kairso verwendet die Kamera, um Fotos an Aufgaben und Kommentare anzuhängen.</string>
     <string name="permission_location">Kairso prüft beim Ein- und Auschecken Ihre Entfernung zum Büro.</string>
+    <string name="permission_photos_add">Kairso sichert ein Bank-QR-Bild in Ihren Fotos, wenn Sie das auswählen.</string>
     <string name="permission_photos">Kairso hängt von Ihnen ausgewählte Fotos an Aufgaben und Kommentare an.</string>
 </resources>

@@ -232,6 +232,83 @@
           }
         }
       }
+    },
+    "NSPhotoLibraryAddUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kairso saves a bank QR picture to your photos when you choose to."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kairso lưu ảnh QR ngân hàng vào thư viện ảnh khi bạn chọn lưu."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当您选择保存时，Kairso 会将银行二维码图片存入相册。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kairso guarda en tus fotos la imagen del QR bancario cuando lo eliges."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kairso enregistre l’image du QR bancaire dans vos photos lorsque vous le choisissez."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kairso sichert ein Bank-QR-Bild in Ihren Fotos, wenn Sie das auswählen."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Kairso salva a imagem do QR bancário nas suas fotos quando você escolhe."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kairso сохраняет изображение банковского QR-кода в ваши фото, когда вы это выбираете."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存を選択すると、銀行のQR画像を写真に保存します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저장을 선택하면 Kairso가 은행 QR 이미지를 사진에 저장합니다."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kairso menyimpan gambar QR bank ke foto Anda saat Anda memilihnya."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जब आप चुनते हैं, तब Kairso बैंक QR की तस्वीर आपकी फ़ोटो में सेव करता है।"
+          }
+        }
+      }
     }
   }
 }

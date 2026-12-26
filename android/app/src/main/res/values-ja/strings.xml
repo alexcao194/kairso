@@ -416,6 +416,18 @@
     <string name="cal_report_issues">課題・障害</string>
     <string name="cal_report_empty">日報はまだありません。</string>
     <string name="cal_team_empty">今週の予定はありません。</string>
+    <string name="team_working">勤務中</string>
+    <string name="team_done_today">退勤済み</string>
+    <string name="team_done">打刻済み</string>
+    <string name="team_absent_today">未出勤</string>
+    <string name="team_absent">欠勤</string>
+    <string name="team_waiting_today">シフト開始前</string>
+    <string name="team_waiting">予定あり</string>
+    <string name="team_off">シフトなし</string>
+    <string name="team_day">日</string>
+    <string name="team_no_match">条件に一致するメンバーがいません</string>
+    <string name="team_no_data">データはまだありません</string>
+    <string name="team_late_min">%1$d分遅刻</string>
     <string name="cal_late_new">遅刻を記録</string>
     <string name="cal_late_who">遅刻者</string>
     <string name="cal_late_time">到着時刻</string>
@@ -802,11 +814,18 @@
     <string name="profile_not_found">メンバーが見つかりません</string>
     <string name="profile_account_copied">口座番号をコピーしました</string>
     <string name="bank_none">口座はまだありません。</string>
+    <string name="bank_qr">QRコード</string>
+    <string name="bank_qr_add">QR画像をアップロード</string>
+    <string name="bank_qr_change">QR画像を変更</string>
+    <string name="bank_qr_remove">QR画像を削除</string>
+    <string name="bank_qr_hint">銀行アプリから保存した入金用QRコードです。</string>
+    <string name="bank_qr_share">保存または共有</string>
     <string name="lang_code">ja</string>
     <string name="file_meeting">議事録</string>
     <string name="file_quote">見積書</string>
     <string name="file_kpi">KPIシート</string>
     <string name="permission_camera">タスクやコメントに写真を添付するため、カメラを使用します。</string>
     <string name="permission_location">出勤・退勤の打刻時に、オフィスからの距離を確認します。</string>
+    <string name="permission_photos_add">保存を選択すると、銀行のQR画像を写真に保存します。</string>
     <string name="permission_photos">選択した写真をタスクやコメントに添付します。</string>
 </resources>

@@ -668,6 +668,8 @@ data class BankAccountResponse(
     val branch: String? = null,
     val id: String? = null,
     val isPrimary: Boolean? = null,
+    /** QRURL is the bank's QR picture; empty when there is none. */
+    val qrUrl: String? = null,
 )
 
 @Serializable
@@ -2845,6 +2847,8 @@ data class SaveBankAccountRequest(
     val branch: String? = null,
     /** IsPrimary makes it the account salaries go to. The first account always is. */
     val isPrimary: Boolean? = null,
+    /** QRURL is a picture uploaded with kind bank_qr; empty removes it, absent leaves it as it is. */
+    val qrUrl: String? = null,
 )
 
 @Serializable

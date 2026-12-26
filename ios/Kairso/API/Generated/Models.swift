@@ -1007,14 +1007,17 @@ struct BankAccountResponse: Codable, Hashable, Sendable {
     var branch: String?
     var id: String?
     var isPrimary: Bool?
+    /// QRURL is the bank's QR picture; empty when there is none.
+    var qrUrl: String?
 
-    init(accountHolder: String? = nil, accountNumber: String? = nil, bankName: String? = nil, branch: String? = nil, id: String? = nil, isPrimary: Bool? = nil) {
+    init(accountHolder: String? = nil, accountNumber: String? = nil, bankName: String? = nil, branch: String? = nil, id: String? = nil, isPrimary: Bool? = nil, qrUrl: String? = nil) {
         self.accountHolder = accountHolder
         self.accountNumber = accountNumber
         self.bankName = bankName
         self.branch = branch
         self.id = id
         self.isPrimary = isPrimary
+        self.qrUrl = qrUrl
     }
 }
 
@@ -4861,13 +4864,16 @@ struct SaveBankAccountRequest: Codable, Hashable, Sendable {
     var branch: String?
     /// IsPrimary makes it the account salaries go to. The first account always is.
     var isPrimary: Bool?
+    /// QRURL is a picture uploaded with kind bank_qr; empty removes it, absent leaves it as it is.
+    var qrUrl: String?
 
-    init(accountHolder: String? = nil, accountNumber: String? = nil, bankName: String? = nil, branch: String? = nil, isPrimary: Bool? = nil) {
+    init(accountHolder: String? = nil, accountNumber: String? = nil, bankName: String? = nil, branch: String? = nil, isPrimary: Bool? = nil, qrUrl: String? = nil) {
         self.accountHolder = accountHolder
         self.accountNumber = accountNumber
         self.bankName = bankName
         self.branch = branch
         self.isPrimary = isPrimary
+        self.qrUrl = qrUrl
     }
 }
 

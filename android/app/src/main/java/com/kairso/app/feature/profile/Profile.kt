@@ -39,6 +39,7 @@ import com.kairso.app.domain.roleRes
 import com.kairso.app.feature.org.RoleChips
 import com.kairso.app.feature.org.rolesByMember
 import com.kairso.app.feature.payroll.BankAccountRow
+import com.kairso.app.feature.payroll.BankQrButton
 import com.kairso.app.feature.payroll.MyPayList
 import com.kairso.app.ui.components.Avatar
 import com.kairso.app.ui.components.EmptyState
@@ -136,6 +137,7 @@ private fun MemberProfile(userId: String, modifier: Modifier) {
                         list.forEachIndexed { i, a ->
                             if (i > 0) KDivider()
                             BankAccountRow(a) {
+                                BankQrButton(a)
                                 IconButton(onClick = {
                                     actions.run(successMessage = res.getString(R.string.profile_account_copied)) { copyText(ctx, a.accountNumber.orEmpty()) }
                                 }) { Icon(Solar.Copy, stringResource(R.string.common_copy), tint = K.colors.inkFaint) }

@@ -420,6 +420,18 @@
     <string name="cal_report_issues">Points à discuter / blocages</string>
     <string name="cal_report_empty">Aucun rapport pour le moment.</string>
     <string name="cal_team_empty">Aucun planning cette semaine.</string>
+    <string name="team_working">Au travail</string>
+    <string name="team_done_today">Départ pointé</string>
+    <string name="team_done">Présent</string>
+    <string name="team_absent_today">Arrivée non pointée</string>
+    <string name="team_absent">Absent</string>
+    <string name="team_waiting_today">Créneau non commencé</string>
+    <string name="team_waiting">Planifié</string>
+    <string name="team_off">Aucun créneau</string>
+    <string name="team_day">Jour</string>
+    <string name="team_no_match">Aucun membre ne correspond au filtre</string>
+    <string name="team_no_data">Aucune donnée pour le moment</string>
+    <string name="team_late_min">%1$d′ de retard</string>
     <string name="cal_late_new">Signaler un retard</string>
     <string name="cal_late_who">Personne en retard</string>
     <string name="cal_late_time">Arrivée à</string>
@@ -822,11 +834,18 @@
     <string name="profile_not_found">Membre introuvable</string>
     <string name="profile_account_copied">Numéro de compte copié</string>
     <string name="bank_none">Aucun compte bancaire.</string>
+    <string name="bank_qr">Code QR</string>
+    <string name="bank_qr_add">Importer l’image du QR</string>
+    <string name="bank_qr_change">Changer l’image du QR</string>
+    <string name="bank_qr_remove">Retirer l’image du QR</string>
+    <string name="bank_qr_hint">Le QR de réception d’argent enregistré depuis votre application bancaire.</string>
+    <string name="bank_qr_share">Enregistrer ou partager</string>
     <string name="lang_code">fr</string>
     <string name="file_meeting">Compte-rendu-reunion</string>
     <string name="file_quote">Devis</string>
     <string name="file_kpi">Fiche-KPI</string>
     <string name="permission_camera">Kairso utilise l’appareil photo pour joindre des photos aux tâches et aux commentaires.</string>
     <string name="permission_location">Kairso vérifie votre distance au bureau lorsque vous pointez votre arrivée ou votre départ.</string>
+    <string name="permission_photos_add">Kairso enregistre l’image du QR bancaire dans vos photos lorsque vous le choisissez.</string>
     <string name="permission_photos">Kairso joint les photos que vous choisissez aux tâches et aux commentaires.</string>
 </resources>

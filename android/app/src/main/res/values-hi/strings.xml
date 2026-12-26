@@ -418,6 +418,18 @@
     <string name="cal_report_issues">समस्याएँ / रुकावटें</string>
     <string name="cal_report_empty">अभी कोई रिपोर्ट नहीं।</string>
     <string name="cal_team_empty">इस हफ़्ते कोई शेड्यूल नहीं।</string>
+    <string name="team_working">काम पर</string>
+    <string name="team_done_today">चेक-आउट हो गया</string>
+    <string name="team_done">उपस्थित</string>
+    <string name="team_absent_today">चेक-इन नहीं हुआ</string>
+    <string name="team_absent">अनुपस्थित</string>
+    <string name="team_waiting_today">शिफ़्ट शुरू नहीं हुई</string>
+    <string name="team_waiting">शेड्यूल में</string>
+    <string name="team_off">कोई शिफ़्ट नहीं</string>
+    <string name="team_day">दिन</string>
+    <string name="team_no_match">फ़िल्टर से मेल खाता कोई सदस्य नहीं</string>
+    <string name="team_no_data">अभी कोई डेटा नहीं</string>
+    <string name="team_late_min">%1$d′ देरी</string>
     <string name="cal_late_new">देरी दर्ज करें</string>
     <string name="cal_late_who">कौन देर से आया</string>
     <string name="cal_late_time">आने का समय</string>
@@ -812,11 +824,18 @@
     <string name="profile_not_found">सदस्य नहीं मिला</string>
     <string name="profile_account_copied">खाता नंबर कॉपी हो गया</string>
     <string name="bank_none">कोई बैंक अकाउंट नहीं।</string>
+    <string name="bank_qr">QR कोड</string>
+    <string name="bank_qr_add">QR की तस्वीर अपलोड करें</string>
+    <string name="bank_qr_change">QR की तस्वीर बदलें</string>
+    <string name="bank_qr_remove">QR की तस्वीर हटाएँ</string>
+    <string name="bank_qr_hint">आपके बैंक ऐप से सेव किया गया पैसे पाने वाला QR।</string>
+    <string name="bank_qr_share">सेव या शेयर करें</string>
     <string name="lang_code">hi</string>
     <string name="file_meeting">मीटिंग-मिनट्स</string>
     <string name="file_quote">कोटेशन</string>
     <string name="file_kpi">KPI-शीट</string>
     <string name="permission_camera">टास्क और कमेंट में फ़ोटो अटैच करने के लिए Kairso कैमरा इस्तेमाल करता है।</string>
     <string name="permission_location">चेक-इन या चेक-आउट के समय Kairso ऑफ़िस से आपकी दूरी जाँचता है।</string>
+    <string name="permission_photos_add">जब आप चुनते हैं, तब Kairso बैंक QR की तस्वीर आपकी फ़ोटो में सेव करता है।</string>
     <string name="permission_photos">आपकी चुनी हुई फ़ोटो को Kairso टास्क और कमेंट में अटैच करता है।</string>
 </resources>
