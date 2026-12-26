@@ -8,6 +8,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/alexcao194/kairso/internal/api/rest/middleware"
 	"github.com/alexcao194/kairso/pkg/httpx"
 )
 
@@ -84,9 +85,12 @@ func (h *Handler) ReportClientError(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if clientErrors.allow(clientIP(r)) {
-		slog.Error("web client error: "+clip(req.Message, 300),
-			"source", clip(req.Source, 20), "page", clip(req.URL, 300), "release", clip(req.Release, 40),
-			"user_agent", clip(r.UserAgent(), 200), "stack", clip(req.Stack, 2000))
+		// Redact before clipping, so that a cut cannot leave half a token unrecognized. Page
+		// addresses can hold one (/set-password#token=…).
+		safe := func(s string, n int) string { return clip(middleware.RedactText(s), n) }
+		slog.Error("web client error: "+safe(req.Message, 300),
+			"source", safe(req.Source, 20), "page", safe(req.URL, 300), "release", safe(req.Release, 40),
+			"user_agent", safe(r.UserAgent(), 200), "stack", safe(req.Stack, 2000))
 	}
 	w.WriteHeader(http.StatusNoContent)
 }

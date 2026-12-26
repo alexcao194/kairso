@@ -8,7 +8,7 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
-	"strings"
+	"net/url"
 	"time"
 )
 
@@ -26,7 +26,7 @@ func NewErrorLogMiddleware() *ErrorLogMiddleware {
 func (m *ErrorLogMiddleware) Handle(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		start := time.Now()
-		requestBody, requestBodyTruncated := readRequestBody(r)
+		requestBody := readRequestBody(r)
 		recorder := &errorLogResponseWriter{
 			ResponseWriter: w,
 			status:         http.StatusOK,
@@ -40,8 +40,7 @@ func (m *ErrorLogMiddleware) Handle(next http.Handler) http.Handler {
 			if !recorder.wroteHeader {
 				recorder.status = http.StatusInternalServerError
 			}
-			recorder.appendBody(fmt.Sprintf("panic: %v", recovered))
-			m.write(r, recorder, requestBody, requestBodyTruncated, time.Since(start))
+			m.write(r, recorder, requestBody, time.Since(start), "panic", RedactText(fmt.Sprint(recovered)))
 			panic(recovered)
 		}()
 
@@ -51,51 +50,105 @@ func (m *ErrorLogMiddleware) Handle(next http.Handler) http.Handler {
 			return
 		}
 
-		m.write(r, recorder, requestBody, requestBodyTruncated, time.Since(start))
+		m.write(r, recorder, requestBody, time.Since(start))
 	})
 }
 
-func (m *ErrorLogMiddleware) write(r *http.Request, recorder *errorLogResponseWriter, requestBody string, requestBodyTruncated bool, duration time.Duration) {
-	slog.Error(
-		"API request failed",
+// write logs a failed request. Everything the client or a handler chose goes through the
+// redaction in log_redact.go first: the log is also shown in the admin console.
+func (m *ErrorLogMiddleware) write(r *http.Request, recorder *errorLogResponseWriter, requestBody loggedBody, duration time.Duration, extra ...any) {
+	level := failureLevel(r, recorder.status)
+	if len(extra) > 0 { // a panic, whatever status was already sent
+		level = slog.LevelError
+	}
+	query := redactQuery(r.URL.RawQuery)
+	params, _ := url.ParseQuery(query)
+
+	const omitted = "[omitted: sensitive route]"
+	request := omitted
+	response := omitted
+	sensitive := isSensitivePath(r.URL.Path)
+	if !sensitive {
+		request = redactBody(requestBody.data, r.Header.Get("Content-Type"))
+	}
+	// Error answers hold a message; a success answer cut short by a panic holds the data itself.
+	if !sensitive || recorder.status >= http.StatusBadRequest {
+		response = redactBody(recorder.body, recorder.Header().Get("Content-Type"))
+	}
+
+	args := []any{
 		"method", r.Method,
-		"path", r.URL.Path,
-		"query", r.URL.RawQuery,
-		"params", r.URL.Query(),
-		"headers", r.Header,
+		"path", RedactText(r.URL.Path),
+		"query", query,
+		"params", params,
+		"headers", redactHeaders(r.Header),
 		"status", recorder.status,
 		"duration", duration,
 		"remote_addr", r.RemoteAddr,
-		"user_agent", r.UserAgent(),
-		"request_body", requestBody,
-		"request_body_truncated", requestBodyTruncated,
-		"response_body", strings.TrimSpace(recorder.body.String()),
-	)
+		"user_agent", RedactText(r.UserAgent()),
+		"request_body", request,
+		"request_body_truncated", requestBody.truncated,
+		"response_body", response,
+	}
+	if requestBody.err != nil {
+		args = append(args, "request_body_error", requestBody.err)
+	}
+	slog.Log(r.Context(), level, "API request failed", append(args, extra...)...)
 }
 
-func readRequestBody(r *http.Request) (string, bool) {
+// failureLevel keeps ERROR for failures of the server. A refused request is a WARN, or an INFO
+// when the caller just was not signed in (expired pages, health checks, scanners).
+func failureLevel(r *http.Request, status int) slog.Level {
+	switch {
+	case status >= http.StatusInternalServerError:
+		return slog.LevelError
+	case status == http.StatusUnauthorized && !triedToAuthenticate(r):
+		return slog.LevelInfo
+	default:
+		return slog.LevelWarn
+	}
+}
+
+// triedToAuthenticate reports whether a request carried a credential, so that wrong passwords,
+// bad tokens and bad webhook signatures stay visible as warnings.
+func triedToAuthenticate(r *http.Request) bool {
+	return r.Header.Get("Authorization") != "" ||
+		r.Header.Get("X-Gitlab-Token") != "" ||
+		r.Header.Get("X-Hub-Signature-256") != "" ||
+		r.URL.Query().Get("token") != "" ||
+		(r.Method == http.MethodPost && isAuthPath(r.URL.Path))
+}
+
+// loggedBody is the start of a request body, not yet redacted.
+type loggedBody struct {
+	data      []byte
+	truncated bool
+	err       error
+}
+
+func readRequestBody(r *http.Request) loggedBody {
 	if r.Body == nil {
-		return "", false
+		return loggedBody{}
 	}
 
 	body, err := io.ReadAll(r.Body)
 	if err != nil {
 		r.Body = io.NopCloser(bytes.NewReader(nil))
-		return fmt.Sprintf("failed to read request body: %v", err), false
+		return loggedBody{err: err}
 	}
 	r.Body = io.NopCloser(bytes.NewReader(body))
 
 	if len(body) <= maxLoggedRequestBodyBytes {
-		return string(body), false
+		return loggedBody{data: body}
 	}
-	return string(body[:maxLoggedRequestBodyBytes]), true
+	return loggedBody{data: body[:maxLoggedRequestBodyBytes], truncated: true}
 }
 
 type errorLogResponseWriter struct {
 	http.ResponseWriter
 	status      int
 	wroteHeader bool
-	body        strings.Builder
+	body        []byte // the start of the response, not yet redacted
 }
 
 func (w *errorLogResponseWriter) WriteHeader(status int) {
@@ -108,19 +161,14 @@ func (w *errorLogResponseWriter) WriteHeader(status int) {
 }
 
 func (w *errorLogResponseWriter) Write(data []byte) (int, error) {
-	w.appendBody(string(data))
+	w.wroteHeader = true // without WriteHeader, the first write sends a 200
+	w.appendBody(data)
 	return w.ResponseWriter.Write(data)
 }
 
-func (w *errorLogResponseWriter) appendBody(data string) {
-	if w.body.Len() < maxLoggedResponseBodyBytes {
-		remaining := maxLoggedResponseBodyBytes - w.body.Len()
-		loggedData := data
-		if len(loggedData) > remaining {
-			loggedData = data[:remaining]
-		}
-		w.body.WriteString(loggedData)
-	}
+func (w *errorLogResponseWriter) appendBody(data []byte) {
+	remaining := maxLoggedResponseBodyBytes - len(w.body)
+	w.body = append(w.body, data[:min(len(data), remaining)]...)
 }
 
 func (w *errorLogResponseWriter) Unwrap() http.ResponseWriter {
