@@ -803,7 +803,7 @@
   "không tìm thấy API key": "API key not found",
   "không tìm thấy font Times New Roman hoặc Liberation Serif cho PDF": "the Times New Roman or Liberation Serif font for PDFs was not found",
   "không tìm thấy module: %w": "module not found: %w",
-  "kind phải là một trong: user, workspace, project, workspace_file, project_file, task_file, task_comment_file, module_file, workflow_task_file, workflow_instance_file": "kind must be one of: user, workspace, project, workspace_file, project_file, task_file, task_comment_file, module_file, workflow_task_file, workflow_instance_file",
+  "kind phải là một trong: user, bank_qr, workspace, project, workspace_file, project_file, task_file, task_comment_file, module_file, workflow_task_file, workflow_instance_file": "kind must be one of: user, bank_qr, workspace, project, workspace_file, project_file, task_file, task_comment_file, module_file, workflow_task_file, workflow_instance_file",
   "kind phải là push, merge_request hoặc pipeline": "kind must be push, merge_request or pipeline",
   "lateTime là bắt buộc": "lateTime is required",
   "lateUserId là bắt buộc": "lateUserId is required",
@@ -955,5 +955,6 @@
   "đọc font %s: %w": "read font %s: %w",
   "đọc issue đã lưu: %w": "read the saved issues: %w",
   "Ưu tiên": "Priority",
+  "Ảnh QR không hợp lệ, hãy tải ảnh lên lại": "The QR picture isn't valid. Upload it again",
   "ứng dụng không tồn tại": "the application doesn't exist"
 }

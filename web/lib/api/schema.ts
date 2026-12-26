@@ -395,6 +395,8 @@ export interface BankAccountResponse {
   branch: string;
   id: string;
   isPrimary: boolean;
+  /** QRURL is the bank's QR picture; empty when there is none. */
+  qrUrl: string;
 }
 
 export interface BeneficiaryRequest {
@@ -2267,6 +2269,8 @@ export interface SaveBankAccountRequest {
   branch?: string;
   /** IsPrimary makes it the account salaries go to. The first account always is. */
   isPrimary: boolean;
+  /** QRURL is a picture uploaded with kind bank_qr; empty removes it, absent leaves it as it is. */
+  qrUrl?: string;
 }
 
 export interface SaveKPIClosingMember {

@@ -18090,6 +18090,10 @@ const docTemplate = `{
                 },
                 "isPrimary": {
                     "type": "boolean"
+                },
+                "qrUrl": {
+                    "description": "QRURL is the bank's QR picture; empty when there is none.",
+                    "type": "string"
                 }
             }
         },
@@ -24009,6 +24013,10 @@ const docTemplate = `{
                 "isPrimary": {
                     "description": "IsPrimary makes it the account salaries go to. The first account always is.",
                     "type": "boolean"
+                },
+                "qrUrl": {
+                    "description": "QRURL is a picture uploaded with kind bank_qr; empty removes it, absent leaves it as it is.",
+                    "type": "string"
                 }
             }
         },

@@ -56,11 +56,11 @@ UPDATE member_bank_accounts SET is_primary = false, updated_at = now()
 WHERE workspace_id = $1 AND member_id = $2 AND is_primary;
 
 -- name: CreateBankAccount :one
-INSERT INTO member_bank_accounts (workspace_id, member_id, bank_name, account_number, account_holder, branch, is_primary)
-VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *;
+INSERT INTO member_bank_accounts (workspace_id, member_id, bank_name, account_number, account_holder, branch, is_primary, qr_url)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *;
 
 -- name: UpdateBankAccount :one
-UPDATE member_bank_accounts SET bank_name = $4, account_number = $5, account_holder = $6, branch = $7, is_primary = $8, updated_at = now()
+UPDATE member_bank_accounts SET bank_name = $4, account_number = $5, account_holder = $6, branch = $7, is_primary = $8, qr_url = $9, updated_at = now()
 WHERE id = $1 AND workspace_id = $2 AND member_id = $3 RETURNING *;
 
 -- name: DeleteBankAccount :execrows

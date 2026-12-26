@@ -63,11 +63,16 @@ type Service struct {
 	kpi      KPISource
 	hours    HoursSource
 	realtime realtime.Broadcaster
+	// fileURL gives the public URL of a stored file.
+	fileURL func(objectName string) string
 }
 
 func NewService(db *pgxpool.Pool, kpi KPISource, hours HoursSource) *Service {
 	return &Service{db: db, q: database.New(db), kpi: kpi, hours: hours}
 }
+
+// SetFileURL lets members attach QR pictures they uploaded.
+func (s *Service) SetFileURL(fn func(objectName string) string) { s.fileURL = fn }
 
 func (s *Service) SetRealtime(rt realtime.Broadcaster) { s.realtime = rt }
 
@@ -400,7 +405,7 @@ func (s *Service) SetNote(ctx context.Context, workspaceID, callerID, memberID s
 func bankResponse(b database.MemberBankAccount) BankAccountResponse {
 	return BankAccountResponse{
 		ID: pgutil.UUIDToString(b.ID), BankName: b.BankName, AccountNumber: b.AccountNumber,
-		AccountHolder: b.AccountHolder, Branch: b.Branch, IsPrimary: b.IsPrimary,
+		AccountHolder: b.AccountHolder, Branch: b.Branch, IsPrimary: b.IsPrimary, QRURL: b.QrUrl,
 	}
 }
 
@@ -446,6 +451,26 @@ func (r *SaveBankAccountRequest) clean() error {
 	return nil
 }
 
+var qrFileRe = regexp.MustCompile(`^[0-9a-f-]{36}(\.[0-9a-z]{1,5})?$`)
+
+// qrURL is the picture to keep: only one the member uploaded themself, since every profile
+// visitor's browser loads it.
+func (s *Service) qrURL(want *string, have string, uid pgtype.UUID) (string, error) {
+	if want == nil {
+		return have, nil
+	}
+	v := strings.TrimSpace(*want)
+	if v == "" || v == have {
+		return v, nil
+	}
+	if s.fileURL != nil {
+		if name, ok := strings.CutPrefix(v, s.fileURL("avatars/bank_qr/"+pgutil.UUIDToString(uid))+"/"); ok && qrFileRe.MatchString(name) {
+			return v, nil
+		}
+	}
+	return "", ValidationError("Ảnh QR không hợp lệ, hãy tải ảnh lên lại")
+}
+
 // changeBank runs fn with the member's accounts locked, and keeps exactly one primary account.
 func (s *Service) changeBank(ctx context.Context, workspaceID, callerID string, fn func(q *database.Queries, ws, uid pgtype.UUID, have []database.MemberBankAccount) error) ([]BankAccountResponse, error) {
 	ws, uid, _, err := s.access(ctx, workspaceID, callerID)
@@ -472,7 +497,7 @@ func (s *Service) changeBank(ctx context.Context, workspaceID, callerID string, 
 		// The primary account went away: the oldest one left takes over.
 		b := rows[0]
 		if rows[0], err = q.UpdateBankAccount(ctx, database.UpdateBankAccountParams{
-			ID: b.ID, WorkspaceID: ws, MemberID: uid, BankName: b.BankName, AccountNumber: b.AccountNumber, AccountHolder: b.AccountHolder, Branch: b.Branch, IsPrimary: true,
+			ID: b.ID, WorkspaceID: ws, MemberID: uid, BankName: b.BankName, AccountNumber: b.AccountNumber, AccountHolder: b.AccountHolder, Branch: b.Branch, IsPrimary: true, QrUrl: b.QrUrl,
 		}); err != nil {
 			return err
 		}
@@ -497,14 +522,18 @@ func (s *Service) AddBankAccount(ctx context.Context, workspaceID, callerID stri
 		if len(have) >= maxBankAccounts {
 			return ValidationError(fmt.Sprintf("Mỗi người có tối đa %d tài khoản", maxBankAccounts))
 		}
+		qr, err := s.qrURL(req.QRURL, "", uid)
+		if err != nil {
+			return err
+		}
 		if req.IsPrimary {
 			if err := q.ClearPrimaryBankAccount(ctx, database.ClearPrimaryBankAccountParams{WorkspaceID: ws, MemberID: uid}); err != nil {
 				return err
 			}
 		}
-		_, err := q.CreateBankAccount(ctx, database.CreateBankAccountParams{
+		_, err = q.CreateBankAccount(ctx, database.CreateBankAccountParams{
 			WorkspaceID: ws, MemberID: uid, BankName: req.BankName, AccountNumber: req.AccountNumber,
-			AccountHolder: req.AccountHolder, Branch: req.Branch, IsPrimary: req.IsPrimary || len(have) == 0,
+			AccountHolder: req.AccountHolder, Branch: req.Branch, IsPrimary: req.IsPrimary || len(have) == 0, QrUrl: qr,
 		})
 		return err
 	})
@@ -519,15 +548,19 @@ func (s *Service) UpdateBankAccount(ctx context.Context, workspaceID, callerID, 
 		if i < 0 {
 			return ErrNotFound
 		}
+		qr, err := s.qrURL(req.QRURL, have[i].QrUrl, uid)
+		if err != nil {
+			return err
+		}
 		if req.IsPrimary && !have[i].IsPrimary {
 			if err := q.ClearPrimaryBankAccount(ctx, database.ClearPrimaryBankAccountParams{WorkspaceID: ws, MemberID: uid}); err != nil {
 				return err
 			}
 		}
-		_, err := q.UpdateBankAccount(ctx, database.UpdateBankAccountParams{
+		_, err = q.UpdateBankAccount(ctx, database.UpdateBankAccountParams{
 			ID: have[i].ID, WorkspaceID: ws, MemberID: uid, BankName: req.BankName, AccountNumber: req.AccountNumber,
 			// Another account must be made primary to stop this one being it.
-			AccountHolder: req.AccountHolder, Branch: req.Branch, IsPrimary: req.IsPrimary || have[i].IsPrimary,
+			AccountHolder: req.AccountHolder, Branch: req.Branch, IsPrimary: req.IsPrimary || have[i].IsPrimary, QrUrl: qr,
 		})
 		return err
 	})

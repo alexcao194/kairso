@@ -656,6 +656,7 @@ type MemberBankAccount struct {
 	AccountHolder string             `json:"account_holder"`
 	Branch        string             `json:"branch"`
 	IsPrimary     bool               `json:"is_primary"`
+	QrUrl         string             `json:"qr_url"`
 }
 
 type MemberSalary struct {

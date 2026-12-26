@@ -803,7 +803,7 @@
   "không tìm thấy API key": "未找到 API 密钥",
   "không tìm thấy font Times New Roman hoặc Liberation Serif cho PDF": "未找到用于 PDF 的 Times New Roman 或 Liberation Serif 字体",
   "không tìm thấy module: %w": "未找到模块：%w",
-  "kind phải là một trong: user, workspace, project, workspace_file, project_file, task_file, task_comment_file, module_file, workflow_task_file, workflow_instance_file": "kind 必须是以下之一：user, workspace, project, workspace_file, project_file, task_file, task_comment_file, module_file, workflow_task_file, workflow_instance_file",
+  "kind phải là một trong: user, bank_qr, workspace, project, workspace_file, project_file, task_file, task_comment_file, module_file, workflow_task_file, workflow_instance_file": "kind 必须是以下之一：user, bank_qr, workspace, project, workspace_file, project_file, task_file, task_comment_file, module_file, workflow_task_file, workflow_instance_file",
   "kind phải là push, merge_request hoặc pipeline": "kind 必须为 push、merge_request 或 pipeline",
   "lateTime là bắt buộc": "lateTime 为必填项",
   "lateUserId là bắt buộc": "lateUserId 为必填项",
@@ -955,5 +955,6 @@
   "đọc font %s: %w": "读取字体 %s：%w",
   "đọc issue đã lưu: %w": "读取已保存的 issue：%w",
   "Ưu tiên": "优先级",
+  "Ảnh QR không hợp lệ, hãy tải ảnh lên lại": "二维码图片无效，请重新上传",
   "ứng dụng không tồn tại": "应用不存在"
 }

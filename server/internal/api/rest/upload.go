@@ -112,7 +112,7 @@ func normalizePresignRequest(req *CreatePresignedUploadURLRequest, userID string
 		return "", fmt.Errorf("contentType phải là image/jpeg, image/png, image/webp hoặc image/gif")
 	}
 	switch req.Kind {
-	case "user":
+	case "user", "bank_qr":
 		return userID, nil
 	case "workspace", "project":
 		if req.Owner == "" {
@@ -120,7 +120,7 @@ func normalizePresignRequest(req *CreatePresignedUploadURLRequest, userID string
 		}
 		return req.Owner, nil
 	default:
-		return "", fmt.Errorf("kind phải là một trong: user, workspace, project, workspace_file, project_file, task_file, task_comment_file, module_file, workflow_task_file, workflow_instance_file")
+		return "", fmt.Errorf("kind phải là một trong: user, bank_qr, workspace, project, workspace_file, project_file, task_file, task_comment_file, module_file, workflow_task_file, workflow_instance_file")
 	}
 }
 

@@ -27,8 +27,8 @@ func (q *Queries) ClearPrimaryBankAccount(ctx context.Context, arg ClearPrimaryB
 }
 
 const createBankAccount = `-- name: CreateBankAccount :one
-INSERT INTO member_bank_accounts (workspace_id, member_id, bank_name, account_number, account_holder, branch, is_primary)
-VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id, created_at, updated_at, workspace_id, member_id, bank_name, account_number, account_holder, branch, is_primary
+INSERT INTO member_bank_accounts (workspace_id, member_id, bank_name, account_number, account_holder, branch, is_primary, qr_url)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id, created_at, updated_at, workspace_id, member_id, bank_name, account_number, account_holder, branch, is_primary, qr_url
 `
 
 type CreateBankAccountParams struct {
@@ -39,6 +39,7 @@ type CreateBankAccountParams struct {
 	AccountHolder string      `json:"account_holder"`
 	Branch        string      `json:"branch"`
 	IsPrimary     bool        `json:"is_primary"`
+	QrUrl         string      `json:"qr_url"`
 }
 
 func (q *Queries) CreateBankAccount(ctx context.Context, arg CreateBankAccountParams) (MemberBankAccount, error) {
@@ -50,6 +51,7 @@ func (q *Queries) CreateBankAccount(ctx context.Context, arg CreateBankAccountPa
 		arg.AccountHolder,
 		arg.Branch,
 		arg.IsPrimary,
+		arg.QrUrl,
 	)
 	var i MemberBankAccount
 	err := row.Scan(
@@ -63,6 +65,7 @@ func (q *Queries) CreateBankAccount(ctx context.Context, arg CreateBankAccountPa
 		&i.AccountHolder,
 		&i.Branch,
 		&i.IsPrimary,
+		&i.QrUrl,
 	)
 	return i, err
 }
@@ -130,7 +133,7 @@ func (q *Queries) GetPayrollSettingsForMonth(ctx context.Context, arg GetPayroll
 }
 
 const listBankAccounts = `-- name: ListBankAccounts :many
-SELECT id, created_at, updated_at, workspace_id, member_id, bank_name, account_number, account_holder, branch, is_primary FROM member_bank_accounts
+SELECT id, created_at, updated_at, workspace_id, member_id, bank_name, account_number, account_holder, branch, is_primary, qr_url FROM member_bank_accounts
 WHERE workspace_id = $1
   AND ($2::uuid IS NULL OR member_id = $2::uuid)
 ORDER BY member_id, is_primary DESC, created_at
@@ -161,6 +164,7 @@ func (q *Queries) ListBankAccounts(ctx context.Context, arg ListBankAccountsPara
 			&i.AccountHolder,
 			&i.Branch,
 			&i.IsPrimary,
+			&i.QrUrl,
 		); err != nil {
 			return nil, err
 		}
@@ -305,8 +309,8 @@ func (q *Queries) LockWorkspaceMember(ctx context.Context, arg LockWorkspaceMemb
 }
 
 const updateBankAccount = `-- name: UpdateBankAccount :one
-UPDATE member_bank_accounts SET bank_name = $4, account_number = $5, account_holder = $6, branch = $7, is_primary = $8, updated_at = now()
-WHERE id = $1 AND workspace_id = $2 AND member_id = $3 RETURNING id, created_at, updated_at, workspace_id, member_id, bank_name, account_number, account_holder, branch, is_primary
+UPDATE member_bank_accounts SET bank_name = $4, account_number = $5, account_holder = $6, branch = $7, is_primary = $8, qr_url = $9, updated_at = now()
+WHERE id = $1 AND workspace_id = $2 AND member_id = $3 RETURNING id, created_at, updated_at, workspace_id, member_id, bank_name, account_number, account_holder, branch, is_primary, qr_url
 `
 
 type UpdateBankAccountParams struct {
@@ -318,6 +322,7 @@ type UpdateBankAccountParams struct {
 	AccountHolder string      `json:"account_holder"`
 	Branch        string      `json:"branch"`
 	IsPrimary     bool        `json:"is_primary"`
+	QrUrl         string      `json:"qr_url"`
 }
 
 func (q *Queries) UpdateBankAccount(ctx context.Context, arg UpdateBankAccountParams) (MemberBankAccount, error) {
@@ -330,6 +335,7 @@ func (q *Queries) UpdateBankAccount(ctx context.Context, arg UpdateBankAccountPa
 		arg.AccountHolder,
 		arg.Branch,
 		arg.IsPrimary,
+		arg.QrUrl,
 	)
 	var i MemberBankAccount
 	err := row.Scan(
@@ -343,6 +349,7 @@ func (q *Queries) UpdateBankAccount(ctx context.Context, arg UpdateBankAccountPa
 		&i.AccountHolder,
 		&i.Branch,
 		&i.IsPrimary,
+		&i.QrUrl,
 	)
 	return i, err
 }

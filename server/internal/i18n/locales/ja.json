@@ -803,7 +803,7 @@
   "không tìm thấy API key": "APIキーが見つかりません",
   "không tìm thấy font Times New Roman hoặc Liberation Serif cho PDF": "PDF用のフォント（Times New Roman または Liberation Serif）が見つかりません",
   "không tìm thấy module: %w": "モジュールが見つかりません：%w",
-  "kind phải là một trong: user, workspace, project, workspace_file, project_file, task_file, task_comment_file, module_file, workflow_task_file, workflow_instance_file": "kind は次のいずれかで指定してください：user, workspace, project, workspace_file, project_file, task_file, task_comment_file, module_file, workflow_task_file, workflow_instance_file",
+  "kind phải là một trong: user, bank_qr, workspace, project, workspace_file, project_file, task_file, task_comment_file, module_file, workflow_task_file, workflow_instance_file": "kind は次のいずれかで指定してください：user, bank_qr, workspace, project, workspace_file, project_file, task_file, task_comment_file, module_file, workflow_task_file, workflow_instance_file",
   "kind phải là push, merge_request hoặc pipeline": "kind は push、merge_request、pipeline のいずれかで指定してください",
   "lateTime là bắt buộc": "lateTime は必須です",
   "lateUserId là bắt buộc": "lateUserId は必須です",
@@ -955,5 +955,6 @@
   "đọc font %s: %w": "フォント %s の読み込み：%w",
   "đọc issue đã lưu: %w": "保存済み課題の読み込み：%w",
   "Ưu tiên": "優先度",
+  "Ảnh QR không hợp lệ, hãy tải ảnh lên lại": "QR画像が無効です。もう一度アップロードしてください",
   "ứng dụng không tồn tại": "アプリが存在しません"
 }

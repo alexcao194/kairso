@@ -230,6 +230,9 @@ func NewServer(cfg config.Config, db *pgxpool.Pool) *Server {
 	}
 	payrollSvc := payroll.NewService(db, performanceCoreSvc, attendanceCoreSvc)
 	payrollSvc.SetRealtime(events)
+	if minIOClient != nil {
+		payrollSvc.SetFileURL(minIOClient.ObjectURL)
+	}
 
 	eventRepo := event.NewRepository(db)
 	eventSvc := event.NewService(eventRepo)

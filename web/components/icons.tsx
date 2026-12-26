@@ -306,6 +306,12 @@ export const IconWallet = (p: Props) => (
     <path d="M16 13.75h.01" />
   </Svg>
 );
+export const IconQr = (p: Props) => (
+  <Svg {...p}>
+    <path d="M4 5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM14 5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1zM4 15a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z" />
+    <path d="M14 14h2.5v2.5H14zM20 14v2.5M20 20h-2.5M14 20h.01" />
+  </Svg>
+);
 export const IconRefresh = (p: Props) => (
   <Svg {...p}>
     <path d="M20 11a8 8 0 0 0-14.3-4.3L4 8.5M4 4v4.5h4.5M4 13a8 8 0 0 0 14.3 4.3L20 15.5M20 20v-4.5h-4.5" />

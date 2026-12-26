@@ -803,7 +803,7 @@
   "không tìm thấy API key": "API key नहीं मिली",
   "không tìm thấy font Times New Roman hoặc Liberation Serif cho PDF": "PDF के लिए Times New Roman या Liberation Serif फ़ॉन्ट नहीं मिला",
   "không tìm thấy module: %w": "मॉड्यूल नहीं मिला: %w",
-  "kind phải là một trong: user, workspace, project, workspace_file, project_file, task_file, task_comment_file, module_file, workflow_task_file, workflow_instance_file": "kind इनमें से एक होना चाहिए: user, workspace, project, workspace_file, project_file, task_file, task_comment_file, module_file, workflow_task_file, workflow_instance_file",
+  "kind phải là một trong: user, bank_qr, workspace, project, workspace_file, project_file, task_file, task_comment_file, module_file, workflow_task_file, workflow_instance_file": "kind इनमें से एक होना चाहिए: user, bank_qr, workspace, project, workspace_file, project_file, task_file, task_comment_file, module_file, workflow_task_file, workflow_instance_file",
   "kind phải là push, merge_request hoặc pipeline": "kind push, merge_request या pipeline होना चाहिए",
   "lateTime là bắt buộc": "lateTime ज़रूरी है",
   "lateUserId là bắt buộc": "lateUserId ज़रूरी है",
@@ -955,5 +955,6 @@
   "đọc font %s: %w": "फ़ॉन्ट %s पढ़ना: %w",
   "đọc issue đã lưu: %w": "सेव किए गए issue पढ़ना: %w",
   "Ưu tiên": "प्राथमिकता",
+  "Ảnh QR không hợp lệ, hãy tải ảnh lên lại": "QR की तस्वीर मान्य नहीं है। इसे फिर से अपलोड करें",
   "ứng dụng không tồn tại": "ऐप मौजूद नहीं है"
 }

@@ -132,6 +132,34 @@ func TestPayroll(t *testing.T) {
 		t.Fatalf("my pay: %+v", p)
 	}
 
+	// A QR picture has to be one the member uploaded; saving without the field keeps it.
+	svc.SetFileURL(func(o string) string { return "https://cdn.test/kairso/" + o })
+	qr := func(owner string) *string {
+		u := "https://cdn.test/kairso/avatars/bank_qr/" + owner + "/0b9f9b5e-3a63-4a53-9f0e-1c2f0c7a1d11.png"
+		return &u
+	}
+	withQR := SaveBankAccountRequest{BankName: "QR", AccountNumber: "55556666", AccountHolder: "BOSS"}
+	evil, traversal, none := "https://evil.test/x.png", *qr(boss)+"/../x", ""
+	for _, bad := range []*string{&evil, &traversal, qr(staff)} {
+		withQR.QRURL = bad
+		if _, err := svc.AddBankAccount(ctx, ws, boss, withQR); !errors.As(err, new(ValidationError)) {
+			t.Fatalf("QR %q accepted: %v", *bad, err)
+		}
+	}
+	for _, c := range []struct{ send, want *string }{{qr(boss), qr(boss)}, {nil, qr(boss)}, {&none, &none}} {
+		withQR.QRURL = c.send
+		list, err := svc.BankAccounts(ctx, ws, boss, boss)
+		must(err)
+		if len(list) == 0 {
+			_, err = svc.AddBankAccount(ctx, ws, boss, withQR)
+		} else {
+			_, err = svc.UpdateBankAccount(ctx, ws, boss, list[0].ID, withQR)
+		}
+		must(err)
+		if list, err = svc.BankAccounts(ctx, ws, staff, boss); err != nil || len(list) != 1 || list[0].QRURL != *c.want {
+			t.Fatalf("QR = %+v, want %q (%v)", list, *c.want, err)
+		}
+	}
 	// Bank accounts: the first is primary, and there is always exactly one.
 	_, err = svc.AddBankAccount(ctx, ws, staff, SaveBankAccountRequest{BankName: "VCB", AccountNumber: "0011 0022-33", AccountHolder: "STAFF"})
 	must(err)

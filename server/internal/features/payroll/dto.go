@@ -99,6 +99,8 @@ type BankAccountResponse struct {
 	AccountHolder string `json:"accountHolder"`
 	Branch        string `json:"branch"`
 	IsPrimary     bool   `json:"isPrimary"`
+	// QRURL is the bank's QR picture; empty when there is none.
+	QRURL string `json:"qrUrl"`
 }
 
 type SaveBankAccountRequest struct {
@@ -108,4 +110,6 @@ type SaveBankAccountRequest struct {
 	Branch        string `json:"branch,omitempty"`
 	// IsPrimary makes it the account salaries go to. The first account always is.
 	IsPrimary bool `json:"isPrimary"`
+	// QRURL is a picture uploaded with kind bank_qr; empty removes it, absent leaves it as it is.
+	QRURL *string `json:"qrUrl,omitempty"`
 }

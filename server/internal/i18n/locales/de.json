@@ -803,7 +803,7 @@
   "không tìm thấy API key": "API-Schlüssel nicht gefunden",
   "không tìm thấy font Times New Roman hoặc Liberation Serif cho PDF": "Die Schriftart Times New Roman oder Liberation Serif für PDFs wurde nicht gefunden",
   "không tìm thấy module: %w": "Modul nicht gefunden: %w",
-  "kind phải là một trong: user, workspace, project, workspace_file, project_file, task_file, task_comment_file, module_file, workflow_task_file, workflow_instance_file": "kind muss einer der folgenden Werte sein: user, workspace, project, workspace_file, project_file, task_file, task_comment_file, module_file, workflow_task_file, workflow_instance_file",
+  "kind phải là một trong: user, bank_qr, workspace, project, workspace_file, project_file, task_file, task_comment_file, module_file, workflow_task_file, workflow_instance_file": "kind muss einer der folgenden Werte sein: user, bank_qr, workspace, project, workspace_file, project_file, task_file, task_comment_file, module_file, workflow_task_file, workflow_instance_file",
   "kind phải là push, merge_request hoặc pipeline": "kind muss push, merge_request oder pipeline sein",
   "lateTime là bắt buộc": "lateTime ist erforderlich",
   "lateUserId là bắt buộc": "lateUserId ist erforderlich",
@@ -955,5 +955,6 @@
   "đọc font %s: %w": "Schriftart %s lesen: %w",
   "đọc issue đã lưu: %w": "Gespeichertes Issue lesen: %w",
   "Ưu tiên": "Priorität",
+  "Ảnh QR không hợp lệ, hãy tải ảnh lên lại": "Das QR-Bild ist ungültig. Lade es erneut hoch",
   "ứng dụng không tồn tại": "Die App existiert nicht"
 }

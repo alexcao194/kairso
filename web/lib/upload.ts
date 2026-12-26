@@ -3,6 +3,7 @@ import { tr } from "./i18n/dict";
 
 type UploadKind =
   | "user"
+  | "bank_qr"
   | "project"
   | "project_file"
   | "workspace_file"
