@@ -788,6 +788,8 @@
   "perm_payroll_manage": "給与の管理",
   "payroll_title": "給与",
   "payroll_net": "差引支給額",
+  "payroll_show": "金額を表示",
+  "payroll_hide": "金額を隠す",
   "payroll_salary": "月給",
   "payroll_hours": "在席時間",
   "payroll_kpi": "KPI",

@@ -790,6 +790,8 @@
     <string name="perm_payroll_manage">管理薪酬</string>
     <string name="payroll_title">薪酬</string>
     <string name="payroll_net">实发工资</string>
+    <string name="payroll_show">显示金额</string>
+    <string name="payroll_hide">隐藏金额</string>
     <string name="payroll_salary">月薪</string>
     <string name="payroll_hours">在岗工时</string>
     <string name="payroll_kpi">KPI</string>

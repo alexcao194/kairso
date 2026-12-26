@@ -790,6 +790,8 @@
     <string name="perm_payroll_manage">Kelola penggajian</string>
     <string name="payroll_title">Penggajian</string>
     <string name="payroll_net">Gaji bersih</string>
+    <string name="payroll_show">Tampilkan nominal</string>
+    <string name="payroll_hide">Sembunyikan nominal</string>
     <string name="payroll_salary">Gaji bulanan</string>
     <string name="payroll_hours">Jam hadir</string>
     <string name="payroll_kpi">KPI</string>

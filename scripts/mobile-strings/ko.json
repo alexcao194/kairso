@@ -788,6 +788,8 @@
   "perm_payroll_manage": "급여 관리",
   "payroll_title": "급여",
   "payroll_net": "실수령액",
+  "payroll_show": "금액 보기",
+  "payroll_hide": "금액 숨기기",
   "payroll_salary": "월 급여",
   "payroll_hours": "체류 시간",
   "payroll_kpi": "KPI",

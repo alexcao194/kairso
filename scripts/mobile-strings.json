@@ -3105,6 +3105,14 @@
     "Take-home pay",
     "Thực nhận"
   ],
+  "payroll_show": [
+    "Show amounts",
+    "Hiện số tiền"
+  ],
+  "payroll_hide": [
+    "Hide amounts",
+    "Che số tiền"
+  ],
   "payroll_salary": [
     "Monthly salary",
     "Mức lương tháng"

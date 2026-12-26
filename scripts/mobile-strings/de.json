@@ -798,6 +798,8 @@
   "perm_payroll_manage": "Gehaltsabrechnung verwalten",
   "payroll_title": "Gehaltsabrechnung",
   "payroll_net": "Auszahlung",
+  "payroll_show": "Beträge anzeigen",
+  "payroll_hide": "Beträge verbergen",
   "payroll_salary": "Monatsgehalt",
   "payroll_hours": "Anwesenheitsstunden",
   "payroll_kpi": "KPI",

@@ -810,6 +810,8 @@
     <string name="perm_payroll_manage">Gérer la paie</string>
     <string name="payroll_title">Paie</string>
     <string name="payroll_net">Net à payer</string>
+    <string name="payroll_show">Afficher les montants</string>
+    <string name="payroll_hide">Masquer les montants</string>
     <string name="payroll_salary">Salaire mensuel</string>
     <string name="payroll_hours">Heures de présence</string>
     <string name="payroll_kpi">KPI</string>

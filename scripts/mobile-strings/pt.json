@@ -808,6 +808,8 @@
   "perm_payroll_manage": "Gerenciar folha de pagamento",
   "payroll_title": "Folha de pagamento",
   "payroll_net": "Valor líquido",
+  "payroll_show": "Mostrar valores",
+  "payroll_hide": "Ocultar valores",
   "payroll_salary": "Salário mensal",
   "payroll_hours": "Horas de presença",
   "payroll_kpi": "KPI",

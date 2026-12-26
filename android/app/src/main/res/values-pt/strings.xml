@@ -810,6 +810,8 @@
     <string name="perm_payroll_manage">Gerenciar folha de pagamento</string>
     <string name="payroll_title">Folha de pagamento</string>
     <string name="payroll_net">Valor líquido</string>
+    <string name="payroll_show">Mostrar valores</string>
+    <string name="payroll_hide">Ocultar valores</string>
     <string name="payroll_salary">Salário mensal</string>
     <string name="payroll_hours">Horas de presença</string>
     <string name="payroll_kpi">KPI</string>

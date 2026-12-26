@@ -808,6 +808,8 @@
   "perm_payroll_manage": "Gérer la paie",
   "payroll_title": "Paie",
   "payroll_net": "Net à payer",
+  "payroll_show": "Afficher les montants",
+  "payroll_hide": "Masquer les montants",
   "payroll_salary": "Salaire mensuel",
   "payroll_hours": "Heures de présence",
   "payroll_kpi": "KPI",

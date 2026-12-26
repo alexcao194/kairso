@@ -790,6 +790,8 @@
     <string name="perm_payroll_manage">급여 관리</string>
     <string name="payroll_title">급여</string>
     <string name="payroll_net">실수령액</string>
+    <string name="payroll_show">금액 보기</string>
+    <string name="payroll_hide">금액 숨기기</string>
     <string name="payroll_salary">월 급여</string>
     <string name="payroll_hours">체류 시간</string>
     <string name="payroll_kpi">KPI</string>

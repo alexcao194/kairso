@@ -32,6 +32,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.kairso.app.R
 import com.kairso.app.data.api.generated.BankAccountResponse
 import com.kairso.app.data.api.generated.MyPayResponse
@@ -60,6 +62,9 @@ import java.time.YearMonth
 
 private fun vnd(n: Long?) = formatMoney(n, "VND", 0)
 
+/** Stands in for an amount until the user asks to see it. */
+private const val HIDDEN = "••••••"
+
 /** [top], then the user's own pay of a month and the bank accounts it goes to. */
 @Composable
 fun MyPayList(modifier: Modifier = Modifier, top: LazyListScope.() -> Unit) {
@@ -72,6 +77,9 @@ fun MyPayList(modifier: Modifier = Modifier, top: LazyListScope.() -> Unit) {
     val accounts = rememberQuery(ws.id, topics = setOf(Topic.PAYROLL)) { app.api.myBankAccounts(ws.id) }
     var editing by remember { mutableStateOf<BankAccountResponse?>(null) }
     var deleting by remember { mutableStateOf<BankAccountResponse?>(null) }
+    // Hidden each time the screen opens, and again when the app leaves the foreground.
+    var amountsShown by remember { mutableStateOf(false) }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { amountsShown = false }
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp)) {
         top()
         item { SectionHeader(stringResource(R.string.payroll_title)) }
@@ -81,7 +89,7 @@ fun MyPayList(modifier: Modifier = Modifier, top: LazyListScope.() -> Unit) {
             Box(Modifier.fillMaxWidth().heightIn(min = 280.dp)) {
                 val p = pay.data
                 when {
-                    p != null -> PayCard(p)
+                    p != null -> PayCard(p, amountsShown) { amountsShown = !amountsShown }
                     pay.error != null -> ErrorState(pay.error, onRetry = { pay.refresh() })
                     else -> CircularProgressIndicator(Modifier.align(Alignment.Center).size(28.dp), strokeWidth = 2.dp)
                 }
@@ -157,8 +165,9 @@ fun BankAccountRow(a: BankAccountResponse, onClick: (() -> Unit)? = null, traili
 }
 
 @Composable
-private fun PayCard(p: MyPayResponse) {
+private fun PayCard(p: MyPayResponse, shown: Boolean, onToggle: () -> Unit) {
     val pay = p.pay
+    fun money(n: Long?) = if (shown) vnd(n) else HIDDEN
     KCard(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), PaddingValues(16.dp)) {
         if (pay?.salary == null) {
             Text(stringResource(R.string.payroll_no_salary), color = K.colors.inkFaint)
@@ -166,13 +175,18 @@ private fun PayCard(p: MyPayResponse) {
             return@KCard
         }
         Text(stringResource(R.string.payroll_net), style = MaterialTheme.typography.bodyMedium, color = K.colors.inkFaint)
-        Text(vnd(pay.net), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-        Line(stringResource(R.string.payroll_salary), vnd(pay.salary))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(money(pay.net), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            IconButton(onClick = onToggle) {
+                Icon(if (shown) Solar.EyeClosed else Solar.Eye, stringResource(if (shown) R.string.payroll_hide else R.string.payroll_show), tint = K.colors.inkMuted)
+            }
+        }
+        Line(stringResource(R.string.payroll_salary), money(pay.salary))
         Line(stringResource(R.string.payroll_hours), "${fmtNumber(pay.hours)} / ${fmtNumber(p.settings?.standardHours)}h")
-        Line(stringResource(R.string.payroll_hourly_pay), vnd(pay.hourlyPay))
+        Line(stringResource(R.string.payroll_hourly_pay), money(pay.hourlyPay))
         Line(stringResource(R.string.payroll_kpi), "${fmtNumber(pay.kpi)} / ${fmtNumber(p.settings?.standardKpi)}%")
-        Line(stringResource(R.string.payroll_gross), vnd(pay.gross))
-        Line(stringResource(R.string.payroll_tax, fmtNumber(p.settings?.taxPercent, 2) + "%"), "−" + vnd((pay.gross ?: 0) - (pay.net ?: 0)))
+        Line(stringResource(R.string.payroll_gross), money(pay.gross))
+        Line(stringResource(R.string.payroll_tax, fmtNumber(p.settings?.taxPercent, 2) + "%"), "−" + money((pay.gross ?: 0) - (pay.net ?: 0)))
         val notes = listOfNotNull(
             if (pay.kpiAdjusted == true) stringResource(R.string.payroll_kpi_adjusted, fmtNumber(pay.realKpi) + "%") else null,
             if (pay.kpiClosed != true) stringResource(R.string.payroll_provisional) else null,

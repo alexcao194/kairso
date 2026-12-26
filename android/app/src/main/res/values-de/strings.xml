@@ -800,6 +800,8 @@
     <string name="perm_payroll_manage">Gehaltsabrechnung verwalten</string>
     <string name="payroll_title">Gehaltsabrechnung</string>
     <string name="payroll_net">Auszahlung</string>
+    <string name="payroll_show">Beträge anzeigen</string>
+    <string name="payroll_hide">Beträge verbergen</string>
     <string name="payroll_salary">Monatsgehalt</string>
     <string name="payroll_hours">Anwesenheitsstunden</string>
     <string name="payroll_kpi">KPI</string>

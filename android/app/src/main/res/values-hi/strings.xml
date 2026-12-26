@@ -800,6 +800,8 @@
     <string name="perm_payroll_manage">पेरोल मैनेज करना</string>
     <string name="payroll_title">पेरोल</string>
     <string name="payroll_net">हाथ में वेतन</string>
+    <string name="payroll_show">राशि दिखाएँ</string>
+    <string name="payroll_hide">राशि छिपाएँ</string>
     <string name="payroll_salary">मासिक वेतन</string>
     <string name="payroll_hours">उपस्थिति के घंटे</string>
     <string name="payroll_kpi">KPI</string>

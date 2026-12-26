@@ -820,6 +820,8 @@
     <string name="perm_payroll_manage">Управление зарплатами</string>
     <string name="payroll_title">Зарплата</string>
     <string name="payroll_net">К выплате</string>
+    <string name="payroll_show">Показать суммы</string>
+    <string name="payroll_hide">Скрыть суммы</string>
     <string name="payroll_salary">Месячный оклад</string>
     <string name="payroll_hours">Часы на месте</string>
     <string name="payroll_kpi">KPI</string>

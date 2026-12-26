@@ -818,6 +818,8 @@
   "perm_payroll_manage": "Управление зарплатами",
   "payroll_title": "Зарплата",
   "payroll_net": "К выплате",
+  "payroll_show": "Показать суммы",
+  "payroll_hide": "Скрыть суммы",
   "payroll_salary": "Месячный оклад",
   "payroll_hours": "Часы на месте",
   "payroll_kpi": "KPI",

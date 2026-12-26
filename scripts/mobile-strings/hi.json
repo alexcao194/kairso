@@ -798,6 +798,8 @@
   "perm_payroll_manage": "पेरोल मैनेज करना",
   "payroll_title": "पेरोल",
   "payroll_net": "हाथ में वेतन",
+  "payroll_show": "राशि दिखाएँ",
+  "payroll_hide": "राशि छिपाएँ",
   "payroll_salary": "मासिक वेतन",
   "payroll_hours": "उपस्थिति के घंटे",
   "payroll_kpi": "KPI",

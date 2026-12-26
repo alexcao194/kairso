@@ -788,6 +788,8 @@
   "perm_payroll_manage": "管理薪酬",
   "payroll_title": "薪酬",
   "payroll_net": "实发工资",
+  "payroll_show": "显示金额",
+  "payroll_hide": "隐藏金额",
   "payroll_salary": "月薪",
   "payroll_hours": "在岗工时",
   "payroll_kpi": "KPI",

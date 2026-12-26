@@ -810,6 +810,8 @@
     <string name="perm_payroll_manage">Gestionar nómina</string>
     <string name="payroll_title">Nómina</string>
     <string name="payroll_net">Pago neto</string>
+    <string name="payroll_show">Mostrar importes</string>
+    <string name="payroll_hide">Ocultar importes</string>
     <string name="payroll_salary">Salario mensual</string>
     <string name="payroll_hours">Horas de presencia</string>
     <string name="payroll_kpi">KPI</string>

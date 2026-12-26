@@ -788,6 +788,8 @@
   "perm_payroll_manage": "Kelola penggajian",
   "payroll_title": "Penggajian",
   "payroll_net": "Gaji bersih",
+  "payroll_show": "Tampilkan nominal",
+  "payroll_hide": "Sembunyikan nominal",
   "payroll_salary": "Gaji bulanan",
   "payroll_hours": "Jam hadir",
   "payroll_kpi": "KPI",

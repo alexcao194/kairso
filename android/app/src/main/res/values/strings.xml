@@ -800,6 +800,8 @@
     <string name="perm_payroll_manage">Manage payroll</string>
     <string name="payroll_title">Payroll</string>
     <string name="payroll_net">Take-home pay</string>
+    <string name="payroll_show">Show amounts</string>
+    <string name="payroll_hide">Hide amounts</string>
     <string name="payroll_salary">Monthly salary</string>
     <string name="payroll_hours">Hours present</string>
     <string name="payroll_kpi">KPI</string>

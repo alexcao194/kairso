@@ -18,6 +18,9 @@ struct MyPayList<Top: View>: View {
     @State private var qr = QRChoice.keep
     @State private var showingQR: BankAccountResponse?
     @State private var deleting: BankAccountResponse?
+    /// Amounts are hidden each time the screen opens, and again when the app leaves the foreground.
+    @State private var amountsShown = false
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         List {
@@ -42,6 +45,7 @@ struct MyPayList<Top: View>: View {
                 Button { primary = accounts.data?.isEmpty != false; qr = .keep; creating = true } label: { Label(L("bank_add"), systemImage: "plus") }
             } header: { Text(L("bank_accounts")) } footer: { Text(L(accounts.data?.isEmpty == true ? "bank_empty" : "bank_hint")) }
         }
+        .onChange(of: scenePhase) { _, phase in if phase != .active { amountsShown = false } }
         .refreshable { await pay.reload(); await accounts.reload() }
         .query(pay, id: ws.id + monthKey(month), topics: [.payroll]) { try await app.api.myPayOfAMonth(workspaceId: ws.id, month: monthKey(month)) }
         .query(accounts, id: ws.id, topics: [.payroll]) { try await app.api.myBankAccounts(workspaceId: ws.id) }
@@ -59,19 +63,29 @@ struct MyPayList<Top: View>: View {
         if let row = p.pay, row.salary != nil {
             VStack(alignment: .leading, spacing: 2) {
                 Text(L("payroll_net")).font(.subheadline).foregroundStyle(K.inkFaint)
-                Text(vnd(row.net)).font(.largeTitle.bold()).minimumScaleFactor(0.6).lineLimit(1)
+                HStack {
+                    Text(money(row.net)).font(.largeTitle.bold()).minimumScaleFactor(0.6).lineLimit(1)
+                    Spacer()
+                    Button { amountsShown.toggle() } label: {
+                        Image(systemName: amountsShown ? "eye.slash" : "eye").frame(width: 44, height: 44).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel(L(amountsShown ? "payroll_hide" : "payroll_show"))
+                }
             }
-            line(L("payroll_salary"), vnd(row.salary))
+            line(L("payroll_salary"), money(row.salary))
             line(L("payroll_hours"), "\(fmtNumber(row.hours)) / \(fmtNumber(p.settings?.standardHours))h")
-            line(L("payroll_hourly_pay"), vnd(row.hourlyPay))
+            line(L("payroll_hourly_pay"), money(row.hourlyPay))
             line(L("payroll_kpi"), "\(fmtNumber(row.kpi)) / \(fmtNumber(p.settings?.standardKpi))%")
-            line(L("payroll_gross"), vnd(row.gross))
-            line(L("payroll_tax", fmtNumber(p.settings?.taxPercent, 2) + "%"), "−" + vnd((row.gross ?? 0) - (row.net ?? 0)))
+            line(L("payroll_gross"), money(row.gross))
+            line(L("payroll_tax", fmtNumber(p.settings?.taxPercent, 2) + "%"), "−" + money((row.gross ?? 0) - (row.net ?? 0)))
         } else {
             Text(L("payroll_no_salary")).foregroundStyle(K.inkFaint)
             line(L("payroll_hours"), fmtNumber(p.pay?.hours) + "h")
         }
     }
+
+    private func money(_ n: Int?) -> String { amountsShown ? vnd(n) : "••••••" }
 
     private func line(_ label: String, _ value: String) -> some View {
         HStack { Text(label).foregroundStyle(K.inkMuted); Spacer(); Text(value) }

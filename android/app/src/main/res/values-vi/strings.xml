@@ -790,6 +790,8 @@
     <string name="perm_payroll_manage">Quản lý lương</string>
     <string name="payroll_title">Lương</string>
     <string name="payroll_net">Thực nhận</string>
+    <string name="payroll_show">Hiện số tiền</string>
+    <string name="payroll_hide">Che số tiền</string>
     <string name="payroll_salary">Mức lương tháng</string>
     <string name="payroll_hours">Giờ có mặt</string>
     <string name="payroll_kpi">KPI</string>

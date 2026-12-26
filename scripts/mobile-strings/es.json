@@ -808,6 +808,8 @@
   "perm_payroll_manage": "Gestionar nómina",
   "payroll_title": "Nómina",
   "payroll_net": "Pago neto",
+  "payroll_show": "Mostrar importes",
+  "payroll_hide": "Ocultar importes",
   "payroll_salary": "Salario mensual",
   "payroll_hours": "Horas de presencia",
   "payroll_kpi": "KPI",
