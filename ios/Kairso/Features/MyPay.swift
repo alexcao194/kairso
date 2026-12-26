@@ -45,7 +45,7 @@ struct MyPayList<Top: View>: View {
                 Button { primary = accounts.data?.isEmpty != false; qr = .keep; creating = true } label: { Label(L("bank_add"), systemImage: "plus") }
             } header: { Text(L("bank_accounts")) } footer: { Text(L(accounts.data?.isEmpty == true ? "bank_empty" : "bank_hint")) }
         }
-        .onChange(of: scenePhase) { _, phase in if phase != .active { amountsShown = false } }
+        .onValueChange(of: scenePhase) { phase in if phase != .active { amountsShown = false } }
         .refreshable { await pay.reload(); await accounts.reload() }
         .query(pay, id: ws.id + monthKey(month), topics: [.payroll]) { try await app.api.myPayOfAMonth(workspaceId: ws.id, month: monthKey(month)) }
         .query(accounts, id: ws.id, topics: [.payroll]) { try await app.api.myBankAccounts(workspaceId: ws.id) }
