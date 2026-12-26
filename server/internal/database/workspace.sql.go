@@ -420,6 +420,49 @@ func (q *Queries) GetWorkspaceIDByInvitationID(ctx context.Context, id pgtype.UU
 	return workspace_id, err
 }
 
+const getWorkspaceMemberProfile = `-- name: GetWorkspaceMemberProfile :one
+SELECT u.id, u.name, u.alias, u.avatar, u.email, u.nickname, u.phone, u.birthday, u.bio, wu.role
+FROM workspace_users wu
+JOIN users u ON u.id = wu.user_id
+WHERE wu.workspace_id = $1 AND wu.user_id = $2 AND u.deleted_at IS NULL
+`
+
+type GetWorkspaceMemberProfileParams struct {
+	WorkspaceID pgtype.UUID `json:"workspace_id"`
+	UserID      pgtype.UUID `json:"user_id"`
+}
+
+type GetWorkspaceMemberProfileRow struct {
+	ID       pgtype.UUID   `json:"id"`
+	Name     string        `json:"name"`
+	Alias    string        `json:"alias"`
+	Avatar   pgtype.Text   `json:"avatar"`
+	Email    pgtype.Text   `json:"email"`
+	Nickname pgtype.Text   `json:"nickname"`
+	Phone    pgtype.Text   `json:"phone"`
+	Birthday pgtype.Date   `json:"birthday"`
+	Bio      pgtype.Text   `json:"bio"`
+	Role     WorkspaceRole `json:"role"`
+}
+
+func (q *Queries) GetWorkspaceMemberProfile(ctx context.Context, arg GetWorkspaceMemberProfileParams) (GetWorkspaceMemberProfileRow, error) {
+	row := q.db.QueryRow(ctx, getWorkspaceMemberProfile, arg.WorkspaceID, arg.UserID)
+	var i GetWorkspaceMemberProfileRow
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.Alias,
+		&i.Avatar,
+		&i.Email,
+		&i.Nickname,
+		&i.Phone,
+		&i.Birthday,
+		&i.Bio,
+		&i.Role,
+	)
+	return i, err
+}
+
 const inviteWorkspaceMember = `-- name: InviteWorkspaceMember :one
 INSERT INTO workspace_invitations (workspace_id, invitee_id, inviter_id, role)
 VALUES ($1, $2, $3, $4::workspace_role)

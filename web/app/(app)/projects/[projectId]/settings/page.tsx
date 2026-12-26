@@ -141,7 +141,7 @@ export default function ProjectSettingsPage({ params }: { params: Promise<{ proj
             <ul>
               {(members.data?.items ?? []).map((m) => (
                 <li key={m.userId} className="flex min-h-[48px] items-center gap-3 border-b border-line-row px-4 py-1.5 last:border-b-0">
-                  <Avatar person={{ id: m.userId, name: m.userName, avatar: m.userAvatar }} size="md" />
+                  <Avatar link person={{ id: m.userId, name: m.userName, avatar: m.userAvatar }} size="md" />
                   <span className="min-w-0 flex-1"><span className="block truncate text-[13px] font-medium">{m.userName}</span><span className="block truncate text-[11.5px] text-ink-faint">@{m.userAlias}</span></span>
                   <Select small aria-label={tr().projSettings.roleOf(m.userName)} className="w-36" disabled={!canManage || m.userId === user?.id || !canManageRole(wsRole, m.role)} value={m.role} onChange={(e) => setRole.mutate({ userId: m.userId, role: e.target.value as ProjectRole }, fail)}>
                     {ROLES.filter((r) => !wsRole || roleRank(wsRole) >= roleRank(r)).map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}

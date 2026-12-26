@@ -44,7 +44,7 @@ export function CheckRequests({ prefillDate }: { prefillDate?: string }) {
             <ul className="overflow-hidden rounded-lg border border-line bg-surface">
               {[...(all.data ?? [])].sort((a, b) => (a.status === "pending" ? -1 : 1) - (b.status === "pending" ? -1 : 1) || b.createdAt.localeCompare(a.createdAt)).map((r) => (
                 <li key={r.id} className="flex flex-wrap items-center gap-3 border-b border-line-row px-4 py-2.5 last:border-b-0">
-                  <Avatar person={{ id: r.memberId, name: r.memberName, avatar: r.memberAvatar }} size="md" />
+                  <Avatar link person={{ id: r.memberId, name: r.memberName, avatar: r.memberAvatar }} size="md" />
                   <div className="min-w-0 flex-1">
                     <p className="text-[13px]"><span className="font-medium">{r.memberName}</span> · <span className="font-mono text-[12px]">{r.checkInAt ? tr().checkReq.inAt(fmtDateTime(r.checkInAt)) : ""}{r.checkInAt && r.checkOutAt ? " · " : ""}{r.checkOutAt ? tr().checkReq.outAt(fmtDateTime(r.checkOutAt)) : ""}</span></p>
                     <p className="truncate text-[12.5px] text-ink-muted">{r.reason}</p>

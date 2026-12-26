@@ -7,7 +7,7 @@ import { rolesByMember, useAcceptedMembers, useCustomRoles, useOrgChart, useOrgC
 import type { Permission } from "@/lib/domain/permissions";
 import { RoleModal } from "@/components/settings/CustomRoles";
 import { hueVars } from "@/lib/domain/hue";
-import { Avatar } from "@/components/ui/Avatar";
+import { Avatar, ProfileLink } from "@/components/ui/Avatar";
 import { Button, IconButton } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { Field, Input, SearchInput, Select } from "@/components/ui/form";
@@ -204,7 +204,7 @@ export function OrgChart() {
                 onDragEnd={() => setDragging(null)}
                 className="flex cursor-grab items-center gap-2 rounded-md px-2 py-1.5 hover:bg-hover active:cursor-grabbing"
               >
-                <Avatar person={{ id: x.userId, name: x.userName, avatar: x.userAvatar }} size="sm" />
+                <Avatar link person={{ id: x.userId, name: x.userName, avatar: x.userAvatar }} size="sm" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[12.5px] font-medium">{x.userName}</span>
                   <RoleChips roles={roles} ids={heldBy.get(x.userId)} max={2} size="xs" />
@@ -354,8 +354,10 @@ function Card({
         </div>
       ) : (
         <div className="flex flex-col items-center gap-1 px-3 pb-2.5 pt-3 text-center">
-          <Avatar person={{ id: member?.userId, name, avatar: member?.userAvatar }} size="lg" />
-          <span className="w-full truncate text-[13px] font-semibold text-ink">{name}</span>
+          <ProfileLink person={{ id: member?.userId, name }} className="flex w-full flex-col items-center gap-1 !rounded-md">
+            <Avatar person={{ id: member?.userId, name, avatar: member?.userAvatar }} size="lg" />
+            <span className="w-full truncate text-[13px] font-semibold text-ink">{name}</span>
+          </ProfileLink>
           <span className="flex min-h-[18px] w-full justify-center"><RoleChips roles={roles} ids={held} max={2} size="xs" /></span>
         </div>
       )}

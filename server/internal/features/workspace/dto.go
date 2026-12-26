@@ -130,6 +130,32 @@ type WorkspaceMemberResponse struct {
 	InvitationID string                `json:"invitationId,omitempty"`
 }
 
+// MemberProfileResponse is what the people of a workspace see about one of them.
+type MemberProfileResponse struct {
+	UserID   string        `json:"userId"`
+	Name     string        `json:"name"`
+	Alias    string        `json:"alias"`
+	Avatar   string        `json:"avatar,omitempty"`
+	Email    string        `json:"email,omitempty"`
+	Nickname string        `json:"nickname,omitempty"`
+	Phone    string        `json:"phone,omitempty"`
+	Birthday string        `json:"birthday,omitempty" swaggertype:"string" format:"date"`
+	Bio      string        `json:"bio,omitempty"`
+	Role     WorkspaceRole `json:"role"`
+}
+
+func memberProfileFromRow(row database.GetWorkspaceMemberProfileRow) *MemberProfileResponse {
+	out := &MemberProfileResponse{
+		UserID: pgutil.UUIDToString(row.ID), Name: row.Name, Alias: row.Alias, Avatar: pgutil.Text(row.Avatar),
+		Email: pgutil.Text(row.Email), Nickname: pgutil.Text(row.Nickname), Phone: pgutil.Text(row.Phone),
+		Bio: pgutil.Text(row.Bio), Role: WorkspaceRole(row.Role),
+	}
+	if row.Birthday.Valid {
+		out.Birthday = row.Birthday.Time.Format(time.DateOnly)
+	}
+	return out
+}
+
 type WorkspaceInvitationResponse struct {
 	ID          string        `json:"id"`
 	WorkspaceID string        `json:"workspaceId"`

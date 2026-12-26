@@ -62,7 +62,7 @@ function Initiatives() {
         <ul className="overflow-hidden rounded-lg border border-line bg-surface">
           {list.map((i) => (
             <li key={i.id} className="flex items-start gap-3 border-b border-line-row px-4 py-3 last:border-b-0">
-              <Avatar person={{ id: i.proposer.id, name: i.proposer.name, avatar: i.proposer.avatar }} size="md" />
+              <Avatar link person={{ id: i.proposer.id, name: i.proposer.name, avatar: i.proposer.avatar }} size="md" />
               <div className="min-w-0 flex-1">
                 <p className="flex flex-wrap items-center gap-2 text-[13px]"><span className="font-semibold">{i.proposer.name}</span><Badge tone={INITIATIVE_TONE[i.status]}>{INITIATIVE_LABEL[i.status]}</Badge><span className="text-[11.5px] text-ink-faint">{fmtRelative(i.createdAt)}</span></p>
                 <p className="whitespace-pre-wrap break-words text-[13px] text-ink-2">{i.content}</p>
@@ -141,7 +141,7 @@ function Feedbacks() {
         <ul className="overflow-hidden rounded-lg border border-line bg-surface">
           {list.map((f) => (
             <li key={f.id} className="flex items-start gap-3 border-b border-line-row px-4 py-3 last:border-b-0">
-              <Avatar person={{ id: f.creator.id, name: f.creator.name, avatar: f.creator.avatar }} size="md" />
+              <Avatar link person={{ id: f.creator.id, name: f.creator.name, avatar: f.creator.avatar }} size="md" />
               <div className="min-w-0 flex-1">
                 <p className="text-[13px]"><span className="font-semibold">{f.creator.name}</span> <span className="text-[11.5px] text-ink-faint">{fmtRelative(f.createdAt)}</span></p>
                 <p className="whitespace-pre-wrap text-[13px] text-ink-2">{f.content}</p>

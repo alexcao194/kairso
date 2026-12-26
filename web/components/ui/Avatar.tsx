@@ -1,8 +1,10 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
 import { avatarColor, initials } from "@/lib/domain/format";
 import { tr } from "@/lib/i18n";
 
-const sizeMap = { xs: 18, sm: 22, md: 28, lg: 36, xl: 56 } as const;
-const fontMap = { xs: 9, sm: 10, md: 11, lg: 13, xl: 20 } as const;
+const sizeMap = { xs: 18, sm: 22, md: 28, lg: 36, xl: 56, "2xl": 80 } as const;
+const fontMap = { xs: 9, sm: 10, md: 11, lg: 13, xl: 20, "2xl": 28 } as const;
 type AvatarSize = keyof typeof sizeMap;
 
 export interface Person {
@@ -11,15 +13,37 @@ export interface Person {
   avatar?: string | null;
 }
 
+/** Opens a workspace member's profile. Never inside another link or a button. */
+export function ProfileLink({ person, className = "", children }: { person: Person; className?: string; children: ReactNode }) {
+  if (!person.id) return children;
+  return (
+    <Link
+      href={`/profile/${person.id}`}
+      // The card or row around it may be draggable or clickable itself.
+      draggable={false}
+      onClick={(e) => e.stopPropagation()}
+      onDoubleClick={(e) => e.stopPropagation()}
+      aria-label={tr().profilePage.viewOf(person.name ?? "")}
+      className={`pointer-events-auto rounded-full hover:opacity-85 ${className || "inline-flex shrink-0"}`}
+    >
+      {children}
+    </Link>
+  );
+}
+
 export function Avatar({
   person,
   size = "sm",
   ring = false,
+  link = false,
 }: {
   person: Person;
   size?: AvatarSize;
   ring?: boolean;
+  /** Click to open the member's profile. */
+  link?: boolean;
 }) {
+  if (link) return <ProfileLink person={person}><Avatar person={person} size={size} ring={ring} /></ProfileLink>;
   const px = sizeMap[size];
   const name = person.name ?? "";
   const style = { width: px, height: px, boxShadow: ring ? "0 0 0 2px var(--surface)" : undefined };
@@ -50,7 +74,7 @@ export function AvatarPlaceholder({ size = "sm" }: { size?: AvatarSize }) {
   );
 }
 
-export function AvatarGroup({ people, max = 3, size = "sm" }: { people: Person[]; max?: number; size?: AvatarSize }) {
+export function AvatarGroup({ people, max = 3, size = "sm", link = false }: { people: Person[]; max?: number; size?: AvatarSize; link?: boolean }) {
   if (people.length === 0) return <AvatarPlaceholder size={size} />;
   const shown = people.slice(0, max);
   const rest = people.length - shown.length;
@@ -59,7 +83,7 @@ export function AvatarGroup({ people, max = 3, size = "sm" }: { people: Person[]
     <span className="flex items-center" aria-label={people.map((p) => p.name).join(", ")}>
       {shown.map((p, i) => (
         <span key={p.id ?? i} style={{ marginLeft: i === 0 ? 0 : -6 }}>
-          <Avatar person={p} size={size} ring />
+          <Avatar person={p} size={size} ring link={link} />
         </span>
       ))}
       {rest > 0 && (

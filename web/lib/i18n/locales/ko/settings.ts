@@ -115,7 +115,7 @@ const messages: Modules["settings"] = {
       "performance.manage": ["성과 관리", "개선 제안 채택, 업무 태도 평가, KPI 보기 및 내보내기"],
       "kpi.settings": ["KPI 설정", "KPI 가중치 보기 및 변경"],
       "org.manage": ["조직 및 사무실 관리", "조직도와 사무실 배치도 수정, 모든 사람의 좌석 지정"],
-      "payroll.manage": ["급여 관리", "모든 사람의 급여를 보고 설정하며, 은행 계좌와 지급액을 봅니다"],
+      "payroll.manage": ["급여 관리", "급여 페이지 열기, 모든 사람의 급여와 지급액 보기 및 설정"],
     } as Record<string, [string, string]>,
     permEditHint: "소유자는 항상 모든 권한을 가집니다. 관리자와 멤버의 권한을 켜거나 끈 뒤 저장하세요.",
     permSave: "저장",

@@ -53,7 +53,7 @@ const messages: Modules["payroll"] = {
     removeSalaryDesc: (m: string) => `${m}以降の月には、1つ前の給与額が適用されます。`,
     remove: "削除",
     accounts: "銀行口座",
-    accountsHint: "給与はメイン口座に振り込まれます。編集できるのは本人のみで、給与管理者は閲覧できます。",
+    accountsHint: "ワークスペースの全員があなたのプロフィールで閲覧できます。編集できるのは本人のみです。給与はメイン口座に振り込まれます。",
     noAccounts: "口座はまだありません。",
     noAccountsMine: "給与を受け取るには口座を追加してください。",
     addAccount: "口座を追加",

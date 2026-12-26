@@ -29,6 +29,7 @@ type Service interface {
 	DeleteWorkspace(ctx context.Context, workspaceID string) error
 
 	ListWorkspaceMembers(ctx context.Context, workspaceID string, params pagination.Params) (pagination.Response[WorkspaceMemberResponse], error)
+	GetMemberProfile(ctx context.Context, workspaceID, userID string) (*MemberProfileResponse, error)
 	ListMyInvitations(ctx context.Context, userID string, params pagination.Params) (pagination.Response[WorkspaceInvitationSummaryResponse], error)
 	InviteMember(ctx context.Context, workspaceID, callerID string, req InviteMemberRequest) (*WorkspaceInvitationResponse, error)
 	AcceptInvitation(ctx context.Context, invitationID, callerID string) error
@@ -135,6 +136,10 @@ func (s *service) DeleteWorkspace(ctx context.Context, workspaceID string) error
 
 func (s *service) ListWorkspaceMembers(ctx context.Context, workspaceID string, params pagination.Params) (pagination.Response[WorkspaceMemberResponse], error) {
 	return s.repo.ListWorkspaceMembers(ctx, workspaceID, params)
+}
+
+func (s *service) GetMemberProfile(ctx context.Context, workspaceID, userID string) (*MemberProfileResponse, error) {
+	return s.repo.GetMemberProfile(ctx, workspaceID, userID)
 }
 
 func (s *service) ListMyInvitations(ctx context.Context, userID string, params pagination.Params) (pagination.Response[WorkspaceInvitationSummaryResponse], error) {

@@ -47,7 +47,7 @@ export function Members() {
             const canManage = canManageRole(myRole, m.role);
             return (
               <li key={m.userId} className="flex min-h-[48px] items-center gap-3 border-b border-line-row px-4 py-1.5 last:border-b-0">
-                <Avatar person={{ id: m.userId, name: m.userName, avatar: m.userAvatar }} size="md" />
+                <Avatar link person={{ id: m.userId, name: m.userName, avatar: m.userAvatar }} size="md" />
                 <span className="min-w-0 flex-1"><span className="block truncate text-[13px] font-medium">{m.userName}{self && <span className="ml-1.5 text-[11.5px] font-normal text-ink-faint">{tr().people.you}</span>}</span><span className="block truncate text-[11.5px] text-ink-faint">@{m.userAlias}</span></span>
                 <span className="flex min-w-0 shrink justify-end max-md:hidden">
                   <MemberRolesCell userId={m.userId} userName={m.userName} roles={customRoles} held={heldBy.get(m.userId) ?? []} canAssign={canManageMembers && (m.role !== "holder" || myRole === "holder")} />

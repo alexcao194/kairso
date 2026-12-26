@@ -53,7 +53,7 @@ const messages: Modules["payroll"] = {
     removeSalaryDesc: (m: string) => `Os meses a partir de ${m} voltam ao salário anterior.`,
     remove: "Excluir",
     accounts: "Contas bancárias",
-    accountsHint: "Seu pagamento vai para a conta principal. Só você pode editá-las; os gestores da folha podem vê-las.",
+    accountsHint: "Todos no workspace podem vê-las no seu perfil. Só você pode editá-las. Seu pagamento vai para a conta principal.",
     noAccounts: "Nenhuma conta bancária.",
     noAccountsMine: "Adicione uma conta para receber.",
     addAccount: "Adicionar conta",

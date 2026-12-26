@@ -98,9 +98,16 @@ func TestPayroll(t *testing.T) {
 		if _, err := svc.Salaries(ctx, ws, who, boss); !errors.Is(err, ErrForbidden) {
 			t.Fatalf("salary history read: %v", err)
 		}
-		if _, err := svc.BankAccounts(ctx, ws, who, boss); !errors.Is(err, ErrForbidden) {
-			t.Fatalf("bank accounts read: %v", err)
+		// Bank accounts are on the profile, which the whole workspace may open.
+		if _, err := svc.BankAccounts(ctx, ws, who, boss); err != nil {
+			t.Fatalf("a colleague's bank accounts: %v", err)
 		}
+	}
+	if _, err := svc.BankAccounts(ctx, ws, outsider, boss); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("outsider read bank accounts: %v", err)
+	}
+	if _, err := svc.BankAccounts(ctx, ws, boss, outsider); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("bank accounts of someone outside the workspace: %v", err)
 	}
 	if _, err := svc.Mine(ctx, ws, outsider, month); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("outsider: %v", err)

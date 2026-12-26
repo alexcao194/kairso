@@ -1529,6 +1529,19 @@ export interface MemberCalendarResponse {
   memberName: string;
 }
 
+export interface MemberProfileResponse {
+  alias: string;
+  avatar?: string;
+  bio?: string;
+  birthday?: string;
+  email?: string;
+  name: string;
+  nickname?: string;
+  phone?: string;
+  role: WorkspaceRole;
+  userId: string;
+}
+
 export interface MemberRolesResponse {
   roleIds: string[];
   userId: string;

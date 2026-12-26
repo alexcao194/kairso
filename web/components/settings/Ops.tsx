@@ -292,7 +292,7 @@ export function AuditSection() {
       <ul>
         {(q.data ?? []).map((h) => (
           <li key={h.id} className="flex items-center gap-3 border-b border-line-row px-4 py-2 text-[12.5px] last:border-b-0">
-            <Avatar person={{ id: h.changedBy.id, name: h.changedBy.name, avatar: h.changedBy.avatar }} size="xs" />
+            <Avatar link person={{ id: h.changedBy.id, name: h.changedBy.name, avatar: h.changedBy.avatar }} size="xs" />
             <span className="min-w-0 flex-1 truncate"><span className="font-medium">{h.changedBy.name}</span> {tr().ops.changed} <span className="font-medium">{h.field}</span>{h.oldValue || h.newValue ? <span className="text-ink-muted"> : {h.oldValue || "—"} → {h.newValue || "—"}</span> : null}</span>
             <span className="shrink-0 text-[11.5px] text-ink-faint">{fmtRelative(h.createdAt)}</span>
           </li>

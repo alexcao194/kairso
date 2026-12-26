@@ -102,7 +102,7 @@ export function PayrollTable({ month }: { month: string }) {
             {rows.map((r) => (
               <tr key={r.memberId} className="h-12 border-b border-line-row hover:bg-row-hover">
                 <td className="pl-3"><input type="checkbox" aria-label={t.selectOne(r.memberName)} className="size-4 accent-[var(--accent)]" checked={picked.has(r.memberId)} onChange={() => toggle(r.memberId)} /></td>
-                <td className="px-2"><span className="flex items-center gap-2"><Avatar person={{ id: r.memberId, name: r.memberName, avatar: r.memberAvatar }} /><span className="truncate font-medium text-ink">{r.memberName}</span></span></td>
+                <td className="px-2"><span className="flex items-center gap-2"><Avatar link person={{ id: r.memberId, name: r.memberName, avatar: r.memberAvatar }} /><span className="truncate font-medium text-ink">{r.memberName}</span></span></td>
                 <td className={`${cell} text-ink-2`}>{formatNumber(r.hours, 1)}</td>
                 <td className={cell}>
                   <button type="button" onClick={() => setOpen(r.memberId)} title={t.editSalary(r.memberName)} aria-label={t.editSalary(r.memberName)} className={`inline-flex h-ctl-sm items-center gap-1.5 rounded-md px-1.5 hover:bg-hover ${r.salary ? "text-ink" : "font-sans text-accent-ink"}`}>

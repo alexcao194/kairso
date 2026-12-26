@@ -2,6 +2,7 @@ package workspace
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -13,6 +14,7 @@ import (
 	"github.com/alexcao194/kairso/pkg/pagination"
 	"github.com/alexcao194/kairso/pkg/pgutil"
 	"github.com/alexcao194/kairso/pkg/ptr"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -30,6 +32,7 @@ type Repository interface {
 	GetRolePermissions(ctx context.Context, workspaceID string) ([]byte, error)
 	UpdateRolePermissions(ctx context.Context, workspaceID string, matrix []byte) ([]byte, error)
 	ListWorkspaceMembers(ctx context.Context, workspaceID string, params pagination.Params) (pagination.Response[WorkspaceMemberResponse], error)
+	GetMemberProfile(ctx context.Context, workspaceID, userID string) (*MemberProfileResponse, error)
 	ListMyInvitations(ctx context.Context, userID string, params pagination.Params) (pagination.Response[WorkspaceInvitationSummaryResponse], error)
 	GetUserIDByAlias(ctx context.Context, userAlias string) (string, error)
 	GetUserDisplayName(ctx context.Context, userID string) string
@@ -280,6 +283,26 @@ func (r *repository) ListWorkspaceMembers(ctx context.Context, workspaceID strin
 
 	hasMore := pagination.Process(&members, params.Limit)
 	return pagination.NewResponse(members, hasMore, params.Page, params.Limit), nil
+}
+
+// GetMemberProfile returns ErrNotFound when userID is not a member of the workspace.
+func (r *repository) GetMemberProfile(ctx context.Context, workspaceID, userID string) (*MemberProfileResponse, error) {
+	wid, err := pgutil.ParseUUID(workspaceID)
+	if err != nil {
+		return nil, ErrNotFound
+	}
+	uid, err := pgutil.ParseUUID(userID)
+	if err != nil {
+		return nil, ErrNotFound
+	}
+	row, err := r.queries.GetWorkspaceMemberProfile(ctx, database.GetWorkspaceMemberProfileParams{WorkspaceID: wid, UserID: uid})
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, ErrNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
+	return memberProfileFromRow(row), nil
 }
 
 func (r *repository) ListMyInvitations(ctx context.Context, userID string, params pagination.Params) (pagination.Response[WorkspaceInvitationSummaryResponse], error) {

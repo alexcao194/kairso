@@ -101,7 +101,7 @@ function Shell({ children }: { children: ReactNode }) {
             <Skeleton className="h-[58px] w-full" />
             <Skeleton className="h-[240px] w-full" />
           </div>
-        ) : !workspaceId && !pathname.startsWith("/admin") ? (
+        ) : !workspaceId && !pathname.startsWith("/admin") && !pathname.startsWith("/profile") ? (
           <NoWorkspace />
         ) : (
           <Suspense fallback={<div className="p-6"><Skeleton className="h-6 w-48" /></div>}>{children}</Suspense>

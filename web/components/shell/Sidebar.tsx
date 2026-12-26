@@ -259,7 +259,7 @@ export function Sidebar({
           <SidebarNavItem {...nav("/files")} hue={NAV_HUE.files} icon={<IconFolder />} label={tr.sidebar.files} />
           <SidebarNavItem {...nav("/quotes")} hue={NAV_HUE.quotes} icon={<IconFile />} label={tr.quotes.title} />
           <SidebarNavItem {...nav("/org")} hue={NAV_HUE.org} icon={<IconOrgChart />} label={tr.org.nav} />
-          <SidebarNavItem {...nav("/payroll")} hue={NAV_HUE.payroll} icon={<IconWallet />} label={tr.payroll.title} />
+          {can("payroll.manage") && <SidebarNavItem {...nav("/payroll")} hue={NAV_HUE.payroll} icon={<IconWallet />} label={tr.payroll.title} />}
           {canViewTeam && <SidebarNavItem {...nav("/analytics")} hue={NAV_HUE.analytics} icon={<IconChart />} label={tr.sidebar.analytics} />}
           <SidebarNavItem {...nav("/settings")} hue={NAV_HUE.settings} icon={<IconUsers />} label={tr.sidebar.settings} />
         </nav>
@@ -267,7 +267,7 @@ export function Sidebar({
 
       {festive && !collapsed && <SidebarScene theme={festive.id} />}
       <div className={`flex shrink-0 items-center border-t border-line px-2.5 py-2 ${collapsed ? "flex-col gap-1" : "gap-1"}`}>
-        <UserMenu collapsed={collapsed} />
+        <UserMenu collapsed={collapsed} onNavigate={onNavigate} />
         <LangToggle />
         <ThemeToggle />
         {onToggleCollapse && (

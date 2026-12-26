@@ -237,7 +237,7 @@ export default function HomePage() {
                   <ul>
                     {(history.data ?? []).map((h) => (
                       <li key={h.id} className="flex h-[34px] items-center gap-2 px-4 text-[12.5px]">
-                        <Avatar person={{ id: h.changedBy.id, name: h.changedBy.name, avatar: h.changedBy.avatar }} size="xs" />
+                        <Avatar link person={{ id: h.changedBy.id, name: h.changedBy.name, avatar: h.changedBy.avatar }} size="xs" />
                         <span className="truncate"><span className="font-medium">{memberById(h.changedBy.id)?.userName ?? h.changedBy.name}</span> <span className="text-ink-muted">{t.home.updatedField(h.field)}</span></span>
                         <span className="ml-auto shrink-0 text-[11.5px] text-ink-faint">{fmtRelative(h.createdAt)}</span>
                       </li>

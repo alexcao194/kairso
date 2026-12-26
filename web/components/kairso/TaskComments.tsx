@@ -53,7 +53,7 @@ function CommentItem({ c, taskId, members }: { c: TaskCommentResponse; taskId: s
 
   return (
     <li className="flex gap-2.5">
-      <Avatar person={{ id: c.authorId, name: c.authorName, avatar: c.authorAvatar }} size="md" />
+      <Avatar link person={{ id: c.authorId, name: c.authorName, avatar: c.authorAvatar }} size="md" />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <span className="text-[13px] font-semibold text-ink">{c.authorName ?? c.authorAlias}</span>

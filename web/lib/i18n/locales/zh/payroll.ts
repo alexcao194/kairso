@@ -53,7 +53,7 @@ const messages: Modules["payroll"] = {
     removeSalaryDesc: (m: string) => `自 ${m} 起的月份将恢复为之前的薪资。`,
     remove: "删除",
     accounts: "银行账户",
-    accountsHint: "工资将发放到主账户。只有您可以编辑，薪酬管理员可以查看。",
+    accountsHint: "工作区中的所有人都可以在您的个人资料中看到这些账户。只有您可以编辑。工资将发放到主账户。",
     noAccounts: "没有银行账户。",
     noAccountsMine: "添加账户以便收取工资。",
     addAccount: "添加账户",

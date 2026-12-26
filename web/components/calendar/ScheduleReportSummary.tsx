@@ -77,7 +77,7 @@ export function ScheduleReportSummary() {
             return (
               <li key={mm.memberId} className="overflow-hidden rounded-lg border border-line bg-surface">
                 <div className="flex items-center gap-2.5 border-b border-line px-4 py-2.5">
-                  <Avatar person={{ id: mm.memberId, name: mm.memberName, avatar: mm.memberAvatar }} size="md" />
+                  <Avatar link person={{ id: mm.memberId, name: mm.memberName, avatar: mm.memberAvatar }} size="md" />
                   <span className="flex-1 text-[13px] font-semibold">{mm.memberName}</span>
                   <span className="text-[12px] text-ink-muted">{tr().schedSum.counts(scheduled, reported)}</span>
                 </div>

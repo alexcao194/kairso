@@ -67,6 +67,12 @@ FROM workspace_users wu
 WHERE wu.workspace_id = $1 AND wu.user_id = $2
 LIMIT 1;
 
+-- name: GetWorkspaceMemberProfile :one
+SELECT u.id, u.name, u.alias, u.avatar, u.email, u.nickname, u.phone, u.birthday, u.bio, wu.role
+FROM workspace_users wu
+JOIN users u ON u.id = wu.user_id
+WHERE wu.workspace_id = $1 AND wu.user_id = $2 AND u.deleted_at IS NULL;
+
 -- name: ListWorkspaceMembers :many
 SELECT
     wu.workspace_id,

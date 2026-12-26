@@ -328,7 +328,7 @@ function Members({ list }: { list: DashboardMember[] }) {
           <tbody>
             {rows.map((m) => (
               <tr key={m.id} className="h-11 border-b border-line-row last:border-b-0 hover:bg-row-hover">
-                <td className="max-w-[220px] pl-4 pr-2"><span className="flex items-center gap-2"><Avatar person={{ id: m.id, name: m.name, avatar: m.avatar }} /><span className="truncate font-medium text-ink">{m.name}</span></span></td>
+                <td className="max-w-[220px] pl-4 pr-2"><span className="flex items-center gap-2"><Avatar link person={{ id: m.id, name: m.name, avatar: m.avatar }} /><span className="truncate font-medium text-ink">{m.name}</span></span></td>
                 <td className="px-2"><Meter part={m.plannedDone} whole={m.planned} color="var(--accent)" label={t.planCol} /></td>
                 {cols.map((c) => <td key={c.key} className={`whitespace-nowrap px-2 text-right font-mono tabular-nums last:pr-4 ${c.cls?.(m) ?? "text-ink-2"}`}>{c.show(m)}</td>)}
               </tr>

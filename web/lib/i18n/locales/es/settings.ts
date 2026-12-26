@@ -115,7 +115,7 @@ const messages: Modules["settings"] = {
       "performance.manage": ["Gestionar rendimiento", "Aceptar iniciativas, puntuar la actitud, ver y exportar los KPI"],
       "kpi.settings": ["Configuración de KPI", "Ver y cambiar los pesos de los KPI"],
       "org.manage": ["Gestionar organización y oficina", "Editar el organigrama y el plano de la oficina, y asignar asiento a cualquier persona"],
-      "payroll.manage": ["Gestionar nómina", "Ver y definir el salario de todos, y ver sus cuentas bancarias y pagos"],
+      "payroll.manage": ["Gestionar nómina", "Abrir la página de nómina y ver y fijar el salario y los pagos de todos"],
     } as Record<string, [string, string]>,
     "permEditHint": "El propietario siempre tiene todos los permisos. Activa o desactiva permisos para Administrador y Miembro, y luego guarda.",
     "permSave": "Guardar",

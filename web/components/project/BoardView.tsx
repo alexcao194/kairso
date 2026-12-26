@@ -96,7 +96,7 @@ export function BoardView({
                     {t.moduleId && <ModuleChip name={moduleName.get(t.moduleId)} />}
                     <span className="flex-1" />
                     <DueDate date={t.endDate} status={t.status} />
-                    <AvatarGroup people={(t.workers ?? []).map((w) => ({ id: w.user.id, name: w.user.name, avatar: w.user.avatar }))} max={2} />
+                    <AvatarGroup link people={(t.workers ?? []).map((w) => ({ id: w.user.id, name: w.user.name, avatar: w.user.avatar }))} max={2} />
                   </div>
                 </li>
               ))}

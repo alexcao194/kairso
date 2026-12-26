@@ -234,9 +234,9 @@ function renderCell(
     case "module":
       return <ModuleChip name={t.moduleId ? x.moduleName.get(t.moduleId) : undefined} />;
     case "workers":
-      return <AvatarGroup people={(t.workers ?? []).map((w) => ({ id: w.user.id, name: w.user.name, avatar: w.user.avatar }))} />;
+      return <AvatarGroup link people={(t.workers ?? []).map((w) => ({ id: w.user.id, name: w.user.name, avatar: w.user.avatar }))} />;
     case "faultHolders":
-      return <AvatarGroup people={(t.faultHolders ?? []).map((w) => ({ id: w.user.id, name: w.user.name, avatar: w.user.avatar }))} />;
+      return <AvatarGroup link people={(t.faultHolders ?? []).map((w) => ({ id: w.user.id, name: w.user.name, avatar: w.user.avatar }))} />;
     case "due":
       return <DueDate date={t.endDate} status={t.status} />;
     case "start":

@@ -53,7 +53,7 @@ const messages: Modules["payroll"] = {
     removeSalaryDesc: (m: string) => `Für Monate ab ${m} gilt wieder das vorherige Gehalt.`,
     remove: "Löschen",
     accounts: "Bankkonten",
-    accountsHint: "Ihr Gehalt geht auf das Hauptkonto. Nur Sie können die Konten bearbeiten; die Gehaltsverwaltung kann sie sehen.",
+    accountsHint: "Alle im Workspace können sie in Ihrem Profil sehen. Nur Sie können sie bearbeiten. Ihre Vergütung geht auf das Hauptkonto.",
     noAccounts: "Keine Bankkonten.",
     noAccountsMine: "Fügen Sie ein Konto hinzu, um Ihre Vergütung zu erhalten.",
     addAccount: "Konto hinzufügen",

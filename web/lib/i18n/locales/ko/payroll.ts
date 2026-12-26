@@ -53,7 +53,7 @@ const messages: Modules["payroll"] = {
     removeSalaryDesc: (m: string) => `${m}부터의 달은 이전 급여로 되돌아갑니다.`,
     remove: "삭제",
     accounts: "은행 계좌",
-    accountsHint: "급여는 기본 계좌로 입금됩니다. 본인만 수정할 수 있고, 급여 관리자는 볼 수 있습니다.",
+    accountsHint: "워크스페이스의 모든 사람이 내 프로필에서 볼 수 있습니다. 수정은 본인만 할 수 있습니다. 급여는 기본 계좌로 입금됩니다.",
     noAccounts: "은행 계좌가 없습니다.",
     noAccountsMine: "급여를 받을 계좌를 추가하세요.",
     addAccount: "계좌 추가",

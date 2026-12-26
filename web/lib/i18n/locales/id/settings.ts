@@ -115,7 +115,7 @@ const messages: Modules["settings"] = {
       "performance.manage": ["Kelola kinerja", "Menerima inisiatif, menilai sikap, melihat dan mengekspor KPI"],
       "kpi.settings": ["Pengaturan KPI", "Melihat dan mengubah bobot KPI"],
       "org.manage": ["Kelola organisasi & kantor", "Mengedit bagan organisasi dan denah kantor, serta mengatur kursi siapa pun"],
-      "payroll.manage": ["Kelola penggajian", "Melihat dan mengatur gaji semua orang, serta melihat rekening bank dan pembayarannya"],
+      "payroll.manage": ["Kelola penggajian", "Membuka halaman penggajian, melihat dan mengatur gaji serta bayaran semua orang"],
     },
     permEditHint: "Pemilik selalu memiliki semua izin. Aktifkan atau nonaktifkan izin untuk Admin dan Anggota, lalu Simpan.",
     permSave: "Simpan",

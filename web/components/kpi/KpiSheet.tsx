@@ -93,7 +93,7 @@ export function KpiSheetsTab({ month, openId, onOpen }: { month: string; openId:
             {sheets.data && list.length === 0 && <tr><td colSpan={6}><EmptyState icon={<IconChart size={26} />} title={tr().analytics.noKpiPeriod} className="py-10" /></td></tr>}
             {list.map((s) => (
               <tr key={s.memberId} className="h-12 border-b border-line-row last:border-b-0 hover:bg-row-hover">
-                <td className="px-3"><span className="flex items-center gap-2"><Avatar person={{ id: s.memberId, name: s.memberName, avatar: s.memberAvatar }} /><span className="truncate font-medium text-ink">{s.memberName}</span></span></td>
+                <td className="px-3"><span className="flex items-center gap-2"><Avatar link person={{ id: s.memberId, name: s.memberName, avatar: s.memberAvatar }} /><span className="truncate font-medium text-ink">{s.memberName}</span></span></td>
                 <td className={`px-2 text-right font-mono font-bold ${kpiToneClass(s.totalKpi)}`}>{round1(s.totalKpi)}%{s.adjusted && <span className="block text-[11px] font-normal text-ink-muted">→ {round1(s.adjusted.totalKpi)}%</span>}</td>
                 {(["controller", "approver"] as const).map((role) => (
                   <td key={role} className="px-3">

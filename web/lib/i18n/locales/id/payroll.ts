@@ -53,7 +53,7 @@ const messages: Modules["payroll"] = {
     removeSalaryDesc: (m: string) => `Bulan mulai ${m} akan kembali memakai gaji sebelumnya.`,
     remove: "Hapus",
     accounts: "Rekening bank",
-    accountsHint: "Gaji Anda dikirim ke rekening utama. Hanya Anda yang dapat mengubahnya; pengelola penggajian dapat melihatnya.",
+    accountsHint: "Semua orang di workspace bisa melihatnya di profil Anda. Hanya Anda yang bisa mengeditnya. Gaji dikirim ke rekening utama.",
     noAccounts: "Belum ada rekening bank.",
     noAccountsMine: "Tambahkan rekening untuk menerima gaji.",
     addAccount: "Tambah rekening",

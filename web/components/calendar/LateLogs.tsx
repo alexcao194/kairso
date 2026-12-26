@@ -40,7 +40,7 @@ export function LateLogs() {
         <ul className="overflow-hidden rounded-lg border border-line bg-surface">
           {list.map((l) => (
             <li key={l.id} className="flex items-start gap-3 border-b border-line-row px-4 py-3 last:border-b-0">
-              <Avatar person={{ id: l.lateUser.id, name: l.lateUser.name, avatar: l.lateUser.avatar }} size="md" />
+              <Avatar link person={{ id: l.lateUser.id, name: l.lateUser.name, avatar: l.lateUser.avatar }} size="md" />
               <div className="min-w-0 flex-1">
                 <p className="text-[13px]"><span className="font-semibold">{l.lateUser.name}</span> <span className="font-mono text-[12px] text-ink-muted">· {fmtDateTime(l.lateTime)}</span></p>
                 <p className="whitespace-pre-wrap break-words text-[12.5px] text-ink-2">{l.content}</p>

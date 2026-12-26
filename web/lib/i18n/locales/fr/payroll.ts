@@ -53,7 +53,7 @@ const messages: Modules["payroll"] = {
     removeSalaryDesc: (m: string) => `À partir de ${m}, le salaire précédent s’applique à nouveau.`,
     remove: "Supprimer",
     accounts: "Comptes bancaires",
-    accountsHint: "Votre paie est versée sur le compte principal. Vous seul pouvez modifier ces comptes ; les gestionnaires de paie peuvent les voir.",
+    accountsHint: "Tous les membres de l’espace de travail peuvent les voir sur votre profil. Vous seul pouvez les modifier. Votre paie est versée sur le compte principal.",
     noAccounts: "Aucun compte bancaire.",
     noAccountsMine: "Ajoutez un compte pour être payé.",
     addAccount: "Ajouter un compte",

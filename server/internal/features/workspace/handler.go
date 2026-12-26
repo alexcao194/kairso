@@ -32,6 +32,7 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux, authMid *middleware.AuthMid
 	mux.HandleFunc("PUT /v1/workspaces/{workspaceId}/permissions", authMid.Handle(h.UpdateRolePermissions))
 
 	mux.HandleFunc("GET /v1/workspaces/{workspaceId}/members", authMid.Handle(h.memberOnly(h.ListWorkspaceMembers)))
+	mux.HandleFunc("GET /v1/workspaces/{workspaceId}/members/{userId}/profile", authMid.Handle(h.memberOnly(h.GetMemberProfile)))
 	mux.HandleFunc("POST /v1/workspaces/{workspaceId}/invitations", authMid.Handle(h.InviteMember))
 	mux.HandleFunc("POST /v1/workspaces/{workspaceId}/invitations/{invitationId}/accept", authMid.Handle(h.AcceptInvitation))
 	mux.HandleFunc("POST /v1/workspaces/{workspaceId}/invitations/{invitationId}/reject", authMid.Handle(h.RejectInvitation))
@@ -204,6 +205,31 @@ func (h *Handler) ListWorkspaceMembers(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusInternalServerError, fmt.Sprintf("Không thể lấy danh sách thành viên workspace: %s", err.Error()))
 		return
 	}
+	httpx.JSON(w, http.StatusOK, resp)
+}
+
+// @Summary A member's profile
+// @Description Any member of the workspace may read it.
+// @Tags Workspaces
+// @Produce json
+// @Security BearerAuth
+// @Param workspaceId path string true "Workspace ID"
+// @Param userId path string true "User ID"
+// @Success 200 {object} MemberProfileResponse
+// @Failure 403 {object} httpx.ErrorResponse
+// @Failure 404 {object} httpx.ErrorResponse
+// @Router /v1/workspaces/{workspaceId}/members/{userId}/profile [get]
+func (h *Handler) GetMemberProfile(w http.ResponseWriter, r *http.Request) {
+	resp, err := h.svc.GetMemberProfile(r.Context(), r.PathValue("workspaceId"), r.PathValue("userId"))
+	if errors.Is(err, ErrNotFound) {
+		httpx.Error(w, http.StatusNotFound, err.Error())
+		return
+	}
+	if err != nil {
+		httpx.Error(w, http.StatusInternalServerError, "Lỗi máy chủ: "+err.Error())
+		return
+	}
+	w.Header().Set("Cache-Control", "no-store")
 	httpx.JSON(w, http.StatusOK, resp)
 }
 

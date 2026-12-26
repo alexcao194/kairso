@@ -142,7 +142,7 @@ function DayTimeline({ dayKey, setDay, toggle }: { dayKey: string; setDay: (k: s
             {visible.map(({ member, tl }) => (
               <div key={member.memberId} role="row" className="grid grid-cols-[240px_1fr] border-b border-line-row last:border-b-0 hover:bg-row-hover">
                 <div role="cell" className="sticky left-0 z-10 flex items-center gap-2.5 border-r border-line bg-surface px-4 py-2">
-                  <Avatar size="md" person={{ id: member.memberId, name: member.memberName, avatar: member.memberAvatar }} />
+                  <Avatar link size="md" person={{ id: member.memberId, name: member.memberName, avatar: member.memberAvatar }} />
                   <div className="min-w-0">
                     <Link href={`/calendar?member=${member.memberId}`} className="block truncate text-[13px] font-medium text-ink hover:text-accent-ink hover:underline" title={tr().teamTl.monthOfMember}>{member.memberName}</Link>
                     <span className="flex items-center gap-1.5 text-[11.5px]">
@@ -257,7 +257,7 @@ function WeekTimeline({ toggle, openDay }: { toggle: React.ReactNode; openDay: (
                 const byKey = new Map((m.days ?? []).map((d) => [d.date.slice(0, 10), d]));
                 return (
                   <tr key={m.memberId} className="h-12 border-b border-line-row">
-                    <td className="px-4"><span className="flex items-center gap-2"><Avatar person={{ id: m.memberId, name: m.memberName, avatar: m.memberAvatar }} />{m.memberName}</span></td>
+                    <td className="px-4"><span className="flex items-center gap-2"><Avatar link person={{ id: m.memberId, name: m.memberName, avatar: m.memberAvatar }} />{m.memberName}</span></td>
                     {days.map((d) => {
                       const key = localDateKey(d);
                       const info = dayInfo(byKey.get(key) as unknown as CalendarDayResponse, key);

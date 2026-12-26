@@ -239,7 +239,7 @@ func (h *Handler) SetNote(w http.ResponseWriter, r *http.Request) {
 }
 
 // @Summary A member's bank accounts
-// @Description Needs payroll.manage, or be that member. Primary first.
+// @Description Shown on the member's profile, so any member of the workspace may read it. Primary first.
 // @Tags Payroll
 // @Security BearerAuth
 // @Produce json

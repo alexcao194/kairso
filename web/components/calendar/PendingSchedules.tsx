@@ -38,7 +38,7 @@ export function PendingSchedules() {
         return (
         <li key={memberId} className="overflow-hidden rounded-lg border border-line bg-surface">
           <div className="flex flex-wrap items-center gap-2.5 border-b border-line px-4 py-2.5">
-            <Avatar person={{ id: memberId, name: g.name, avatar: g.avatar }} size="md" />
+            <Avatar link person={{ id: memberId, name: g.name, avatar: g.avatar }} size="md" />
             <span className="flex-1 text-[13px] font-semibold">{g.name} <span className="font-normal text-ink-muted">· {tr().pendSched.days(g.days.length)}</span></span>
             <Button size="sm" variant="primary" loading={m.approveAllSchedules.isPending} onClick={() => m.approveAllSchedules.mutate(memberId, done(tr().pendSched.approvedAll))}>{tr().pendSched.approveAll}</Button>
             <Button size="sm" variant="danger" loading={m.rejectSchedules.isPending} onClick={() => m.rejectSchedules.mutate({ memberId, dayIds: g.days.map((d) => d.id) }, done(tr().pendSched.rejected))}>{tr().pendSched.rejectAll}</Button>

@@ -115,7 +115,7 @@ const messages: Modules["settings"] = {
       "performance.manage": ["Gérer la performance", "Accepter les initiatives, noter l’attitude, voir et exporter les KPI"],
       "kpi.settings": ["Paramètres KPI", "Voir et modifier les pondérations KPI"],
       "org.manage": ["Gérer l’organisation et les bureaux", "Modifier l’organigramme et le plan des bureaux, et attribuer une place à n’importe qui"],
-      "payroll.manage": ["Gérer la paie", "Voir et définir le salaire de chacun, et voir ses comptes bancaires et sa paie"],
+      "payroll.manage": ["Gérer la paie", "Ouvrir la page de paie, voir et définir le salaire et les montants versés de chacun"],
     },
     permEditHint: "Le propriétaire a toujours toutes les autorisations. Activez ou désactivez celles des rôles Admin et Membre, puis enregistrez.",
     permSave: "Enregistrer",

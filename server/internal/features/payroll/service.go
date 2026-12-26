@@ -1,5 +1,6 @@
 // Package payroll keeps salaries, members' bank accounts and the monthly payroll. Salaries are
-// confidential: a member sees their own; everyone's needs the payroll.manage permission.
+// confidential: a member sees their own; everyone's needs the payroll.manage permission. Bank
+// accounts are readable by the whole workspace.
 package payroll
 
 import (
@@ -411,15 +412,12 @@ func bankResponses(rows []database.MemberBankAccount) []BankAccountResponse {
 	return out
 }
 
-// BankAccounts lists a member's accounts, the primary first: their own, or anyone's with
-// payroll.manage. Only the member changes them.
+// BankAccounts lists a member's accounts, the primary first. They are on the member's profile,
+// which everyone in the workspace may open. Only the member changes them.
 func (s *Service) BankAccounts(ctx context.Context, workspaceID, callerID, memberID string) ([]BankAccountResponse, error) {
-	ws, _, g, err := s.access(ctx, workspaceID, callerID)
+	ws, _, _, err := s.access(ctx, workspaceID, callerID)
 	if err != nil {
 		return nil, err
-	}
-	if memberID != callerID && !g.Can(access.PayrollManage) {
-		return nil, ErrForbidden
 	}
 	mid, err := s.member(ctx, ws, memberID)
 	if err != nil {

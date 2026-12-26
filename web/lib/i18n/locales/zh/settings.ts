@@ -115,7 +115,7 @@ const messages: Modules["settings"] = {
       "performance.manage": ["管理绩效", "采纳提案、评定态度分、查看和导出 KPI"],
       "kpi.settings": ["KPI 设置", "查看和更改 KPI 权重"],
       "org.manage": ["管理组织与办公室", "编辑组织架构图和办公室地图，并为任何人安排工位"],
-      "payroll.manage": ["管理薪酬", "查看和设置所有人的薪资，并查看他们的银行账户和工资"],
+      "payroll.manage": ["管理薪酬", "打开薪酬页面，查看和设置所有人的薪资"],
     } as Record<string, [string, string]>,
     "permEditHint": "所有者始终拥有全部权限。请为管理员和成员开启或关闭权限，然后保存。",
     "permSave": "保存",

@@ -44,10 +44,10 @@ export function PasswordSection() {
   const differs = next !== again;
 
   return (
-    <section className="mt-5 flex flex-col gap-3 border-t border-line pt-4">
+    <section className="flex flex-col gap-3 rounded-xl border border-line bg-surface px-5 py-4 shadow-sm">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h3 className="text-[13px] font-semibold text-ink">{t.password.title}</h3>
+          <h2 className="text-[14px] font-semibold text-ink">{t.password.title}</h2>
           <p className="text-[12px] text-ink-muted">{has ? t.password.has : t.password.none}</p>
         </div>
         {!open && <Button size="sm" onClick={() => setOpen(true)}>{has ? t.password.change : t.password.add}</Button>}

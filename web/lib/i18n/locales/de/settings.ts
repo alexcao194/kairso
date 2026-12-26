@@ -115,7 +115,7 @@ const messages: Modules["settings"] = {
       "performance.manage": ["Leistung verwalten", "Initiativen annehmen, Arbeitshaltung bewerten, KPI ansehen und exportieren"],
       "kpi.settings": ["KPI-Einstellungen", "KPI-Gewichtungen ansehen und ändern"],
       "org.manage": ["Organisation & Büro verwalten", "Organigramm und Büroplan bearbeiten und allen Personen Plätze zuweisen"],
-      "payroll.manage": ["Gehaltsabrechnung verwalten", "Gehälter aller sehen und festlegen sowie deren Bankkonten und Abrechnungen sehen"],
+      "payroll.manage": ["Gehaltsabrechnung verwalten", "Die Gehaltsabrechnung öffnen, Gehälter und Auszahlungen aller Personen ansehen und festlegen"],
     },
     permEditHint: "Der Inhaber hat immer alle Berechtigungen. Schalten Sie Berechtigungen für Admin und Mitglied ein oder aus und klicken Sie dann auf „Speichern“.",
     permSave: "Speichern",

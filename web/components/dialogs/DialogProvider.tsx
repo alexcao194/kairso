@@ -4,7 +4,6 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { CreateTaskDialog, type CreateTaskDefaults } from "./CreateTaskDialog";
 import { CreateProjectDialog } from "./CreateProjectDialog";
 import { CreateWorkspaceDialog } from "./CreateWorkspaceDialog";
-import { ProfileDialog } from "./ProfileDialog";
 import { CommandPalette } from "./CommandPalette";
 import { CheckInDialog } from "./CheckInDialog";
 import { ConfirmProvider } from "@/components/ui/Confirm";
@@ -14,7 +13,6 @@ interface DialogsApi {
   openCreateTask: (defaults?: CreateTaskDefaults) => void;
   openCreateProject: () => void;
   openCreateWorkspace: () => void;
-  openProfile: () => void;
   openCommandPalette: () => void;
   openCheckIn: () => void;
 }
@@ -31,7 +29,6 @@ export function DialogProvider({ children }: { children: ReactNode }) {
   const [task, setTask] = useState<CreateTaskDefaults | null>(null);
   const [project, setProject] = useState(false);
   const [workspace, setWorkspace] = useState(false);
-  const [profile, setProfile] = useState(false);
   const [palette, setPalette] = useState(false);
   const [checkIn, setCheckIn] = useState(false);
 
@@ -40,7 +37,6 @@ export function DialogProvider({ children }: { children: ReactNode }) {
       openCreateTask: (d) => setTask(d ?? {}),
       openCreateProject: () => setProject(true),
       openCreateWorkspace: () => setWorkspace(true),
-      openProfile: () => setProfile(true),
       openCommandPalette: () => setPalette(true),
       openCheckIn: () => setCheckIn(true),
     }),
@@ -70,7 +66,6 @@ export function DialogProvider({ children }: { children: ReactNode }) {
         <CreateTaskDialog defaults={task} onClose={() => setTask(null)} />
         <CreateProjectDialog open={project} onClose={() => setProject(false)} />
         <CreateWorkspaceDialog open={workspace} onClose={() => setWorkspace(false)} />
-        <ProfileDialog open={profile} onClose={() => setProfile(false)} />
         <CommandPalette open={palette} onClose={() => setPalette(false)} />
         <CheckInDialog open={checkIn} onClose={() => setCheckIn(false)} />
         <WhatsNewDialog />

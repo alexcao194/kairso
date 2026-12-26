@@ -1325,6 +1325,12 @@ export const deleteWorkspaceMember = (workspaceId: string, userId: string, opts?
 export const patchWorkspaceMember = (workspaceId: string, userId: string, body: S.UpdateMemberRoleRequest, opts?: RequestOptions): Promise<S.WorkspaceMemberResponse> =>
   request<S.WorkspaceMemberResponse>("PATCH", `/v1/workspaces/${enc(workspaceId)}/members/${enc(userId)}`, { body, ...opts });
 
+/** GET /v1/workspaces/{workspaceId}/members/{userId}/profile
+ * A member's profile
+ * Any member of the workspace may read it. */
+export const getWorkspaceMemberProfile = (workspaceId: string, userId: string, opts?: RequestOptions): Promise<S.MemberProfileResponse> =>
+  request<S.MemberProfileResponse>("GET", `/v1/workspaces/${enc(workspaceId)}/members/${enc(userId)}/profile`, { ...opts });
+
 /** PUT /v1/workspaces/{workspaceId}/members/{userId}/roles
  * Set a member's custom roles
  * Needs members.manage, and (unless holder) every permission of each role added or removed. */
@@ -1530,7 +1536,7 @@ export const getWorkspacePayrollMe = (workspaceId: string, query?: GetWorkspaceP
 
 /** GET /v1/workspaces/{workspaceId}/payroll/members/{memberId}/bank-accounts
  * A member's bank accounts
- * Needs payroll.manage, or be that member. Primary first. */
+ * Shown on the member's profile, so any member of the workspace may read it. Primary first. */
 export const getWorkspacePayrollMemberBankAccounts = (workspaceId: string, memberId: string, opts?: RequestOptions): Promise<S.BankAccountResponse[]> =>
   request<S.BankAccountResponse[]>("GET", `/v1/workspaces/${enc(workspaceId)}/payroll/members/${enc(memberId)}/bank-accounts`, { ...opts });
 

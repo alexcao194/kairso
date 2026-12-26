@@ -35,10 +35,11 @@ import { git } from "./messages/git";
 import { jira } from "./messages/jira";
 import { dashboard } from "./messages/dashboard";
 import { payroll } from "./messages/payroll";
+import { profilePage } from "./messages/profilePage";
 import { org } from "./messages/org";
 import { notifications } from "./messages/notifications";
 
-const modules = { core, home, ui, domain, authPages, dialogs, calendar1, calendar2, project1, project2, tasks, meetings, settings, pages, stats, files, analytics, analytics2, quotes, webhooks, filesUi, signatures, adminDoc, apiKeys, festive, instanceAdmin, git, jira, org, kpiSheet, dashboard, payroll, notifications } as const;
+const modules = { core, home, ui, domain, authPages, dialogs, calendar1, calendar2, project1, project2, tasks, meetings, settings, pages, stats, files, analytics, analytics2, quotes, webhooks, filesUi, signatures, adminDoc, apiKeys, festive, instanceAdmin, git, jira, org, kpiSheet, dashboard, payroll, profilePage, notifications } as const;
 
 /** What a file in ./locales exports: the messages of every module, in the shape of its `vi`. */
 export type Modules = { [K in keyof typeof modules]: (typeof modules)[K]["vi"] };

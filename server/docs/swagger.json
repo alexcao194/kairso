@@ -9712,6 +9712,59 @@
                 }
             }
         },
+        "/v1/workspaces/{workspaceId}/members/{userId}/profile": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Any member of the workspace may read it.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Workspaces"
+                ],
+                "summary": "A member's profile",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Workspace ID",
+                        "name": "workspaceId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "User ID",
+                        "name": "userId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/MemberProfileResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/v1/workspaces/{workspaceId}/members/{userId}/roles": {
             "put": {
                 "security": [
@@ -11347,7 +11400,7 @@
                         "BearerAuth": []
                     }
                 ],
-                "description": "Needs payroll.manage, or be that member. Primary first.",
+                "description": "Shown on the member's profile, so any member of the workspace may read it. Primary first.",
                 "produces": [
                     "application/json"
                 ],
@@ -21171,6 +21224,42 @@
                     "type": "string"
                 },
                 "memberName": {
+                    "type": "string"
+                }
+            }
+        },
+        "MemberProfileResponse": {
+            "type": "object",
+            "properties": {
+                "alias": {
+                    "type": "string"
+                },
+                "avatar": {
+                    "type": "string"
+                },
+                "bio": {
+                    "type": "string"
+                },
+                "birthday": {
+                    "type": "string",
+                    "format": "date"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "nickname": {
+                    "type": "string"
+                },
+                "phone": {
+                    "type": "string"
+                },
+                "role": {
+                    "$ref": "#/definitions/WorkspaceRole"
+                },
+                "userId": {
                     "type": "string"
                 }
             }

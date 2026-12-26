@@ -93,7 +93,7 @@ export default function MemberDetailPage({ params }: { params: Promise<{ memberI
         <div className="mx-auto flex w-full max-w-[1180px] flex-col gap-5 p-5 max-sm:p-3">
           {/* Đầu trang: nhân viên + tổng KPI */}
           <div className="flex items-center gap-3 rounded-lg border border-line bg-surface p-4">
-            <Avatar person={{ id: memberId, name, avatar }} size="lg" />
+            <Avatar link person={{ id: memberId, name, avatar }} size="lg" />
             <div className="min-w-0 flex-1">
               <h1 className="truncate text-[16px] font-semibold">{name}</h1>
               <p className="text-[12.5px] text-ink-muted">{tr().memberStats.detailOf(monthKeyTitle(month))}</p>

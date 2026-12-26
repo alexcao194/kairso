@@ -31,7 +31,8 @@ import org from "./org";
 import kpiSheet from "./kpiSheet";
 import dashboard from "./dashboard";
 import payroll from "./payroll";
+import profilePage from "./profilePage";
 import notifications from "./notifications";
 
-const messages: Modules = { core, home, ui, domain, authPages, dialogs, calendar1, calendar2, project1, project2, tasks, meetings, settings, pages, stats, files, analytics, analytics2, quotes, webhooks, filesUi, signatures, adminDoc, apiKeys, festive, instanceAdmin, git, jira, org, kpiSheet, dashboard, payroll, notifications };
+const messages: Modules = { core, home, ui, domain, authPages, dialogs, calendar1, calendar2, project1, project2, tasks, meetings, settings, pages, stats, files, analytics, analytics2, quotes, webhooks, filesUi, signatures, adminDoc, apiKeys, festive, instanceAdmin, git, jira, org, kpiSheet, dashboard, payroll, profilePage, notifications };
 export default messages;

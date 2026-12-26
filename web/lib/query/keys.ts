@@ -7,6 +7,7 @@ export const qk = {
   workspaces: () => ["workspaces"] as const,
   invitations: () => ["invitations"] as const,
   members: (ws: string) => ["members", ws] as const,
+  memberProfile: (ws: string, id: string) => ["members", ws, "profile", id] as const,
   // Under the "members" root so role and permission changes (workspace.* events) refresh it.
   permissions: (ws: string) => ["members", ws, "permissions"] as const,
   // Custom roles add permissions: under the "members" root with the permission matrix.

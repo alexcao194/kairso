@@ -1,31 +1,22 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { patchUsersMe } from "@/lib/api/endpoints";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useToast } from "@/lib/toast/ToastProvider";
 import { uploadFile } from "@/lib/upload";
-import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import { Avatar } from "@/components/ui/Avatar";
-import { PasswordSection } from "./PasswordSection";
 import { Field, Input, Textarea } from "@/components/ui/form";
 import { tr } from "@/lib/i18n";
 import { toDateInput } from "@/lib/domain/format";
 
-export function ProfileDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
-  return (
-    <Modal open={open} onClose={onClose} title={tr().profile.title} width={480}>
-      <Form onClose={onClose} />
-      {open && <PasswordSection />}
-    </Modal>
-  );
-}
-
-function Form({ onClose }: { onClose: () => void }) {
+/** Edits the signed-in person's own details. */
+export function ProfileForm({ onClose }: { onClose: () => void }) {
   const { user, setUser } = useAuth();
   const toast = useToast();
+  const qc = useQueryClient();
   const [name, setName] = useState(user?.name ?? "");
   const [alias, setAlias] = useState(user?.alias ?? "");
   const [nickname, setNickname] = useState(user?.nickname ?? "");
@@ -49,6 +40,7 @@ function Form({ onClose }: { onClose: () => void }) {
       }),
     onSuccess: (u) => {
       setUser(u);
+      qc.invalidateQueries({ queryKey: ["members"] });
       toast.success(tr().profile.saved);
       onClose();
     },
@@ -103,7 +95,7 @@ function Form({ onClose }: { onClose: () => void }) {
         <Field label={tr().profile.birthday}>{(p) => <Input {...p} type="date" value={birthday} onChange={(e) => setBirthday(e.target.value)} />}</Field>
       </div>
       <Field label={tr().profile.bio}>{(p) => <Textarea {...p} value={bio} onChange={(e) => setBio(e.target.value)} rows={3} />}</Field>
-      <Field label={tr().system.words.email} hint={tr().profile.emailHint}>
+      <Field label="Email" hint={tr().profile.emailHint}>
         {(p) => <Input {...p} value={user?.email ?? ""} disabled readOnly />}
       </Field>
       <div className="flex justify-end gap-2">

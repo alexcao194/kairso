@@ -522,7 +522,7 @@ function PeoplePanel({ office, floorId, members, meId, canMove, canEdit, disable
               {/* Not a button: a drag cannot start on a disabled <button> (Chrome) or on any button
                   (Firefox), and people without a seat are the ones dragged in. */}
               <span className="pointer-events-none flex min-w-0 flex-1 items-center gap-2">
-                <Avatar person={{ id: m.userId, name: m.userName, avatar: m.userAvatar }} size="md" ring={m.userId === meId} />
+                <Avatar link person={{ id: m.userId, name: m.userName, avatar: m.userAvatar }} size="md" ring={m.userId === meId} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[12.5px] font-medium">{m.userName}{m.userId === meId && <span className="ml-1 font-normal text-ink-faint">{tr().people.you}</span>}</span>
                   <span className={`block truncate text-[11px] ${seat ? "text-ink-muted" : "text-ink-faint"}`}>{status}</span>

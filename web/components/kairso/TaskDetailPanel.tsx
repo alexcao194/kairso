@@ -537,7 +537,7 @@ function History({ taskId }: { taskId: string }) {
     <ul className="flex flex-col gap-3 p-4">
       {q.data.map((h) => (
         <li key={h.id} className="flex gap-2.5 text-[12.5px]">
-          <Avatar person={{ id: h.changedBy.id, name: h.changedBy.name, avatar: h.changedBy.avatar }} />
+          <Avatar link person={{ id: h.changedBy.id, name: h.changedBy.name, avatar: h.changedBy.avatar }} />
           <div className="min-w-0 flex-1">
             <p className="text-ink-2">
               <span className="font-medium text-ink">{h.changedBy.name}</span> {tr().taskDetail.changed}{" "}
