@@ -281,6 +281,12 @@
     <string name="project_rename">Переименовать проект</string>
     <string name="project_delete">Удалить проект</string>
     <string name="project_delete_confirm">Удалить проект со всеми задачами? Это действие нельзя отменить.</string>
+    <string name="project_transfer">Переместить в другое рабочее пространство</string>
+    <string name="project_transfer_none">Нужно быть владельцем или администратором этого и ещё одного рабочего пространства.</string>
+    <string name="project_transfer_moves">Модули: %1$d, задачи: %2$d, файлы: %3$d, протоколы: %4$d, КП: %5$d</string>
+    <string name="project_transfer_leaving">Не состоят в целевом пространстве и покинут проект: %1$s</string>
+    <string name="project_transfer_renumbered">КП с занятым номером, получат суффикс: %1$d</string>
+    <string name="project_transfer_confirm">Переместить проект</string>
     <string name="project_members">Участники проекта</string>
     <string name="project_add_member">Добавить участника</string>
     <string name="project_labels">Метки</string>

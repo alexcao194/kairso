@@ -279,6 +279,12 @@
     <string name="project_rename">Cambiar nombre del proyecto</string>
     <string name="project_delete">Eliminar proyecto</string>
     <string name="project_delete_confirm">¿Eliminar este proyecto con todas sus tareas? Esta acción no se puede deshacer.</string>
+    <string name="project_transfer">Mover a otro espacio de trabajo</string>
+    <string name="project_transfer_none">Debes ser propietario o administrador de este espacio de trabajo y de otro.</string>
+    <string name="project_transfer_moves">Módulos: %1$d, tareas: %2$d, archivos: %3$d, actas: %4$d, cotizaciones: %5$d</string>
+    <string name="project_transfer_leaving">No están en el espacio de destino y saldrán del proyecto: %1$s</string>
+    <string name="project_transfer_renumbered">Cotizaciones con número ya usado, llevarán un sufijo: %1$d</string>
+    <string name="project_transfer_confirm">Mover proyecto</string>
     <string name="project_members">Miembros del proyecto</string>
     <string name="project_add_member">Añadir miembro</string>
     <string name="project_labels">Etiquetas</string>

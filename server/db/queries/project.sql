@@ -9,6 +9,7 @@ SELECT p.id, p.created_at, p.updated_at, p.deleted_at, p.name, p.workspace_id, p
        COALESCE(SUM(t.estimation), 0)::int AS total_estimation
 FROM projects p
 INNER JOIN project_users pu ON pu.project_id = p.id AND pu.user_id = sqlc.arg(user_id)
+INNER JOIN workspace_users wu ON wu.workspace_id = p.workspace_id AND wu.user_id = pu.user_id
 LEFT JOIN tasks t ON t.project_id = p.id AND t.deleted_at IS NULL
   AND (sqlc.narg(from_time)::timestamptz IS NULL OR COALESCE(t.end_date, t.start_date, t.created_at) >= sqlc.narg(from_time)::timestamptz)
   AND (sqlc.narg(to_time)::timestamptz IS NULL OR COALESCE(t.start_date, t.end_date, t.created_at) <= sqlc.narg(to_time)::timestamptz)
@@ -49,9 +50,13 @@ SELECT
     COUNT(DISTINCT t.id) FILTER (WHERE t.status = 'canceled')::int AS canceled_count
 FROM projects p
 LEFT JOIN project_users pu ON pu.project_id = p.id
+  AND EXISTS (SELECT 1 FROM workspace_users wu WHERE wu.workspace_id = p.workspace_id AND wu.user_id = pu.user_id)
 LEFT JOIN modules m ON m.project_id = p.id AND m.deleted_at IS NULL
 LEFT JOIN tasks t ON t.project_id = p.id AND t.deleted_at IS NULL
 WHERE p.id = ANY(sqlc.arg(ids)::uuid[]) AND p.deleted_at IS NULL
+  AND p.workspace_id = sqlc.arg(workspace_id)
+  AND EXISTS (SELECT 1 FROM project_users me WHERE me.project_id = p.id AND me.user_id = sqlc.arg(user_id))
+  AND EXISTS (SELECT 1 FROM workspace_users wu WHERE wu.workspace_id = p.workspace_id AND wu.user_id = sqlc.arg(user_id))
 GROUP BY p.id, p.created_at, p.updated_at, p.name, p.workspace_id, p.avatar;
 
 -- name: UpdateProject :one
@@ -90,8 +95,11 @@ WHERE wu.workspace_id = $1 AND wu.user_id = $2
 LIMIT 1;
 
 -- name: ListProjectMembersByAlias :many
+-- Without the people who were removed from the workspace: their project_users row opens nothing.
 SELECT pu.project_id, pu.user_id, u.alias, u.name, COALESCE(u.avatar, ''), pu.role
 FROM project_users pu
+INNER JOIN projects p ON p.id = pu.project_id
+INNER JOIN workspace_users wu ON wu.workspace_id = p.workspace_id AND wu.user_id = pu.user_id
 INNER JOIN users u ON u.id = pu.user_id
 WHERE pu.project_id = $1
   AND u.deleted_at IS NULL
@@ -168,7 +176,7 @@ WITH updated AS (
     UPDATE project_links
     SET title = COALESCE(sqlc.narg(link_title)::text, project_links.title),
         url = COALESCE(sqlc.narg(link_url)::text, project_links.url)
-    WHERE project_links.id = sqlc.arg(id)
+    WHERE project_links.id = sqlc.arg(id) AND project_links.project_id = sqlc.arg(project_id)
     RETURNING id, created_at, updated_at, project_id, title, url, created_by_id
 )
 SELECT u_l.id, u_l.created_at, u_l.updated_at, u_l.project_id, u_l.title, u_l.url, u_l.created_by_id,
@@ -178,7 +186,7 @@ JOIN users u ON u.id = u_l.created_by_id;
 
 -- name: DeleteProjectLink :one
 DELETE FROM project_links
-WHERE id = $1
+WHERE id = sqlc.arg(id) AND project_id = sqlc.arg(project_id)
 RETURNING project_id;
 
 -- name: CreateProjectNote :one
@@ -207,7 +215,7 @@ WITH updated AS (
     SET
         title = COALESCE(sqlc.narg(note_title)::text, project_notes.title),
         content = COALESCE(sqlc.narg(note_content)::text, project_notes.content)
-    WHERE project_notes.id = sqlc.arg(id)
+    WHERE project_notes.id = sqlc.arg(id) AND project_notes.project_id = sqlc.arg(project_id)
     RETURNING id, created_at, updated_at, project_id, title, content, created_by_id
 )
 SELECT u_n.id, u_n.created_at, u_n.updated_at, u_n.project_id, u_n.title, u_n.content, u_n.created_by_id,
@@ -217,7 +225,7 @@ JOIN users u ON u.id = u_n.created_by_id;
 
 -- name: DeleteProjectNote :one
 DELETE FROM project_notes
-WHERE id = $1
+WHERE id = sqlc.arg(id) AND project_id = sqlc.arg(project_id)
 RETURNING project_id;
 
 -- name: CreateProjectFile :one
@@ -258,5 +266,5 @@ LIMIT $2 OFFSET $3;
 
 -- name: DeleteProjectFile :one
 DELETE FROM project_files
-WHERE id = $1
+WHERE id = sqlc.arg(id) AND project_id = sqlc.arg(project_id)
 RETURNING project_id;

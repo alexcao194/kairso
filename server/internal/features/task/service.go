@@ -7,7 +7,9 @@ import (
 
 	"github.com/alexcao194/kairso/internal/api/rest/middleware"
 	"github.com/alexcao194/kairso/pkg/pagination"
+	"github.com/alexcao194/kairso/pkg/pgutil"
 	"github.com/alexcao194/kairso/pkg/realtime"
+	"github.com/jackc/pgx/v5"
 )
 
 type Service interface {
@@ -15,14 +17,14 @@ type Service interface {
 	ListTasks(ctx context.Context, projectAlias, viewerID string, filter ListTasksParams, params pagination.Params) (TaskListResponse, error)
 	GetTask(ctx context.Context, taskID string) (*TaskResponse, error)
 	AuthorizeTaskAccess(ctx context.Context, taskID, callerID string) error
-	AuthorizeProjectAccess(ctx context.Context, projectID, callerID string) error
+	AuthorizeProjectAccess(ctx context.Context, workspaceID, projectID, callerID string) error
 	UpdateTask(ctx context.Context, taskID, callerID string, req UpdateTaskRequest) (*TaskResponse, error)
 	ListTaskHistory(ctx context.Context, taskID string, params pagination.Params) (pagination.Response[TaskHistoryResponse], error)
 	DeleteTask(ctx context.Context, taskID string) error
 
 	AddAttachment(ctx context.Context, taskID, uploaderID string, req CreateTaskAttachmentRequest) (*TaskAttachmentResponse, error)
 	ListAttachments(ctx context.Context, taskID string) ([]TaskAttachmentResponse, error)
-	DeleteAttachment(ctx context.Context, attachmentID string) error
+	DeleteAttachment(ctx context.Context, taskID, attachmentID string) error
 
 	AddComment(ctx context.Context, taskID, authorID string, req CreateTaskCommentRequest) (*TaskCommentResponse, error)
 	ListComments(ctx context.Context, taskID, callerID string) ([]TaskCommentResponse, error)
@@ -114,13 +116,28 @@ func (s *service) AuthorizeTaskAccess(ctx context.Context, taskID, callerID stri
 	return nil
 }
 
-func (s *service) AuthorizeProjectAccess(ctx context.Context, projectID, callerID string) error {
+// AuthorizeProjectAccess checks that callerID may use the project. workspaceID is the one in the
+// route, empty when the route has none; the project must belong to it.
+func (s *service) AuthorizeProjectAccess(ctx context.Context, workspaceID, projectID, callerID string) error {
 	ok, err := s.repo.CheckProjectMembership(ctx, projectID, callerID)
 	if err != nil {
 		return err
 	}
 	if !ok {
 		return fmt.Errorf("%w: bạn không thuộc dự án này", ErrForbidden)
+	}
+	if workspaceID == "" {
+		return nil
+	}
+	actual, err := s.repo.GetWorkspaceIDByProjectID(ctx, projectID)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return ErrProjectNotFound
+	}
+	if err != nil {
+		return err
+	}
+	if wid, err := pgutil.ParseUUID(workspaceID); err != nil || pgutil.UUIDToString(wid) != actual {
+		return ErrProjectNotFound
 	}
 	return nil
 }
@@ -174,8 +191,8 @@ func (s *service) ListAttachments(ctx context.Context, taskID string) ([]TaskAtt
 	return s.repo.ListAttachments(ctx, taskID)
 }
 
-func (s *service) DeleteAttachment(ctx context.Context, attachmentID string) error {
-	return s.repo.DeleteAttachment(ctx, attachmentID)
+func (s *service) DeleteAttachment(ctx context.Context, taskID, attachmentID string) error {
+	return s.repo.DeleteAttachment(ctx, taskID, attachmentID)
 }
 
 func (s *service) AddComment(ctx context.Context, taskID, authorID string, req CreateTaskCommentRequest) (*TaskCommentResponse, error) {
@@ -236,7 +253,12 @@ func (s *service) ListComments(ctx context.Context, taskID, callerID string) ([]
 	return comments, nil
 }
 
-var ErrForbidden = errors.New("Bạn không có quyền thực hiện thao tác này")
+var (
+	ErrForbidden         = errors.New("Bạn không có quyền thực hiện thao tác này")
+	ErrProjectNotFound   = errors.New("Không tìm thấy dự án")
+	ErrLabelNotInProject = errors.New("Không tìm thấy dữ liệu")
+	ErrNotInWorkspace    = errors.New("Người này không thuộc workspace")
+)
 
 func (s *service) UpdateComment(ctx context.Context, commentID, callerID string, req UpdateTaskCommentRequest) (*TaskCommentResponse, error) {
 	existing, err := s.repo.GetTaskComment(ctx, commentID)
@@ -347,6 +369,13 @@ func (s *service) DeleteTaskLabel(ctx context.Context, labelID string) error {
 }
 
 func (s *service) AttachTaskLabel(ctx context.Context, taskID, labelID string) error {
+	ok, err := s.repo.CheckLabelInTaskProject(ctx, taskID, labelID)
+	if err != nil {
+		return err
+	}
+	if !ok {
+		return ErrLabelNotInProject
+	}
 	if err := s.repo.AttachTaskLabel(ctx, taskID, labelID); err != nil {
 		return err
 	}
@@ -366,7 +395,22 @@ func (s *service) DetachTaskLabel(ctx context.Context, taskID, labelID string) e
 	return nil
 }
 
+// checkAssignee checks that userID may open the task, as its workers and fault holders must.
+func (s *service) checkAssignee(ctx context.Context, taskID, userID string) error {
+	ok, err := s.repo.CheckTaskMembership(ctx, taskID, userID)
+	if err != nil {
+		return err
+	}
+	if !ok {
+		return ErrNotInWorkspace
+	}
+	return nil
+}
+
 func (s *service) AssignTaskWorker(ctx context.Context, taskID, callerID, userID string, weight int) (*TaskWorkerResponse, error) {
+	if err := s.checkAssignee(ctx, taskID, userID); err != nil {
+		return nil, err
+	}
 	worker, err := s.repo.AssignTaskWorker(ctx, taskID, userID, weight)
 	if err != nil {
 		return nil, err
@@ -406,6 +450,9 @@ func (s *service) RemoveTaskWorker(ctx context.Context, taskID, callerID, userID
 }
 
 func (s *service) AssignTaskFaultHolder(ctx context.Context, taskID, callerID, userID string, weight int) (*TaskFaultHolderResponse, error) {
+	if err := s.checkAssignee(ctx, taskID, userID); err != nil {
+		return nil, err
+	}
 	worker, err := s.repo.AssignTaskFaultHolder(ctx, taskID, userID, weight)
 	if err != nil {
 		return nil, err

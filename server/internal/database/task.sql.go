@@ -111,14 +111,34 @@ func (q *Queries) AttachTaskLabel(ctx context.Context, arg AttachTaskLabelParams
 	return err
 }
 
+const checkLabelInTaskProject = `-- name: CheckLabelInTaskProject :one
+SELECT EXISTS (
+    SELECT 1
+    FROM tasks t
+    JOIN task_labels l ON l.project_id = t.project_id AND l.deleted_at IS NULL
+    WHERE t.id = $1 AND l.id = $2
+)::boolean
+`
+
+type CheckLabelInTaskProjectParams struct {
+	TaskID  pgtype.UUID `json:"task_id"`
+	LabelID pgtype.UUID `json:"label_id"`
+}
+
+func (q *Queries) CheckLabelInTaskProject(ctx context.Context, arg CheckLabelInTaskProjectParams) (bool, error) {
+	row := q.db.QueryRow(ctx, checkLabelInTaskProject, arg.TaskID, arg.LabelID)
+	var column_1 bool
+	err := row.Scan(&column_1)
+	return column_1, err
+}
+
 const checkLabelMembership = `-- name: CheckLabelMembership :one
 SELECT EXISTS (
     SELECT 1
     FROM task_labels l
     JOIN projects p ON p.id = l.project_id
-    LEFT JOIN project_users pu ON pu.project_id = p.id AND pu.user_id = $1
-    LEFT JOIN workspace_users wu ON wu.workspace_id = p.workspace_id AND wu.user_id = $1
-    WHERE l.id = $2 AND (pu.user_id IS NOT NULL OR wu.user_id IS NOT NULL)
+    JOIN workspace_users wu ON wu.workspace_id = p.workspace_id AND wu.user_id = $1
+    WHERE l.id = $2
 )::boolean
 `
 
@@ -138,10 +158,10 @@ const checkTaskAuth = `-- name: CheckTaskAuth :one
 SELECT EXISTS (
     SELECT 1
     FROM tasks t
-    LEFT JOIN projects p ON p.id = t.project_id
+    JOIN projects p ON p.id = t.project_id
+    JOIN workspace_users wu ON wu.workspace_id = p.workspace_id AND wu.user_id = $1
     LEFT JOIN project_users pu ON pu.project_id = p.id AND pu.user_id = $1 AND pu.role IN ('admin', 'holder')
-    LEFT JOIN workspace_users wu ON wu.workspace_id = p.workspace_id AND wu.user_id = $1 AND wu.role IN ('admin', 'holder')
-    WHERE t.id = $2 AND (pu.user_id IS NOT NULL OR wu.user_id IS NOT NULL)
+    WHERE t.id = $2 AND (pu.user_id IS NOT NULL OR wu.role IN ('admin', 'holder'))
 )::boolean
 `
 
@@ -162,9 +182,8 @@ SELECT EXISTS (
     SELECT 1
     FROM tasks t
     JOIN projects p ON p.id = t.project_id
-    LEFT JOIN project_users pu ON pu.project_id = p.id AND pu.user_id = $1
-    LEFT JOIN workspace_users wu ON wu.workspace_id = p.workspace_id AND wu.user_id = $1
-    WHERE t.id = $2 AND (pu.user_id IS NOT NULL OR wu.user_id IS NOT NULL)
+    JOIN workspace_users wu ON wu.workspace_id = p.workspace_id AND wu.user_id = $1
+    WHERE t.id = $2
 )::boolean
 `
 
@@ -291,6 +310,7 @@ FROM tasks t
 INNER JOIN projects p ON p.id = t.project_id AND p.deleted_at IS NULL
 INNER JOIN task_workers tw ON tw.task_id = t.id AND tw.user_id = $1::uuid
 WHERE p.workspace_id = $2::uuid
+  AND EXISTS (SELECT 1 FROM workspace_users wu WHERE wu.workspace_id = p.workspace_id AND wu.user_id = $1::uuid)
   AND t.deleted_at IS NULL
   AND t.archived = FALSE
   AND t.status IN ('todo'::task_status, 'in_progress'::task_status)

@@ -3789,6 +3789,29 @@ definitions:
       todo:
         type: integer
     type: object
+  ProjectTransferPreviewResponse:
+    properties:
+      fileCount:
+        type: integer
+      leavingMembers:
+        description: LeavingMembers are not in the target workspace and lose access
+          to the project.
+        items:
+          $ref: '#/definitions/ProjectMemberResponse'
+        type: array
+      meetingCount:
+        type: integer
+      moduleCount:
+        type: integer
+      quoteCount:
+        type: integer
+      renumberedQuoteCount:
+        description: 'RenumberedQuoteCount: quotes whose number the target workspace
+          already uses.'
+        type: integer
+      taskCount:
+        type: integer
+    type: object
   ProposerResponse:
     properties:
       alias:
@@ -5366,6 +5389,27 @@ definitions:
         type: string
       refreshToken:
         type: string
+    type: object
+  TransferProjectRequest:
+    properties:
+      targetWorkspaceId:
+        type: string
+    type: object
+  TransferTargetResponse:
+    properties:
+      avatar:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  TransferTargetsResponse:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/TransferTargetResponse'
+        type: array
     type: object
   TrashItemResponse:
     properties:
@@ -8456,6 +8500,10 @@ paths:
       responses:
         "204":
           description: No Content
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
       security:
       - BearerAuth: []
       summary: Delete Module Attachment
@@ -9127,6 +9175,10 @@ paths:
       responses:
         "204":
           description: No Content
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
       security:
       - BearerAuth: []
       summary: Delete Task Attachment
@@ -9305,6 +9357,10 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/TaskFaultHolderResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
       security:
       - BearerAuth: []
       summary: Assign Fault Holder to Task
@@ -9428,6 +9484,10 @@ paths:
       responses:
         "204":
           description: No Content
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
       security:
       - BearerAuth: []
       summary: Attach Label to Task
@@ -9481,6 +9541,10 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/TaskWorkerResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
       security:
       - BearerAuth: []
       summary: Assign Worker to Task
@@ -14098,6 +14162,28 @@ paths:
       summary: Update the workspace's role permissions
       tags:
       - Workspaces
+  /v1/workspaces/{workspaceId}/project-transfer-targets:
+    get:
+      description: The other workspaces where the caller is holder or admin; empty
+        unless the caller is one here too.
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/TransferTargetsResponse'
+      security:
+      - BearerAuth: []
+      summary: List Workspaces a Project Can Move To
+      tags:
+      - Projects
   /v1/workspaces/{workspaceId}/projects:
     get:
       parameters:
@@ -15094,6 +15180,10 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/Response-TaskLabelResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
       security:
       - BearerAuth: []
       summary: List Task Labels
@@ -15126,6 +15216,10 @@ paths:
           description: Created
           schema:
             $ref: '#/definitions/TaskLabelResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
       security:
       - BearerAuth: []
       summary: Create Task Label
@@ -15838,6 +15932,10 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/TaskListResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
       security:
       - BearerAuth: []
       summary: List Tasks
@@ -15870,11 +15968,108 @@ paths:
           description: Created
           schema:
             $ref: '#/definitions/TaskResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
       security:
       - BearerAuth: []
       summary: Create Task
       tags:
       - Tasks
+  /v1/workspaces/{workspaceId}/projects/{projectId}/transfer:
+    get:
+      description: What moves with the project and which members lose access because
+        they are not in the target workspace. Changes nothing. Caller must be holder
+        or admin of both workspaces.
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: Target workspace ID
+        in: query
+        name: targetWorkspaceId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ProjectTransferPreviewResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Preview Moving a Project to Another Workspace
+      tags:
+      - Projects
+    post:
+      consumes:
+      - application/json
+      description: Moves the project with its modules, tasks, files, meeting minutes,
+        quotes and Git connection. Members who are not in the target workspace leave
+        the project; a quote whose number is taken there gets a suffix. Caller must
+        be holder or admin of both workspaces.
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: Target workspace
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/TransferProjectRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ProjectResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Move a Project to Another Workspace
+      tags:
+      - Projects
   /v1/workspaces/{workspaceId}/projects/overviews:
     get:
       description: Every project overview across the given projects in one call —

@@ -18,10 +18,19 @@ type Repository interface {
 	ExecTx(ctx context.Context, fn func(Repository) error) error
 	CreateProject(ctx context.Context, workspaceID, userID string, req CreateProjectRequest) (*ProjectResponse, error)
 	ListProjects(ctx context.Context, workspaceID, userID string, params pagination.StatsParams) (pagination.Response[ProjectResponse], error)
-	GetProjectOverviewsByIDs(ctx context.Context, projectIDs []string) ([]ProjectOverviewResponse, error)
+	GetProjectOverviewsByIDs(ctx context.Context, workspaceID, callerID string, projectIDs []string) ([]ProjectOverviewResponse, error)
 	UpdateProject(ctx context.Context, projectID, callerID string, req UpdateProjectRequest) (*ProjectResponse, error)
 	ListProjectHistory(ctx context.Context, projectID string, params pagination.Params) (pagination.Response[ProjectHistoryResponse], error)
 	DeleteProject(ctx context.Context, projectID string) error
+
+	LockProject(ctx context.Context, projectID pgtype.UUID) (database.Project, error)
+	ListTransferTargets(ctx context.Context, sourceID, callerID string) ([]TransferTargetResponse, error)
+	TransferPreview(ctx context.Context, ids TransferIDs) (*ProjectTransferPreviewResponse, error)
+	MoveProject(ctx context.Context, ids TransferIDs, callerID string) (ProjectResponse, string, error)
+	ListProjectMemberRoles(ctx context.Context, projectID pgtype.UUID) ([]ProjectMemberResponse, error)
+	ListTakenQuoteNumbers(ctx context.Context, ids TransferIDs) ([]string, error)
+	QuoteNumberExists(ctx context.Context, ids TransferIDs, number string) (bool, error)
+	RenumberProjectQuote(ctx context.Context, ids TransferIDs, from, to string) error
 
 	GetCallerWorkspaceRole(ctx context.Context, workspaceID, callerID string) (ProjectRole, error)
 	GetCallerAccess(ctx context.Context, workspaceID, callerID string) (access.Grant, error)
@@ -34,17 +43,17 @@ type Repository interface {
 
 	CreateProjectLink(ctx context.Context, projectID, userID string, req CreateProjectLinkRequest) (*ProjectLinkResponse, error)
 	ListProjectLinks(ctx context.Context, projectID string, params pagination.Params) (pagination.Response[ProjectLinkResponse], error)
-	UpdateProjectLink(ctx context.Context, linkID string, req UpdateProjectLinkRequest) (*ProjectLinkResponse, error)
-	DeleteProjectLink(ctx context.Context, linkID string) (string, error)
+	UpdateProjectLink(ctx context.Context, projectID, linkID string, req UpdateProjectLinkRequest) (*ProjectLinkResponse, error)
+	DeleteProjectLink(ctx context.Context, projectID, linkID string) error
 
 	CreateProjectNote(ctx context.Context, projectID string, userID string, req CreateProjectNoteRequest) (*ProjectNoteResponse, error)
 	ListProjectNotes(ctx context.Context, projectID string, params pagination.Params) (pagination.Response[ProjectNoteResponse], error)
-	UpdateProjectNote(ctx context.Context, noteID string, req UpdateProjectNoteRequest) (*ProjectNoteResponse, error)
-	DeleteProjectNote(ctx context.Context, noteID string) (string, error)
+	UpdateProjectNote(ctx context.Context, projectID, noteID string, req UpdateProjectNoteRequest) (*ProjectNoteResponse, error)
+	DeleteProjectNote(ctx context.Context, projectID, noteID string) error
 
 	CreateProjectFile(ctx context.Context, projectID string, userID string, req CreateProjectFileRequest) (*ProjectFileResponse, error)
 	ListProjectFiles(ctx context.Context, projectID string, params pagination.Params) (pagination.Response[ProjectFileResponse], error)
-	DeleteProjectFile(ctx context.Context, fileID string) (string, error)
+	DeleteProjectFile(ctx context.Context, projectID, fileID string) error
 }
 
 type repository struct {
@@ -163,9 +172,17 @@ func (r *repository) ListProjects(ctx context.Context, workspaceID, userID strin
 	return pagination.NewResponse(items, hasMore, params.Page, params.Limit), nil
 }
 
-func (r *repository) GetProjectOverviewsByIDs(ctx context.Context, projectIDs []string) ([]ProjectOverviewResponse, error) {
+func (r *repository) GetProjectOverviewsByIDs(ctx context.Context, workspaceID, callerID string, projectIDs []string) ([]ProjectOverviewResponse, error) {
 	if len(projectIDs) == 0 {
 		return []ProjectOverviewResponse{}, nil
+	}
+	wid, err := pgutil.ParseUUID(workspaceID)
+	if err != nil {
+		return nil, err
+	}
+	uid, err := pgutil.ParseUUID(callerID)
+	if err != nil {
+		return nil, err
 	}
 	ids := make([]pgtype.UUID, 0, len(projectIDs))
 	for _, id := range projectIDs {
@@ -175,7 +192,7 @@ func (r *repository) GetProjectOverviewsByIDs(ctx context.Context, projectIDs []
 		}
 		ids = append(ids, pid)
 	}
-	rows, err := r.queries.GetProjectOverviewsByIDs(ctx, ids)
+	rows, err := r.queries.GetProjectOverviewsByIDs(ctx, database.GetProjectOverviewsByIDsParams{Ids: ids, WorkspaceID: wid, UserID: uid})
 	if err != nil {
 		return nil, err
 	}
@@ -447,13 +464,18 @@ func (r *repository) ListProjectLinks(ctx context.Context, projectID string, par
 	return pagination.NewResponse(items, hasMore, params.Page, params.Limit), nil
 }
 
-func (r *repository) UpdateProjectLink(ctx context.Context, linkID string, req UpdateProjectLinkRequest) (*ProjectLinkResponse, error) {
+func (r *repository) UpdateProjectLink(ctx context.Context, projectID, linkID string, req UpdateProjectLinkRequest) (*ProjectLinkResponse, error) {
+	pid, err := pgutil.ParseUUID(projectID)
+	if err != nil {
+		return nil, err
+	}
 	lid, err := pgutil.ParseUUID(linkID)
 	if err != nil {
 		return nil, err
 	}
 	row, err := r.queries.UpdateProjectLink(ctx, database.UpdateProjectLinkParams{
 		ID:        lid,
+		ProjectID: pid,
 		LinkTitle: pgutil.TextFrom(req.Title),
 		LinkUrl:   pgutil.TextFrom(req.URL),
 	})
@@ -464,16 +486,17 @@ func (r *repository) UpdateProjectLink(ctx context.Context, linkID string, req U
 	return &resp, nil
 }
 
-func (r *repository) DeleteProjectLink(ctx context.Context, linkID string) (string, error) {
+func (r *repository) DeleteProjectLink(ctx context.Context, projectID, linkID string) error {
+	pid, err := pgutil.ParseUUID(projectID)
+	if err != nil {
+		return err
+	}
 	lid, err := pgutil.ParseUUID(linkID)
 	if err != nil {
-		return "", err
+		return err
 	}
-	pid, err := r.queries.DeleteProjectLink(ctx, lid)
-	if err != nil {
-		return "", err
-	}
-	return pgutil.UUIDToString(pid), nil
+	_, err = r.queries.DeleteProjectLink(ctx, database.DeleteProjectLinkParams{ID: lid, ProjectID: pid})
+	return err
 }
 
 func (r *repository) CreateProjectNote(ctx context.Context, projectID string, userID string, req CreateProjectNoteRequest) (*ProjectNoteResponse, error) {
@@ -524,13 +547,18 @@ func (r *repository) ListProjectNotes(ctx context.Context, projectID string, par
 	return pagination.NewResponse(items, hasMore, params.Page, params.Limit), nil
 }
 
-func (r *repository) UpdateProjectNote(ctx context.Context, noteID string, req UpdateProjectNoteRequest) (*ProjectNoteResponse, error) {
+func (r *repository) UpdateProjectNote(ctx context.Context, projectID, noteID string, req UpdateProjectNoteRequest) (*ProjectNoteResponse, error) {
+	pid, err := pgutil.ParseUUID(projectID)
+	if err != nil {
+		return nil, err
+	}
 	nid, err := pgutil.ParseUUID(noteID)
 	if err != nil {
 		return nil, err
 	}
 	row, err := r.queries.UpdateProjectNote(ctx, database.UpdateProjectNoteParams{
 		ID:          nid,
+		ProjectID:   pid,
 		NoteTitle:   pgutil.TextFrom(req.Title),
 		NoteContent: pgutil.TextFrom(req.Content),
 	})
@@ -541,16 +569,17 @@ func (r *repository) UpdateProjectNote(ctx context.Context, noteID string, req U
 	return &resp, nil
 }
 
-func (r *repository) DeleteProjectNote(ctx context.Context, noteID string) (string, error) {
+func (r *repository) DeleteProjectNote(ctx context.Context, projectID, noteID string) error {
+	pid, err := pgutil.ParseUUID(projectID)
+	if err != nil {
+		return err
+	}
 	nid, err := pgutil.ParseUUID(noteID)
 	if err != nil {
-		return "", err
+		return err
 	}
-	pid, err := r.queries.DeleteProjectNote(ctx, nid)
-	if err != nil {
-		return "", err
-	}
-	return pgutil.UUIDToString(pid), nil
+	_, err = r.queries.DeleteProjectNote(ctx, database.DeleteProjectNoteParams{ID: nid, ProjectID: pid})
+	return err
 }
 
 func (r *repository) CreateProjectFile(ctx context.Context, projectID string, userID string, req CreateProjectFileRequest) (*ProjectFileResponse, error) {
@@ -604,16 +633,17 @@ func (r *repository) ListProjectFiles(ctx context.Context, projectID string, par
 	return pagination.NewResponse(items, hasMore, params.Page, params.Limit), nil
 }
 
-func (r *repository) DeleteProjectFile(ctx context.Context, fileID string) (string, error) {
+func (r *repository) DeleteProjectFile(ctx context.Context, projectID, fileID string) error {
+	pid, err := pgutil.ParseUUID(projectID)
+	if err != nil {
+		return err
+	}
 	fid, err := pgutil.ParseUUID(fileID)
 	if err != nil {
-		return "", err
+		return err
 	}
-	pid, err := r.queries.DeleteProjectFile(ctx, fid)
-	if err != nil {
-		return "", err
-	}
-	return pgutil.UUIDToString(pid), nil
+	_, err = r.queries.DeleteProjectFile(ctx, database.DeleteProjectFileParams{ID: fid, ProjectID: pid})
+	return err
 }
 
 func stringPtr(value string) *string {

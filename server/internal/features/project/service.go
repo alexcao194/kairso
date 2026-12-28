@@ -13,15 +13,22 @@ import (
 
 var ErrForbidden = errors.New("Bạn không có quyền thực hiện thao tác này (vai trò không đủ)")
 
+// ErrNotInWorkspace refuses a project member who is not in the project's workspace.
+var ErrNotInWorkspace = errors.New("Người này không thuộc workspace")
+
 var ErrCannotManageEqualOrHigherRole = errors.New("chỉ được sửa vai trò của người có cấp thấp hơn hoặc bằng mình")
 
 type Service interface {
+	AuthorizeProject(ctx context.Context, workspaceID, projectID, callerID string, action ProjectAction) error
 	CreateProject(ctx context.Context, workspaceID, userID string, req CreateProjectRequest) (*ProjectResponse, error)
 	ListProjects(ctx context.Context, workspaceID, userID string, params pagination.StatsParams) (pagination.Response[ProjectResponse], error)
-	GetProjectOverviewsByIDs(ctx context.Context, projectIDs []string) ([]ProjectOverviewResponse, error)
+	GetProjectOverviewsByIDs(ctx context.Context, workspaceID, callerID string, projectIDs []string) ([]ProjectOverviewResponse, error)
 	UpdateProject(ctx context.Context, projectID, callerID string, req UpdateProjectRequest) (*ProjectResponse, error)
 	ListProjectHistory(ctx context.Context, projectID string, params pagination.Params) (pagination.Response[ProjectHistoryResponse], error)
 	DeleteProject(ctx context.Context, projectID string) error
+	ListTransferTargets(ctx context.Context, sourceID, callerID string) ([]TransferTargetResponse, error)
+	PreviewTransfer(ctx context.Context, sourceID, projectID, targetID, callerID string) (*ProjectTransferPreviewResponse, error)
+	TransferProject(ctx context.Context, sourceID, projectID, targetID, callerID string) (*ProjectResponse, error)
 
 	ListProjectMembers(ctx context.Context, projectID string, params pagination.Params, includeAvailable bool) (*ListProjectMembersResponse, error)
 	AddProjectMember(ctx context.Context, projectID, callerID, userID string, role ProjectRole) (*ProjectMemberResponse, error)
@@ -30,17 +37,17 @@ type Service interface {
 
 	CreateProjectLink(ctx context.Context, projectID, userID string, req CreateProjectLinkRequest) (*ProjectLinkResponse, error)
 	ListProjectLinks(ctx context.Context, projectID string, params pagination.Params) (pagination.Response[ProjectLinkResponse], error)
-	UpdateProjectLink(ctx context.Context, linkID string, req UpdateProjectLinkRequest) (*ProjectLinkResponse, error)
-	DeleteProjectLink(ctx context.Context, linkID string) error
+	UpdateProjectLink(ctx context.Context, projectID, linkID string, req UpdateProjectLinkRequest) (*ProjectLinkResponse, error)
+	DeleteProjectLink(ctx context.Context, projectID, linkID string) error
 
 	CreateProjectNote(ctx context.Context, projectID string, userID string, req CreateProjectNoteRequest) (*ProjectNoteResponse, error)
 	ListProjectNotes(ctx context.Context, projectID string, params pagination.Params) (pagination.Response[ProjectNoteResponse], error)
-	UpdateProjectNote(ctx context.Context, noteID string, req UpdateProjectNoteRequest) (*ProjectNoteResponse, error)
-	DeleteProjectNote(ctx context.Context, noteID string) error
+	UpdateProjectNote(ctx context.Context, projectID, noteID string, req UpdateProjectNoteRequest) (*ProjectNoteResponse, error)
+	DeleteProjectNote(ctx context.Context, projectID, noteID string) error
 
 	CreateProjectFile(ctx context.Context, projectID string, userID string, req CreateProjectFileRequest) (*ProjectFileResponse, error)
 	ListProjectFiles(ctx context.Context, projectID string, params pagination.Params) (pagination.Response[ProjectFileResponse], error)
-	DeleteProjectFile(ctx context.Context, fileID string) error
+	DeleteProjectFile(ctx context.Context, projectID, fileID string) error
 }
 
 type NotificationPublisher interface {
@@ -80,6 +87,13 @@ func (s *service) broadcast(ctx context.Context, workspaceID, eventType, entityI
 }
 
 func (s *service) CreateProject(ctx context.Context, workspaceID, userID string, req CreateProjectRequest) (*ProjectResponse, error) {
+	g, err := s.repo.GetCallerAccess(ctx, workspaceID, userID)
+	if err != nil {
+		return nil, err
+	}
+	if !g.IsMember() {
+		return nil, ErrForbidden
+	}
 	project, err := s.repo.CreateProject(ctx, workspaceID, userID, req)
 	if err != nil {
 		return nil, err
@@ -92,8 +106,8 @@ func (s *service) ListProjects(ctx context.Context, workspaceID, userID string, 
 	return s.repo.ListProjects(ctx, workspaceID, userID, params)
 }
 
-func (s *service) GetProjectOverviewsByIDs(ctx context.Context, projectIDs []string) ([]ProjectOverviewResponse, error) {
-	return s.repo.GetProjectOverviewsByIDs(ctx, projectIDs)
+func (s *service) GetProjectOverviewsByIDs(ctx context.Context, workspaceID, callerID string, projectIDs []string) ([]ProjectOverviewResponse, error) {
+	return s.repo.GetProjectOverviewsByIDs(ctx, workspaceID, callerID, projectIDs)
 }
 
 func (s *service) UpdateProject(ctx context.Context, projectID, callerID string, req UpdateProjectRequest) (*ProjectResponse, error) {
@@ -141,6 +155,13 @@ func (s *service) AddProjectMember(ctx context.Context, projectID, callerID, use
 	}
 	if !callerRole.CanManageRole(role) {
 		return nil, ErrCannotManageEqualOrHigherRole
+	}
+	target, err := s.repo.GetCallerAccess(ctx, pctx.WorkspaceID, userID)
+	if err != nil {
+		return nil, err
+	}
+	if !target.IsMember() {
+		return nil, ErrNotInWorkspace
 	}
 	member, err := s.repo.AddProjectMember(ctx, projectID, userID, role)
 	if err != nil {
@@ -239,8 +260,8 @@ func (s *service) ListProjectLinks(ctx context.Context, projectID string, params
 	return s.repo.ListProjectLinks(ctx, projectID, params)
 }
 
-func (s *service) UpdateProjectLink(ctx context.Context, linkID string, req UpdateProjectLinkRequest) (*ProjectLinkResponse, error) {
-	link, err := s.repo.UpdateProjectLink(ctx, linkID, req)
+func (s *service) UpdateProjectLink(ctx context.Context, projectID, linkID string, req UpdateProjectLinkRequest) (*ProjectLinkResponse, error) {
+	link, err := s.repo.UpdateProjectLink(ctx, projectID, linkID, req)
 	if err != nil {
 		return nil, err
 	}
@@ -250,9 +271,8 @@ func (s *service) UpdateProjectLink(ctx context.Context, linkID string, req Upda
 	return link, nil
 }
 
-func (s *service) DeleteProjectLink(ctx context.Context, linkID string) error {
-	projectID, err := s.repo.DeleteProjectLink(ctx, linkID)
-	if err != nil {
+func (s *service) DeleteProjectLink(ctx context.Context, projectID, linkID string) error {
+	if err := s.repo.DeleteProjectLink(ctx, projectID, linkID); err != nil {
 		return err
 	}
 	if pctx, err := s.repo.GetProjectContext(ctx, projectID); err == nil {
@@ -276,8 +296,8 @@ func (s *service) ListProjectNotes(ctx context.Context, projectID string, params
 	return s.repo.ListProjectNotes(ctx, projectID, params)
 }
 
-func (s *service) UpdateProjectNote(ctx context.Context, noteID string, req UpdateProjectNoteRequest) (*ProjectNoteResponse, error) {
-	note, err := s.repo.UpdateProjectNote(ctx, noteID, req)
+func (s *service) UpdateProjectNote(ctx context.Context, projectID, noteID string, req UpdateProjectNoteRequest) (*ProjectNoteResponse, error) {
+	note, err := s.repo.UpdateProjectNote(ctx, projectID, noteID, req)
 	if err != nil {
 		return nil, err
 	}
@@ -289,9 +309,8 @@ func (s *service) UpdateProjectNote(ctx context.Context, noteID string, req Upda
 	return note, nil
 }
 
-func (s *service) DeleteProjectNote(ctx context.Context, noteID string) error {
-	projectID, err := s.repo.DeleteProjectNote(ctx, noteID)
-	if err != nil {
+func (s *service) DeleteProjectNote(ctx context.Context, projectID, noteID string) error {
+	if err := s.repo.DeleteProjectNote(ctx, projectID, noteID); err != nil {
 		return err
 	}
 	if pctx, err := s.repo.GetProjectContext(ctx, projectID); err == nil {
@@ -315,9 +334,8 @@ func (s *service) ListProjectFiles(ctx context.Context, projectID string, params
 	return s.repo.ListProjectFiles(ctx, projectID, params)
 }
 
-func (s *service) DeleteProjectFile(ctx context.Context, fileID string) error {
-	projectID, err := s.repo.DeleteProjectFile(ctx, fileID)
-	if err != nil {
+func (s *service) DeleteProjectFile(ctx context.Context, projectID, fileID string) error {
+	if err := s.repo.DeleteProjectFile(ctx, projectID, fileID); err != nil {
 		return err
 	}
 	if pctx, err := s.repo.GetProjectContext(ctx, projectID); err == nil {

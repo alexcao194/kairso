@@ -940,6 +940,10 @@ class KairsoApi(private val http: ApiClient) {
     suspend fun updatePermissions(workspaceId: String, body: UpdateRolePermissionsRequest): RolePermissionsResponse =
         http.send<RolePermissionsResponse>("PUT", "/v1/workspaces/${http.seg(workspaceId)}/permissions", listOf(), http.encode(body))
 
+    /** List Workspaces a Project Can Move To — `GET /v1/workspaces/{workspaceId}/project-transfer-targets` */
+    suspend fun listTransferTargets(workspaceId: String): TransferTargetsResponse =
+        http.send<TransferTargetsResponse>("GET", "/v1/workspaces/${http.seg(workspaceId)}/project-transfer-targets", listOf(), null)
+
     /** List Projects — `GET /v1/workspaces/{workspaceId}/projects` */
     suspend fun listProjects(workspaceId: String, limit: Int? = null, month: String? = null, page: Int? = null): ProjectPage =
         http.send<ProjectPage>("GET", "/v1/workspaces/${http.seg(workspaceId)}/projects", listOf("limit" to limit, "month" to month, "page" to page), null)
@@ -1135,6 +1139,14 @@ class KairsoApi(private val http: ApiClient) {
     /** Create Task — `POST /v1/workspaces/{workspaceId}/projects/{projectId}/tasks` */
     suspend fun createTask(workspaceId: String, projectId: String, body: CreateTaskRequest): TaskResponse =
         http.send<TaskResponse>("POST", "/v1/workspaces/${http.seg(workspaceId)}/projects/${http.seg(projectId)}/tasks", listOf(), http.encode(body))
+
+    /** Preview Moving a Project to Another Workspace — `GET /v1/workspaces/{workspaceId}/projects/{projectId}/transfer` */
+    suspend fun previewTransfer(workspaceId: String, projectId: String, targetWorkspaceId: String? = null): ProjectTransferPreviewResponse =
+        http.send<ProjectTransferPreviewResponse>("GET", "/v1/workspaces/${http.seg(workspaceId)}/projects/${http.seg(projectId)}/transfer", listOf("targetWorkspaceId" to targetWorkspaceId), null)
+
+    /** Move a Project to Another Workspace — `POST /v1/workspaces/{workspaceId}/projects/{projectId}/transfer` */
+    suspend fun transferProject(workspaceId: String, projectId: String, body: TransferProjectRequest): ProjectResponse =
+        http.send<ProjectResponse>("POST", "/v1/workspaces/${http.seg(workspaceId)}/projects/${http.seg(projectId)}/transfer", listOf(), http.encode(body))
 
     /** Get quote settings — `GET /v1/workspaces/{workspaceId}/quote-settings` */
     suspend fun getQuoteSettings(workspaceId: String): QuoteSettingsResponse =

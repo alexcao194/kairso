@@ -274,12 +274,17 @@ func (q *Queries) CreateProjectNote(ctx context.Context, arg CreateProjectNotePa
 
 const deleteProjectFile = `-- name: DeleteProjectFile :one
 DELETE FROM project_files
-WHERE id = $1
+WHERE id = $1 AND project_id = $2
 RETURNING project_id
 `
 
-func (q *Queries) DeleteProjectFile(ctx context.Context, id pgtype.UUID) (pgtype.UUID, error) {
-	row := q.db.QueryRow(ctx, deleteProjectFile, id)
+type DeleteProjectFileParams struct {
+	ID        pgtype.UUID `json:"id"`
+	ProjectID pgtype.UUID `json:"project_id"`
+}
+
+func (q *Queries) DeleteProjectFile(ctx context.Context, arg DeleteProjectFileParams) (pgtype.UUID, error) {
+	row := q.db.QueryRow(ctx, deleteProjectFile, arg.ID, arg.ProjectID)
 	var project_id pgtype.UUID
 	err := row.Scan(&project_id)
 	return project_id, err
@@ -287,12 +292,17 @@ func (q *Queries) DeleteProjectFile(ctx context.Context, id pgtype.UUID) (pgtype
 
 const deleteProjectLink = `-- name: DeleteProjectLink :one
 DELETE FROM project_links
-WHERE id = $1
+WHERE id = $1 AND project_id = $2
 RETURNING project_id
 `
 
-func (q *Queries) DeleteProjectLink(ctx context.Context, id pgtype.UUID) (pgtype.UUID, error) {
-	row := q.db.QueryRow(ctx, deleteProjectLink, id)
+type DeleteProjectLinkParams struct {
+	ID        pgtype.UUID `json:"id"`
+	ProjectID pgtype.UUID `json:"project_id"`
+}
+
+func (q *Queries) DeleteProjectLink(ctx context.Context, arg DeleteProjectLinkParams) (pgtype.UUID, error) {
+	row := q.db.QueryRow(ctx, deleteProjectLink, arg.ID, arg.ProjectID)
 	var project_id pgtype.UUID
 	err := row.Scan(&project_id)
 	return project_id, err
@@ -300,12 +310,17 @@ func (q *Queries) DeleteProjectLink(ctx context.Context, id pgtype.UUID) (pgtype
 
 const deleteProjectNote = `-- name: DeleteProjectNote :one
 DELETE FROM project_notes
-WHERE id = $1
+WHERE id = $1 AND project_id = $2
 RETURNING project_id
 `
 
-func (q *Queries) DeleteProjectNote(ctx context.Context, id pgtype.UUID) (pgtype.UUID, error) {
-	row := q.db.QueryRow(ctx, deleteProjectNote, id)
+type DeleteProjectNoteParams struct {
+	ID        pgtype.UUID `json:"id"`
+	ProjectID pgtype.UUID `json:"project_id"`
+}
+
+func (q *Queries) DeleteProjectNote(ctx context.Context, arg DeleteProjectNoteParams) (pgtype.UUID, error) {
+	row := q.db.QueryRow(ctx, deleteProjectNote, arg.ID, arg.ProjectID)
 	var project_id pgtype.UUID
 	err := row.Scan(&project_id)
 	return project_id, err
@@ -429,11 +444,21 @@ SELECT
     COUNT(DISTINCT t.id) FILTER (WHERE t.status = 'canceled')::int AS canceled_count
 FROM projects p
 LEFT JOIN project_users pu ON pu.project_id = p.id
+  AND EXISTS (SELECT 1 FROM workspace_users wu WHERE wu.workspace_id = p.workspace_id AND wu.user_id = pu.user_id)
 LEFT JOIN modules m ON m.project_id = p.id AND m.deleted_at IS NULL
 LEFT JOIN tasks t ON t.project_id = p.id AND t.deleted_at IS NULL
 WHERE p.id = ANY($1::uuid[]) AND p.deleted_at IS NULL
+  AND p.workspace_id = $2
+  AND EXISTS (SELECT 1 FROM project_users me WHERE me.project_id = p.id AND me.user_id = $3)
+  AND EXISTS (SELECT 1 FROM workspace_users wu WHERE wu.workspace_id = p.workspace_id AND wu.user_id = $3)
 GROUP BY p.id, p.created_at, p.updated_at, p.name, p.workspace_id, p.avatar
 `
+
+type GetProjectOverviewsByIDsParams struct {
+	Ids         []pgtype.UUID `json:"ids"`
+	WorkspaceID pgtype.UUID   `json:"workspace_id"`
+	UserID      pgtype.UUID   `json:"user_id"`
+}
 
 type GetProjectOverviewsByIDsRow struct {
 	ID              pgtype.UUID        `json:"id"`
@@ -453,8 +478,8 @@ type GetProjectOverviewsByIDsRow struct {
 	CanceledCount   int32              `json:"canceled_count"`
 }
 
-func (q *Queries) GetProjectOverviewsByIDs(ctx context.Context, ids []pgtype.UUID) ([]GetProjectOverviewsByIDsRow, error) {
-	rows, err := q.db.Query(ctx, getProjectOverviewsByIDs, ids)
+func (q *Queries) GetProjectOverviewsByIDs(ctx context.Context, arg GetProjectOverviewsByIDsParams) ([]GetProjectOverviewsByIDsRow, error) {
+	rows, err := q.db.Query(ctx, getProjectOverviewsByIDs, arg.Ids, arg.WorkspaceID, arg.UserID)
 	if err != nil {
 		return nil, err
 	}
@@ -733,6 +758,8 @@ func (q *Queries) ListProjectLinks(ctx context.Context, arg ListProjectLinksPara
 const listProjectMembersByAlias = `-- name: ListProjectMembersByAlias :many
 SELECT pu.project_id, pu.user_id, u.alias, u.name, COALESCE(u.avatar, ''), pu.role
 FROM project_users pu
+INNER JOIN projects p ON p.id = pu.project_id
+INNER JOIN workspace_users wu ON wu.workspace_id = p.workspace_id AND wu.user_id = pu.user_id
 INNER JOIN users u ON u.id = pu.user_id
 WHERE pu.project_id = $1
   AND u.deleted_at IS NULL
@@ -755,6 +782,7 @@ type ListProjectMembersByAliasRow struct {
 	Role      ProjectRole `json:"role"`
 }
 
+// Without the people who were removed from the workspace: their project_users row opens nothing.
 func (q *Queries) ListProjectMembersByAlias(ctx context.Context, arg ListProjectMembersByAliasParams) ([]ListProjectMembersByAliasRow, error) {
 	rows, err := q.db.Query(ctx, listProjectMembersByAlias, arg.ProjectID, arg.Limit, arg.Offset)
 	if err != nil {
@@ -848,6 +876,7 @@ SELECT p.id, p.created_at, p.updated_at, p.deleted_at, p.name, p.workspace_id, p
        COALESCE(SUM(t.estimation), 0)::int AS total_estimation
 FROM projects p
 INNER JOIN project_users pu ON pu.project_id = p.id AND pu.user_id = $1
+INNER JOIN workspace_users wu ON wu.workspace_id = p.workspace_id AND wu.user_id = pu.user_id
 LEFT JOIN tasks t ON t.project_id = p.id AND t.deleted_at IS NULL
   AND ($2::timestamptz IS NULL OR COALESCE(t.end_date, t.start_date, t.created_at) >= $2::timestamptz)
   AND ($3::timestamptz IS NULL OR COALESCE(t.start_date, t.end_date, t.created_at) <= $3::timestamptz)
@@ -1001,7 +1030,7 @@ WITH updated AS (
     UPDATE project_links
     SET title = COALESCE($1::text, project_links.title),
         url = COALESCE($2::text, project_links.url)
-    WHERE project_links.id = $3
+    WHERE project_links.id = $3 AND project_links.project_id = $4
     RETURNING id, created_at, updated_at, project_id, title, url, created_by_id
 )
 SELECT u_l.id, u_l.created_at, u_l.updated_at, u_l.project_id, u_l.title, u_l.url, u_l.created_by_id,
@@ -1014,6 +1043,7 @@ type UpdateProjectLinkParams struct {
 	LinkTitle pgtype.Text `json:"link_title"`
 	LinkUrl   pgtype.Text `json:"link_url"`
 	ID        pgtype.UUID `json:"id"`
+	ProjectID pgtype.UUID `json:"project_id"`
 }
 
 type UpdateProjectLinkRow struct {
@@ -1030,7 +1060,12 @@ type UpdateProjectLinkRow struct {
 }
 
 func (q *Queries) UpdateProjectLink(ctx context.Context, arg UpdateProjectLinkParams) (UpdateProjectLinkRow, error) {
-	row := q.db.QueryRow(ctx, updateProjectLink, arg.LinkTitle, arg.LinkUrl, arg.ID)
+	row := q.db.QueryRow(ctx, updateProjectLink,
+		arg.LinkTitle,
+		arg.LinkUrl,
+		arg.ID,
+		arg.ProjectID,
+	)
 	var i UpdateProjectLinkRow
 	err := row.Scan(
 		&i.ID,
@@ -1093,7 +1128,7 @@ WITH updated AS (
     SET
         title = COALESCE($1::text, project_notes.title),
         content = COALESCE($2::text, project_notes.content)
-    WHERE project_notes.id = $3
+    WHERE project_notes.id = $3 AND project_notes.project_id = $4
     RETURNING id, created_at, updated_at, project_id, title, content, created_by_id
 )
 SELECT u_n.id, u_n.created_at, u_n.updated_at, u_n.project_id, u_n.title, u_n.content, u_n.created_by_id,
@@ -1106,6 +1141,7 @@ type UpdateProjectNoteParams struct {
 	NoteTitle   pgtype.Text `json:"note_title"`
 	NoteContent pgtype.Text `json:"note_content"`
 	ID          pgtype.UUID `json:"id"`
+	ProjectID   pgtype.UUID `json:"project_id"`
 }
 
 type UpdateProjectNoteRow struct {
@@ -1122,7 +1158,12 @@ type UpdateProjectNoteRow struct {
 }
 
 func (q *Queries) UpdateProjectNote(ctx context.Context, arg UpdateProjectNoteParams) (UpdateProjectNoteRow, error) {
-	row := q.db.QueryRow(ctx, updateProjectNote, arg.NoteTitle, arg.NoteContent, arg.ID)
+	row := q.db.QueryRow(ctx, updateProjectNote,
+		arg.NoteTitle,
+		arg.NoteContent,
+		arg.ID,
+		arg.ProjectID,
+	)
 	var i UpdateProjectNoteRow
 	err := row.Scan(
 		&i.ID,

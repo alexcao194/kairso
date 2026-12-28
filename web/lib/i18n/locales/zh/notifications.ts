@@ -60,6 +60,7 @@ const messages: Modules["notifications"] = {
       project_member_added: { title: "您已被添加到项目", body: "您已被添加到 {projectName}，角色为{role}" },
       project_member_role_updated: { title: "项目角色已更改", body: "您在 {projectName} 中的角色已更改为{role}" },
       project_member_removed: { title: "您已被移出项目", body: "您已被移出 {projectName}" },
+      project_transferred: { title: "项目已移动", body: "{projectName} 已移至工作区 {workspaceName}" },
       project_updated: { title: "项目有更新", body: "某个项目已发生变更" },
 
       task_assigned: { title: "有任务分配给您", body: "{caller} 将任务“{taskTitle}”分配给了您" },

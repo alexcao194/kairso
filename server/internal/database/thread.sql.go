@@ -15,6 +15,7 @@ const countThreads = `-- name: CountThreads :one
 SELECT COUNT(*) FROM tasks t
 INNER JOIN projects p ON p.id = t.project_id AND p.deleted_at IS NULL
 WHERE p.workspace_id = $1
+  AND EXISTS (SELECT 1 FROM workspace_users wu WHERE wu.workspace_id = p.workspace_id AND wu.user_id = $2)
   AND t.deleted_at IS NULL
   AND (
     EXISTS (SELECT 1 FROM task_workers tw WHERE tw.task_id = t.id AND tw.user_id = $2)
@@ -69,6 +70,7 @@ LEFT JOIN LATERAL (
     LIMIT 1
 ) lc ON true
 WHERE p.workspace_id = $2
+  AND EXISTS (SELECT 1 FROM workspace_users wu WHERE wu.workspace_id = p.workspace_id AND wu.user_id = $1)
   AND t.deleted_at IS NULL
   AND (
     EXISTS (SELECT 1 FROM task_workers tw WHERE tw.task_id = t.id AND tw.user_id = $1)

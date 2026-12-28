@@ -275,6 +275,12 @@
     <string name="project_rename">Đổi tên dự án</string>
     <string name="project_delete">Xoá dự án</string>
     <string name="project_delete_confirm">Xoá dự án cùng toàn bộ task? Không thể hoàn tác.</string>
+    <string name="project_transfer">Chuyển sang workspace khác</string>
+    <string name="project_transfer_none">Bạn cần là chủ hoặc quản trị viên của cả workspace này và một workspace khác.</string>
+    <string name="project_transfer_moves">Module: %1$d, task: %2$d, tệp: %3$d, biên bản: %4$d, báo giá: %5$d</string>
+    <string name="project_transfer_leaving">Không ở workspace đích nên sẽ rời dự án: %1$s</string>
+    <string name="project_transfer_renumbered">Báo giá trùng số, sẽ thêm hậu tố: %1$d</string>
+    <string name="project_transfer_confirm">Chuyển dự án</string>
     <string name="project_members">Thành viên dự án</string>
     <string name="project_add_member">Thêm thành viên</string>
     <string name="project_labels">Nhãn</string>

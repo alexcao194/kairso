@@ -4338,6 +4338,28 @@ struct ProjectTaskStatusCounts: Codable, Hashable, Sendable {
     }
 }
 
+struct ProjectTransferPreviewResponse: Codable, Hashable, Sendable {
+    var fileCount: Int?
+    /// LeavingMembers are not in the target workspace and lose access to the project.
+    var leavingMembers: [ProjectMemberResponse]?
+    var meetingCount: Int?
+    var moduleCount: Int?
+    var quoteCount: Int?
+    /// RenumberedQuoteCount: quotes whose number the target workspace already uses.
+    var renumberedQuoteCount: Int?
+    var taskCount: Int?
+
+    init(fileCount: Int? = nil, leavingMembers: [ProjectMemberResponse]? = nil, meetingCount: Int? = nil, moduleCount: Int? = nil, quoteCount: Int? = nil, renumberedQuoteCount: Int? = nil, taskCount: Int? = nil) {
+        self.fileCount = fileCount
+        self.leavingMembers = leavingMembers
+        self.meetingCount = meetingCount
+        self.moduleCount = moduleCount
+        self.quoteCount = quoteCount
+        self.renumberedQuoteCount = renumberedQuoteCount
+        self.taskCount = taskCount
+    }
+}
+
 struct ProposerResponse: Codable, Hashable, Sendable {
     var alias: String?
     var avatar: String?
@@ -5556,6 +5578,34 @@ struct TokenResponse: Codable, Hashable, Sendable {
     init(accessToken: String? = nil, refreshToken: String? = nil) {
         self.accessToken = accessToken
         self.refreshToken = refreshToken
+    }
+}
+
+struct TransferProjectRequest: Codable, Hashable, Sendable {
+    var targetWorkspaceId: String?
+
+    init(targetWorkspaceId: String? = nil) {
+        self.targetWorkspaceId = targetWorkspaceId
+    }
+}
+
+struct TransferTargetResponse: Codable, Hashable, Sendable {
+    var avatar: String?
+    var id: String?
+    var name: String?
+
+    init(avatar: String? = nil, id: String? = nil, name: String? = nil) {
+        self.avatar = avatar
+        self.id = id
+        self.name = name
+    }
+}
+
+struct TransferTargetsResponse: Codable, Hashable, Sendable {
+    var items: [TransferTargetResponse]?
+
+    init(items: [TransferTargetResponse]? = nil) {
+        self.items = items
     }
 }
 

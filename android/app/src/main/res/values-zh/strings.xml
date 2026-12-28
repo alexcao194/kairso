@@ -275,6 +275,12 @@
     <string name="project_rename">重命名项目</string>
     <string name="project_delete">删除项目</string>
     <string name="project_delete_confirm">删除此项目及其所有任务？此操作无法撤销。</string>
+    <string name="project_transfer">移至其他工作区</string>
+    <string name="project_transfer_none">您需要同时是此工作区和另一个工作区的所有者或管理员。</string>
+    <string name="project_transfer_moves">模块：%1$d，任务：%2$d，文件：%3$d，会议纪要：%4$d，报价单：%5$d</string>
+    <string name="project_transfer_leaving">不在目标工作区，将退出项目: %1$s</string>
+    <string name="project_transfer_renumbered">编号重复的报价单，将添加后缀: %1$d</string>
+    <string name="project_transfer_confirm">移动项目</string>
     <string name="project_members">项目成员</string>
     <string name="project_add_member">添加成员</string>
     <string name="project_labels">标签</string>

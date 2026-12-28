@@ -52,18 +52,23 @@ func (q *Queries) CreateEntityAttachment(ctx context.Context, arg CreateEntityAt
 	return i, err
 }
 
-const deleteEntityAttachment = `-- name: DeleteEntityAttachment :exec
-DELETE FROM entity_attachments WHERE id = $1 AND entity_type = $2
+const deleteEntityAttachment = `-- name: DeleteEntityAttachment :one
+DELETE FROM entity_attachments
+WHERE id = $1 AND entity_type = $2 AND entity_id = $3
+RETURNING id
 `
 
 type DeleteEntityAttachmentParams struct {
 	ID         pgtype.UUID `json:"id"`
 	EntityType string      `json:"entity_type"`
+	EntityID   pgtype.UUID `json:"entity_id"`
 }
 
-func (q *Queries) DeleteEntityAttachment(ctx context.Context, arg DeleteEntityAttachmentParams) error {
-	_, err := q.db.Exec(ctx, deleteEntityAttachment, arg.ID, arg.EntityType)
-	return err
+func (q *Queries) DeleteEntityAttachment(ctx context.Context, arg DeleteEntityAttachmentParams) (pgtype.UUID, error) {
+	row := q.db.QueryRow(ctx, deleteEntityAttachment, arg.ID, arg.EntityType, arg.EntityID)
+	var id pgtype.UUID
+	err := row.Scan(&id)
+	return id, err
 }
 
 const deleteEntityAttachmentsByEntity = `-- name: DeleteEntityAttachmentsByEntity :exec

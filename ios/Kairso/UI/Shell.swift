@@ -91,7 +91,7 @@ func notificationRoute(_ d: [String: String]) -> Route? {
          "task_deadline_reminder", "task_comment_added", "task_mentioned", "task_updated":
         if !target.isEmpty { return .task(target) }
         return projectId.isEmpty ? nil : .project(projectId, "tasks")
-    case "project_member_added", "project_member_role_updated": return target.isEmpty ? .projects : .project(target, "tasks")
+    case "project_member_added", "project_member_role_updated", "project_transferred": return target.isEmpty ? .projects : .project(target, "tasks")
     case "workspace_member_role_updated": return .settingsSection("members")
     case "workspace_invitation": return .workspaces
     case "initiative_created": return .performance("initiatives")

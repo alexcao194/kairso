@@ -1599,6 +1599,12 @@ export const getWorkspacePermissions = (workspaceId: string, opts?: RequestOptio
 export const putWorkspacePermissions = (workspaceId: string, body: S.UpdateRolePermissionsRequest, opts?: RequestOptions): Promise<S.RolePermissionsResponse> =>
   request<S.RolePermissionsResponse>("PUT", `/v1/workspaces/${enc(workspaceId)}/permissions`, { body, ...opts });
 
+/** GET /v1/workspaces/{workspaceId}/project-transfer-targets
+ * List Workspaces a Project Can Move To
+ * The other workspaces where the caller is holder or admin; empty unless the caller is one here too. */
+export const getWorkspaceProjectTransferTargets = (workspaceId: string, opts?: RequestOptions): Promise<S.TransferTargetsResponse> =>
+  request<S.TransferTargetsResponse>("GET", `/v1/workspaces/${enc(workspaceId)}/project-transfer-targets`, { ...opts });
+
 export interface GetWorkspaceProjectsQuery {
   limit?: number;
   month?: string;
@@ -1961,6 +1967,22 @@ export const getWorkspaceProjectTasks = (workspaceId: string, projectId: string,
  * Create Task */
 export const postWorkspaceProjectTasks = (workspaceId: string, projectId: string, body: S.CreateTaskRequest, opts?: RequestOptions): Promise<S.TaskResponse> =>
   request<S.TaskResponse>("POST", `/v1/workspaces/${enc(workspaceId)}/projects/${enc(projectId)}/tasks`, { body, ...opts });
+
+export interface GetWorkspaceProjectTransferQuery {
+  /** Target workspace ID */
+  targetWorkspaceId: string;
+}
+/** GET /v1/workspaces/{workspaceId}/projects/{projectId}/transfer
+ * Preview Moving a Project to Another Workspace
+ * What moves with the project and which members lose access because they are not in the target workspace. Changes nothing. Caller must be holder or admin of both workspaces. */
+export const getWorkspaceProjectTransfer = (workspaceId: string, projectId: string, query: GetWorkspaceProjectTransferQuery, opts?: RequestOptions): Promise<S.ProjectTransferPreviewResponse> =>
+  request<S.ProjectTransferPreviewResponse>("GET", `/v1/workspaces/${enc(workspaceId)}/projects/${enc(projectId)}/transfer`, { query, ...opts });
+
+/** POST /v1/workspaces/{workspaceId}/projects/{projectId}/transfer
+ * Move a Project to Another Workspace
+ * Moves the project with its modules, tasks, files, meeting minutes, quotes and Git connection. Members who are not in the target workspace leave the project; a quote whose number is taken there gets a suffix. Caller must be holder or admin of both workspaces. */
+export const postWorkspaceProjectTransfer = (workspaceId: string, projectId: string, body: S.TransferProjectRequest, opts?: RequestOptions): Promise<S.ProjectResponse> =>
+  request<S.ProjectResponse>("POST", `/v1/workspaces/${enc(workspaceId)}/projects/${enc(projectId)}/transfer`, { body, ...opts });
 
 /** GET /v1/workspaces/{workspaceId}/quote-settings
  * Get quote settings */

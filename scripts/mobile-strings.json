@@ -1085,6 +1085,30 @@
     "Delete this project with all its tasks? This cannot be undone.",
     "Xoá dự án cùng toàn bộ task? Không thể hoàn tác."
   ],
+  "project_transfer": [
+    "Move to another workspace",
+    "Chuyển sang workspace khác"
+  ],
+  "project_transfer_none": [
+    "You need to be the holder or an admin of both this workspace and another one.",
+    "Bạn cần là chủ hoặc quản trị viên của cả workspace này và một workspace khác."
+  ],
+  "project_transfer_moves": [
+    "Modules: %1$d, tasks: %2$d, files: %3$d, minutes: %4$d, quotes: %5$d",
+    "Module: %1$d, task: %2$d, tệp: %3$d, biên bản: %4$d, báo giá: %5$d"
+  ],
+  "project_transfer_leaving": [
+    "Not in the target workspace, will leave the project: %s",
+    "Không ở workspace đích nên sẽ rời dự án: %s"
+  ],
+  "project_transfer_renumbered": [
+    "Quotes with a taken number, will get a suffix: %d",
+    "Báo giá trùng số, sẽ thêm hậu tố: %d"
+  ],
+  "project_transfer_confirm": [
+    "Move project",
+    "Chuyển dự án"
+  ],
   "project_members": [
     "Project members",
     "Thành viên dự án"

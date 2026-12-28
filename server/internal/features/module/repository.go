@@ -37,7 +37,7 @@ type Repository interface {
 
 	AddAttachment(ctx context.Context, moduleID, uploaderID string, req CreateModuleAttachmentRequest) (*ModuleAttachmentResponse, error)
 	ListAttachments(ctx context.Context, moduleID string) ([]ModuleAttachmentResponse, error)
-	DeleteAttachment(ctx context.Context, attachmentID string) error
+	DeleteAttachment(ctx context.Context, moduleID, attachmentID string) error
 }
 
 type repository struct {
@@ -334,15 +334,21 @@ func (r *repository) ListAttachments(ctx context.Context, moduleID string) ([]Mo
 	return items, nil
 }
 
-func (r *repository) DeleteAttachment(ctx context.Context, attachmentID string) error {
+func (r *repository) DeleteAttachment(ctx context.Context, moduleID, attachmentID string) error {
+	eid, err := pgutil.ParseUUID(moduleID)
+	if err != nil {
+		return err
+	}
 	aid, err := pgutil.ParseUUID(attachmentID)
 	if err != nil {
 		return err
 	}
-	return r.queries.DeleteEntityAttachment(ctx, database.DeleteEntityAttachmentParams{
+	_, err = r.queries.DeleteEntityAttachment(ctx, database.DeleteEntityAttachmentParams{
 		ID:         aid,
 		EntityType: "module",
+		EntityID:   eid,
 	})
+	return err
 }
 
 func (r *repository) GetWorkspaceIDByProjectID(ctx context.Context, projectID string) (string, error) {

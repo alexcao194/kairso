@@ -27,6 +27,7 @@ var notifCatalog = map[string]map[string]notifTmpl{
 		"project_member_added":        {"Bạn được thêm vào dự án", "Bạn đã được thêm vào {projectName} với vai trò {role}"},
 		"project_member_role_updated": {"Vai trò trong dự án đã thay đổi", "Vai trò của bạn trong {projectName} đã được đổi thành {role}"},
 		"project_member_removed":      {"Bạn đã bị xoá khỏi dự án", "Bạn đã bị xoá khỏi {projectName}"},
+		"project_transferred":         {"Dự án đã chuyển workspace", "{projectName} đã được chuyển sang workspace {workspaceName}"},
 		"project_updated":             {"Dự án có cập nhật", "Một dự án đã thay đổi"},
 
 		"task_assigned":                {"Bạn được giao task", "{caller} đã giao task \"{taskTitle}\" cho bạn"},
@@ -68,6 +69,7 @@ var notifCatalog = map[string]map[string]notifTmpl{
 		"project_member_added":        {"Added to a project", "You were added to {projectName} as {role}"},
 		"project_member_role_updated": {"Project role changed", "Your role in {projectName} was changed to {role}"},
 		"project_member_removed":      {"Removed from project", "You were removed from {projectName}"},
+		"project_transferred":         {"Project moved", "{projectName} was moved to the workspace {workspaceName}"},
 		"project_updated":             {"Project updated", "A project has changed"},
 
 		"task_assigned":                {"Task assigned to you", "{caller} assigned the task \"{taskTitle}\" to you"},

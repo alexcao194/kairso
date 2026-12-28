@@ -16,9 +16,8 @@ SELECT EXISTS (
     SELECT 1
     FROM modules m
     JOIN projects p ON p.id = m.project_id
-    LEFT JOIN project_users pu ON pu.project_id = p.id AND pu.user_id = $1
-    LEFT JOIN workspace_users wu ON wu.workspace_id = p.workspace_id AND wu.user_id = $1
-    WHERE m.id = $2 AND (pu.user_id IS NOT NULL OR wu.user_id IS NOT NULL)
+    JOIN workspace_users wu ON wu.workspace_id = p.workspace_id AND wu.user_id = $1
+    WHERE m.id = $2
 )::boolean
 `
 

@@ -161,7 +161,7 @@ fun notificationRoute(d: Map<String, String>): String? {
                 projectId.isNotEmpty() -> "project/$projectId?tab=tasks"
                 else -> null
             }
-        "project_member_added", "project_member_role_updated" -> if (target.isNotEmpty()) "project/$target?tab=tasks" else "projects"
+        "project_member_added", "project_member_role_updated", "project_transferred" -> if (target.isNotEmpty()) "project/$target?tab=tasks" else "projects"
         "workspace_member_role_updated" -> "settings/members"
         "workspace_invitation" -> "workspaces"
         "initiative_created" -> "performance?tab=initiatives"

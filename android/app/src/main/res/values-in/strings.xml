@@ -275,6 +275,12 @@
     <string name="project_rename">Ganti nama proyek</string>
     <string name="project_delete">Hapus proyek</string>
     <string name="project_delete_confirm">Hapus proyek ini beserta semua tugasnya? Tindakan ini tidak bisa diurungkan.</string>
+    <string name="project_transfer">Pindahkan ke workspace lain</string>
+    <string name="project_transfer_none">Anda harus menjadi pemilik atau admin di workspace ini dan workspace lain.</string>
+    <string name="project_transfer_moves">Modul: %1$d, tugas: %2$d, file: %3$d, notulen: %4$d, penawaran: %5$d</string>
+    <string name="project_transfer_leaving">Tidak ada di workspace tujuan, akan keluar dari proyek: %1$s</string>
+    <string name="project_transfer_renumbered">Penawaran dengan nomor yang sudah dipakai, akan diberi akhiran: %1$d</string>
+    <string name="project_transfer_confirm">Pindahkan proyek</string>
     <string name="project_members">Anggota proyek</string>
     <string name="project_add_member">Tambah anggota</string>
     <string name="project_labels">Label</string>

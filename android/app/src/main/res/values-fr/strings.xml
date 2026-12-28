@@ -279,6 +279,12 @@
     <string name="project_rename">Renommer le projet</string>
     <string name="project_delete">Supprimer le projet</string>
     <string name="project_delete_confirm">Supprimer ce projet et toutes ses tâches ? Cette action est irréversible.</string>
+    <string name="project_transfer">Déplacer vers un autre espace de travail</string>
+    <string name="project_transfer_none">Vous devez être propriétaire ou administrateur de cet espace de travail et d’un autre.</string>
+    <string name="project_transfer_moves">Modules : %1$d, tâches : %2$d, fichiers : %3$d, comptes rendus : %4$d, devis : %5$d</string>
+    <string name="project_transfer_leaving">Absents de l’espace de destination, quitteront le projet: %1$s</string>
+    <string name="project_transfer_renumbered">Devis dont le numéro est déjà pris, recevront un suffixe: %1$d</string>
+    <string name="project_transfer_confirm">Déplacer le projet</string>
     <string name="project_members">Membres du projet</string>
     <string name="project_add_member">Ajouter un membre</string>
     <string name="project_labels">Étiquettes</string>

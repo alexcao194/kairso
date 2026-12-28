@@ -10,8 +10,10 @@ INNER JOIN users u ON u.id = a.uploader_id
 WHERE a.entity_type = sqlc.arg(entity_type) AND a.entity_id = sqlc.arg(entity_id)
 ORDER BY a.created_at;
 
--- name: DeleteEntityAttachment :exec
-DELETE FROM entity_attachments WHERE id = sqlc.arg(id) AND entity_type = sqlc.arg(entity_type);
+-- name: DeleteEntityAttachment :one
+DELETE FROM entity_attachments
+WHERE id = sqlc.arg(id) AND entity_type = sqlc.arg(entity_type) AND entity_id = sqlc.arg(entity_id)
+RETURNING id;
 
 -- name: DeleteEntityAttachmentsByEntity :exec
 DELETE FROM entity_attachments WHERE entity_type = sqlc.arg(entity_type) AND entity_id = sqlc.arg(entity_id);

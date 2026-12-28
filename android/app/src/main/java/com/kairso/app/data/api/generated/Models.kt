@@ -2551,6 +2551,19 @@ data class ProjectTaskStatusCounts(
 )
 
 @Serializable
+data class ProjectTransferPreviewResponse(
+    val fileCount: Int? = null,
+    /** LeavingMembers are not in the target workspace and lose access to the project. */
+    val leavingMembers: List<ProjectMemberResponse>? = null,
+    val meetingCount: Int? = null,
+    val moduleCount: Int? = null,
+    val quoteCount: Int? = null,
+    /** RenumberedQuoteCount: quotes whose number the target workspace already uses. */
+    val renumberedQuoteCount: Int? = null,
+    val taskCount: Int? = null,
+)
+
+@Serializable
 data class ProposerResponse(
     val alias: String? = null,
     val avatar: String? = null,
@@ -3230,6 +3243,23 @@ data class ThreadsCountResponse(
 data class TokenResponse(
     val accessToken: String? = null,
     val refreshToken: String? = null,
+)
+
+@Serializable
+data class TransferProjectRequest(
+    val targetWorkspaceId: String? = null,
+)
+
+@Serializable
+data class TransferTargetResponse(
+    val avatar: String? = null,
+    val id: String? = null,
+    val name: String? = null,
+)
+
+@Serializable
+data class TransferTargetsResponse(
+    val items: List<TransferTargetResponse>? = null,
 )
 
 @Serializable

@@ -275,6 +275,12 @@
     <string name="project_rename">프로젝트 이름 바꾸기</string>
     <string name="project_delete">프로젝트 삭제</string>
     <string name="project_delete_confirm">이 프로젝트와 모든 작업을 삭제하시겠습니까? 되돌릴 수 없습니다.</string>
+    <string name="project_transfer">다른 워크스페이스로 이동</string>
+    <string name="project_transfer_none">이 워크스페이스와 다른 워크스페이스 모두의 소유자 또는 관리자여야 합니다.</string>
+    <string name="project_transfer_moves">모듈: %1$d, 작업: %2$d, 파일: %3$d, 회의록: %4$d, 견적서: %5$d</string>
+    <string name="project_transfer_leaving">대상 워크스페이스에 없어 프로젝트에서 나가게 됩니다: %1$s</string>
+    <string name="project_transfer_renumbered">번호가 겹쳐 접미사가 붙는 견적서: %1$d</string>
+    <string name="project_transfer_confirm">프로젝트 이동</string>
     <string name="project_members">프로젝트 멤버</string>
     <string name="project_add_member">멤버 추가</string>
     <string name="project_labels">라벨</string>

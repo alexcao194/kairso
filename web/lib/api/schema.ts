@@ -2006,6 +2006,18 @@ export interface ProjectTaskStatusCounts {
   todo: number;
 }
 
+export interface ProjectTransferPreviewResponse {
+  fileCount: number;
+  /** LeavingMembers are not in the target workspace and lose access to the project. */
+  leavingMembers: ProjectMemberResponse[];
+  meetingCount: number;
+  moduleCount: number;
+  quoteCount: number;
+  /** RenumberedQuoteCount: quotes whose number the target workspace already uses. */
+  renumberedQuoteCount: number;
+  taskCount: number;
+}
+
 export interface ProposerResponse {
   alias: string;
   avatar?: string;
@@ -2600,6 +2612,20 @@ export interface ThreadsCountResponse {
 export interface TokenResponse {
   accessToken: string;
   refreshToken: string;
+}
+
+export interface TransferProjectRequest {
+  targetWorkspaceId: string;
+}
+
+export interface TransferTargetResponse {
+  avatar?: string;
+  id: string;
+  name: string;
+}
+
+export interface TransferTargetsResponse {
+  items: TransferTargetResponse[];
 }
 
 export interface TrashItemResponse {

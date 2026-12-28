@@ -1352,6 +1352,12 @@ final class KairsoAPI: Sendable {
         return try await client.send("PUT", "/v1/workspaces/\(seg(workspaceId))/permissions", query: [], body: body)
     }
 
+    /// List Workspaces a Project Can Move To — `GET /v1/workspaces/{workspaceId}/project-transfer-targets`
+    @discardableResult
+    func listTransferTargets(workspaceId: String) async throws -> TransferTargetsResponse {
+        return try await client.send("GET", "/v1/workspaces/\(seg(workspaceId))/project-transfer-targets", query: [], body: nil as Empty?)
+    }
+
     /// List Projects — `GET /v1/workspaces/{workspaceId}/projects`
     @discardableResult
     func listProjects(workspaceId: String, limit: Int? = nil, month: String? = nil, page: Int? = nil) async throws -> ProjectPage {
@@ -1636,6 +1642,18 @@ final class KairsoAPI: Sendable {
     @discardableResult
     func createTask(workspaceId: String, projectId: String, body: CreateTaskRequest) async throws -> TaskResponse {
         return try await client.send("POST", "/v1/workspaces/\(seg(workspaceId))/projects/\(seg(projectId))/tasks", query: [], body: body)
+    }
+
+    /// Preview Moving a Project to Another Workspace — `GET /v1/workspaces/{workspaceId}/projects/{projectId}/transfer`
+    @discardableResult
+    func previewTransfer(workspaceId: String, projectId: String, targetWorkspaceId: String? = nil) async throws -> ProjectTransferPreviewResponse {
+        return try await client.send("GET", "/v1/workspaces/\(seg(workspaceId))/projects/\(seg(projectId))/transfer", query: [("targetWorkspaceId", qv(targetWorkspaceId))], body: nil as Empty?)
+    }
+
+    /// Move a Project to Another Workspace — `POST /v1/workspaces/{workspaceId}/projects/{projectId}/transfer`
+    @discardableResult
+    func transferProject(workspaceId: String, projectId: String, body: TransferProjectRequest) async throws -> ProjectResponse {
+        return try await client.send("POST", "/v1/workspaces/\(seg(workspaceId))/projects/\(seg(projectId))/transfer", query: [], body: body)
     }
 
     /// Get quote settings — `GET /v1/workspaces/{workspaceId}/quote-settings`

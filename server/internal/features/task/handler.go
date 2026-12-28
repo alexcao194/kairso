@@ -9,6 +9,7 @@ import (
 	"github.com/alexcao194/kairso/internal/api/rest/middleware"
 	"github.com/alexcao194/kairso/pkg/httpx"
 	"github.com/alexcao194/kairso/pkg/pagination"
+	"github.com/jackc/pgx/v5"
 )
 
 type Handler struct {
@@ -27,7 +28,7 @@ func (h *Handler) authorizeTask(w http.ResponseWriter, r *http.Request, taskID s
 
 func (h *Handler) authorizeProject(w http.ResponseWriter, r *http.Request, projectID string) (string, bool) {
 	return h.authorizeWith(w, r, func(userID string) error {
-		return h.svc.AuthorizeProjectAccess(r.Context(), projectID, userID)
+		return h.svc.AuthorizeProjectAccess(r.Context(), r.PathValue("workspaceId"), projectID, userID)
 	})
 }
 
@@ -45,6 +46,8 @@ func (h *Handler) authorizeWith(w http.ResponseWriter, r *http.Request, check fu
 	if err := check(userID); err != nil {
 		if errors.Is(err, ErrForbidden) {
 			httpx.Error(w, http.StatusForbidden, err.Error())
+		} else if errors.Is(err, ErrProjectNotFound) {
+			httpx.Error(w, http.StatusNotFound, err.Error())
 		} else {
 			httpx.Error(w, http.StatusInternalServerError, fmt.Sprintf("Không kiểm tra được quyền: %s", err.Error()))
 		}
@@ -103,6 +106,7 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux, authMid *middleware.AuthMid
 // @Param projectId path string true "Project ID"
 // @Param request body CreateTaskRequest true "Task"
 // @Success 201 {object} TaskResponse
+// @Failure 404 {object} httpx.ErrorResponse
 // @Router /v1/workspaces/{workspaceId}/projects/{projectId}/tasks [post]
 func (h *Handler) CreateTask(w http.ResponseWriter, r *http.Request) {
 	userID, ok := h.authorizeProject(w, r, r.PathValue("projectId"))
@@ -270,6 +274,7 @@ func (h *Handler) CountThreads(w http.ResponseWriter, r *http.Request) {
 // @Param sort query string false "Comma-separated sort fields, each optionally suffixed with :asc or :desc (default asc), e.g. 'status:asc,endDate:desc'. Defaults to status asc, endDate asc when omitted. Valid fields: title, project, status, priority, estimation, module, returnCount, startDate, endDate, createdAt, updatedAt"
 // @Param request query pagination.Params false "Pagination"
 // @Success 200 {object} TaskListResponse
+// @Failure 404 {object} httpx.ErrorResponse
 // @Router /v1/workspaces/{workspaceId}/projects/{projectId}/tasks [get]
 func (h *Handler) ListTasks(w http.ResponseWriter, r *http.Request) {
 	callerID, ok := h.authorizeProject(w, r, r.PathValue("projectId"))
@@ -428,12 +433,17 @@ func (h *Handler) ListAttachments(w http.ResponseWriter, r *http.Request) {
 // @Param taskId path string true "Task ID"
 // @Param attachmentId path string true "Attachment ID"
 // @Success 204
+// @Failure 404 {object} httpx.ErrorResponse
 // @Router /v1/tasks/{taskId}/attachments/{attachmentId} [delete]
 func (h *Handler) DeleteAttachment(w http.ResponseWriter, r *http.Request) {
 	if _, ok := h.authorizeTask(w, r, r.PathValue("taskId")); !ok {
 		return
 	}
-	if err := h.svc.DeleteAttachment(r.Context(), r.PathValue("attachmentId")); err != nil {
+	if err := h.svc.DeleteAttachment(r.Context(), r.PathValue("taskId"), r.PathValue("attachmentId")); err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			httpx.Error(w, http.StatusNotFound, "Không tìm thấy dữ liệu")
+			return
+		}
 		httpx.Error(w, http.StatusInternalServerError, fmt.Sprintf("Không thể xoá tệp đính kèm: %s", err.Error()))
 		return
 	}
@@ -583,6 +593,7 @@ func (h *Handler) DeleteTask(w http.ResponseWriter, r *http.Request) {
 // @Param projectId path string true "Project ID"
 // @Param request body CreateTaskLabelRequest true "Label"
 // @Success 201 {object} TaskLabelResponse
+// @Failure 404 {object} httpx.ErrorResponse
 // @Router /v1/workspaces/{workspaceId}/projects/{projectId}/labels [post]
 func (h *Handler) CreateTaskLabel(w http.ResponseWriter, r *http.Request) {
 	userID, ok := h.authorizeProject(w, r, r.PathValue("projectId"))
@@ -619,6 +630,7 @@ func (h *Handler) CreateTaskLabel(w http.ResponseWriter, r *http.Request) {
 // @Param projectId path string true "Project ID"
 // @Param request query pagination.Params false "Pagination"
 // @Success 200 {object} pagination.Response[TaskLabelResponse]
+// @Failure 404 {object} httpx.ErrorResponse
 // @Router /v1/workspaces/{workspaceId}/projects/{projectId}/labels [get]
 func (h *Handler) ListTaskLabels(w http.ResponseWriter, r *http.Request) {
 	if _, ok := h.authorizeProject(w, r, r.PathValue("projectId")); !ok {
@@ -714,12 +726,17 @@ func (h *Handler) DeleteTaskLabel(w http.ResponseWriter, r *http.Request) {
 // @Param taskId path string true "Task ID"
 // @Param labelId path string true "Label ID"
 // @Success 204
+// @Failure 404 {object} httpx.ErrorResponse
 // @Router /v1/tasks/{taskId}/labels/{labelId} [put]
 func (h *Handler) AttachTaskLabel(w http.ResponseWriter, r *http.Request) {
 	if _, ok := h.authorizeTask(w, r, r.PathValue("taskId")); !ok {
 		return
 	}
 	if err := h.svc.AttachTaskLabel(r.Context(), r.PathValue("taskId"), r.PathValue("labelId")); err != nil {
+		if errors.Is(err, ErrLabelNotInProject) {
+			httpx.Error(w, http.StatusNotFound, err.Error())
+			return
+		}
 		httpx.Error(w, http.StatusInternalServerError, fmt.Sprintf("Không thể gắn nhãn task: %s", err.Error()))
 		return
 	}
@@ -753,6 +770,7 @@ func (h *Handler) DetachTaskLabel(w http.ResponseWriter, r *http.Request) {
 // @Param userId path string true "User ID"
 // @Param request body AssignTaskWorkerRequest true "Worker weight"
 // @Success 200 {object} TaskWorkerResponse
+// @Failure 400 {object} httpx.ErrorResponse
 // @Router /v1/tasks/{taskId}/workers/{userId} [put]
 func (h *Handler) AssignTaskWorker(w http.ResponseWriter, r *http.Request) {
 	var req AssignTaskWorkerRequest
@@ -769,6 +787,10 @@ func (h *Handler) AssignTaskWorker(w http.ResponseWriter, r *http.Request) {
 	}
 	resp, err := h.svc.AssignTaskWorker(r.Context(), r.PathValue("taskId"), callerID, r.PathValue("userId"), req.Weight)
 	if err != nil {
+		if errors.Is(err, ErrNotInWorkspace) {
+			httpx.Error(w, http.StatusBadRequest, err.Error())
+			return
+		}
 		httpx.Error(w, http.StatusInternalServerError, fmt.Sprintf("Không thể giao người làm của task: %s", err.Error()))
 		return
 	}
@@ -803,6 +825,7 @@ func (h *Handler) RemoveTaskWorker(w http.ResponseWriter, r *http.Request) {
 // @Param userId path string true "User ID"
 // @Param request body AssignTaskFaultHolderRequest true "Worker weight"
 // @Success 200 {object} TaskFaultHolderResponse
+// @Failure 400 {object} httpx.ErrorResponse
 // @Router /v1/tasks/{taskId}/fault-holders/{userId} [put]
 func (h *Handler) AssignTaskFaultHolder(w http.ResponseWriter, r *http.Request) {
 	var req AssignTaskFaultHolderRequest
@@ -819,6 +842,10 @@ func (h *Handler) AssignTaskFaultHolder(w http.ResponseWriter, r *http.Request) 
 	}
 	resp, err := h.svc.AssignTaskFaultHolder(r.Context(), r.PathValue("taskId"), callerID, r.PathValue("userId"), req.Weight)
 	if err != nil {
+		if errors.Is(err, ErrNotInWorkspace) {
+			httpx.Error(w, http.StatusBadRequest, err.Error())
+			return
+		}
 		httpx.Error(w, http.StatusInternalServerError, fmt.Sprintf("Không thể giao người chịu lỗi của task: %s", err.Error()))
 		return
 	}

@@ -142,7 +142,7 @@ struct MultiPickerSheet<T: Hashable>: View {
     }
 }
 
-private struct OptionRow<T: Hashable>: View {
+struct OptionRow<T: Hashable>: View {
     let option: Option<T>
     let checked: Bool
     var body: some View {

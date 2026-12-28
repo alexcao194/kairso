@@ -319,8 +319,7 @@ SELECT u.id, u.name, COALESCE(u.email, '')::text AS email
 FROM users u
 JOIN projects p ON p.id = $1
 WHERE u.deleted_at IS NULL
-  AND (EXISTS (SELECT 1 FROM project_users pu WHERE pu.project_id = p.id AND pu.user_id = u.id)
-       OR EXISTS (SELECT 1 FROM workspace_users wu WHERE wu.workspace_id = p.workspace_id AND wu.user_id = u.id))
+  AND EXISTS (SELECT 1 FROM workspace_users wu WHERE wu.workspace_id = p.workspace_id AND wu.user_id = u.id)
 ORDER BY u.name
 `
 

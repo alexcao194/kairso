@@ -28,6 +28,7 @@ import { Alert, ErrorState, Skeleton } from "@/components/ui/feedback";
 import { Modal } from "@/components/ui/Modal";
 import { IconTrash } from "@/components/icons";
 import { GitProjectSection } from "@/components/git/GitProjectSection";
+import { TransferProjectModal } from "@/components/project/TransferProjectModal";
 import { JiraProjectSection } from "@/components/jira/JiraProjectSection";
 import { tr } from "@/lib/i18n";
 
@@ -35,7 +36,7 @@ const ROLES: ProjectRole[] = ["holder", "admin", "member"];
 
 export default function ProjectSettingsPage({ params }: { params: Promise<{ projectId: string }> }) {
   const { projectId } = use(params);
-  const { workspaceId, projectById, role: wsRole, can } = useWorkspace();
+  const { workspaceId, projectById, role: wsRole, can, isManager } = useWorkspace();
   const canManageMembers = can("members.manage");
   const { user } = useAuth();
   const project = projectById(projectId);
@@ -52,6 +53,9 @@ export default function ProjectSettingsPage({ params }: { params: Promise<{ proj
   });
   const myRole = members.data?.items?.find((m) => m.userId === user?.id)?.role;
   const canManage = canManageMembers || myRole === "holder" || myRole === "admin";
+  // Same rules as the server (project/authorize.go); "members.manage" alone covers neither.
+  const canEdit = isManager || myRole === "holder" || myRole === "admin";
+  const canDelete = isManager || myRole === "holder";
   const refresh = () => {
     qc.invalidateQueries({ queryKey: ["project-members"] });
     qc.invalidateQueries({ queryKey: ["projects"] });
@@ -76,6 +80,7 @@ export default function ProjectSettingsPage({ params }: { params: Promise<{ proj
   const [addRole, setAddRole] = useState<ProjectRole>("member");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [typed, setTyped] = useState("");
+  const [transferring, setTransferring] = useState(false);
 
   const del = useMutation({
     mutationFn: () => deleteWorkspaceProject(workspaceId, projectId),
@@ -107,7 +112,7 @@ export default function ProjectSettingsPage({ params }: { params: Promise<{ proj
                 {project.avatar ? <Avatar person={{ id: project.id, name: project.name, avatar: project.avatar }} size="xl" /> : (
                   <span className="inline-flex size-14 items-center justify-center rounded-lg text-[22px] font-bold text-white" style={{ background: projectColor(project.id) }}>{project.name.charAt(0).toUpperCase()}</span>
                 )}
-                {canManage && (
+                {canEdit && (
                   <>
                     <input ref={fileRef} type="file" accept="image/*" className="sr-only" aria-label={tr().projSettings.pickAvatar} onChange={async (e) => {
                       const f = e.target.files?.[0];
@@ -122,9 +127,9 @@ export default function ProjectSettingsPage({ params }: { params: Promise<{ proj
             </div>
             <div className="flex flex-wrap items-end gap-3">
               <Field label={tr().projSettings.name} className="min-w-[240px] flex-1">
-                {(p) => <Input {...p} value={name} disabled={!canManage} onChange={(e) => setName(e.target.value)} />}
+                {(p) => <Input {...p} value={name} disabled={!canEdit} onChange={(e) => setName(e.target.value)} />}
               </Field>
-              {canManage && <Button variant="primary" loading={rename.isPending} disabled={!name.trim() || name.trim() === project.name} onClick={() => rename.mutate({ name: name.trim() })}>{tr().projSettings.save}</Button>}
+              {canEdit && <Button variant="primary" loading={rename.isPending} disabled={!name.trim() || name.trim() === project.name} onClick={() => rename.mutate({ name: name.trim() })}>{tr().projSettings.save}</Button>}
             </div>
           </div>
         </section>
@@ -182,7 +187,14 @@ export default function ProjectSettingsPage({ params }: { params: Promise<{ proj
           </ul>
         </section>
 
-        {canManage && (
+        {isManager && (
+          <section aria-labelledby="ps-transfer" className="border-t border-line pt-6">
+            <h2 id="ps-transfer" className="mb-3 text-[15px] font-semibold">{tr().projSettings.transferTitle}</h2>
+            <Button onClick={() => setTransferring(true)}>{tr().projSettings.transfer}</Button>
+          </section>
+        )}
+
+        {canDelete && (
           <section aria-labelledby="ps-danger" className="border-t border-line pt-6">
             <h2 id="ps-danger" className="mb-1 text-[15px] font-semibold text-danger">{tr().projSettings.danger}</h2>
             <p className="mb-3 text-[14px] text-ink-muted">{tr().projSettings.dangerDesc}</p>
@@ -190,6 +202,8 @@ export default function ProjectSettingsPage({ params }: { params: Promise<{ proj
           </section>
         )}
       </div>
+
+      {transferring && <TransferProjectModal ws={workspaceId} projectId={projectId} onClose={() => setTransferring(false)} />}
 
       <Modal open={confirmDelete} onClose={() => (setConfirmDelete(false), setTyped(""))} title={tr().projSettings.confirmTitle(project.name)} width={440}
         footer={<><Button onClick={() => (setConfirmDelete(false), setTyped(""))}>{tr().projSettings.cancel}</Button><Button variant="danger" loading={del.isPending} disabled={typed !== project.name} onClick={() => del.mutate()}>{tr().projSettings.deleteForever}</Button></>}>

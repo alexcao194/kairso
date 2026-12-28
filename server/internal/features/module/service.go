@@ -25,7 +25,7 @@ type Service interface {
 
 	AddAttachment(ctx context.Context, moduleID, uploaderID string, req CreateModuleAttachmentRequest) (*ModuleAttachmentResponse, error)
 	ListAttachments(ctx context.Context, moduleID string) ([]ModuleAttachmentResponse, error)
-	DeleteAttachment(ctx context.Context, attachmentID string) error
+	DeleteAttachment(ctx context.Context, moduleID, attachmentID string) error
 
 	CreateSprint(ctx context.Context, moduleID, callerID string, req CreateModuleSprintRequest) (*ModuleResponse, error)
 	UpdateSprint(ctx context.Context, moduleID, sprintID, callerID string, req UpdateModuleSprintRequest) (*ModuleResponse, error)
@@ -133,8 +133,8 @@ func (s *service) ListAttachments(ctx context.Context, moduleID string) ([]Modul
 	return s.repo.ListAttachments(ctx, moduleID)
 }
 
-func (s *service) DeleteAttachment(ctx context.Context, attachmentID string) error {
-	return s.repo.DeleteAttachment(ctx, attachmentID)
+func (s *service) DeleteAttachment(ctx context.Context, moduleID, attachmentID string) error {
+	return s.repo.DeleteAttachment(ctx, moduleID, attachmentID)
 }
 
 func (s *service) DeleteModule(ctx context.Context, moduleID string) error {

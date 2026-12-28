@@ -78,10 +78,8 @@ WHERE l.project_id = $1 AND l.kind = 'commit' AND l.ref = $2
 SELECT u.id
 FROM users u
 JOIN projects p ON p.id = sqlc.arg(project_id)
-LEFT JOIN project_users pu ON pu.project_id = p.id AND pu.user_id = u.id
-LEFT JOIN workspace_users wu ON wu.workspace_id = p.workspace_id AND wu.user_id = u.id
+JOIN workspace_users wu ON wu.workspace_id = p.workspace_id AND wu.user_id = u.id
 WHERE lower(u.email) = lower(sqlc.arg(email)::text) AND u.deleted_at IS NULL
-  AND (pu.user_id IS NOT NULL OR wu.user_id IS NOT NULL)
 LIMIT 1;
 
 -- name: InsertGitEvent :one

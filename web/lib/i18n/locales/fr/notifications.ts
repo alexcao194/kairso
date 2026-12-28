@@ -60,6 +60,7 @@ const messages: Modules["notifications"] = {
       project_member_added: { title: "Ajouté à un projet", body: "Vous avez été ajouté à {projectName} avec le rôle {role}" },
       project_member_role_updated: { title: "Rôle dans le projet modifié", body: "Votre rôle dans {projectName} est désormais : {role}" },
       project_member_removed: { title: "Retiré du projet", body: "Vous avez été retiré de {projectName}" },
+      project_transferred: { title: "Projet déplacé", body: "{projectName} a été déplacé vers l’espace de travail {workspaceName}" },
       project_updated: { title: "Projet mis à jour", body: "Un projet a été modifié" },
 
       task_assigned: { title: "Tâche qui vous est assignée", body: "{caller} vous a assigné la tâche « {taskTitle} »" },

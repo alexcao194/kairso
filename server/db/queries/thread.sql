@@ -24,6 +24,7 @@ LEFT JOIN LATERAL (
     LIMIT 1
 ) lc ON true
 WHERE p.workspace_id = sqlc.arg(workspace_id)
+  AND EXISTS (SELECT 1 FROM workspace_users wu WHERE wu.workspace_id = p.workspace_id AND wu.user_id = sqlc.arg(user_id))
   AND t.deleted_at IS NULL
   AND (
     EXISTS (SELECT 1 FROM task_workers tw WHERE tw.task_id = t.id AND tw.user_id = sqlc.arg(user_id))
@@ -39,6 +40,7 @@ LIMIT sqlc.arg(limit_count) OFFSET sqlc.arg(offset_count);
 SELECT COUNT(*) FROM tasks t
 INNER JOIN projects p ON p.id = t.project_id AND p.deleted_at IS NULL
 WHERE p.workspace_id = sqlc.arg(workspace_id)
+  AND EXISTS (SELECT 1 FROM workspace_users wu WHERE wu.workspace_id = p.workspace_id AND wu.user_id = sqlc.arg(user_id))
   AND t.deleted_at IS NULL
   AND (
     EXISTS (SELECT 1 FROM task_workers tw WHERE tw.task_id = t.id AND tw.user_id = sqlc.arg(user_id))

@@ -60,6 +60,7 @@ const messages: Modules["notifications"] = {
       project_member_added: { title: "Ditambahkan ke proyek", body: "Anda ditambahkan ke {projectName} sebagai {role}" },
       project_member_role_updated: { title: "Peran proyek diubah", body: "Peran Anda di {projectName} diubah menjadi {role}" },
       project_member_removed: { title: "Dikeluarkan dari proyek", body: "Anda dikeluarkan dari {projectName}" },
+      project_transferred: { title: "Proyek dipindahkan", body: "{projectName} dipindahkan ke workspace {workspaceName}" },
       project_updated: { title: "Proyek diperbarui", body: "Ada perubahan pada proyek" },
 
       task_assigned: { title: "Tugas baru untuk Anda", body: "{caller} menugaskan \"{taskTitle}\" kepada Anda" },

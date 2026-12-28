@@ -279,6 +279,12 @@
     <string name="project_rename">Renomear projeto</string>
     <string name="project_delete">Excluir projeto</string>
     <string name="project_delete_confirm">Excluir este projeto com todas as tarefas? Isso não pode ser desfeito.</string>
+    <string name="project_transfer">Mover para outro workspace</string>
+    <string name="project_transfer_none">Você precisa ser proprietário ou administrador deste workspace e de outro.</string>
+    <string name="project_transfer_moves">Módulos: %1$d, tarefas: %2$d, arquivos: %3$d, atas: %4$d, orçamentos: %5$d</string>
+    <string name="project_transfer_leaving">Não estão no workspace de destino e sairão do projeto: %1$s</string>
+    <string name="project_transfer_renumbered">Orçamentos com número já usado, receberão um sufixo: %1$d</string>
+    <string name="project_transfer_confirm">Mover projeto</string>
     <string name="project_members">Membros do projeto</string>
     <string name="project_add_member">Adicionar membro</string>
     <string name="project_labels">Etiquetas</string>

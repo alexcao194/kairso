@@ -277,6 +277,12 @@
     <string name="project_rename">प्रोजेक्ट का नाम बदलें</string>
     <string name="project_delete">प्रोजेक्ट हटाएँ</string>
     <string name="project_delete_confirm">यह प्रोजेक्ट और इसके सभी टास्क हटाएँ? इसे वापस नहीं लाया जा सकता।</string>
+    <string name="project_transfer">दूसरे वर्कस्पेस में ले जाएँ</string>
+    <string name="project_transfer_none">आपको इस और किसी दूसरे वर्कस्पेस का ओनर या एडमिन होना चाहिए।</string>
+    <string name="project_transfer_moves">मॉड्यूल: %1$d, टास्क: %2$d, फ़ाइलें: %3$d, मीटिंग मिनट्स: %4$d, कोटेशन: %5$d</string>
+    <string name="project_transfer_leaving">गंतव्य वर्कस्पेस में नहीं हैं, प्रोजेक्ट से हट जाएँगे: %1$s</string>
+    <string name="project_transfer_renumbered">जिन कोटेशन का नंबर पहले से है, उनमें प्रत्यय जुड़ेगा: %1$d</string>
+    <string name="project_transfer_confirm">प्रोजेक्ट ले जाएँ</string>
     <string name="project_members">प्रोजेक्ट के सदस्य</string>
     <string name="project_add_member">सदस्य जोड़ें</string>
     <string name="project_labels">लेबल</string>

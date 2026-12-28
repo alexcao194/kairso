@@ -256,6 +256,8 @@ fun ProjectSettingsTab(projectId: String, project: ProjectResponse?) {
     }
     var dialog by remember { mutableStateOf<String?>(null) }
     var target by remember { mutableStateOf<String?>(null) }
+    var transferTargets by remember { mutableStateOf(emptyList<com.kairso.app.data.api.generated.TransferTargetResponse>()) }
+    var transferPreview by remember { mutableStateOf<com.kairso.app.data.api.generated.ProjectTransferPreviewResponse?>(null) }
     val avatarPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) actions.run {
             val f = app.upload(readPicked(ctx, uri), "project_file", projectId)
@@ -271,17 +273,23 @@ fun ProjectSettingsTab(projectId: String, project: ProjectResponse?) {
             return@LazyColumn
         }
         val (members, labels, fb, questions, history) = d
+        // Same rules as the server (project/authorize.go).
+        val myRole = members.items.orEmpty().firstOrNull { it.userId == ws.me?.id }?.role
+        val canDelete = ws.isAdmin || myRole == ProjectRole.Holder
+        val canEdit = canDelete || myRole == ProjectRole.Admin
 
         item {
             SectionHeader(stringResource(R.string.settings_workspace_general))
             KCard(Modifier.padding(horizontal = 16.dp)) {
-                ListRow(
-                    stringResource(R.string.project_change_avatar),
-                    leading = { Avatar(project?.name, url = project?.avatar, size = 36.dp) },
-                    onClick = { avatarPicker.launch("image/*") },
-                )
-                KDivider()
-                ListRow(stringResource(R.string.project_rename), subtitle = project?.name, onClick = { dialog = "rename" })
+                if (canEdit) {
+                    ListRow(
+                        stringResource(R.string.project_change_avatar),
+                        leading = { Avatar(project?.name, url = project?.avatar, size = 36.dp) },
+                        onClick = { avatarPicker.launch("image/*") },
+                    )
+                    KDivider()
+                    ListRow(stringResource(R.string.project_rename), subtitle = project?.name, onClick = { dialog = "rename" })
+                } else ListRow(project?.name.orEmpty(), leading = { Avatar(project?.name, url = project?.avatar, size = 36.dp) })
             }
         }
         item {
@@ -373,7 +381,15 @@ fun ProjectSettingsTab(projectId: String, project: ProjectResponse?) {
                 }
             }
         }
-        item {
+        if (ws.isAdmin) item {
+            SectionHeader(stringResource(R.string.project_transfer))
+            KCard(Modifier.padding(horizontal = 16.dp)) {
+                ListRow(stringResource(R.string.project_transfer_confirm), onClick = {
+                    actions.run { transferTargets = app.api.listTransferTargets(ws.id).items.orEmpty(); dialog = "transfer" }
+                })
+            }
+        }
+        if (canDelete) item {
             SectionHeader(stringResource(R.string.project_delete))
             KCard(Modifier.padding(horizontal = 16.dp)) {
                 ListRow(stringResource(R.string.project_delete), leading = { Icon(Solar.Trash, null, tint = K.colors.danger) }, onClick = { dialog = "delete" })
@@ -440,8 +456,43 @@ fun ProjectSettingsTab(projectId: String, project: ProjectResponse?) {
             "question" -> TextFieldDialog(stringResource(R.string.project_new_question), stringResource(R.string.common_content), multiline = true, onDismiss = { dialog = null }) {
                 actions.run { app.api.createProjectQuestion(ws.id, projectId, CreateProjectQuestionRequest(question = it)); data.refresh() }
             }
+            "transfer" -> if (transferTargets.isEmpty()) InfoDialog(stringResource(R.string.project_transfer), stringResource(R.string.project_transfer_none)) { dialog = null }
+            else OptionsSheet(
+                stringResource(R.string.project_transfer),
+                transferTargets.map { w -> SheetOption(w.id.orEmpty(), w.name.orEmpty(), leading = { Avatar(w.name, url = w.avatar, size = 30.dp) }) },
+                onDismiss = { if (dialog == "transfer") dialog = null },
+            ) { id -> actions.run { transferPreview = app.api.previewTransfer(ws.id, projectId, id); target = id; dialog = "transferConfirm" } }
+            "transferConfirm" -> transferPreview?.let { p ->
+                ConfirmDialog(
+                    listOfNotNull(
+                        stringResource(R.string.project_transfer_moves, p.moduleCount ?: 0, p.taskCount ?: 0, p.fileCount ?: 0, p.meetingCount ?: 0, p.quoteCount ?: 0),
+                        p.renumberedQuoteCount?.takeIf { it > 0 }?.let { stringResource(R.string.project_transfer_renumbered, it) },
+                        p.leavingMembers?.takeIf { it.isNotEmpty() }?.let { m -> stringResource(R.string.project_transfer_leaving, m.joinToString(", ") { it.userName.orEmpty() }) },
+                    ).joinToString("\n\n"),
+                    title = transferTargets.firstOrNull { it.id == target }?.name,
+                    confirmLabel = stringResource(R.string.project_transfer_confirm),
+                    danger = false,
+                    onDismiss = { dialog = null },
+                    onConfirm = {
+                        actions.run {
+                            app.api.transferProject(ws.id, projectId, com.kairso.app.data.api.generated.TransferProjectRequest(targetWorkspaceId = target))
+                            app.realtime.invalidate(Topic.PROJECTS); nav.back()
+                        }
+                    },
+                )
+            }
             "delete" -> ConfirmDialog(stringResource(R.string.project_delete_confirm), onDismiss = { dialog = null }, onConfirm = {
                 actions.run { app.api.deleteProject(ws.id, projectId); app.realtime.invalidate(Topic.PROJECTS); nav.back() }
             })
         }
+}
+
+@Composable
+private fun InfoDialog(title: String, text: String, onDismiss: () -> Unit) {
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = { Text(text) },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_close)) } },
+    )
 }

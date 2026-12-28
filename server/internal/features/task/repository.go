@@ -28,10 +28,11 @@ type Repository interface {
 	CheckProjectMembership(ctx context.Context, projectID, callerID string) (bool, error)
 	FilterMemberProjects(ctx context.Context, projectIDs []string, callerID string) ([]string, error)
 	CheckLabelMembership(ctx context.Context, labelID, callerID string) (bool, error)
+	CheckLabelInTaskProject(ctx context.Context, taskID, labelID string) (bool, error)
 
 	AddAttachment(ctx context.Context, taskID, uploaderID string, req CreateTaskAttachmentRequest) (*TaskAttachmentResponse, error)
 	ListAttachments(ctx context.Context, taskID string) ([]TaskAttachmentResponse, error)
-	DeleteAttachment(ctx context.Context, attachmentID string) error
+	DeleteAttachment(ctx context.Context, taskID, attachmentID string) error
 
 	CreateTaskComment(ctx context.Context, taskID, authorID, content string, attachments []CreateTaskCommentAttachment) (*TaskCommentResponse, error)
 	ListTaskComments(ctx context.Context, taskID string) ([]TaskCommentResponse, error)
@@ -531,15 +532,21 @@ func (r *repository) ListAttachments(ctx context.Context, taskID string) ([]Task
 	return items, nil
 }
 
-func (r *repository) DeleteAttachment(ctx context.Context, attachmentID string) error {
+func (r *repository) DeleteAttachment(ctx context.Context, taskID, attachmentID string) error {
+	eid, err := pgutil.ParseUUID(taskID)
+	if err != nil {
+		return err
+	}
 	aid, err := pgutil.ParseUUID(attachmentID)
 	if err != nil {
 		return err
 	}
-	return r.queries.DeleteEntityAttachment(ctx, database.DeleteEntityAttachmentParams{
+	_, err = r.queries.DeleteEntityAttachment(ctx, database.DeleteEntityAttachmentParams{
 		ID:         aid,
 		EntityType: "task",
+		EntityID:   eid,
 	})
+	return err
 }
 
 const entityTypeTaskComment = "task_comment"
@@ -915,6 +922,18 @@ func (r *repository) CheckLabelMembership(ctx context.Context, labelID, callerID
 		return false, err
 	}
 	return r.queries.CheckLabelMembership(ctx, database.CheckLabelMembershipParams{LabelID: lid, UserID: uid})
+}
+
+func (r *repository) CheckLabelInTaskProject(ctx context.Context, taskID, labelID string) (bool, error) {
+	tid, err := pgutil.ParseUUID(taskID)
+	if err != nil {
+		return false, err
+	}
+	lid, err := pgutil.ParseUUID(labelID)
+	if err != nil {
+		return false, err
+	}
+	return r.queries.CheckLabelInTaskProject(ctx, database.CheckLabelInTaskProjectParams{TaskID: tid, LabelID: lid})
 }
 
 func (r *repository) CreateTaskLabel(ctx context.Context, projectAlias, userID string, req CreateTaskLabelRequest) (*TaskLabelResponse, error) {
@@ -1479,6 +1498,8 @@ func buildMyTaskListConditions(wid, uid pgtype.UUID, filter ListMyTasksParams) (
 	conditions := []string{
 		fmt.Sprintf("p.workspace_id = %s::uuid", a.bind(wid)),
 		fmt.Sprintf("tw.user_id = %s::uuid", a.bind(uid)),
+		// Tasks stay assigned to someone removed from the workspace, who may no longer read them.
+		"EXISTS (SELECT 1 FROM workspace_users wu WHERE wu.workspace_id = p.workspace_id AND wu.user_id = tw.user_id)",
 		"t.deleted_at IS NULL",
 	}
 	if filter.Status != "" {

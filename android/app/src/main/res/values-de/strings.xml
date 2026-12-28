@@ -277,6 +277,12 @@
     <string name="project_rename">Projekt umbenennen</string>
     <string name="project_delete">Projekt löschen</string>
     <string name="project_delete_confirm">Dieses Projekt mit allen Aufgaben löschen? Das kann nicht rückgängig gemacht werden.</string>
+    <string name="project_transfer">In einen anderen Workspace verschieben</string>
+    <string name="project_transfer_none">Sie müssen Inhaber oder Administrator dieses und eines weiteren Workspaces sein.</string>
+    <string name="project_transfer_moves">Module: %1$d, Aufgaben: %2$d, Dateien: %3$d, Protokolle: %4$d, Angebote: %5$d</string>
+    <string name="project_transfer_leaving">Nicht im Ziel-Workspace, verlassen das Projekt: %1$s</string>
+    <string name="project_transfer_renumbered">Angebote mit vergebener Nummer, erhalten einen Zusatz: %1$d</string>
+    <string name="project_transfer_confirm">Projekt verschieben</string>
     <string name="project_members">Projektmitglieder</string>
     <string name="project_add_member">Mitglied hinzufügen</string>
     <string name="project_labels">Labels</string>

@@ -64,6 +64,7 @@ export const notifications = defineMessages({
         project_member_added: { title: "Bạn được thêm vào dự án", body: "Bạn đã được thêm vào {projectName} với vai trò {role}" },
         project_member_role_updated: { title: "Vai trò trong dự án đã thay đổi", body: "Vai trò của bạn trong {projectName} đã được đổi thành {role}" },
         project_member_removed: { title: "Bạn đã bị xoá khỏi dự án", body: "Bạn đã bị xoá khỏi {projectName}" },
+        project_transferred: { title: "Dự án đã chuyển workspace", body: "{projectName} đã được chuyển sang workspace {workspaceName}" },
         project_updated: { title: "Dự án có cập nhật", body: "Một dự án đã thay đổi" },
 
         task_assigned: { title: "Bạn được giao task", body: "{caller} đã giao task \"{taskTitle}\" cho bạn" },
@@ -148,6 +149,7 @@ export const notifications = defineMessages({
         project_member_added: { title: "Added to a project", body: "You were added to {projectName} as {role}" },
         project_member_role_updated: { title: "Project role changed", body: "Your role in {projectName} was changed to {role}" },
         project_member_removed: { title: "Removed from project", body: "You were removed from {projectName}" },
+        project_transferred: { title: "Project moved", body: "{projectName} was moved to the workspace {workspaceName}" },
         project_updated: { title: "Project updated", body: "A project has changed" },
 
         task_assigned: { title: "Task assigned to you", body: "{caller} assigned the task \"{taskTitle}\" to you" },

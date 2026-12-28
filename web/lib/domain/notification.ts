@@ -30,6 +30,7 @@ export function notificationHref(n: Pick<NotificationResponse, "data" | "workspa
       return projectId ? withWs(`/projects/${projectId}/tasks`) : withWs("/");
     case "project_member_added":
     case "project_member_role_updated":
+    case "project_transferred":
       return target ? withWs(`/projects/${target}/tasks`) : withWs("/");
     case "workspace_member_role_updated":
       return withWs("/settings/members");

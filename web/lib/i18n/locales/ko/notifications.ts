@@ -60,6 +60,7 @@ const messages: Modules["notifications"] = {
       project_member_added: { title: "프로젝트에 추가됨", body: "{projectName}에 {role} 역할로 추가되었습니다" },
       project_member_role_updated: { title: "프로젝트 역할 변경됨", body: "{projectName}에서의 역할이 {role}(으)로 변경되었습니다" },
       project_member_removed: { title: "프로젝트에서 제거됨", body: "{projectName}에서 제거되었습니다" },
+      project_transferred: { title: "프로젝트가 이동됨", body: "{projectName} 프로젝트가 {workspaceName} 워크스페이스로 이동되었습니다" },
       project_updated: { title: "프로젝트 업데이트됨", body: "프로젝트가 변경되었습니다" },
 
       task_assigned: { title: "작업이 배정됨", body: "{caller} 님이 \"{taskTitle}\" 작업을 배정했습니다" },

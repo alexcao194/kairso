@@ -15,9 +15,9 @@ const checkProjectManageAuth = `-- name: CheckProjectManageAuth :one
 SELECT EXISTS (
     SELECT 1
     FROM projects p
+    JOIN workspace_users wu ON wu.workspace_id = p.workspace_id AND wu.user_id = $1
     LEFT JOIN project_users pu ON pu.project_id = p.id AND pu.user_id = $1 AND pu.role IN ('admin', 'holder')
-    LEFT JOIN workspace_users wu ON wu.workspace_id = p.workspace_id AND wu.user_id = $1 AND wu.role IN ('admin', 'holder')
-    WHERE p.id = $2 AND (pu.user_id IS NOT NULL OR wu.user_id IS NOT NULL)
+    WHERE p.id = $2 AND (pu.user_id IS NOT NULL OR wu.role IN ('admin', 'holder'))
 )::boolean
 `
 
@@ -37,9 +37,8 @@ const checkProjectMembership = `-- name: CheckProjectMembership :one
 SELECT EXISTS (
     SELECT 1
     FROM projects p
-    LEFT JOIN project_users pu ON pu.project_id = p.id AND pu.user_id = $1
-    LEFT JOIN workspace_users wu ON wu.workspace_id = p.workspace_id AND wu.user_id = $1
-    WHERE p.id = $2 AND (pu.user_id IS NOT NULL OR wu.user_id IS NOT NULL)
+    JOIN workspace_users wu ON wu.workspace_id = p.workspace_id AND wu.user_id = $1
+    WHERE p.id = $2
 )::boolean
 `
 
@@ -48,6 +47,7 @@ type CheckProjectMembershipParams struct {
 	ProjectID pgtype.UUID `json:"project_id"`
 }
 
+// Every member of the workspace; a project_users row left by someone who was removed from it does not count.
 func (q *Queries) CheckProjectMembership(ctx context.Context, arg CheckProjectMembershipParams) (bool, error) {
 	row := q.db.QueryRow(ctx, checkProjectMembership, arg.UserID, arg.ProjectID)
 	var column_1 bool
@@ -211,10 +211,7 @@ const filterMemberProjectIDs = `-- name: FilterMemberProjectIDs :many
 SELECT p.id
 FROM projects p
 WHERE p.id = ANY($1::uuid[])
-  AND (
-    EXISTS (SELECT 1 FROM project_users pu WHERE pu.project_id = p.id AND pu.user_id = $2)
-    OR EXISTS (SELECT 1 FROM workspace_users wu WHERE wu.workspace_id = p.workspace_id AND wu.user_id = $2)
-  )
+  AND EXISTS (SELECT 1 FROM workspace_users wu WHERE wu.workspace_id = p.workspace_id AND wu.user_id = $2)
 `
 
 type FilterMemberProjectIDsParams struct {
@@ -526,7 +523,9 @@ const listProjectFeedbackRecipients = `-- name: ListProjectFeedbackRecipients :m
 SELECT DISTINCT r.user_id, p.workspace_id, p.name AS project_name
 FROM projects p
 CROSS JOIN LATERAL (
-    SELECT pu.user_id FROM project_users pu WHERE pu.project_id = p.id AND pu.role IN ('admin', 'holder')
+    SELECT pu.user_id FROM project_users pu
+    JOIN workspace_users m ON m.workspace_id = p.workspace_id AND m.user_id = pu.user_id
+    WHERE pu.project_id = p.id AND pu.role IN ('admin', 'holder')
     UNION
     SELECT wu.user_id FROM workspace_users wu WHERE wu.workspace_id = p.workspace_id AND wu.role IN ('admin', 'holder')
 ) r

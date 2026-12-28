@@ -10,6 +10,7 @@ import (
 	"github.com/alexcao194/kairso/pkg/httpx"
 	"github.com/alexcao194/kairso/pkg/pagination"
 	"github.com/alexcao194/kairso/pkg/pgutil"
+	"github.com/jackc/pgx/v5"
 )
 
 type Handler struct {
@@ -341,12 +342,17 @@ func (h *Handler) ListAttachments(w http.ResponseWriter, r *http.Request) {
 // @Param moduleId path string true "Module ID"
 // @Param attachmentId path string true "Attachment ID"
 // @Success 204
+// @Failure 404 {object} httpx.ErrorResponse
 // @Router /v1/modules/{moduleId}/attachments/{attachmentId} [delete]
 func (h *Handler) DeleteAttachment(w http.ResponseWriter, r *http.Request) {
 	if _, ok := h.authorizeModule(w, r, r.PathValue("moduleId")); !ok {
 		return
 	}
-	if err := h.svc.DeleteAttachment(r.Context(), r.PathValue("attachmentId")); err != nil {
+	if err := h.svc.DeleteAttachment(r.Context(), r.PathValue("moduleId"), r.PathValue("attachmentId")); err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			httpx.Error(w, http.StatusNotFound, "Không tìm thấy dữ liệu")
+			return
+		}
 		httpx.Error(w, http.StatusInternalServerError, fmt.Sprintf("Không thể xoá tệp đính kèm: %s", err.Error()))
 		return
 	}

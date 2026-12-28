@@ -150,11 +150,21 @@ struct ProjectSettingsTab: View {
     @State private var labelTarget: TaskLabelResponse?
     @State private var confirmDelete = false
 
+    // Same rules as the server (project/authorize.go).
+    private var myRole: ProjectRole? {
+        guard let me = ws.me?.id else { return nil }
+        return data.data?.members.items?.first { $0.userId == me }?.role
+    }
+    private var canDelete: Bool { ws.isAdmin || myRole == .holder }
+    private var canEdit: Bool { canDelete || myRole == .admin }
+
     var body: some View {
         List {
             if let d = data.data {
                 Section(L("settings_workspace_general")) {
-                    Button { sheet = SheetID("rename") } label: { KLabeled(L("project_rename"), value: project?.name ?? "") }
+                    if canEdit {
+                        Button { sheet = SheetID("rename") } label: { KLabeled(L("project_rename"), value: project?.name ?? "") }
+                    } else { KLabeled(L("common_name"), value: project?.name ?? "") }
                 }
                 Section {
                     ForEach(d.members.items ?? []) { m in
@@ -221,7 +231,8 @@ struct ProjectSettingsTab: View {
                         }
                     }
                 }
-                Section { Button(L("project_delete"), role: .destructive) { confirmDelete = true } }
+                if ws.isAdmin { Section { Button(L("project_transfer")) { sheet = SheetID("transfer") } } }
+                if canDelete { Section { Button(L("project_delete"), role: .destructive) { confirmDelete = true } } }
             } else if let e = data.error {
                 ErrorStateView(error: e) { Task { await data.reload() } }
             } else { LoadingView() }
@@ -247,6 +258,8 @@ struct ProjectSettingsTab: View {
                 PickerSheet(title: L("project_add_member"), options: (data.data?.members.availableMembers ?? []).map { Option(value: $0.userId ?? "", label: $0.userName ?? "", avatar: ($0.userName, $0.userAvatar)) }) { uid in
                     pendingMember = uid
                 }
+            case "transfer":
+                TransferSheet(workspaceId: ws.id, projectId: projectId) { app.realtime.invalidate(.projects); router.back() }
             case "label": LabelSheet(label: nil) { name, color in run { _ = try await app.api.createTaskLabel(workspaceId: ws.id, projectId: projectId, body: CreateTaskLabelRequest(color: color, name: name)) } }
             case "question":
                 FormSheet(title: L("project_new_question"), fields: [FieldSpec(id: "v", label: L("common_content"), multiline: true, required: true)]) { v in
@@ -283,6 +296,79 @@ struct ProjectSettingsTab: View {
 
     private func run(_ block: @escaping () async throws -> Void) {
         Task { await app.run { try await block(); await data.reload() } }
+    }
+}
+
+/// Moves the project to another workspace, after showing what moves and who loses access.
+private struct TransferSheet: View {
+    let workspaceId: String
+    let projectId: String
+    let onMoved: () -> Void
+    @EnvironmentObject private var app: AppModel
+    @Environment(\.dismiss) private var dismiss
+    @State private var targets: [TransferTargetResponse]?
+    @State private var target: String?
+    @State private var preview: ProjectTransferPreviewResponse?
+    @State private var moving = false
+
+    var body: some View {
+        KNavStack {
+            List {
+                if let targets {
+                    if targets.isEmpty { Text(L("project_transfer_none")).foregroundStyle(K.inkFaint) }
+                    Section {
+                        ForEach(targets, id: \.id) { w in
+                            Button { target = w.id } label: {
+                                OptionRow(option: Option(value: w.id ?? "", label: w.name ?? "", avatar: (w.name, w.avatar)), checked: w.id == target)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .disabled(moving)
+                } else { LoadingView() }
+                if target != nil {
+                    Section {
+                        if let p = preview {
+                            Text(L("project_transfer_moves", p.moduleCount ?? 0, p.taskCount ?? 0, p.fileCount ?? 0, p.meetingCount ?? 0, p.quoteCount ?? 0))
+                            if let n = p.renumberedQuoteCount, n > 0 { Text(L("project_transfer_renumbered", n)) }
+                            if let m = p.leavingMembers, !m.isEmpty {
+                                Text(L("project_transfer_leaving", m.map { $0.userName ?? "" }.joined(separator: ", "))).foregroundStyle(K.danger)
+                            }
+                        } else { ProgressView() }
+                    }
+                    Section {
+                        Button(L("project_transfer_confirm")) { move() }.disabled(preview == nil || moving)
+                    }
+                }
+            }
+            .navigationTitle(L("project_transfer"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(L("common_cancel")) { dismiss() } }
+            }
+            .task {
+                if await !app.run({ targets = try await app.api.listTransferTargets(workspaceId: workspaceId).items ?? [] }) { dismiss() }
+            }
+            .task(id: target) {
+                preview = nil
+                guard let id = target else { return }
+                let ok = await app.run {
+                    let p = try await app.api.previewTransfer(workspaceId: workspaceId, projectId: projectId, targetWorkspaceId: id)
+                    if target == id { preview = p }
+                }
+                if !ok, target == id { target = nil }
+            }
+        }
+        .kDetents(.medium, .large)
+    }
+
+    private func move() {
+        moving = true
+        Task {
+            let ok = await app.run { _ = try await app.api.transferProject(workspaceId: workspaceId, projectId: projectId, body: TransferProjectRequest(targetWorkspaceId: target)) }
+            moving = false
+            if ok { dismiss(); onMoved() }
+        }
     }
 }
 

@@ -27,6 +27,9 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux, authMid *middleware.AuthMid
 	mux.HandleFunc("PATCH /v1/workspaces/{workspaceId}/projects/{projectId}", authMid.Handle(h.UpdateProject))
 	mux.HandleFunc("GET /v1/workspaces/{workspaceId}/projects/{projectId}/history", authMid.Handle(h.ListProjectHistory))
 	mux.HandleFunc("DELETE /v1/workspaces/{workspaceId}/projects/{projectId}", authMid.Handle(h.DeleteProject))
+	mux.HandleFunc("GET /v1/workspaces/{workspaceId}/project-transfer-targets", authMid.Handle(h.ListTransferTargets))
+	mux.HandleFunc("GET /v1/workspaces/{workspaceId}/projects/{projectId}/transfer", authMid.Handle(h.PreviewTransfer))
+	mux.HandleFunc("POST /v1/workspaces/{workspaceId}/projects/{projectId}/transfer", authMid.Handle(h.TransferProject))
 	mux.HandleFunc("PATCH /v1/projects/{projectId}", authMid.Handle(h.UpdateProject))
 	mux.HandleFunc("GET /v1/projects/{projectId}/history", authMid.Handle(h.ListProjectHistory))
 	mux.HandleFunc("DELETE /v1/projects/{projectId}", authMid.Handle(h.DeleteProject))
@@ -79,6 +82,10 @@ func (h *Handler) CreateProject(w http.ResponseWriter, r *http.Request) {
 	}
 	resp, err := h.svc.CreateProject(r.Context(), r.PathValue("workspaceId"), userID, req)
 	if err != nil {
+		if errors.Is(err, ErrForbidden) {
+			httpx.Error(w, http.StatusForbidden, err.Error())
+			return
+		}
 		if pgutil.IsAliasConflict(err) {
 			httpx.Error(w, http.StatusConflict, "Alias đã tồn tại")
 			return
@@ -121,8 +128,12 @@ func (h *Handler) ListProjects(w http.ResponseWriter, r *http.Request) {
 // @Success 200 {object} ProjectOverviewsByIDsResponse
 // @Router /v1/workspaces/{workspaceId}/projects/overviews [get]
 func (h *Handler) GetProjectOverviewsByIDs(w http.ResponseWriter, r *http.Request) {
+	callerID, ok := middleware.RequireUser(w, r)
+	if !ok {
+		return
+	}
 	projectIDs := httpx.ParseCSVParam(r, "projectIds")
-	items, err := h.svc.GetProjectOverviewsByIDs(r.Context(), projectIDs)
+	items, err := h.svc.GetProjectOverviewsByIDs(r.Context(), r.PathValue("workspaceId"), callerID, projectIDs)
 	if err != nil {
 		httpx.Error(w, http.StatusInternalServerError, fmt.Sprintf("Không thể lấy tổng quan dự án: %s", err.Error()))
 		return
@@ -143,7 +154,7 @@ func (h *Handler) GetProjectOverviewsByIDs(w http.ResponseWriter, r *http.Reques
 // @Failure 409 {object} httpx.ErrorResponse
 // @Router /v1/workspaces/{workspaceId}/projects/{projectId} [patch]
 func (h *Handler) UpdateProject(w http.ResponseWriter, r *http.Request) {
-	callerID, ok := middleware.RequireUser(w, r)
+	callerID, ok := h.authorize(w, r, ActionEdit)
 	if !ok {
 		return
 	}
@@ -178,6 +189,9 @@ func (h *Handler) UpdateProject(w http.ResponseWriter, r *http.Request) {
 // @Success 200 {object} pagination.Response[ProjectHistoryResponse]
 // @Router /v1/workspaces/{workspaceId}/projects/{projectId}/history [get]
 func (h *Handler) ListProjectHistory(w http.ResponseWriter, r *http.Request) {
+	if _, ok := h.authorize(w, r, ActionOpen); !ok {
+		return
+	}
 	params := pagination.Parse(r, 20, 100)
 	resp, err := h.svc.ListProjectHistory(r.Context(), r.PathValue("projectId"), params)
 	if err != nil {
@@ -195,6 +209,9 @@ func (h *Handler) ListProjectHistory(w http.ResponseWriter, r *http.Request) {
 // @Success 204
 // @Router /v1/workspaces/{workspaceId}/projects/{projectId} [delete]
 func (h *Handler) DeleteProject(w http.ResponseWriter, r *http.Request) {
+	if _, ok := h.authorize(w, r, ActionDelete); !ok {
+		return
+	}
 	if err := h.svc.DeleteProject(r.Context(), r.PathValue("projectId")); err != nil {
 		httpx.Error(w, http.StatusInternalServerError, fmt.Sprintf("Không thể xoá dự án: %s", err.Error()))
 		return
@@ -213,6 +230,9 @@ func (h *Handler) DeleteProject(w http.ResponseWriter, r *http.Request) {
 // @Success 200 {object} ListProjectMembersResponse
 // @Router /v1/workspaces/{workspaceId}/projects/{projectId}/members [get]
 func (h *Handler) ListProjectMembers(w http.ResponseWriter, r *http.Request) {
+	if _, ok := h.authorize(w, r, ActionOpen); !ok {
+		return
+	}
 	params := pagination.Parse(r, 20, 100)
 	includeAvailable := r.URL.Query().Get("includeAvailable") == "true"
 	resp, err := h.svc.ListProjectMembers(r.Context(), r.PathValue("projectId"), params, includeAvailable)
@@ -238,7 +258,7 @@ func (h *Handler) ListProjectMembers(w http.ResponseWriter, r *http.Request) {
 // @Failure 403 {object} httpx.ErrorResponse
 // @Router /v1/workspaces/{workspaceId}/projects/{projectId}/members [post]
 func (h *Handler) AddProjectMember(w http.ResponseWriter, r *http.Request) {
-	callerID, ok := middleware.RequireUser(w, r)
+	callerID, ok := h.authorize(w, r, ActionManageMembers)
 	if !ok {
 		return
 	}
@@ -266,6 +286,10 @@ func (h *Handler) AddProjectMember(w http.ResponseWriter, r *http.Request) {
 			httpx.Error(w, http.StatusForbidden, "Chỉ chủ workspace hoặc quản trị viên mới được quản lý thành viên dự án")
 			return
 		}
+		if errors.Is(err, ErrNotInWorkspace) {
+			httpx.Error(w, http.StatusBadRequest, err.Error())
+			return
+		}
 		httpx.Error(w, http.StatusInternalServerError, fmt.Sprintf("Không thể thêm thành viên dự án: %s", err.Error()))
 		return
 	}
@@ -285,7 +309,7 @@ func (h *Handler) AddProjectMember(w http.ResponseWriter, r *http.Request) {
 // @Failure 403 {object} httpx.ErrorResponse
 // @Router /v1/workspaces/{workspaceId}/projects/{projectId}/members/{userId} [patch]
 func (h *Handler) UpdateProjectMemberRole(w http.ResponseWriter, r *http.Request) {
-	callerID, ok := middleware.RequireUser(w, r)
+	callerID, ok := h.authorize(w, r, ActionManageMembers)
 	if !ok {
 		return
 	}
@@ -324,7 +348,7 @@ func (h *Handler) UpdateProjectMemberRole(w http.ResponseWriter, r *http.Request
 // @Failure 403 {object} httpx.ErrorResponse
 // @Router /v1/workspaces/{workspaceId}/projects/{projectId}/members/{userId} [delete]
 func (h *Handler) RemoveProjectMember(w http.ResponseWriter, r *http.Request) {
-	callerID, ok := middleware.RequireUser(w, r)
+	callerID, ok := h.authorize(w, r, ActionManageMembers)
 	if !ok {
 		return
 	}
@@ -355,7 +379,7 @@ func (h *Handler) RemoveProjectMember(w http.ResponseWriter, r *http.Request) {
 // @Failure 400 {object} httpx.ErrorResponse
 // @Router /v1/workspaces/{workspaceId}/projects/{projectId}/links [post]
 func (h *Handler) CreateProjectLink(w http.ResponseWriter, r *http.Request) {
-	userID, ok := middleware.RequireUser(w, r)
+	userID, ok := h.authorize(w, r, ActionOpen)
 	if !ok {
 		return
 	}
@@ -388,6 +412,9 @@ func (h *Handler) CreateProjectLink(w http.ResponseWriter, r *http.Request) {
 // @Success 200 {object} pagination.Response[ProjectLinkResponse]
 // @Router /v1/workspaces/{workspaceId}/projects/{projectId}/links [get]
 func (h *Handler) ListProjectLinks(w http.ResponseWriter, r *http.Request) {
+	if _, ok := h.authorize(w, r, ActionOpen); !ok {
+		return
+	}
 	params := pagination.Parse(r, 20, 100)
 	resp, err := h.svc.ListProjectLinks(r.Context(), r.PathValue("projectId"), params)
 	if err != nil {
@@ -410,13 +437,19 @@ func (h *Handler) ListProjectLinks(w http.ResponseWriter, r *http.Request) {
 // @Failure 400 {object} httpx.ErrorResponse
 // @Router /v1/workspaces/{workspaceId}/projects/{projectId}/links/{linkId} [patch]
 func (h *Handler) UpdateProjectLink(w http.ResponseWriter, r *http.Request) {
+	if _, ok := h.authorize(w, r, ActionOpen); !ok {
+		return
+	}
 	var req UpdateProjectLinkRequest
 	if err := httpx.DecodeJSON(r, &req); err != nil {
 		httpx.Error(w, http.StatusBadRequest, fmt.Sprintf("Nội dung yêu cầu không hợp lệ: %s", err.Error()))
 		return
 	}
-	resp, err := h.svc.UpdateProjectLink(r.Context(), r.PathValue("linkId"), req)
+	resp, err := h.svc.UpdateProjectLink(r.Context(), r.PathValue("projectId"), r.PathValue("linkId"), req)
 	if err != nil {
+		if itemNotFound(w, err) {
+			return
+		}
 		httpx.Error(w, http.StatusInternalServerError, fmt.Sprintf("Không thể cập nhật liên kết dự án: %s", err.Error()))
 		return
 	}
@@ -432,7 +465,13 @@ func (h *Handler) UpdateProjectLink(w http.ResponseWriter, r *http.Request) {
 // @Success 204
 // @Router /v1/workspaces/{workspaceId}/projects/{projectId}/links/{linkId} [delete]
 func (h *Handler) DeleteProjectLink(w http.ResponseWriter, r *http.Request) {
-	if err := h.svc.DeleteProjectLink(r.Context(), r.PathValue("linkId")); err != nil {
+	if _, ok := h.authorize(w, r, ActionOpen); !ok {
+		return
+	}
+	if err := h.svc.DeleteProjectLink(r.Context(), r.PathValue("projectId"), r.PathValue("linkId")); err != nil {
+		if itemNotFound(w, err) {
+			return
+		}
 		httpx.Error(w, http.StatusInternalServerError, fmt.Sprintf("Không thể xoá liên kết dự án: %s", err.Error()))
 		return
 	}
@@ -451,7 +490,7 @@ func (h *Handler) DeleteProjectLink(w http.ResponseWriter, r *http.Request) {
 // @Failure 400 {object} httpx.ErrorResponse
 // @Router /v1/workspaces/{workspaceId}/projects/{projectId}/notes [post]
 func (h *Handler) CreateProjectNote(w http.ResponseWriter, r *http.Request) {
-	userID, ok := middleware.RequireUser(w, r)
+	userID, ok := h.authorize(w, r, ActionOpen)
 	if !ok {
 		return
 	}
@@ -484,6 +523,9 @@ func (h *Handler) CreateProjectNote(w http.ResponseWriter, r *http.Request) {
 // @Success 200 {object} pagination.Response[ProjectNoteResponse]
 // @Router /v1/workspaces/{workspaceId}/projects/{projectId}/notes [get]
 func (h *Handler) ListProjectNotes(w http.ResponseWriter, r *http.Request) {
+	if _, ok := h.authorize(w, r, ActionOpen); !ok {
+		return
+	}
 	params := pagination.Parse(r, 20, 100)
 	resp, err := h.svc.ListProjectNotes(r.Context(), r.PathValue("projectId"), params)
 	if err != nil {
@@ -506,13 +548,19 @@ func (h *Handler) ListProjectNotes(w http.ResponseWriter, r *http.Request) {
 // @Failure 400 {object} httpx.ErrorResponse
 // @Router /v1/workspaces/{workspaceId}/projects/{projectId}/notes/{noteId} [patch]
 func (h *Handler) UpdateProjectNote(w http.ResponseWriter, r *http.Request) {
+	if _, ok := h.authorize(w, r, ActionOpen); !ok {
+		return
+	}
 	var req UpdateProjectNoteRequest
 	if err := httpx.DecodeJSON(r, &req); err != nil {
 		httpx.Error(w, http.StatusBadRequest, fmt.Sprintf("Nội dung yêu cầu không hợp lệ: %s", err.Error()))
 		return
 	}
-	resp, err := h.svc.UpdateProjectNote(r.Context(), r.PathValue("noteId"), req)
+	resp, err := h.svc.UpdateProjectNote(r.Context(), r.PathValue("projectId"), r.PathValue("noteId"), req)
 	if err != nil {
+		if itemNotFound(w, err) {
+			return
+		}
 		httpx.Error(w, http.StatusInternalServerError, fmt.Sprintf("Không thể cập nhật ghi chú dự án: %s", err.Error()))
 		return
 	}
@@ -528,7 +576,13 @@ func (h *Handler) UpdateProjectNote(w http.ResponseWriter, r *http.Request) {
 // @Success 204
 // @Router /v1/workspaces/{workspaceId}/projects/{projectId}/notes/{noteId} [delete]
 func (h *Handler) DeleteProjectNote(w http.ResponseWriter, r *http.Request) {
-	if err := h.svc.DeleteProjectNote(r.Context(), r.PathValue("noteId")); err != nil {
+	if _, ok := h.authorize(w, r, ActionOpen); !ok {
+		return
+	}
+	if err := h.svc.DeleteProjectNote(r.Context(), r.PathValue("projectId"), r.PathValue("noteId")); err != nil {
+		if itemNotFound(w, err) {
+			return
+		}
 		httpx.Error(w, http.StatusInternalServerError, fmt.Sprintf("Không thể xoá ghi chú dự án: %s", err.Error()))
 		return
 	}
@@ -547,7 +601,7 @@ func (h *Handler) DeleteProjectNote(w http.ResponseWriter, r *http.Request) {
 // @Failure 400 {object} httpx.ErrorResponse
 // @Router /v1/workspaces/{workspaceId}/projects/{projectId}/files [post]
 func (h *Handler) CreateProjectFile(w http.ResponseWriter, r *http.Request) {
-	userID, ok := middleware.RequireUser(w, r)
+	userID, ok := h.authorize(w, r, ActionOpen)
 	if !ok {
 		return
 	}
@@ -586,6 +640,9 @@ func (h *Handler) CreateProjectFile(w http.ResponseWriter, r *http.Request) {
 // @Success 200 {object} pagination.Response[ProjectFileResponse]
 // @Router /v1/workspaces/{workspaceId}/projects/{projectId}/files [get]
 func (h *Handler) ListProjectFiles(w http.ResponseWriter, r *http.Request) {
+	if _, ok := h.authorize(w, r, ActionOpen); !ok {
+		return
+	}
 	params := pagination.Parse(r, 20, 100)
 	resp, err := h.svc.ListProjectFiles(r.Context(), r.PathValue("projectId"), params)
 	if err != nil {
@@ -604,7 +661,13 @@ func (h *Handler) ListProjectFiles(w http.ResponseWriter, r *http.Request) {
 // @Success 204
 // @Router /v1/workspaces/{workspaceId}/projects/{projectId}/files/{fileId} [delete]
 func (h *Handler) DeleteProjectFile(w http.ResponseWriter, r *http.Request) {
-	if err := h.svc.DeleteProjectFile(r.Context(), r.PathValue("fileId")); err != nil {
+	if _, ok := h.authorize(w, r, ActionOpen); !ok {
+		return
+	}
+	if err := h.svc.DeleteProjectFile(r.Context(), r.PathValue("projectId"), r.PathValue("fileId")); err != nil {
+		if itemNotFound(w, err) {
+			return
+		}
 		httpx.Error(w, http.StatusInternalServerError, fmt.Sprintf("Không thể xoá tệp dự án: %s", err.Error()))
 		return
 	}

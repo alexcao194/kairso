@@ -23,6 +23,7 @@ const (
 	NotificationTypeProjectMemberAdded       = "project_member_added"
 	NotificationTypeProjectMemberRoleUpdated = "project_member_role_updated"
 	NotificationTypeProjectMemberRemoved     = "project_member_removed"
+	NotificationTypeProjectTransferred       = "project_transferred"
 )
 
 func (r ProjectRole) Valid() bool {
@@ -80,6 +81,36 @@ type ProjectNotificationEvent struct {
 	ProjectID   string
 	ProjectName string
 	Role        ProjectRole
+	// WorkspaceName is where a transferred project went.
+	WorkspaceName string
+}
+
+// TransferTargetResponse is a workspace the caller may move projects to.
+type TransferTargetResponse struct {
+	ID     string `json:"id"`
+	Name   string `json:"name"`
+	Avatar string `json:"avatar,omitempty"`
+}
+
+type TransferTargetsResponse struct {
+	Items []TransferTargetResponse `json:"items"`
+}
+
+type TransferProjectRequest struct {
+	TargetWorkspaceID string `json:"targetWorkspaceId"`
+}
+
+// ProjectTransferPreviewResponse is what a transfer would do.
+type ProjectTransferPreviewResponse struct {
+	ModuleCount  int `json:"moduleCount"`
+	TaskCount    int `json:"taskCount"`
+	FileCount    int `json:"fileCount"`
+	MeetingCount int `json:"meetingCount"`
+	QuoteCount   int `json:"quoteCount"`
+	// RenumberedQuoteCount: quotes whose number the target workspace already uses.
+	RenumberedQuoteCount int `json:"renumberedQuoteCount"`
+	// LeavingMembers are not in the target workspace and lose access to the project.
+	LeavingMembers []ProjectMemberResponse `json:"leavingMembers"`
 }
 
 type ProjectResponse struct {
@@ -230,6 +261,9 @@ func (event ProjectNotificationEvent) ToNotificationEvent() notification.Notific
 	}
 	if event.ProjectName != "" {
 		params["projectName"] = event.ProjectName
+	}
+	if event.WorkspaceName != "" {
+		params["workspaceName"] = event.WorkspaceName
 	}
 
 	data := map[string]string{
@@ -738,4 +772,39 @@ func projectFileResponseFromDatabaseListFile(row database.ListProjectFilesRow) P
 		CreatorAlias:  row.CreatorAlias,
 		CreatorAvatar: row.CreatorAvatar,
 	})
+}
+
+func projectTransferPreviewResponse(sum database.ProjectTransferSummaryRow, files int32, leaving []database.ListProjectMembersOutsideWorkspaceRow) ProjectTransferPreviewResponse {
+	resp := ProjectTransferPreviewResponse{
+		ModuleCount:          int(sum.ModuleCount),
+		TaskCount:            int(sum.TaskCount),
+		FileCount:            int(files),
+		MeetingCount:         int(sum.MeetingCount),
+		QuoteCount:           int(sum.QuoteCount),
+		RenumberedQuoteCount: int(sum.RenumberedQuoteCount),
+		LeavingMembers:       make([]ProjectMemberResponse, 0, len(leaving)),
+	}
+	for _, m := range leaving {
+		resp.LeavingMembers = append(resp.LeavingMembers, ProjectMemberResponse{
+			ProjectID: pgutil.UUIDToString(m.ProjectID), UserID: pgutil.UUIDToString(m.UserID),
+			UserAlias: m.Alias, UserName: m.Name, UserAvatar: m.Avatar, Role: ProjectRole(string(m.Role)),
+		})
+	}
+	return resp
+}
+
+func transferTargetsFromRows(rows []database.ListTransferTargetsRow) []TransferTargetResponse {
+	out := make([]TransferTargetResponse, 0, len(rows))
+	for _, w := range rows {
+		out = append(out, TransferTargetResponse{ID: pgutil.UUIDToString(w.ID), Name: w.Name, Avatar: w.Avatar})
+	}
+	return out
+}
+
+func projectMembersFromRoles(projectID pgtype.UUID, rows []database.ListProjectMemberRolesRow) []ProjectMemberResponse {
+	out := make([]ProjectMemberResponse, 0, len(rows))
+	for _, m := range rows {
+		out = append(out, ProjectMemberResponse{ProjectID: pgutil.UUIDToString(projectID), UserID: pgutil.UUIDToString(m.UserID), Role: ProjectRole(string(m.Role))})
+	}
+	return out
 }
