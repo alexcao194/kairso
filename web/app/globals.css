@@ -117,9 +117,7 @@
   /* Flat: only what floats over the page (menus, dialogs, toasts) has a shadow. */
   --sh-overlay: 0 12px 32px rgba(19, 20, 23, 0.14);
 
-  --font-plus-jakarta-sans: 'Plus Jakarta Sans';
-  --font-be-vietnam-pro: 'Be Vietnam Pro'; /* printed documents only */
-  --font-jetbrains-mono: 'JetBrains Mono';
+  /* --font-plus-jakarta-sans, --font-be-vietnam-pro and --font-jetbrains-mono come from app/layout.tsx. */
 
   --w-sidebar: 240px;
   --w-rail: 56px;
