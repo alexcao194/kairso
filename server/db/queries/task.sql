@@ -374,3 +374,18 @@ SELECT EXISTS (
     JOIN task_labels l ON l.project_id = t.project_id AND l.deleted_at IS NULL
     WHERE t.id = sqlc.arg(task_id) AND l.id = sqlc.arg(label_id)
 )::boolean;
+
+-- name: CheckTaskRefs :one
+-- Whether the module, parent task and fault holder fit a task of the project. NULL always fits.
+SELECT
+    (sqlc.narg(module_id)::uuid IS NULL OR EXISTS (
+        SELECT 1 FROM modules m WHERE m.id = sqlc.narg(module_id) AND m.project_id = p.id AND m.deleted_at IS NULL
+    ))::boolean AS module_ok,
+    (sqlc.narg(parent_id)::uuid IS NULL OR EXISTS (
+        SELECT 1 FROM tasks t WHERE t.id = sqlc.narg(parent_id) AND t.project_id = p.id AND t.deleted_at IS NULL
+    ))::boolean AS parent_ok,
+    (sqlc.narg(fault_holder_id)::uuid IS NULL OR EXISTS (
+        SELECT 1 FROM workspace_users wu WHERE wu.user_id = sqlc.narg(fault_holder_id) AND wu.workspace_id = p.workspace_id
+    ))::boolean AS fault_holder_ok
+FROM projects p
+WHERE p.id = sqlc.arg(project_id);

@@ -254,10 +254,12 @@ func (s *service) ListComments(ctx context.Context, taskID, callerID string) ([]
 }
 
 var (
-	ErrForbidden         = errors.New("Bạn không có quyền thực hiện thao tác này")
-	ErrProjectNotFound   = errors.New("Không tìm thấy dự án")
-	ErrLabelNotInProject = errors.New("Không tìm thấy dữ liệu")
-	ErrNotInWorkspace    = errors.New("Người này không thuộc workspace")
+	ErrForbidden          = errors.New("Bạn không có quyền thực hiện thao tác này")
+	ErrProjectNotFound    = errors.New("Không tìm thấy dự án")
+	ErrLabelNotInProject  = errors.New("Không tìm thấy dữ liệu")
+	ErrNotInWorkspace     = errors.New("Người này không thuộc workspace")
+	ErrModuleNotInProject = errors.New("Module không thuộc dự án này")
+	ErrParentNotInProject = errors.New("Task cha không thuộc dự án này")
 )
 
 func (s *service) UpdateComment(ctx context.Context, commentID, callerID string, req UpdateTaskCommentRequest) (*TaskCommentResponse, error) {

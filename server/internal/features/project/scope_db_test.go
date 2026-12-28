@@ -347,3 +347,58 @@ func TestRemovedWorkspaceMemberLosesProjects(t *testing.T) {
 		t.Errorf("overview counts removed members: %s", body)
 	}
 }
+
+func TestTaskRefsStayInTheProject(t *testing.T) {
+	e := newScopeEnv(t)
+	outsider, colleague := e.users["outsider"], e.users["colleague"]
+	mine := e.newTask(e.p)
+	create, update := "/v1/projects/"+e.p+"/tasks", "/v1/tasks/"+mine
+	body := func(field, id string) string {
+		return fmt.Sprintf(`{"title":"T","priority":1,"status":"todo",%q:%q}`, field, id)
+	}
+	patch := func(field, id string) string { return fmt.Sprintf(`{%q:%q}`, field, id) }
+	for _, p := range []string{e.sibling, e.foreign} {
+		for field, id := range map[string]string{"moduleId": e.newModule(p), "parentId": e.newTask(p)} {
+			e.expect("member", "POST", create, body(field, id), 400)
+			e.expect("member", "PATCH", update, patch(field, id), 400)
+		}
+	}
+	e.expect("member", "POST", create, body("faultHolderId", outsider), 400)
+	e.expect("member", "PATCH", update, patch("faultHolderId", outsider), 400)
+	e.count("untouched task", "1", `SELECT count(*)::text FROM tasks WHERE id = $1 AND module_id IS NULL AND parent_id IS NULL AND fault_holder_id IS NULL`, mine)
+	e.count("tasks", "1", `SELECT count(*)::text FROM tasks WHERE project_id = $1`, e.p)
+
+	for field, id := range map[string]string{"moduleId": e.newModule(e.p), "parentId": e.newTask(e.p), "faultHolderId": colleague} {
+		e.expect("member", "POST", create, body(field, id), 201)
+		e.expect("member", "PATCH", update, patch(field, id), 200)
+	}
+
+	// References from before the check can be sent back unchanged, and cleared.
+	stray := e.newModule(e.sibling)
+	e.run(`UPDATE tasks SET module_id = $2 WHERE id = $1`, mine, stray)
+	e.expect("member", "PATCH", update, patch("moduleId", stray), 200)
+	e.expect("member", "PATCH", update, `{"moduleId":null}`, 200)
+}
+
+func TestWorkspaceItemsStayInTheWorkspace(t *testing.T) {
+	e := newScopeEnv(t)
+	insert := map[string]string{
+		"links": `INSERT INTO workspace_links (workspace_id, title, url, created_by_id) VALUES ($1, 'x', 'https://x', $2) RETURNING id`,
+		"notes": `INSERT INTO workspace_notes (workspace_id, title, content, created_by_id) VALUES ($1, 'x', 'x', $2) RETURNING id`,
+		"files": `INSERT INTO workspace_files (workspace_id, title, file_url, file_name, content_type, size_bytes, created_by_id) VALUES ($1, 'x', 'u', 'f', 't', 1, $2) RETURNING id`,
+	}
+	for kind, sql := range insert {
+		theirs, ours := e.one(sql, e.b, e.users["outsider"]), e.one(sql, e.a, e.users["wsHolder"])
+		base := "/v1/workspaces/" + e.a + "/" + kind + "/"
+		if kind == "notes" {
+			e.expect("member", "PATCH", base+theirs, `{"title":"y"}`, 404)
+			e.count("their note", "x", `SELECT title FROM workspace_notes WHERE id = $1`, theirs)
+			e.expect("member", "PATCH", base+ours, `{"title":"y"}`, 200)
+		}
+		e.expect("member", "DELETE", base+theirs, "", 404)
+		e.expect("member", "DELETE", base+"nope", "", 404)
+		e.count("their "+kind, "1", `SELECT count(*)::text FROM workspace_`+kind+` WHERE id = $1`, theirs)
+		e.expect("member", "DELETE", base+ours, "", 204)
+		e.count("our "+kind, "0", `SELECT count(*)::text FROM workspace_`+kind+` WHERE id = $1`, ours)
+	}
+}

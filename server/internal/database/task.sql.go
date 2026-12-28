@@ -199,6 +199,47 @@ func (q *Queries) CheckTaskMembership(ctx context.Context, arg CheckTaskMembersh
 	return column_1, err
 }
 
+const checkTaskRefs = `-- name: CheckTaskRefs :one
+SELECT
+    ($1::uuid IS NULL OR EXISTS (
+        SELECT 1 FROM modules m WHERE m.id = $1 AND m.project_id = p.id AND m.deleted_at IS NULL
+    ))::boolean AS module_ok,
+    ($2::uuid IS NULL OR EXISTS (
+        SELECT 1 FROM tasks t WHERE t.id = $2 AND t.project_id = p.id AND t.deleted_at IS NULL
+    ))::boolean AS parent_ok,
+    ($3::uuid IS NULL OR EXISTS (
+        SELECT 1 FROM workspace_users wu WHERE wu.user_id = $3 AND wu.workspace_id = p.workspace_id
+    ))::boolean AS fault_holder_ok
+FROM projects p
+WHERE p.id = $4
+`
+
+type CheckTaskRefsParams struct {
+	ModuleID      pgtype.UUID `json:"module_id"`
+	ParentID      pgtype.UUID `json:"parent_id"`
+	FaultHolderID pgtype.UUID `json:"fault_holder_id"`
+	ProjectID     pgtype.UUID `json:"project_id"`
+}
+
+type CheckTaskRefsRow struct {
+	ModuleOk      bool `json:"module_ok"`
+	ParentOk      bool `json:"parent_ok"`
+	FaultHolderOk bool `json:"fault_holder_ok"`
+}
+
+// Whether the module, parent task and fault holder fit a task of the project. NULL always fits.
+func (q *Queries) CheckTaskRefs(ctx context.Context, arg CheckTaskRefsParams) (CheckTaskRefsRow, error) {
+	row := q.db.QueryRow(ctx, checkTaskRefs,
+		arg.ModuleID,
+		arg.ParentID,
+		arg.FaultHolderID,
+		arg.ProjectID,
+	)
+	var i CheckTaskRefsRow
+	err := row.Scan(&i.ModuleOk, &i.ParentOk, &i.FaultHolderOk)
+	return i, err
+}
+
 const claimDueTaskDeadlineReminders = `-- name: ClaimDueTaskDeadlineReminders :many
 WITH due AS (
     SELECT t.id AS task_id, t.end_date, t.title, t.project_id, p.workspace_id

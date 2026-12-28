@@ -40,16 +40,16 @@ type Service interface {
 
 	CreateWorkspaceLink(ctx context.Context, workspaceID, userID string, req CreateWorkspaceLinkRequest) (*WorkspaceLinkResponse, error)
 	ListWorkspaceLinks(ctx context.Context, workspaceID string, params pagination.Params) (pagination.Response[WorkspaceLinkResponse], error)
-	DeleteWorkspaceLink(ctx context.Context, linkID string) error
+	DeleteWorkspaceLink(ctx context.Context, workspaceID, linkID string) error
 
 	CreateWorkspaceNote(ctx context.Context, workspaceID string, userID string, req CreateWorkspaceNoteRequest) (*WorkspaceNoteResponse, error)
 	ListWorkspaceNotes(ctx context.Context, workspaceID string, params pagination.Params) (pagination.Response[WorkspaceNoteResponse], error)
-	UpdateWorkspaceNote(ctx context.Context, noteID string, req UpdateWorkspaceNoteRequest) (*WorkspaceNoteResponse, error)
-	DeleteWorkspaceNote(ctx context.Context, noteID string) error
+	UpdateWorkspaceNote(ctx context.Context, workspaceID, noteID string, req UpdateWorkspaceNoteRequest) (*WorkspaceNoteResponse, error)
+	DeleteWorkspaceNote(ctx context.Context, workspaceID, noteID string) error
 
 	CreateWorkspaceFile(ctx context.Context, workspaceID string, userID string, req CreateWorkspaceFileRequest) (*WorkspaceFileResponse, error)
 	ListWorkspaceFiles(ctx context.Context, workspaceID string, params pagination.Params) (pagination.Response[WorkspaceFileResponse], error)
-	DeleteWorkspaceFile(ctx context.Context, fileID string) error
+	DeleteWorkspaceFile(ctx context.Context, workspaceID, fileID string) error
 }
 
 type NotificationPublisher interface {
@@ -279,9 +279,8 @@ func (s *service) ListWorkspaceLinks(ctx context.Context, workspaceID string, pa
 	return s.repo.ListWorkspaceLinks(ctx, workspaceID, params)
 }
 
-func (s *service) DeleteWorkspaceLink(ctx context.Context, linkID string) error {
-	workspaceID, err := s.repo.DeleteWorkspaceLink(ctx, linkID)
-	if err != nil {
+func (s *service) DeleteWorkspaceLink(ctx context.Context, workspaceID, linkID string) error {
+	if err := s.repo.DeleteWorkspaceLink(ctx, workspaceID, linkID); err != nil {
 		return err
 	}
 	s.broadcast(ctx, workspaceID, "workspace.link.deleted", linkID, "", nil)
@@ -301,8 +300,8 @@ func (s *service) ListWorkspaceNotes(ctx context.Context, workspaceID string, pa
 	return s.repo.ListWorkspaceNotes(ctx, workspaceID, params)
 }
 
-func (s *service) UpdateWorkspaceNote(ctx context.Context, noteID string, req UpdateWorkspaceNoteRequest) (*WorkspaceNoteResponse, error) {
-	note, err := s.repo.UpdateWorkspaceNote(ctx, noteID, req)
+func (s *service) UpdateWorkspaceNote(ctx context.Context, workspaceID, noteID string, req UpdateWorkspaceNoteRequest) (*WorkspaceNoteResponse, error) {
+	note, err := s.repo.UpdateWorkspaceNote(ctx, workspaceID, noteID, req)
 	if err != nil {
 		return nil, err
 	}
@@ -312,9 +311,8 @@ func (s *service) UpdateWorkspaceNote(ctx context.Context, noteID string, req Up
 	return note, nil
 }
 
-func (s *service) DeleteWorkspaceNote(ctx context.Context, noteID string) error {
-	workspaceID, err := s.repo.DeleteWorkspaceNote(ctx, noteID)
-	if err != nil {
+func (s *service) DeleteWorkspaceNote(ctx context.Context, workspaceID, noteID string) error {
+	if err := s.repo.DeleteWorkspaceNote(ctx, workspaceID, noteID); err != nil {
 		return err
 	}
 	s.broadcast(ctx, workspaceID, "workspace.note.deleted", noteID, "", nil)
@@ -334,9 +332,8 @@ func (s *service) ListWorkspaceFiles(ctx context.Context, workspaceID string, pa
 	return s.repo.ListWorkspaceFiles(ctx, workspaceID, params)
 }
 
-func (s *service) DeleteWorkspaceFile(ctx context.Context, fileID string) error {
-	workspaceID, err := s.repo.DeleteWorkspaceFile(ctx, fileID)
-	if err != nil {
+func (s *service) DeleteWorkspaceFile(ctx context.Context, workspaceID, fileID string) error {
+	if err := s.repo.DeleteWorkspaceFile(ctx, workspaceID, fileID); err != nil {
 		return err
 	}
 	s.broadcast(ctx, workspaceID, "workspace.file.deleted", fileID, "", nil)

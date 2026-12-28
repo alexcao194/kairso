@@ -124,6 +124,10 @@ func (h *Handler) CreateTask(w http.ResponseWriter, r *http.Request) {
 	}
 	resp, err := h.svc.CreateTask(r.Context(), r.PathValue("projectId"), userID, req)
 	if err != nil {
+		if isBadRef(err) {
+			httpx.Error(w, http.StatusBadRequest, err.Error())
+			return
+		}
 		httpx.Error(w, http.StatusInternalServerError, fmt.Sprintf("Không thể tạo task: %s", err.Error()))
 		return
 	}
@@ -346,6 +350,10 @@ func (h *Handler) UpdateTask(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		if errors.Is(err, ErrForbidden) {
 			httpx.Error(w, http.StatusForbidden, err.Error())
+			return
+		}
+		if isBadRef(err) {
+			httpx.Error(w, http.StatusBadRequest, err.Error())
 			return
 		}
 		httpx.Error(w, http.StatusInternalServerError, fmt.Sprintf("Không thể cập nhật task: %s", err.Error()))
@@ -869,4 +877,9 @@ func (h *Handler) RemoveTaskFaultHolder(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// isBadRef reports a module, parent task or person that the task may not refer to.
+func isBadRef(err error) bool {
+	return errors.Is(err, ErrModuleNotInProject) || errors.Is(err, ErrParentNotInProject) || errors.Is(err, ErrNotInWorkspace)
 }

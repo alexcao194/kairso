@@ -214,7 +214,7 @@ LIMIT $2 OFFSET $3;
 
 -- name: DeleteWorkspaceLink :one
 DELETE FROM workspace_links
-WHERE workspace_links.id = $1
+WHERE workspace_links.id = sqlc.arg(id) AND workspace_links.workspace_id = sqlc.arg(workspace_id)
 RETURNING workspace_id;
 
 -- name: CreateWorkspaceNote :one
@@ -243,7 +243,7 @@ WITH updated AS (
     SET
         title = COALESCE(sqlc.narg(note_title)::text, workspace_notes.title),
         content = COALESCE(sqlc.narg(note_content)::text, workspace_notes.content)
-    WHERE workspace_notes.id = sqlc.arg(id)
+    WHERE workspace_notes.id = sqlc.arg(id) AND workspace_notes.workspace_id = sqlc.arg(workspace_id)
     RETURNING id, created_at, updated_at, workspace_id, title, content, created_by_id
 )
 SELECT u_n.id, u_n.created_at, u_n.updated_at, u_n.workspace_id, u_n.title, u_n.content, u_n.created_by_id,
@@ -253,7 +253,7 @@ JOIN users u ON u.id = u_n.created_by_id;
 
 -- name: DeleteWorkspaceNote :one
 DELETE FROM workspace_notes
-WHERE workspace_notes.id = $1
+WHERE workspace_notes.id = sqlc.arg(id) AND workspace_notes.workspace_id = sqlc.arg(workspace_id)
 RETURNING workspace_id;
 
 -- name: CreateWorkspaceFile :one
@@ -294,7 +294,7 @@ LIMIT $2 OFFSET $3;
 
 -- name: DeleteWorkspaceFile :one
 DELETE FROM workspace_files
-WHERE workspace_files.id = $1
+WHERE workspace_files.id = sqlc.arg(id) AND workspace_files.workspace_id = sqlc.arg(workspace_id)
 RETURNING workspace_id;
 
 -- name: ListWorkspaceMembersBirthdays :many

@@ -505,7 +505,10 @@ func (h *Handler) ListWorkspaceLinks(w http.ResponseWriter, r *http.Request) {
 // @Success 204
 // @Router /v1/workspaces/{workspaceId}/links/{linkId} [delete]
 func (h *Handler) DeleteWorkspaceLink(w http.ResponseWriter, r *http.Request) {
-	if err := h.svc.DeleteWorkspaceLink(r.Context(), r.PathValue("linkId")); err != nil {
+	if err := h.svc.DeleteWorkspaceLink(r.Context(), r.PathValue("workspaceId"), r.PathValue("linkId")); err != nil {
+		if itemNotFound(w, err) {
+			return
+		}
 		httpx.Error(w, http.StatusInternalServerError, fmt.Sprintf("Không thể xoá liên kết workspace: %s", err.Error()))
 		return
 	}
@@ -583,8 +586,11 @@ func (h *Handler) UpdateWorkspaceNote(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusBadRequest, fmt.Sprintf("Nội dung yêu cầu không hợp lệ: %s", err.Error()))
 		return
 	}
-	resp, err := h.svc.UpdateWorkspaceNote(r.Context(), r.PathValue("noteId"), req)
+	resp, err := h.svc.UpdateWorkspaceNote(r.Context(), r.PathValue("workspaceId"), r.PathValue("noteId"), req)
 	if err != nil {
+		if itemNotFound(w, err) {
+			return
+		}
 		httpx.Error(w, http.StatusInternalServerError, fmt.Sprintf("Không thể cập nhật ghi chú workspace: %s", err.Error()))
 		return
 	}
@@ -599,7 +605,10 @@ func (h *Handler) UpdateWorkspaceNote(w http.ResponseWriter, r *http.Request) {
 // @Success 204
 // @Router /v1/workspaces/{workspaceId}/notes/{noteId} [delete]
 func (h *Handler) DeleteWorkspaceNote(w http.ResponseWriter, r *http.Request) {
-	if err := h.svc.DeleteWorkspaceNote(r.Context(), r.PathValue("noteId")); err != nil {
+	if err := h.svc.DeleteWorkspaceNote(r.Context(), r.PathValue("workspaceId"), r.PathValue("noteId")); err != nil {
+		if itemNotFound(w, err) {
+			return
+		}
 		httpx.Error(w, http.StatusInternalServerError, fmt.Sprintf("Không thể xoá ghi chú workspace: %s", err.Error()))
 		return
 	}
@@ -673,9 +682,21 @@ func (h *Handler) ListWorkspaceFiles(w http.ResponseWriter, r *http.Request) {
 // @Success 204
 // @Router /v1/workspaces/{workspaceId}/files/{fileId} [delete]
 func (h *Handler) DeleteWorkspaceFile(w http.ResponseWriter, r *http.Request) {
-	if err := h.svc.DeleteWorkspaceFile(r.Context(), r.PathValue("fileId")); err != nil {
+	if err := h.svc.DeleteWorkspaceFile(r.Context(), r.PathValue("workspaceId"), r.PathValue("fileId")); err != nil {
+		if itemNotFound(w, err) {
+			return
+		}
 		httpx.Error(w, http.StatusInternalServerError, fmt.Sprintf("Không thể xoá tệp workspace: %s", err.Error()))
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// itemNotFound answers for a link, note or file that is not in the route's workspace.
+func itemNotFound(w http.ResponseWriter, err error) bool {
+	if !errors.Is(err, ErrNotFound) {
+		return false
+	}
+	httpx.Error(w, http.StatusNotFound, err.Error())
+	return true
 }

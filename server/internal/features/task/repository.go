@@ -120,6 +120,9 @@ func (r *repository) CreateTask(ctx context.Context, projectAlias, userID string
 	}
 	defer tx.Rollback(ctx)
 	txQueries := database.New(tx)
+	if err := checkTaskRefs(ctx, txQueries, pid, moduleID, parentID, faultHolderID); err != nil {
+		return nil, err
+	}
 
 	sequenceNo, err := txQueries.IncrementProjectTaskSequence(ctx, pid)
 	if err != nil {
@@ -150,6 +153,28 @@ func (r *repository) CreateTask(ctx context.Context, projectAlias, userID string
 	}
 	task := taskResponseFromCreateTaskRow(taskRow)
 	return r.hydrateTask(ctx, &task, userID)
+}
+
+// checkTaskRefs checks that the module and parent task are in the task's project, and the fault
+// holder in its workspace. nil is not checked.
+func checkTaskRefs(ctx context.Context, q *database.Queries, projectID pgtype.UUID, moduleID, parentID, faultHolderID *pgtype.UUID) error {
+	if moduleID == nil && parentID == nil && faultHolderID == nil {
+		return nil
+	}
+	ok, err := q.CheckTaskRefs(ctx, database.CheckTaskRefsParams{
+		ProjectID: projectID, ModuleID: pgtypeUUIDValue(moduleID), ParentID: pgtypeUUIDValue(parentID), FaultHolderID: pgtypeUUIDValue(faultHolderID),
+	})
+	switch {
+	case err != nil:
+		return err
+	case !ok.ModuleOk:
+		return ErrModuleNotInProject
+	case !ok.ParentOk:
+		return ErrParentNotInProject
+	case !ok.FaultHolderOk:
+		return ErrNotInWorkspace
+	}
+	return nil
 }
 
 func buildTaskListConditions(pid pgtype.UUID, filter ListTasksParams) (*sqlArgs, []string) {
@@ -385,6 +410,18 @@ func (r *repository) UpdateTask(ctx context.Context, taskID, callerID string, re
 		if !isAuthorized {
 			return nil, fmt.Errorf("%w: chỉ quản trị viên hoặc chủ workspace mới được sửa số lần trả lại, hạn, ước tính và độ ưu tiên", ErrForbidden)
 		}
+	}
+
+	// Only what changes: a task keeps the references it already has.
+	changed := func(id *pgtype.UUID, before string) *pgtype.UUID {
+		if id == nil || pgutil.UUIDToString(*id) == before {
+			return nil
+		}
+		return id
+	}
+	if err := checkTaskRefs(ctx, txQueries, beforeRow.ProjectID, changed(moduleID, before.ModuleID),
+		changed(parentID, before.ParentID), changed(faultHolderID, before.FaultHolderID)); err != nil {
+		return nil, err
 	}
 
 	taskRow, err := txQueries.UpdateTask(ctx, database.UpdateTaskParams{

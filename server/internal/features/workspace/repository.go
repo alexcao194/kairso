@@ -16,6 +16,7 @@ import (
 	"github.com/alexcao194/kairso/pkg/pgutil"
 	"github.com/alexcao194/kairso/pkg/ptr"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -47,16 +48,16 @@ type Repository interface {
 
 	CreateWorkspaceLink(ctx context.Context, workspaceID, userID string, req CreateWorkspaceLinkRequest) (*WorkspaceLinkResponse, error)
 	ListWorkspaceLinks(ctx context.Context, workspaceID string, params pagination.Params) (pagination.Response[WorkspaceLinkResponse], error)
-	DeleteWorkspaceLink(ctx context.Context, linkID string) (string, error)
+	DeleteWorkspaceLink(ctx context.Context, workspaceID, linkID string) error
 
 	CreateWorkspaceNote(ctx context.Context, workspaceID string, userID string, req CreateWorkspaceNoteRequest) (*WorkspaceNoteResponse, error)
 	ListWorkspaceNotes(ctx context.Context, workspaceID string, params pagination.Params) (pagination.Response[WorkspaceNoteResponse], error)
-	UpdateWorkspaceNote(ctx context.Context, noteID string, req UpdateWorkspaceNoteRequest) (*WorkspaceNoteResponse, error)
-	DeleteWorkspaceNote(ctx context.Context, noteID string) (string, error)
+	UpdateWorkspaceNote(ctx context.Context, workspaceID, noteID string, req UpdateWorkspaceNoteRequest) (*WorkspaceNoteResponse, error)
+	DeleteWorkspaceNote(ctx context.Context, workspaceID, noteID string) error
 
 	CreateWorkspaceFile(ctx context.Context, workspaceID string, userID string, req CreateWorkspaceFileRequest) (*WorkspaceFileResponse, error)
 	ListWorkspaceFiles(ctx context.Context, workspaceID string, params pagination.Params) (pagination.Response[WorkspaceFileResponse], error)
-	DeleteWorkspaceFile(ctx context.Context, fileID string) (string, error)
+	DeleteWorkspaceFile(ctx context.Context, workspaceID, fileID string) error
 }
 
 type repository struct {
@@ -475,6 +476,25 @@ func (r *repository) UpdateMemberRole(ctx context.Context, workspaceID, userID s
 	return &resp, nil
 }
 
+// workspaceItemIDs parses the IDs of a link, note or file and its workspace. An ID that is no UUID
+// names nothing.
+func workspaceItemIDs(workspaceID, itemID string) (ws, item pgtype.UUID, err error) {
+	ws, err1 := pgutil.ParseUUID(workspaceID)
+	item, err2 := pgutil.ParseUUID(itemID)
+	if err1 != nil || err2 != nil {
+		return ws, item, ErrNotFound
+	}
+	return ws, item, nil
+}
+
+// itemError is ErrNotFound for a link, note or file that is not in the route's workspace.
+func itemError(err error) error {
+	if errors.Is(err, pgx.ErrNoRows) {
+		return ErrNotFound
+	}
+	return err
+}
+
 func (r *repository) CreateWorkspaceLink(ctx context.Context, workspaceID, userID string, req CreateWorkspaceLinkRequest) (*WorkspaceLinkResponse, error) {
 	wid, err := pgutil.ParseUUID(workspaceID)
 	if err != nil {
@@ -516,16 +536,13 @@ func (r *repository) ListWorkspaceLinks(ctx context.Context, workspaceID string,
 	return pagination.NewResponse(items, hasMore, params.Page, params.Limit), nil
 }
 
-func (r *repository) DeleteWorkspaceLink(ctx context.Context, linkID string) (string, error) {
-	linkUID, err := pgutil.ParseUUID(linkID)
+func (r *repository) DeleteWorkspaceLink(ctx context.Context, workspaceID, linkID string) error {
+	wid, linkUID, err := workspaceItemIDs(workspaceID, linkID)
 	if err != nil {
-		return "", err
+		return err
 	}
-	wid, err := r.queries.DeleteWorkspaceLink(ctx, linkUID)
-	if err != nil {
-		return "", err
-	}
-	return pgutil.UUIDToString(wid), nil
+	_, err = r.queries.DeleteWorkspaceLink(ctx, database.DeleteWorkspaceLinkParams{ID: linkUID, WorkspaceID: wid})
+	return itemError(err)
 }
 
 func (r *repository) CreateWorkspaceNote(ctx context.Context, workspaceID string, userID string, req CreateWorkspaceNoteRequest) (*WorkspaceNoteResponse, error) {
@@ -574,33 +591,31 @@ func (r *repository) ListWorkspaceNotes(ctx context.Context, workspaceID string,
 	return pagination.NewResponse(items, hasMore, params.Page, params.Limit), nil
 }
 
-func (r *repository) UpdateWorkspaceNote(ctx context.Context, noteID string, req UpdateWorkspaceNoteRequest) (*WorkspaceNoteResponse, error) {
-	noteUID, err := pgutil.ParseUUID(noteID)
+func (r *repository) UpdateWorkspaceNote(ctx context.Context, workspaceID, noteID string, req UpdateWorkspaceNoteRequest) (*WorkspaceNoteResponse, error) {
+	wid, noteUID, err := workspaceItemIDs(workspaceID, noteID)
 	if err != nil {
 		return nil, err
 	}
 	row, err := r.queries.UpdateWorkspaceNote(ctx, database.UpdateWorkspaceNoteParams{
 		ID:          noteUID,
+		WorkspaceID: wid,
 		NoteTitle:   pgutil.TextFrom(req.Title),
 		NoteContent: pgutil.TextFrom(req.Content),
 	})
 	if err != nil {
-		return nil, err
+		return nil, itemError(err)
 	}
 	resp := workspaceNoteResponseFromDatabaseUpdateNote(row)
 	return &resp, nil
 }
 
-func (r *repository) DeleteWorkspaceNote(ctx context.Context, noteID string) (string, error) {
-	noteUID, err := pgutil.ParseUUID(noteID)
+func (r *repository) DeleteWorkspaceNote(ctx context.Context, workspaceID, noteID string) error {
+	wid, noteUID, err := workspaceItemIDs(workspaceID, noteID)
 	if err != nil {
-		return "", err
+		return err
 	}
-	wid, err := r.queries.DeleteWorkspaceNote(ctx, noteUID)
-	if err != nil {
-		return "", err
-	}
-	return pgutil.UUIDToString(wid), nil
+	_, err = r.queries.DeleteWorkspaceNote(ctx, database.DeleteWorkspaceNoteParams{ID: noteUID, WorkspaceID: wid})
+	return itemError(err)
 }
 
 func (r *repository) CreateWorkspaceFile(ctx context.Context, workspaceID string, userID string, req CreateWorkspaceFileRequest) (*WorkspaceFileResponse, error) {
@@ -652,16 +667,13 @@ func (r *repository) ListWorkspaceFiles(ctx context.Context, workspaceID string,
 	return pagination.NewResponse(items, hasMore, params.Page, params.Limit), nil
 }
 
-func (r *repository) DeleteWorkspaceFile(ctx context.Context, fileID string) (string, error) {
-	fileUID, err := pgutil.ParseUUID(fileID)
+func (r *repository) DeleteWorkspaceFile(ctx context.Context, workspaceID, fileID string) error {
+	wid, fileUID, err := workspaceItemIDs(workspaceID, fileID)
 	if err != nil {
-		return "", err
+		return err
 	}
-	wid, err := r.queries.DeleteWorkspaceFile(ctx, fileUID)
-	if err != nil {
-		return "", err
-	}
-	return pgutil.UUIDToString(wid), nil
+	_, err = r.queries.DeleteWorkspaceFile(ctx, database.DeleteWorkspaceFileParams{ID: fileUID, WorkspaceID: wid})
+	return itemError(err)
 }
 
 // GetUserDisplayName returns the user's name (alias if unnamed), or "" when unknown.

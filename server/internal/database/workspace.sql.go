@@ -260,12 +260,17 @@ func (q *Queries) CreateWorkspaceNote(ctx context.Context, arg CreateWorkspaceNo
 
 const deleteWorkspaceFile = `-- name: DeleteWorkspaceFile :one
 DELETE FROM workspace_files
-WHERE workspace_files.id = $1
+WHERE workspace_files.id = $1 AND workspace_files.workspace_id = $2
 RETURNING workspace_id
 `
 
-func (q *Queries) DeleteWorkspaceFile(ctx context.Context, id pgtype.UUID) (pgtype.UUID, error) {
-	row := q.db.QueryRow(ctx, deleteWorkspaceFile, id)
+type DeleteWorkspaceFileParams struct {
+	ID          pgtype.UUID `json:"id"`
+	WorkspaceID pgtype.UUID `json:"workspace_id"`
+}
+
+func (q *Queries) DeleteWorkspaceFile(ctx context.Context, arg DeleteWorkspaceFileParams) (pgtype.UUID, error) {
+	row := q.db.QueryRow(ctx, deleteWorkspaceFile, arg.ID, arg.WorkspaceID)
 	var workspace_id pgtype.UUID
 	err := row.Scan(&workspace_id)
 	return workspace_id, err
@@ -273,12 +278,17 @@ func (q *Queries) DeleteWorkspaceFile(ctx context.Context, id pgtype.UUID) (pgty
 
 const deleteWorkspaceLink = `-- name: DeleteWorkspaceLink :one
 DELETE FROM workspace_links
-WHERE workspace_links.id = $1
+WHERE workspace_links.id = $1 AND workspace_links.workspace_id = $2
 RETURNING workspace_id
 `
 
-func (q *Queries) DeleteWorkspaceLink(ctx context.Context, id pgtype.UUID) (pgtype.UUID, error) {
-	row := q.db.QueryRow(ctx, deleteWorkspaceLink, id)
+type DeleteWorkspaceLinkParams struct {
+	ID          pgtype.UUID `json:"id"`
+	WorkspaceID pgtype.UUID `json:"workspace_id"`
+}
+
+func (q *Queries) DeleteWorkspaceLink(ctx context.Context, arg DeleteWorkspaceLinkParams) (pgtype.UUID, error) {
+	row := q.db.QueryRow(ctx, deleteWorkspaceLink, arg.ID, arg.WorkspaceID)
 	var workspace_id pgtype.UUID
 	err := row.Scan(&workspace_id)
 	return workspace_id, err
@@ -286,12 +296,17 @@ func (q *Queries) DeleteWorkspaceLink(ctx context.Context, id pgtype.UUID) (pgty
 
 const deleteWorkspaceNote = `-- name: DeleteWorkspaceNote :one
 DELETE FROM workspace_notes
-WHERE workspace_notes.id = $1
+WHERE workspace_notes.id = $1 AND workspace_notes.workspace_id = $2
 RETURNING workspace_id
 `
 
-func (q *Queries) DeleteWorkspaceNote(ctx context.Context, id pgtype.UUID) (pgtype.UUID, error) {
-	row := q.db.QueryRow(ctx, deleteWorkspaceNote, id)
+type DeleteWorkspaceNoteParams struct {
+	ID          pgtype.UUID `json:"id"`
+	WorkspaceID pgtype.UUID `json:"workspace_id"`
+}
+
+func (q *Queries) DeleteWorkspaceNote(ctx context.Context, arg DeleteWorkspaceNoteParams) (pgtype.UUID, error) {
+	row := q.db.QueryRow(ctx, deleteWorkspaceNote, arg.ID, arg.WorkspaceID)
 	var workspace_id pgtype.UUID
 	err := row.Scan(&workspace_id)
 	return workspace_id, err
@@ -1232,7 +1247,7 @@ WITH updated AS (
     SET
         title = COALESCE($1::text, workspace_notes.title),
         content = COALESCE($2::text, workspace_notes.content)
-    WHERE workspace_notes.id = $3
+    WHERE workspace_notes.id = $3 AND workspace_notes.workspace_id = $4
     RETURNING id, created_at, updated_at, workspace_id, title, content, created_by_id
 )
 SELECT u_n.id, u_n.created_at, u_n.updated_at, u_n.workspace_id, u_n.title, u_n.content, u_n.created_by_id,
@@ -1245,6 +1260,7 @@ type UpdateWorkspaceNoteParams struct {
 	NoteTitle   pgtype.Text `json:"note_title"`
 	NoteContent pgtype.Text `json:"note_content"`
 	ID          pgtype.UUID `json:"id"`
+	WorkspaceID pgtype.UUID `json:"workspace_id"`
 }
 
 type UpdateWorkspaceNoteRow struct {
@@ -1261,7 +1277,12 @@ type UpdateWorkspaceNoteRow struct {
 }
 
 func (q *Queries) UpdateWorkspaceNote(ctx context.Context, arg UpdateWorkspaceNoteParams) (UpdateWorkspaceNoteRow, error) {
-	row := q.db.QueryRow(ctx, updateWorkspaceNote, arg.NoteTitle, arg.NoteContent, arg.ID)
+	row := q.db.QueryRow(ctx, updateWorkspaceNote,
+		arg.NoteTitle,
+		arg.NoteContent,
+		arg.ID,
+		arg.WorkspaceID,
+	)
 	var i UpdateWorkspaceNoteRow
 	err := row.Scan(
 		&i.ID,
