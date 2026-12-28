@@ -74,7 +74,6 @@ const messages: Modules["meetings"] = {
   meetingPrint: {
     loading: "Chargement du compte rendu…",
     failed: "Impossible d’ouvrir le compte rendu.",
-    hint: "« Télécharger le PDF » génère le fichier sur le serveur, identique dans tous les navigateurs.",
     print: "Imprimer",
     title: "Compte rendu de réunion",
     time: "Date",
@@ -92,7 +91,6 @@ const messages: Modules["meetings"] = {
   },
   meetingList: {
     none: "Aucun compte rendu pour le moment",
-    noneDesc: "Consignez les éléments déployés, les nouvelles demandes et les choses à faire par module.",
     confirmDelete: "Supprimer le compte rendu ?",
     new: "Nouveau compte rendu",
     newTitle: "Nouveau compte rendu de réunion",

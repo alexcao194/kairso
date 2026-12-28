@@ -11398,83 +11398,6 @@
         }
       }
     },
-    "ws_choose_hint": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Workspaces hold your team's projects, members and settings."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Workspace chứa dự án, thành viên và cài đặt của nhóm."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "工作区包含您团队的项目、成员和设置。"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Los espacios de trabajo reúnen los proyectos, los miembros y la configuración de tu equipo."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les espaces de travail regroupent les projets, les membres et les paramètres de votre équipe."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Workspaces enthalten die Projekte, Mitglieder und Einstellungen Ihres Teams."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Os workspaces reúnem os projetos, os membros e as configurações da sua equipe."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "В рабочем пространстве хранятся проекты, участники и настройки вашей команды."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ワークスペースには、チームのプロジェクト、メンバー、設定がまとまっています。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "워크스페이스에는 팀의 프로젝트, 멤버, 설정이 들어 있습니다."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Workspace menampung proyek, anggota, dan pengaturan tim Anda."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "वर्कस्पेस में आपकी टीम के प्रोजेक्ट, सदस्य और सेटिंग्स रहते हैं।"
-          }
-        }
-      }
-    },
     "ws_create": {
       "extractionState": "manual",
       "localizations": {
@@ -46154,6 +46077,160 @@
         }
       }
     },
+    "settings_features": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Features"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tính năng"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "功能"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funciones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fonctionnalités"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funktionen"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recursos"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Функции"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "機能"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기능"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fitur"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सुविधाएँ"
+          }
+        }
+      }
+    },
+    "settings_payroll_needs_kpi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pay is based on KPI, so turning on payroll also turns on KPI."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lương tính theo KPI, bật Lương thì KPI cũng bật."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "薪酬按 KPI 计算，开启薪酬时会同时开启 KPI。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El salario depende de los KPI: al activar la nómina también se activan los KPI."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La paie dépend des KPI : l’activer active aussi les KPI."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Gehalt richtet sich nach den KPI. Mit der Gehaltsabrechnung wird auch KPI eingeschaltet."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O salário depende dos KPIs: ativar a folha de pagamento também ativa os KPIs."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зарплата считается по KPI, поэтому вместе с ней включается и KPI."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "給与は KPI をもとに計算するため、給与をオンにすると KPI もオンになります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "급여는 KPI로 계산하므로 급여를 켜면 KPI도 켜집니다."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gaji dihitung dari KPI, jadi mengaktifkan penggajian juga mengaktifkan KPI."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "वेतन KPI पर आधारित है, इसलिए पेरोल चालू करने पर KPI भी चालू होता है।"
+          }
+        }
+      }
+    },
     "settings_kpi": {
       "extractionState": "manual",
       "localizations": {
@@ -48322,7 +48399,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hãy sao chép key ngay — key sẽ không hiển thị lại."
+            "value": "Hãy sao chép key ngay. Key sẽ không hiển thị lại."
           }
         },
         "zh-Hans": {
@@ -54864,7 +54941,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dự án chưa có module — chọn dự án khác"
+            "value": "Dự án chưa có module, chọn dự án khác"
           }
         },
         "zh-Hans": {
@@ -56372,7 +56449,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chưa có vai trò tuỳ chỉnh — tạo trên bản web ở mục Vai trò & quyền."
+            "value": "Chưa có vai trò tuỳ chỉnh. Tạo trên bản web ở mục Vai trò & quyền."
           }
         },
         "zh-Hans": {
@@ -61525,73 +61602,73 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everyone in the workspace can see these on your profile. Only you can edit them. Your pay goes to the primary account."
+            "value": "Everyone in the workspace can see these accounts."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ai trong workspace cũng xem được trên hồ sơ của bạn. Chỉ bạn sửa được. Lương được chuyển vào tài khoản chính."
+            "value": "Mọi người trong workspace đều xem được các tài khoản này."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "工作区中的所有人都可以在您的个人资料中看到这些账户。只有您可以编辑。工资将发放到主账户。"
+            "value": "工作区中的所有人都可以在您的个人资料中看到这些账户。"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Todos en el espacio de trabajo pueden verlas en tu perfil. Solo tú puedes editarlas. Tu pago se ingresa en la cuenta principal."
+            "value": "Todos en el espacio de trabajo pueden verlas en tu perfil."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tous les membres de l’espace de travail peuvent les voir sur votre profil. Vous seul pouvez les modifier. Votre paie est versée sur le compte principal."
+            "value": "Tous les membres de l’espace de travail peuvent les voir sur votre profil."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alle im Workspace können sie in Ihrem Profil sehen. Nur Sie können sie bearbeiten. Ihre Vergütung geht auf das Hauptkonto."
+            "value": "Alle im Workspace können sie in Ihrem Profil sehen."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Todos no workspace podem vê-las no seu perfil. Só você pode editá-las. Seu pagamento vai para a conta principal."
+            "value": "Todos no workspace podem vê-las no seu perfil."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Их видят все участники рабочего пространства в вашем профиле. Изменять их можете только вы. Зарплата приходит на основной счёт."
+            "value": "Их видят все участники рабочего пространства в вашем профиле."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ワークスペースの全員があなたのプロフィールで閲覧できます。編集できるのは本人のみです。給与はメイン口座に振り込まれます。"
+            "value": "ワークスペースの全員があなたのプロフィールで閲覧できます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "워크스페이스의 모든 사람이 내 프로필에서 볼 수 있습니다. 수정은 본인만 할 수 있습니다. 급여는 기본 계좌로 입금됩니다."
+            "value": "워크스페이스의 모든 사람이 내 프로필에서 볼 수 있습니다."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Semua orang di workspace bisa melihatnya di profil Anda. Hanya Anda yang bisa mengeditnya. Gaji dikirim ke rekening utama."
+            "value": "Semua orang di workspace bisa melihatnya di profil Anda."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "वर्कस्पेस के सभी लोग इन्हें आपकी प्रोफ़ाइल पर देख सकते हैं। एडिट सिर्फ़ आप कर सकते हैं। आपका वेतन मुख्य अकाउंट में जाता है।"
+            "value": "वर्कस्पेस के सभी लोग इन्हें आपकी प्रोफ़ाइल पर देख सकते हैं।"
           }
         }
       }

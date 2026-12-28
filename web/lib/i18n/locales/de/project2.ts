@@ -66,7 +66,6 @@ const messages: Modules["project2"] = {
     table: "Tabelle",
     create: "Neues Modul",
     none: "Dieses Projekt hat noch keine Module",
-    noneDesc: "Module fassen Aufgaben zu größeren Arbeitspaketen zusammen, aufgeteilt in kurze Sprints bis zum Release-Datum.",
     createFirst: "Erstes Modul erstellen",
     noStart: "Die Module haben kein Startdatum",
     noStartDesc: "Fügen Sie einen Sprint hinzu oder legen Sie ein Startdatum fest, um Module auf der Zeitachse anzuzeigen.",

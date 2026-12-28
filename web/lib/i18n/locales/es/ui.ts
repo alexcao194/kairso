@@ -46,7 +46,7 @@ const messages: Modules["ui"] = {
     crashDesc: "Lo sentimos, se produjo un error grave. Vuelve a cargar la página.",
     reload: "Recargar",
     errorTitle: "Algo salió mal",
-    errorDesc: "Lo sentimos, se produjo un error inesperado. Puedes intentarlo de nuevo; el error quedó registrado para que lo revisemos.",
+    errorDesc: "Lo sentimos, se produjo un error inesperado. Puedes intentarlo de nuevo.",
     retry: "Reintentar",
   },
   wsSwitcher: {
@@ -60,7 +60,6 @@ const messages: Modules["ui"] = {
   },
   createWs: {
     title: "Crear espacio de trabajo",
-    desc: "Cada espacio de trabajo tiene sus propios miembros, proyectos y asistencia.",
     created: (name: string) => `Se creó el espacio de trabajo ${name}`,
     name: "Nombre del espacio de trabajo",
     placeholder: "p. ej., Acme S. A.",

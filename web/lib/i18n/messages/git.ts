@@ -87,7 +87,6 @@ export const git = defineMessages({
       notConnected: "Chưa gắn repo",
 
       sectionTitle: "Kết nối Git",
-      sectionIntro: "Gắn dự án với một repo GitLab hoặc GitHub để thấy commit, merge/pull request và pipeline ngay trong task.",
       provider: "Nơi lưu repo",
       providerHint: "Tự nhận theo URL với github.com và gitlab.com. Server tự host hoặc GitHub Enterprise thì chọn tay.",
       repoUrl: "URL repo (HTTPS hoặc SSH)",
@@ -185,7 +184,6 @@ export const git = defineMessages({
       notConnected: "No repository",
 
       sectionTitle: "Git integration",
-      sectionIntro: "Link this project to a GitLab or GitHub repository to see commits, merge/pull requests and pipelines on each task.",
       provider: "Hosted on",
       providerHint: "Detected from the URL for github.com and gitlab.com. Pick it yourself for self-hosted servers or GitHub Enterprise.",
       repoUrl: "Repository URL (HTTPS or SSH)",

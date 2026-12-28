@@ -72,6 +72,10 @@ type UpdateWorkspaceRequest struct {
 	NameSet       bool    `json:"-"`
 	AvatarSet     bool    `json:"-"`
 	BrandColorSet bool    `json:"-"`
+	// KPIEnabled and PayrollEnabled turn the features on. Pay is computed from KPI:
+	// turning payroll on turns KPI on, turning KPI off turns payroll off.
+	KPIEnabled     *bool `json:"kpiEnabled,omitempty"`
+	PayrollEnabled *bool `json:"payrollEnabled,omitempty"`
 }
 
 type InviteMemberRequest struct {
@@ -101,6 +105,9 @@ type WorkspaceResponse struct {
 	Avatar      string    `json:"avatar,omitempty"`
 	// BrandColor is the workspace accent colour as #RRGGBB; empty means the default theme.
 	BrandColor string `json:"brandColor,omitempty"`
+	// KPIEnabled and PayrollEnabled are off until turned on in the settings.
+	KPIEnabled     bool `json:"kpiEnabled"`
+	PayrollEnabled bool `json:"payrollEnabled"`
 }
 
 type HistoryChangedBy struct {
@@ -182,13 +189,14 @@ type WorkspaceInvitationSummaryResponse struct {
 }
 
 type workspaceRow struct {
-	ID          pgtype.UUID
-	CreatedAt   time.Time
-	UpdatedAt   time.Time
-	CreatedByID pgtype.UUID
-	Name        string
-	Avatar      pgtype.Text
-	BrandColor  pgtype.Text
+	ID                         pgtype.UUID
+	CreatedAt                  time.Time
+	UpdatedAt                  time.Time
+	CreatedByID                pgtype.UUID
+	Name                       string
+	Avatar                     pgtype.Text
+	BrandColor                 pgtype.Text
+	KPIEnabled, PayrollEnabled bool
 }
 
 type workspaceMemberRow struct {
@@ -243,13 +251,15 @@ type workspaceHistoryRow struct {
 
 func workspaceResponseFromRow(row workspaceRow) WorkspaceResponse {
 	return WorkspaceResponse{
-		ID:          pgutil.UUIDToString(row.ID),
-		CreatedAt:   row.CreatedAt,
-		UpdatedAt:   row.UpdatedAt,
-		CreatedByID: pgutil.UUIDToString(row.CreatedByID),
-		Name:        row.Name,
-		Avatar:      pgutil.Text(row.Avatar),
-		BrandColor:  pgutil.Text(row.BrandColor),
+		ID:             pgutil.UUIDToString(row.ID),
+		CreatedAt:      row.CreatedAt,
+		UpdatedAt:      row.UpdatedAt,
+		CreatedByID:    pgutil.UUIDToString(row.CreatedByID),
+		Name:           row.Name,
+		Avatar:         pgutil.Text(row.Avatar),
+		BrandColor:     pgutil.Text(row.BrandColor),
+		KPIEnabled:     row.KPIEnabled,
+		PayrollEnabled: row.PayrollEnabled,
 	}
 }
 
@@ -289,13 +299,15 @@ func (event WorkspaceNotificationEvent) ToNotificationEvent() notification.Notif
 
 func workspaceResponseFromDatabaseWorkspace(row database.Workspace) WorkspaceResponse {
 	return workspaceResponseFromRow(workspaceRow{
-		ID:          row.ID,
-		CreatedAt:   row.CreatedAt.Time,
-		UpdatedAt:   row.UpdatedAt.Time,
-		CreatedByID: row.CreatedByID,
-		Name:        row.Name,
-		Avatar:      row.Avatar,
-		BrandColor:  row.BrandColor,
+		ID:             row.ID,
+		CreatedAt:      row.CreatedAt.Time,
+		UpdatedAt:      row.UpdatedAt.Time,
+		CreatedByID:    row.CreatedByID,
+		Name:           row.Name,
+		Avatar:         row.Avatar,
+		BrandColor:     row.BrandColor,
+		KPIEnabled:     row.KpiEnabled,
+		PayrollEnabled: row.PayrollEnabled,
 	})
 }
 
@@ -459,6 +471,20 @@ func normalizeUpdateWorkspaceRequest(req *UpdateWorkspaceRequest) error {
 }
 
 var brandColorPattern = regexp.MustCompile(`^#[0-9A-F]{6}$`)
+
+// features returns what is on after the request.
+func (req UpdateWorkspaceRequest) features(before WorkspaceResponse) (kpi, payroll bool) {
+	kpi, payroll = before.KPIEnabled, before.PayrollEnabled
+	if req.KPIEnabled != nil {
+		kpi = *req.KPIEnabled
+		payroll = payroll && kpi
+	}
+	if req.PayrollEnabled != nil {
+		payroll = *req.PayrollEnabled
+		kpi = kpi || payroll
+	}
+	return kpi, payroll
+}
 
 func (req UpdateWorkspaceRequest) brandColorPresent() bool {
 	return req.BrandColorSet || req.BrandColor != nil

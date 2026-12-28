@@ -37,7 +37,7 @@ export function ModuleSprints({ module }: { module: ModuleResponse }) {
   return (
     <div className="flex flex-col gap-2">
       {sprints.length === 0 && editing?.kind !== "new" && (
-        <EmptyState title={tr().sprints.none} description={tr().sprints.noneDesc} className="py-6" />
+        <EmptyState title={tr().sprints.none} className="py-6" />
       )}
       <ol className="flex flex-col gap-2">
         {sprints.map((s) =>

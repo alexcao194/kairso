@@ -6,7 +6,6 @@ const count = (n: number, one: string, many: string) => `${num(n)} ${n === 1 ? o
 const messages: Modules["jira"] = {
   jira: {
     sectionTitle: "Jira",
-    sectionIntro: "Mueve datos entre Kairso y Jira: importa issues como tareas o exporta el proyecto en un archivo CSV para importarlo en Jira.",
     exportTitle: "Exportar a Jira",
     exportDesc: "Un archivo CSV en el formato que lee el importador CSV de Jira: los módulos se convierten en épicas y las subtareas quedan bajo su tarea principal, con asignados, etiquetas, comentarios y enlaces a los adjuntos.",
     exportButton: "Descargar CSV para Jira",

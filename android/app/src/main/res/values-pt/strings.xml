@@ -149,7 +149,6 @@
     <string name="nav_section_workspace">Workspace</string>
     <string name="nav_section_business">Negócios</string>
     <string name="ws_choose">Escolha um workspace</string>
-    <string name="ws_choose_hint">Os workspaces reúnem os projetos, os membros e as configurações da sua equipe.</string>
     <string name="ws_create">Criar workspace</string>
     <string name="ws_create_hint">Dê um nome ao workspace</string>
     <string name="ws_create_sample">Adicionar dados de exemplo</string>
@@ -607,6 +606,8 @@
     <string name="settings_labels">Etiquetas de tarefas</string>
     <string name="settings_attendance">Ponto</string>
     <string name="settings_work_week">Semana de trabalho</string>
+    <string name="settings_features">Recursos</string>
+    <string name="settings_payroll_needs_kpi">O salário depende dos KPIs: ativar a folha de pagamento também ativa os KPIs.</string>
     <string name="settings_kpi">KPI</string>
     <string name="settings_files">Arquivos</string>
     <string name="settings_quotes">Orçamentos</string>
@@ -822,7 +823,7 @@
     <string name="payroll_provisional">Provisório. As horas e o KPI ainda mudam até o fechamento do mês.</string>
     <string name="payroll_no_salary">Ainda não há salário definido para você. Fale com quem gerencia a folha de pagamento.</string>
     <string name="bank_accounts">Contas bancárias</string>
-    <string name="bank_hint">Todos no workspace podem vê-las no seu perfil. Só você pode editá-las. Seu pagamento vai para a conta principal.</string>
+    <string name="bank_hint">Todos no workspace podem vê-las no seu perfil.</string>
     <string name="bank_empty">Adicione uma conta para receber.</string>
     <string name="bank_add">Adicionar conta</string>
     <string name="bank_name">Banco</string>

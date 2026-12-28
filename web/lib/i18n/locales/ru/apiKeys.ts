@@ -3,7 +3,7 @@ import { pl } from "./plural";
 
 const messages: Modules["apiKeys"] = {
   apiKeys: {
-    intro: "Подключите Claude Code, Claude Desktop, Cursor… к Kairso через MCP, чтобы ИИ мог читать проекты, управлять задачами и модулями, вести протоколы встреч, готовить КП, обрабатывать отзывы клиентов и писать отчёты за день вместо вас. ИИ использует ваш API-ключ, поэтому может делать только то, что разрешено вам.",
+    intro: "Подключите Claude Code, Claude Desktop, Cursor… к Kairso через MCP. ИИ использует ваш API-ключ, поэтому может делать только то, что разрешено вам.",
     keysTitle: "Ваши API-ключи",
     create: "Создать API-ключ",
     empty: "API-ключей пока нет",

@@ -46,7 +46,7 @@ const messages: Modules["ui"] = {
     crashDesc: "Maaf, terjadi kesalahan serius. Silakan muat ulang halaman.",
     reload: "Muat ulang",
     errorTitle: "Terjadi kesalahan",
-    errorDesc: "Maaf, terjadi kesalahan yang tidak terduga. Anda bisa mencoba lagi — kesalahan ini sudah dicatat untuk kami periksa.",
+    errorDesc: "Maaf, terjadi kesalahan yang tidak terduga. Anda bisa mencoba lagi.",
     retry: "Coba lagi",
   },
   wsSwitcher: {
@@ -60,7 +60,6 @@ const messages: Modules["ui"] = {
   },
   createWs: {
     title: "Buat workspace",
-    desc: "Setiap workspace punya anggota, proyek, dan absensi sendiri.",
     created: (name: string) => `Workspace ${name} dibuat`,
     name: "Nama workspace",
     placeholder: "mis. PT Maju Jaya",

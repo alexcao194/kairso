@@ -24,17 +24,22 @@ extension KPIMemberResponse: Identifiable { var id: String { memberId ?? "" } }
 struct AnalyticsView: View {
     @EnvironmentObject private var app: AppModel
     @EnvironmentObject private var ws: WorkspaceContext
-    @State private var tab: String
+    @State private var picked: String
     @State private var month = startOfMonth(Date())
     @State private var share: SharedFile?
 
-    init(initialTab: String = "kpi") { _tab = State(initialValue: initialTab) }
+    init(initialTab: String = "kpi") { _picked = State(initialValue: initialTab) }
+
+    /// The KPI tabs are only there when the workspace uses KPI.
+    private var tab: String { !ws.kpiOn && ["kpi", "sheets"].contains(picked) ? "tasks" : picked }
 
     var body: some View {
         VStack(spacing: 0) {
-            Picker("", selection: $tab) {
-                Text(L("analytics_tab_kpi")).tag("kpi")
-                Text(L("analytics_tab_sheets")).tag("sheets")
+            Picker("", selection: Binding(get: { tab }, set: { picked = $0 })) {
+                if ws.kpiOn {
+                    Text(L("analytics_tab_kpi")).tag("kpi")
+                    Text(L("analytics_tab_sheets")).tag("sheets")
+                }
                 Text(L("analytics_tab_tasks")).tag("tasks")
                 Text(L("analytics_tab_attendance")).tag("attendance")
             }
@@ -63,7 +68,7 @@ struct AnalyticsView: View {
                         } }
                     } label: { Image(systemName: "square.and.arrow.down") }.accessibilityLabel(L("common_export_pdf"))
                 }
-            } else if ws.isAdmin {
+            } else if ws.isAdmin && ws.kpiOn {
                 ToolbarItem(placement: .primaryAction) {
                     Button {
                         Task { await app.run {
@@ -223,7 +228,7 @@ struct MemberBreakdownView: View {
         .navigationTitle((kpi.data ?? nil)?.memberName ?? L("analytics_breakdown"))
         .navigationBarTitleDisplayMode(.inline)
         .query(data, id: "\(memberId)-\(monthKey(month))", topics: [.tasks]) { try await app.api.getMemberBreakdown(workspaceId: ws.id, memberId: memberId, month: monthKey(month)) }
-        .query(kpi, id: "\(memberId)-\(monthKey(month))") { try? await app.api.getKpi(workspaceId: ws.id, month: monthKey(month), memberId: memberId).first }
+        .query(kpi, id: "\(memberId)-\(monthKey(month))-\(ws.kpiOn)") { !ws.kpiOn ? nil : try? await app.api.getKpi(workspaceId: ws.id, month: monthKey(month), memberId: memberId).first }
     }
 
     private func brief(_ title: String, _ tasks: [MemberTaskBrief]) -> some View {

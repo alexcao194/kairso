@@ -50,7 +50,7 @@ struct SettingsView: View {
                 }
             }
             ForEach(groups, id: \.0) { title, items in
-                let visible = items.filter { !$0.adminOnly || ws.isAdmin }
+                let visible = items.filter { (!$0.adminOnly || ws.isAdmin) && ($0.key != "kpi" || ws.kpiOn) }
                 if !visible.isEmpty {
                     Section(L(title)) {
                         ForEach(visible) { s in
@@ -274,6 +274,7 @@ private struct WorkspaceSection: View {
     @State private var name = ""
     @State private var color: String?
     @State private var confirmDelete = false
+    @State private var savingFeature = false
 
     var body: some View {
         Form {
@@ -295,11 +296,30 @@ private struct WorkspaceSection: View {
                     app.realtime.invalidate(.workspaces)
                 } }
             }
+            if ws.can("workspace.settings") {
+                Section {
+                    Toggle(L("settings_kpi"), isOn: Binding(get: { ws.kpiOn }, set: { setFeature(UpdateWorkspaceRequest(kpiEnabled: $0)) }))
+                    Toggle(L("payroll_title"), isOn: Binding(get: { ws.payrollOn }, set: { setFeature(UpdateWorkspaceRequest(payrollEnabled: $0)) }))
+                } header: { Text(L("settings_features")) } footer: { Text(L("settings_payroll_needs_kpi")) }
+                    .disabled(savingFeature)
+            }
             if ws.isHolder { Section { Button(L("settings_workspace_delete"), role: .destructive) { confirmDelete = true } } }
         }
         .onAppear { name = ws.workspace?.name ?? ""; color = ws.workspace?.brandColor }
         .confirmationDialog(L("settings_workspace_delete_confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(L("common_delete"), role: .destructive) { Task { await app.run { try await app.api.deleteWorkspace(workspaceId: ws.id); app.workspaceId = nil } } }
+        }
+    }
+
+    private func setFeature(_ body: UpdateWorkspaceRequest) {
+        savingFeature = true
+        Task {
+            await app.run(success: L("common_saved")) {
+                // The answer has both switches: turning one can turn the other.
+                ws.workspace = try await app.api.updateWorkspace(workspaceId: ws.id, body: body)
+                app.realtime.invalidate(.workspaces)
+            }
+            savingFeature = false
         }
     }
 
@@ -475,7 +495,7 @@ private struct PermissionsSection: View {
         Form {
             ForEach(["admin", "member"], id: \.self) { role in
                 Section(roleLabel(role)) {
-                    ForEach(permissionKeys, id: \.0) { key, label in
+                    ForEach(permissionKeys.filter { ws.permInUse($0.0) }, id: \.0) { key, label in
                         Toggle(L(label), isOn: Binding(get: { matrix[role]?.contains(key) == true }, set: { on in
                             if on { matrix[role, default: []].insert(key) } else { matrix[role]?.remove(key) }
                         }))

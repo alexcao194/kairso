@@ -61,7 +61,6 @@ const messages: Modules["dashboard"] = {
     lateTasks: "Terlambat",
     status: "Status tugas",
     priority: "Prioritas",
-    mixHint: "Tugas terbuka dan tugas yang selesai bulan ini, menurut statusnya hari ini.",
     projects: "Per proyek",
     modules: "Per modul",
     noModule: "Tanpa modul",

@@ -5,7 +5,6 @@ const num = (n: number) => n.toLocaleString("id-ID");
 const messages: Modules["jira"] = {
   jira: {
     sectionTitle: "Jira",
-    sectionIntro: "Pindahkan data antara Kairso dan Jira: impor issue menjadi tugas, atau ekspor proyek sebagai file CSV untuk diimpor ke Jira.",
     exportTitle: "Ekspor ke Jira",
     exportDesc: "File CSV dalam format yang dibaca pengimpor CSV Jira: modul menjadi epic, subtugas tetap di bawah induknya, lengkap dengan pelaksana, label, komentar, dan tautan lampiran.",
     exportButton: "Unduh CSV untuk Jira",

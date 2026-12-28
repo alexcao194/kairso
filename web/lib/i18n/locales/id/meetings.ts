@@ -74,7 +74,6 @@ const messages: Modules["meetings"] = {
   meetingPrint: {
     loading: "Memuat notulen…",
     failed: "Gagal membuka notulen rapat.",
-    hint: "“Unduh PDF” membuat file di server, hasilnya sama di semua browser.",
     print: "Cetak",
     title: "Notulen rapat",
     time: "Waktu",
@@ -92,7 +91,6 @@ const messages: Modules["meetings"] = {
   },
   meetingList: {
     none: "Belum ada notulen rapat",
-    noneDesc: "Catat item yang telah diterapkan, permintaan baru, dan hal yang akan dikerjakan per modul.",
     confirmDelete: "Hapus notulen rapat?",
     new: "Buat notulen",
     newTitle: "Notulen rapat baru",

@@ -44,7 +44,7 @@ const messages: Modules["org"] = {
     viewOnly: "Anda hanya bisa melihat.",
     saved: "Disimpan",
     customRoles: "Peran kustom",
-    customRolesDesc: "Beri nama peran sesuai organisasi Anda (Akuntan, Ketua tim…). Satu orang bisa punya beberapa peran; izinnya ditambahkan ke peran bawaan.",
+    customRolesDesc: "Satu orang bisa punya beberapa peran; izinnya ditambahkan ke peran bawaan.",
     newRole: "Buat peran",
     editRole: "Edit peran",
     roleName: "Nama peran",

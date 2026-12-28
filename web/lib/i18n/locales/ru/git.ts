@@ -50,7 +50,6 @@ const messages: Modules["git"] = {
     notConnected: "Нет репозитория",
 
     sectionTitle: "Интеграция с Git",
-    sectionIntro: "Свяжите проект с репозиторием GitLab или GitHub, чтобы видеть коммиты, merge/pull request и pipeline прямо в задачах.",
     provider: "Где размещён",
     providerHint: "Для github.com и gitlab.com определяется по URL. Для собственных серверов и GitHub Enterprise выберите вручную.",
     repoUrl: "URL репозитория (HTTPS или SSH)",

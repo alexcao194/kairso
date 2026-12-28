@@ -16,8 +16,9 @@ import { useT } from "@/lib/i18n";
 
 /** The company's payroll, only for people with payroll.manage. One's own pay is on one's profile. */
 export default function PayrollPage() {
-  const { workspaceId, can } = useWorkspace();
-  const t = useT().payroll;
+  const { workspaceId, workspace, payrollOn, can } = useWorkspace();
+  const tr = useT();
+  const t = tr.payroll;
   const [month, setMonth] = useUrlState("month", monthKey(new Date()));
   // Same query as WorkspaceContext: until it answers, `can` only knows the role's defaults.
   const perms = useQuery({ queryKey: qk.permissions(workspaceId), queryFn: () => getWorkspacePermissions(workspaceId), enabled: !!workspaceId });
@@ -25,7 +26,7 @@ export default function PayrollPage() {
     return (
       <>
         <TopBar><Breadcrumb items={[{ label: t.title }]} /><TopBarSpacer /></TopBar>
-        {!perms.isLoading && <EmptyState className="flex-1" icon={<IconLock size={28} />} title={t.title} description={t.confidential} />}
+        {!perms.isLoading && <EmptyState className="flex-1" icon={<IconLock size={28} />} title={t.title} description={workspace && !payrollOn ? tr.ops.featureOff : t.confidential} />}
       </>
     );
   }

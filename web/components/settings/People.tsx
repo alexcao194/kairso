@@ -135,7 +135,7 @@ const EDITABLE: EditableRole[] = ["member", "admin"];
  * role (one column each). Custom roles are created and assigned above and on the member list.
  */
 export function Roles() {
-  const { workspaceId, isHolder } = useWorkspace();
+  const { workspaceId, isHolder, permInUse } = useWorkspace();
   const qc = useQueryClient();
   const toast = useToast();
   const t = tr().people;
@@ -190,7 +190,7 @@ export function Roles() {
               </tr>
             </thead>
             <tbody>
-              {data.permissions.map((perm) => {
+              {data.permissions.filter(permInUse).map((perm) => {
                 const [label, desc] = t.perms[perm] ?? [perm, ""];
                 return (
                   <tr key={perm} className="border-b border-line-row last:border-b-0">
@@ -218,7 +218,6 @@ export function Roles() {
               })}
             </tbody>
           </table>
-          <p className="border-t border-line px-4 py-2 text-[13px] text-ink-muted">{t.permNote}</p>
         </div>
         {isHolder && (
           <div className="flex flex-wrap items-center gap-2">

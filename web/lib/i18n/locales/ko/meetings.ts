@@ -74,7 +74,6 @@ const messages: Modules["meetings"] = {
   meetingPrint: {
     loading: "회의록을 불러오는 중…",
     failed: "회의록을 열 수 없습니다.",
-    hint: "“PDF 다운로드”는 서버에서 파일을 만들기 때문에 모든 브라우저에서 동일합니다.",
     print: "인쇄",
     title: "회의록",
     time: "일시",
@@ -92,7 +91,6 @@ const messages: Modules["meetings"] = {
   },
   meetingList: {
     none: "아직 회의록이 없습니다",
-    noneDesc: "모듈별로 배포된 항목, 신규 요청, 할 일을 기록하세요.",
     confirmDelete: "회의록을 삭제하시겠습니까?",
     new: "새 회의록",
     newTitle: "새 회의록",

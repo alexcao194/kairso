@@ -61,7 +61,6 @@ const messages: Modules["dashboard"] = {
     lateTasks: "Com atraso",
     status: "Status das tarefas",
     priority: "Prioridade",
-    mixHint: "Tarefas abertas e tarefas concluídas neste mês, pelo status atual.",
     projects: "Por projeto",
     modules: "Por módulo",
     noModule: "Sem módulo",

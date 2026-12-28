@@ -120,7 +120,7 @@ private fun MemberProfile(userId: String, modifier: Modifier) {
     val res = LocalResources.current
     val actions = rememberActions()
     val profile = rememberQuery(ws.id, userId, topics = setOf(Topic.MEMBERS)) { app.api.aMembersProfile(ws.id, userId) }
-    val accounts = rememberQuery(ws.id, userId, topics = setOf(Topic.PAYROLL)) { app.api.aMembersBankAccounts(ws.id, userId) }
+    val accounts = rememberQuery(ws.id, userId, ws.payrollOn, topics = setOf(Topic.PAYROLL)) { if (ws.payrollOn) app.api.aMembersBankAccounts(ws.id, userId) else emptyList() }
     if (profile.data == null && (profile.error as? ApiException)?.status == 404) {
         EmptyState(stringResource(R.string.profile_not_found), modifier, icon = Solar.User)
         return
@@ -129,7 +129,7 @@ private fun MemberProfile(userId: String, modifier: Modifier) {
         LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp)) {
             item { ProfileHeader(p) }
             profileInfo(p)
-            item {
+            if (ws.payrollOn) item {
                 SectionHeader(stringResource(R.string.bank_accounts))
                 KCard(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                     QueryContent(accounts) { list ->

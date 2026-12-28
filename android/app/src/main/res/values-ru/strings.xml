@@ -149,7 +149,6 @@
     <string name="nav_section_workspace">Пространство</string>
     <string name="nav_section_business">Бизнес</string>
     <string name="ws_choose">Выберите рабочее пространство</string>
-    <string name="ws_choose_hint">В рабочем пространстве хранятся проекты, участники и настройки вашей команды.</string>
     <string name="ws_create">Создать пространство</string>
     <string name="ws_create_hint">Назовите рабочее пространство</string>
     <string name="ws_create_sample">Добавить демоданные</string>
@@ -610,6 +609,8 @@
     <string name="settings_labels">Метки задач</string>
     <string name="settings_attendance">Учёт времени</string>
     <string name="settings_work_week">Рабочая неделя</string>
+    <string name="settings_features">Функции</string>
+    <string name="settings_payroll_needs_kpi">Зарплата считается по KPI, поэтому вместе с ней включается и KPI.</string>
     <string name="settings_kpi">KPI</string>
     <string name="settings_files">Файлы</string>
     <string name="settings_quotes">КП</string>
@@ -832,7 +833,7 @@
     <string name="payroll_provisional">Предварительный расчёт. Часы и KPI меняются, пока месяц не закрыт.</string>
     <string name="payroll_no_salary">Вам ещё не задан оклад. Обратитесь к тому, кто управляет зарплатами.</string>
     <string name="bank_accounts">Банковские счета</string>
-    <string name="bank_hint">Их видят все участники рабочего пространства в вашем профиле. Изменять их можете только вы. Зарплата приходит на основной счёт.</string>
+    <string name="bank_hint">Их видят все участники рабочего пространства в вашем профиле.</string>
     <string name="bank_empty">Добавьте счёт, чтобы получать зарплату.</string>
     <string name="bank_add">Добавить счёт</string>
     <string name="bank_name">Банк</string>

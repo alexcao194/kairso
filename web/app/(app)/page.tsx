@@ -181,11 +181,10 @@ export default function HomePage() {
               <section aria-labelledby="h-act" className="overflow-hidden bleed">
                 <h2 id="h-act" style={hueVars("accent")} className="flex h-12 items-center gap-2 px-4 text-[17px] font-bold tracking-[-0.015em]"><IconBell size={17} className="text-(--hv)" />{t.home.needsYou} {items.length > 0 && <span className="text-[15px] font-semibold text-ink-faint">{items.length}</span>}
                 </h2>
-                <p className="-mt-2 px-4 pb-2 text-[13px] text-ink-muted">{t.home.needsYouHint}</p>
                 {loading ? (
                   <div className="flex flex-col gap-2 p-3">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-9" />)}</div>
                 ) : items.length === 0 ? (
-                  <EmptyState icon={<IconCircleCheck size={26} />} title={t.home.nothingTitle} description={t.home.nothingDesc} className="py-10" />
+                  <EmptyState icon={<IconCircleCheck size={26} />} title={t.home.nothingTitle} className="py-10" />
                 ) : (
                   <ul>
                     {items.map((it) => (

@@ -61,7 +61,7 @@ func TestPayroll(t *testing.T) {
 		return one(`INSERT INTO users (name, alias, firebase_uid, created_at) VALUES ($1, $2, $2, now() - interval '1 year') RETURNING id`, name, name+suffix)
 	}
 	boss, admin, staff, outsider := user("Boss"), user("Admin"), user("Staff"), user("Outsider")
-	ws := one(`INSERT INTO workspaces (name, created_by_id, created_at) VALUES ('Payroll test', $1, now() - interval '1 year') RETURNING id`, boss)
+	ws := one(`INSERT INTO workspaces (name, created_by_id, created_at, kpi_enabled, payroll_enabled) VALUES ('Payroll test', $1, now() - interval '1 year', true, true) RETURNING id`, boss)
 	for id, role := range map[string]string{boss: "holder", admin: "admin", staff: "member"} {
 		_, err := pool.Exec(ctx, `INSERT INTO workspace_users (workspace_id, user_id, role) VALUES ($1, $2, $3::workspace_role)`, ws, id, role)
 		must(err)

@@ -61,7 +61,6 @@ const messages: Modules["dashboard"] = {
     lateTasks: "देर से",
     status: "टास्क का स्टेटस",
     priority: "प्राथमिकता",
-    mixHint: "खुले टास्क और इस महीने पूरे हुए टास्क, आज के स्टेटस के अनुसार।",
     projects: "प्रोजेक्ट के अनुसार",
     modules: "मॉड्यूल के अनुसार",
     noModule: "कोई मॉड्यूल नहीं",

@@ -1226,6 +1226,8 @@ type Workspace struct {
 	BrandColor      pgtype.Text        `json:"brand_color"`
 	RolePermissions []byte             `json:"role_permissions"`
 	DisabledAt      pgtype.Timestamptz `json:"disabled_at"`
+	KpiEnabled      bool               `json:"kpi_enabled"`
+	PayrollEnabled  bool               `json:"payroll_enabled"`
 }
 
 type WorkspaceAttendanceSetting struct {

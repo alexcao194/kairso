@@ -74,7 +74,6 @@ const messages: Modules["meetings"] = {
   meetingPrint: {
     loading: "Carregando ata…",
     failed: "Não foi possível abrir a ata de reunião.",
-    hint: "“Baixar PDF” gera o arquivo no servidor, igual em todos os navegadores.",
     print: "Imprimir",
     title: "Ata de reunião",
     time: "Data",
@@ -92,7 +91,6 @@ const messages: Modules["meetings"] = {
   },
   meetingList: {
     none: "Nenhuma ata de reunião ainda",
-    noneDesc: "Registre itens implantados, novas solicitações e pendências por módulo.",
     confirmDelete: "Excluir ata de reunião?",
     new: "Nova ata",
     newTitle: "Nova ata de reunião",

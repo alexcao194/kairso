@@ -90,7 +90,7 @@ export function RoleModal({ role, permissions: given, onClose, onSaved }: {
   onClose: () => void;
   onSaved?: (role: RoleResponse) => void;
 }) {
-  const { workspaceId } = useWorkspace();
+  const { workspaceId, permInUse } = useWorkspace();
   const catalog = useQuery({ queryKey: qk.permissions(workspaceId), queryFn: () => getWorkspacePermissions(workspaceId), enabled: !given && !!workspaceId });
   const permissions = given ?? catalog.data?.permissions ?? [];
   const m = useRoleMutations(workspaceId);
@@ -137,7 +137,7 @@ export function RoleModal({ role, permissions: given, onClose, onSaved }: {
         <fieldset className="flex flex-col gap-1">
           <legend className="text-[13px] font-medium text-ink-2">{t.rolePerms}</legend>
           <p className="mb-1 text-[13px] text-ink-muted">{t.rolePermsHint}</p>
-          {permissions.map((p) => {
+          {permissions.filter(permInUse).map((p) => {
             const [label, desc] = tr().people.perms[p] ?? [p, ""];
             const on = perms.includes(p);
             return (

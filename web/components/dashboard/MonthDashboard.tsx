@@ -56,8 +56,8 @@ export function MonthDashboard({ params, controls }: { params: DashboardParams; 
           {d.members.length > 0 && <Members list={d.members} />}
           <Daily d={d} />
           <div className="grid grid-cols-2 gap-x-14 gap-y-10 max-lg:grid-cols-1">
-            <Section title={t.status} hint={t.mixHint}><StackedBar label={t.status} segments={statusSegments(d.status)} height={12} /></Section>
-            <Section title={t.priority} hint={t.mixHint}><StackedBar label={t.priority} segments={prioritySegments(d.priority)} height={12} /></Section>
+            <Section title={t.status}><StackedBar label={t.status} segments={statusSegments(d.status)} height={12} /></Section>
+            <Section title={t.priority}><StackedBar label={t.priority} segments={prioritySegments(d.priority)} height={12} /></Section>
           </div>
           <Trend d={d} />
         </div>

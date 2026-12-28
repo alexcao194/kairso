@@ -29,7 +29,7 @@ export function MeetingList({ scope }: { scope: ResourceScope }) {
       ) : q.isError ? (
         <ErrorState error={q.error} onRetry={() => q.refetch()} />
       ) : !q.data?.length ? (
-        <EmptyState title={tr().meetingList.none} description={tr().meetingList.noneDesc} className="py-8" />
+        <EmptyState title={tr().meetingList.none} className="py-8" />
       ) : (
         <ul>
           {q.data.map((m) => (

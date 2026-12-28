@@ -3498,7 +3498,10 @@ data class UpdateWorkspaceRequest(
     val avatar: String? = null,
     /** BrandColor is #RRGGBB; send "" to reset to the default theme. */
     val brandColor: String? = null,
+    /** KPIEnabled and PayrollEnabled turn the features on. Pay is computed from KPI: turning payroll on turns KPI on, turning KPI off turns payroll off. */
+    val kpiEnabled: Boolean? = null,
     val name: String? = null,
+    val payrollEnabled: Boolean? = null,
 )
 
 @Serializable
@@ -3885,6 +3888,9 @@ data class WorkspaceResponse(
     val createdAt: String? = null,
     val createdById: String? = null,
     val id: String? = null,
+    /** KPIEnabled and PayrollEnabled are off until turned on in the settings. */
+    val kpiEnabled: Boolean? = null,
     val name: String? = null,
+    val payrollEnabled: Boolean? = null,
     val updatedAt: String? = null,
 )

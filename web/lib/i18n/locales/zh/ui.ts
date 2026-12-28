@@ -46,7 +46,7 @@ const messages: Modules["ui"] = {
     crashDesc: "抱歉，发生了严重错误。请重新加载页面。",
     reload: "重新加载",
     errorTitle: "出错了",
-    errorDesc: "抱歉，发生了意外错误。您可以重试——错误已记录，我们会进行排查。",
+    errorDesc: "抱歉，发生了意外错误。您可以重试。",
     retry: "重试",
   },
   wsSwitcher: {
@@ -60,7 +60,6 @@ const messages: Modules["ui"] = {
   },
   createWs: {
     title: "创建工作区",
-    desc: "每个工作区都有各自的成员、项目和考勤。",
     created: (name: string) => `已创建工作区 ${name}`,
     name: "工作区名称",
     placeholder: "例如：Acme Inc.",

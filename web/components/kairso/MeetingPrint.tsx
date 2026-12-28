@@ -49,7 +49,7 @@ export function MeetingPrint({ id }: { id: string }) {
 
       <div className="mx-auto mb-4 flex w-[210mm] max-w-full items-center justify-end gap-2 px-2 print:hidden">
         <FormatSwitch />
-        <span className="mr-auto text-[12.5px] text-(--doc-muted)">{tr().meetingPrint.hint}</span>
+        <span className="mr-auto" />
         <PdfDownloadButton path={pdf.path} filename={pdf.filename} />
         <button type="button" onClick={() => window.print()} className="h-ctl rounded-md bg-(--doc-brand) px-4 text-[13px] font-medium text-white">
           {tr().meetingPrint.print}

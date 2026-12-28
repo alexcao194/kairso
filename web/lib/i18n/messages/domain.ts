@@ -14,9 +14,9 @@ export const domain = defineMessages({
     },
     meeting: {
       deployed: "Hạng mục đã triển khai",
-      deployedHint: "Việc đã làm xong — đánh dấu khi đã cập nhật lên hệ thống.",
+      deployedHint: "Đánh dấu khi đã cập nhật lên hệ thống.",
       planned: "Hạng mục cần triển khai",
-      plannedHint: "Việc sẽ làm — tạo task để có người phụ trách và hạn.",
+      plannedHint: "Tạo task để giao người phụ trách và hạn.",
       backlog: "Backlog",
       backlogHint: "Ghi nhận, chưa lên kế hoạch.",
       content: "Nội dung",
@@ -54,7 +54,7 @@ export const domain = defineMessages({
     sprint: {
       pickDates: "Chọn ngày bắt đầu và kết thúc.",
       endBeforeStart: "Ngày kết thúc phải từ ngày bắt đầu trở đi.",
-      tooLong: (days: number, max: number) => `Sprint dài ${days} ngày — tối đa 1 tháng (${max} ngày).`,
+      tooLong: (days: number, max: number) => `Sprint dài ${days} ngày, tối đa 1 tháng (${max} ngày).`,
       overlaps: (name: string) => `Trùng thời gian với ${name}.`,
       daysLeft: (n: number) => `còn ${n} ngày`,
       endsToday: "hôm nay kết thúc",
@@ -96,9 +96,9 @@ export const domain = defineMessages({
     },
     meeting: {
       deployed: "Deployed items",
-      deployedHint: "Work that's done — tick once it's been updated in the system.",
+      deployedHint: "Tick once it's been updated in the system.",
       planned: "Items to implement",
-      plannedHint: "Upcoming work — create tasks to assign an owner and due date.",
+      plannedHint: "Create tasks to assign an owner and due date.",
       backlog: "Backlog",
       backlogHint: "Captured, not yet planned.",
       content: "Content",

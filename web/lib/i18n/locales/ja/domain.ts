@@ -13,9 +13,9 @@ const messages: Modules["domain"] = {
   },
   meeting: {
     deployed: "実施済み項目",
-    deployedHint: "完了した作業です。システムに反映したらチェックを入れてください。",
+    deployedHint: "システムに反映したらチェックを入れてください。",
     planned: "実施予定項目",
-    plannedHint: "これから行う作業です。タスクを作成して担当者と期限を設定します。",
+    plannedHint: "タスクを作成して担当者と期限を設定します。",
     backlog: "バックログ",
     backlogHint: "記録のみで、まだ計画していないものです。",
     content: "内容",

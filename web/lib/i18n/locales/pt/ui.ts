@@ -46,7 +46,7 @@ const messages: Modules["ui"] = {
     crashDesc: "Desculpe, ocorreu um erro crítico. Recarregue a página.",
     reload: "Recarregar",
     errorTitle: "Algo deu errado",
-    errorDesc: "Desculpe, ocorreu um erro inesperado. Você pode tentar novamente — o erro foi registrado para analisarmos.",
+    errorDesc: "Desculpe, ocorreu um erro inesperado. Você pode tentar novamente.",
     retry: "Tentar novamente",
   },
   wsSwitcher: {
@@ -60,7 +60,6 @@ const messages: Modules["ui"] = {
   },
   createWs: {
     title: "Criar workspace",
-    desc: "Cada workspace tem seus próprios membros, projetos e controle de ponto.",
     created: (name: string) => `Workspace ${name} criado`,
     name: "Nome do workspace",
     placeholder: "Ex.: Empresa ABC",

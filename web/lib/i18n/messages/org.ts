@@ -47,7 +47,7 @@ export const org = defineMessages({
       saved: "Đã lưu",
       // Custom roles
       customRoles: "Vai trò tuỳ chỉnh",
-      customRolesDesc: "Đặt tên vai trò theo tổ chức của bạn (Kế toán, Trưởng nhóm…). Mỗi người có thể giữ nhiều vai trò; quyền của vai trò được cộng thêm vào quyền của vai trò hệ thống.",
+      customRolesDesc: "Mỗi người có thể giữ nhiều vai trò. Quyền được cộng thêm vào vai trò hệ thống.",
       newRole: "Tạo vai trò",
       editRole: "Sửa vai trò",
       roleName: "Tên vai trò",
@@ -64,7 +64,7 @@ export const org = defineMessages({
       roleMembers: (n: number) => `${n} người`,
       rolesOf: (name: string) => `Vai trò tuỳ chỉnh của ${name}`,
       assignRoles: "Gán vai trò",
-      noCustomRoles: "Chưa có vai trò tuỳ chỉnh — tạo ở mục Vai trò & quyền.",
+      noCustomRoles: "Chưa có vai trò tuỳ chỉnh. Tạo ở mục Vai trò & quyền.",
       roleSaved: "Đã lưu vai trò",
       builtIn: "Vai trò hệ thống",
       // Office
@@ -188,7 +188,7 @@ export const org = defineMessages({
       viewOnly: "You can only view.",
       saved: "Saved",
       customRoles: "Custom roles",
-      customRolesDesc: "Name roles after your organization (Accountant, Team lead…). A person can hold several; a role's permissions add to their built-in role.",
+      customRolesDesc: "A person can hold several; a role's permissions add to their built-in role.",
       newRole: "New role",
       editRole: "Edit role",
       roleName: "Role name",

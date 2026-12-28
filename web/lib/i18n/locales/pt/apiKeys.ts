@@ -2,7 +2,7 @@ import type { Modules } from "../../dict";
 
 const messages: Modules["apiKeys"] = {
   apiKeys: {
-    intro: "Conecte o Claude Code, o Claude Desktop, o Cursor… ao Kairso via MCP para que a IA leia projetos, gerencie tarefas e módulos, redija atas de reunião, prepare orçamentos, trate feedback de clientes e escreva relatórios do dia por você. A IA usa a sua chave de API, então só pode fazer o que você tem permissão para fazer.",
+    intro: "Conecte o Claude Code, o Claude Desktop, o Cursor… ao Kairso via MCP. A IA usa a sua chave de API, então só pode fazer o que você tem permissão para fazer.",
     keysTitle: "Suas chaves de API",
     create: "Criar chave de API",
     empty: "Nenhuma chave de API ainda",

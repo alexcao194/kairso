@@ -66,7 +66,6 @@ const messages: Modules["project2"] = {
     "table": "表格",
     "create": "新建模块",
     "none": "此项目暂无模块",
-    "noneDesc": "模块将任务归入较大的交付内容，并拆分为较短的迭代，直至发布日期。",
     "createFirst": "创建第一个模块",
     "noStart": "模块没有开始日期",
     "noStartDesc": "添加迭代或设置开始日期，即可在时间线上显示模块。",

@@ -46,8 +46,6 @@ export function JiraProjectSection({ workspaceId, projectId, projectName }: { wo
     <section aria-labelledby="ps-jira" className="bleed">
       <h2 id="ps-jira" className="border-b border-line px-4 py-3 text-[15px] font-semibold">{t.sectionTitle}</h2>
       <div className="flex flex-col gap-4 p-4">
-        <p className="text-[14px] text-ink-2">{t.sectionIntro}</p>
-
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-[240px] flex-1">
             <h3 className="text-[14px] font-medium">{t.exportTitle}</h3>

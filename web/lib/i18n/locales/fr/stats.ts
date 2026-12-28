@@ -71,7 +71,6 @@ const messages: Modules["stats"] = {
     filterType: "Filtrer par type",
     allTypes: "Tous les types",
     none: "Aucun retour pour le moment",
-    noneDesc: "Soyez le premier à donner votre avis.",
     image: "Image jointe",
     loadMore: "Afficher plus",
     publicNote: "Votre retour sera affiché publiquement sur cette page.",

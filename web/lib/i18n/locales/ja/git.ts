@@ -49,7 +49,6 @@ const messages: Modules["git"] = {
     notConnected: "リポジトリ未接続",
 
     sectionTitle: "Git連携",
-    sectionIntro: "プロジェクトをGitLabまたはGitHubのリポジトリに紐づけると、コミット、マージ/プルリクエスト、パイプラインをタスクで確認できます。",
     provider: "ホスティング先",
     providerHint: "github.comとgitlab.comはURLから自動判別されます。セルフホストのサーバーやGitHub Enterpriseの場合は手動で選択してください。",
     repoUrl: "リポジトリURL（HTTPSまたはSSH）",

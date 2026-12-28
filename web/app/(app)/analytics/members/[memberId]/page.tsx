@@ -37,11 +37,11 @@ function monthDays(month: string) {
 
 export default function MemberDetailPage({ params }: { params: Promise<{ memberId: string }> }) {
   const { memberId } = use(params);
-  const { workspaceId, memberById } = useWorkspace();
+  const { workspaceId, memberById, kpiOn } = useWorkspace();
   const [month, setMonth] = useUrlState("month", monthKey(new Date()));
 
-  const kpiList = useKpi(workspaceId, month, memberId);
-  const k = kpiList.data?.[0];
+  const kpiList = useKpi(workspaceId, month, memberId, kpiOn);
+  const k = kpiOn ? kpiList.data?.[0] : undefined;
   const breakdown = useMemberBreakdown(workspaceId, memberId, month);
   const stats = useTaskStats(workspaceId, { memberId, month });
   const { from, to } = monthDays(month);
@@ -51,7 +51,7 @@ export default function MemberDetailPage({ params }: { params: Promise<{ memberI
 
   const trendMonths = useMemo(() => Array.from({ length: 6 }, (_, i) => monthKey(new Date(new Date().getFullYear(), new Date().getMonth() - (5 - i), 1))), []);
   const trend = useQueries({
-    queries: trendMonths.map((m) => ({ queryKey: qk.kpi(workspaceId, "trend", { memberId, month: m }), queryFn: () => getWorkspaceKpi(workspaceId, { month: m, memberId }), enabled: !!workspaceId })),
+    queries: trendMonths.map((m) => ({ queryKey: qk.kpi(workspaceId, "trend", { memberId, month: m }), queryFn: () => getWorkspaceKpi(workspaceId, { month: m, memberId }), enabled: kpiOn && !!workspaceId })),
   });
 
   const member = memberById(memberId);
@@ -102,10 +102,10 @@ export default function MemberDetailPage({ params }: { params: Promise<{ memberI
           </div>
 
           {/* Biểu đồ */}
-          <div className="grid grid-cols-3 gap-5 max-lg:grid-cols-1">
-            <Card title={tr().memberStats.byComponent}>
+          <div className={`grid gap-5 max-lg:grid-cols-1 ${kpiOn ? "grid-cols-3" : "grid-cols-2"}`}>
+            {kpiOn && <Card title={tr().memberStats.byComponent}>
               {kpiList.isLoading ? <Skeleton className="h-36" /> : kpiRows.length ? <BarList label={tr().memberStats.byComponent} rows={kpiRows} unit="%" /> : <EmptyState title={tr().memberStats.noKpi} className="py-8" />}
-            </Card>
+            </Card>}
             <Card title={tr().memberStats.taskStatusDist}>
               {totals ? <StackedBar label={tr().memberStats.statusDist} segments={statusSegments(totals)} height={12} /> : <EmptyState title={tr().memberStats.noTasks} className="py-8" />}
             </Card>
@@ -113,14 +113,14 @@ export default function MemberDetailPage({ params }: { params: Promise<{ memberI
               {totals ? <StackedBar label={tr().memberStats.priorityDist} segments={prioritySegments(totals)} height={12} /> : <EmptyState title={tr().memberStats.noTasks} className="py-8" />}
             </Card>
           </div>
-          <Card title={tr().memberStats.trend6}>
+          {kpiOn && <Card title={tr().memberStats.trend6}>
             <LineChart
               title={tr().memberStats.trend}
               unit="%"
               labels={trendMonths.map((m) => shortMonth(m))}
               series={[{ key: "kpi", label: tr().memberStats.totalKpi, color: "var(--chart-1)", points: trend.map((q) => round1(q.data?.find((x) => x.memberId === memberId)?.totalKpi ?? 0)) }]}
             />
-          </Card>
+          </Card>}
 
           {/* Danh sách lỗi/đóng góp trong tháng */}
           <div className="grid grid-cols-2 gap-5 max-lg:grid-cols-1">

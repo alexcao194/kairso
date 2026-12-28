@@ -3,7 +3,6 @@ import type { Modules } from "../../dict";
 const messages: Modules["jira"] = {
   jira: {
     sectionTitle: "Jira",
-    sectionIntro: "Kairso और Jira के बीच डेटा ले जाएँ: issue को टास्क के रूप में इंपोर्ट करें, या प्रोजेक्ट को CSV फ़ाइल में एक्सपोर्ट करके Jira में इंपोर्ट करें।",
     exportTitle: "Jira में एक्सपोर्ट करें",
     exportDesc: "Jira के CSV इंपोर्टर के फ़ॉर्मैट में CSV फ़ाइल: मॉड्यूल epic बन जाते हैं, सबटास्क अपने पैरेंट के नीचे रहते हैं, साथ में असाइनी, लेबल, कमेंट और अटैचमेंट के लिंक।",
     exportButton: "Jira के लिए CSV डाउनलोड करें",

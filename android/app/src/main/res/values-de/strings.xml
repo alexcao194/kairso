@@ -149,7 +149,6 @@
     <string name="nav_section_workspace">Workspace</string>
     <string name="nav_section_business">Geschäft</string>
     <string name="ws_choose">Workspace wählen</string>
-    <string name="ws_choose_hint">Workspaces enthalten die Projekte, Mitglieder und Einstellungen Ihres Teams.</string>
     <string name="ws_create">Workspace erstellen</string>
     <string name="ws_create_hint">Geben Sie Ihrem Workspace einen Namen</string>
     <string name="ws_create_sample">Beispieldaten hinzufügen</string>
@@ -604,6 +603,8 @@
     <string name="settings_labels">Aufgaben-Labels</string>
     <string name="settings_attendance">Zeiterfassung</string>
     <string name="settings_work_week">Arbeitswoche</string>
+    <string name="settings_features">Funktionen</string>
+    <string name="settings_payroll_needs_kpi">Das Gehalt richtet sich nach den KPI. Mit der Gehaltsabrechnung wird auch KPI eingeschaltet.</string>
     <string name="settings_kpi">KPI</string>
     <string name="settings_files">Dateien</string>
     <string name="settings_quotes">Angebote</string>
@@ -812,7 +813,7 @@
     <string name="payroll_provisional">Vorläufig. Stunden und KPI ändern sich noch, bis der Monat abgeschlossen ist.</string>
     <string name="payroll_no_salary">Für Sie wurde noch kein Gehalt festgelegt. Wenden Sie sich an die Person, die die Gehaltsabrechnung verwaltet.</string>
     <string name="bank_accounts">Bankkonten</string>
-    <string name="bank_hint">Alle im Workspace können sie in Ihrem Profil sehen. Nur Sie können sie bearbeiten. Ihre Vergütung geht auf das Hauptkonto.</string>
+    <string name="bank_hint">Alle im Workspace können sie in Ihrem Profil sehen.</string>
     <string name="bank_empty">Fügen Sie ein Konto hinzu, um Ihre Vergütung zu erhalten.</string>
     <string name="bank_add">Konto hinzufügen</string>
     <string name="bank_name">Bank</string>

@@ -13,7 +13,18 @@ final class WorkspaceContext: ObservableObject {
 
     var isAdmin: Bool { role == "holder" || role == "admin" }
     var isHolder: Bool { role == "holder" }
-    func can(_ p: String) -> Bool { role == "holder" || permissions.contains(p) }
+    /// Optional features, off by default. Payroll is computed from KPI, so it is never on alone.
+    var kpiOn: Bool { workspace?.kpiEnabled == true }
+    var payrollOn: Bool { workspace?.payrollEnabled == true }
+    /// False for a permission that belongs to a feature the workspace has not turned on.
+    func permInUse(_ p: String) -> Bool {
+        switch p {
+        case "kpi.settings": return kpiOn
+        case "payroll.manage": return payrollOn
+        default: return true
+        }
+    }
+    func can(_ p: String) -> Bool { permInUse(p) && (role == "holder" || permissions.contains(p)) }
 }
 
 /// Destinations pushed on a tab's stack (only ids travel through routes).

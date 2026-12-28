@@ -29,7 +29,6 @@ const messages: Modules["authPages"] = {
     welcomeBack: "おかえりなさい",
     createAccount: "アカウントを新規作成",
     loginSubtitle: "続けるにはアカウント情報を入力してください",
-    registerSubtitle: "今日からKairsoで無駄のない仕事を始めましょう",
     signIn: "ログイン",
     signUp: "登録",
     activeSession: "ログイン中のセッション",

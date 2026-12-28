@@ -5,7 +5,6 @@ const s = (n: number) => (n >= 2 ? "s" : "");
 const messages: Modules["jira"] = {
   jira: {
     sectionTitle: "Jira",
-    sectionIntro: "Transférez des données entre Kairso et Jira : importez des tickets sous forme de tâches, ou exportez le projet en fichier CSV à importer dans Jira.",
     exportTitle: "Exporter vers Jira",
     exportDesc: "Un fichier CSV au format lu par l’importateur CSV de Jira : les modules deviennent des epics, les sous-tâches restent sous leur tâche parente, avec les assignés, étiquettes, commentaires et liens des pièces jointes.",
     exportButton: "Télécharger le CSV pour Jira",

@@ -49,7 +49,6 @@ const messages: Modules["git"] = {
     notConnected: "Kein Repository",
 
     sectionTitle: "Git-Integration",
-    sectionIntro: "Verknüpfen Sie dieses Projekt mit einem GitLab- oder GitHub-Repository, um Commits, Merge/Pull Requests und Pipelines bei jeder Aufgabe zu sehen.",
     provider: "Gehostet bei",
     providerHint: "Wird bei github.com und gitlab.com anhand der URL erkannt. Bei selbst gehosteten Servern oder GitHub Enterprise bitte selbst wählen.",
     repoUrl: "Repository-URL (HTTPS oder SSH)",

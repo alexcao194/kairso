@@ -101,8 +101,6 @@ function Editor({ workspaceId, projectId, conn }: { workspaceId: string; project
 
   return (
     <div className="flex flex-col gap-4">
-      {!conn.connected && <p className="text-[14px] text-ink-2">{t.sectionIntro}</p>}
-
       <div className="flex flex-col gap-1">
         <span className="text-[13px] font-medium text-ink-2">{t.provider}</span>
         <div className="flex flex-wrap items-center gap-2">

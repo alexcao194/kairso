@@ -46,7 +46,7 @@ const messages: Modules["ui"] = {
     crashDesc: "申し訳ありません。重大なエラーが発生しました。ページを再読み込みしてください。",
     reload: "再読み込み",
     errorTitle: "エラーが発生しました",
-    errorDesc: "申し訳ありません。予期しないエラーが発生しました。もう一度お試しください。エラーは調査のため記録されます。",
+    errorDesc: "申し訳ありません。予期しないエラーが発生しました。もう一度お試しください。",
     retry: "再試行",
   },
   wsSwitcher: {
@@ -60,7 +60,6 @@ const messages: Modules["ui"] = {
   },
   createWs: {
     title: "ワークスペースを作成",
-    desc: "メンバー、プロジェクト、勤怠はワークスペースごとに管理されます。",
     created: (name: string) => `ワークスペース「${name}」を作成しました`,
     name: "ワークスペース名",
     placeholder: "例：株式会社ABC",

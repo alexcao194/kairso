@@ -37,7 +37,7 @@ type Profile = Omit<MemberProfileResponse, "role"> & { role?: MemberProfileRespo
 /** A member's profile. One's own is editable and is split into pages (?tab=): personal things live here, workspace things in Settings. */
 export function ProfileScreen({ memberId }: { memberId?: string }) {
   const { user } = useAuth();
-  const { workspaceId, role } = useWorkspace();
+  const { workspaceId, role, payrollOn } = useWorkspace();
   const t = useT();
   const [wanted] = useUrlState("tab", "info");
   const tabs = useProfileTabs();
@@ -71,7 +71,7 @@ export function ProfileScreen({ memberId }: { memberId?: string }) {
               ) : (
                 <>
                   <Info p={p} />
-                  <MemberAccounts memberId={p.userId} />
+                  {payrollOn && <MemberAccounts memberId={p.userId} />}
                 </>
               )}
             </>

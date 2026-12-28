@@ -46,7 +46,7 @@ const messages: Modules["org"] = {
     viewOnly: "Solo tienes acceso de lectura.",
     saved: "Guardado",
     customRoles: "Roles personalizados",
-    customRolesDesc: "Nombra los roles según tu organización (Contable, Líder de equipo…). Una persona puede tener varios; los permisos de un rol se suman a los de su rol integrado.",
+    customRolesDesc: "Una persona puede tener varios; los permisos de un rol se suman a los de su rol integrado.",
     newRole: "Nuevo rol",
     editRole: "Editar rol",
     roleName: "Nombre del rol",

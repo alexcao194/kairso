@@ -149,7 +149,6 @@
     <string name="nav_section_workspace">वर्कस्पेस</string>
     <string name="nav_section_business">बिज़नेस</string>
     <string name="ws_choose">वर्कस्पेस चुनें</string>
-    <string name="ws_choose_hint">वर्कस्पेस में आपकी टीम के प्रोजेक्ट, सदस्य और सेटिंग्स रहते हैं।</string>
     <string name="ws_create">वर्कस्पेस बनाएँ</string>
     <string name="ws_create_hint">अपने वर्कस्पेस का नाम रखें</string>
     <string name="ws_create_sample">सैंपल डेटा जोड़ें</string>
@@ -604,6 +603,8 @@
     <string name="settings_labels">टास्क लेबल</string>
     <string name="settings_attendance">हाज़िरी</string>
     <string name="settings_work_week">काम का हफ़्ता</string>
+    <string name="settings_features">सुविधाएँ</string>
+    <string name="settings_payroll_needs_kpi">वेतन KPI पर आधारित है, इसलिए पेरोल चालू करने पर KPI भी चालू होता है।</string>
     <string name="settings_kpi">KPI</string>
     <string name="settings_files">फ़ाइलें</string>
     <string name="settings_quotes">कोटेशन</string>
@@ -812,7 +813,7 @@
     <string name="payroll_provisional">अस्थायी। महीना बंद होने तक घंटे और KPI बदल सकते हैं।</string>
     <string name="payroll_no_salary">आपका वेतन अभी सेट नहीं है। पेरोल मैनेज करने वाले से पूछें।</string>
     <string name="bank_accounts">बैंक अकाउंट</string>
-    <string name="bank_hint">वर्कस्पेस के सभी लोग इन्हें आपकी प्रोफ़ाइल पर देख सकते हैं। एडिट सिर्फ़ आप कर सकते हैं। आपका वेतन मुख्य अकाउंट में जाता है।</string>
+    <string name="bank_hint">वर्कस्पेस के सभी लोग इन्हें आपकी प्रोफ़ाइल पर देख सकते हैं।</string>
     <string name="bank_empty">वेतन पाने के लिए अकाउंट जोड़ें।</string>
     <string name="bank_add">अकाउंट जोड़ें</string>
     <string name="bank_name">बैंक</string>

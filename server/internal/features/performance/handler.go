@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/alexcao194/kairso/internal/api/rest/middleware"
+	"github.com/alexcao194/kairso/internal/features/access"
 	"github.com/alexcao194/kairso/internal/features/docpdf"
 	"github.com/alexcao194/kairso/pkg/httpx"
 	"github.com/alexcao194/kairso/pkg/pagination"
@@ -28,7 +29,8 @@ func NewHandler(initiatives InitiativeService, lateLogs LateLogService, feedback
 	return &Handler{initiatives: initiatives, lateLogs: lateLogs, feedbacks: feedbacks, kpi: kpi}
 }
 
-func (h *Handler) RegisterRoutes(mux *http.ServeMux, authMid *middleware.AuthMiddleware) {
+func (h *Handler) RegisterRoutes(mux *http.ServeMux, authMid *middleware.AuthMiddleware, gate access.Gate) {
+	kpi := func(next http.HandlerFunc) http.HandlerFunc { return gate.Require(access.FeatureKPI, next) }
 	mux.HandleFunc("POST /v1/workspaces/{workspaceId}/initiatives", authMid.Handle(h.CreateInitiative))
 	mux.HandleFunc("GET /v1/workspaces/{workspaceId}/initiatives", authMid.Handle(h.ListInitiatives))
 	mux.HandleFunc("PATCH /v1/initiatives/{initiativeId}", authMid.Handle(h.UpdateInitiative))
@@ -44,19 +46,19 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux, authMid *middleware.AuthMid
 	mux.HandleFunc("PATCH /v1/feedbacks/{feedbackId}", authMid.Handle(h.UpdateFeedback))
 	mux.HandleFunc("DELETE /v1/feedbacks/{feedbackId}", authMid.Handle(h.DeleteFeedback))
 
-	mux.HandleFunc("GET /v1/workspaces/{workspaceId}/kpi", authMid.Handle(h.GetKPI))
-	mux.HandleFunc("GET /v1/workspaces/{workspaceId}/kpi/export", authMid.Handle(h.ExportKPI))
-	mux.HandleFunc("GET /v1/workspaces/{workspaceId}/kpi/pdf", authMid.Handle(h.ExportKPIPDF))
-	mux.HandleFunc("PUT /v1/workspaces/{workspaceId}/kpi/closing", authMid.Handle(h.SaveKPIClosing))
-	mux.HandleFunc("GET /v1/workspaces/{workspaceId}/kpi/sheets", authMid.Handle(h.ListKPISheets))
-	mux.HandleFunc("GET /v1/workspaces/{workspaceId}/kpi/sheets/{memberId}", authMid.Handle(h.GetKPISheet))
-	mux.HandleFunc("POST /v1/workspaces/{workspaceId}/kpi/sheets/{memberId}/signatures/{role}", authMid.Handle(h.SignKPISheet))
-	mux.HandleFunc("DELETE /v1/workspaces/{workspaceId}/kpi/sheets/{memberId}/signatures/{role}", authMid.Handle(h.UnsignKPISheet))
-	mux.HandleFunc("GET /v1/workspaces/{workspaceId}/kpi/me", authMid.Handle(h.GetMyKPI))
+	mux.HandleFunc("GET /v1/workspaces/{workspaceId}/kpi", authMid.Handle(kpi(h.GetKPI)))
+	mux.HandleFunc("GET /v1/workspaces/{workspaceId}/kpi/export", authMid.Handle(kpi(h.ExportKPI)))
+	mux.HandleFunc("GET /v1/workspaces/{workspaceId}/kpi/pdf", authMid.Handle(kpi(h.ExportKPIPDF)))
+	mux.HandleFunc("PUT /v1/workspaces/{workspaceId}/kpi/closing", authMid.Handle(kpi(h.SaveKPIClosing)))
+	mux.HandleFunc("GET /v1/workspaces/{workspaceId}/kpi/sheets", authMid.Handle(kpi(h.ListKPISheets)))
+	mux.HandleFunc("GET /v1/workspaces/{workspaceId}/kpi/sheets/{memberId}", authMid.Handle(kpi(h.GetKPISheet)))
+	mux.HandleFunc("POST /v1/workspaces/{workspaceId}/kpi/sheets/{memberId}/signatures/{role}", authMid.Handle(kpi(h.SignKPISheet)))
+	mux.HandleFunc("DELETE /v1/workspaces/{workspaceId}/kpi/sheets/{memberId}/signatures/{role}", authMid.Handle(kpi(h.UnsignKPISheet)))
+	mux.HandleFunc("GET /v1/workspaces/{workspaceId}/kpi/me", authMid.Handle(kpi(h.GetMyKPI)))
 	mux.HandleFunc("GET /v1/workspaces/{workspaceId}/members/{memberId}/breakdown", authMid.Handle(h.GetMemberTaskBreakdown))
-	mux.HandleFunc("PUT /v1/workspaces/{workspaceId}/kpi/attitude", authMid.Handle(h.SetAttitude))
-	mux.HandleFunc("GET /v1/workspaces/{workspaceId}/kpi/settings", authMid.Handle(h.GetKPISettings))
-	mux.HandleFunc("PUT /v1/workspaces/{workspaceId}/kpi/settings", authMid.Handle(h.UpsertKPISettings))
+	mux.HandleFunc("PUT /v1/workspaces/{workspaceId}/kpi/attitude", authMid.Handle(kpi(h.SetAttitude)))
+	mux.HandleFunc("GET /v1/workspaces/{workspaceId}/kpi/settings", authMid.Handle(kpi(h.GetKPISettings)))
+	mux.HandleFunc("PUT /v1/workspaces/{workspaceId}/kpi/settings", authMid.Handle(kpi(h.UpsertKPISettings)))
 }
 
 func writeServiceError(w http.ResponseWriter, err error, fallback string) {

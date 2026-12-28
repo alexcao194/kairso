@@ -3,7 +3,7 @@ import { defineMessages } from "../define";
 export const apiKeys = defineMessages({
   vi: {
     apiKeys: {
-      intro: "Kết nối Claude Code, Claude Desktop, Cursor… với Kairso qua MCP để AI đọc dự án, quản lý task và module, ghi biên bản họp, soạn báo giá, xử lý phản hồi khách hàng và viết báo cáo cuối ngày thay bạn. AI dùng API key của bạn nên chỉ làm được những gì chính bạn được phép.",
+      intro: "Kết nối Claude Code, Claude Desktop, Cursor… với Kairso qua MCP. AI chỉ làm được những gì bạn được phép.",
       keysTitle: "API key của bạn",
       create: "Tạo API key",
       empty: "Chưa có API key nào",
@@ -59,7 +59,7 @@ export const apiKeys = defineMessages({
   },
   en: {
     apiKeys: {
-      intro: "Connect Claude Code, Claude Desktop, Cursor… to Kairso over MCP so AI can read projects, manage tasks and modules, write meeting minutes, prepare quotes, handle customer feedback and write end-of-day reports for you. The AI uses your API key, so it can only do what you are allowed to do.",
+      intro: "Connect Claude Code, Claude Desktop, Cursor… to Kairso over MCP. The AI uses your API key, so it can only do what you are allowed to do.",
       keysTitle: "Your API keys",
       create: "Create API key",
       empty: "No API keys yet",

@@ -25,7 +25,7 @@ export const useCustomerFeedbacks = (ws: string, params: { memberId?: string } =
 
 export const useKpi = (ws: string, month: string, memberId?: string, enabled = true) =>
   useQuery({ queryKey: qk.kpi(ws, "all", { month, memberId }), queryFn: () => api.getWorkspaceKpi(ws, { month, memberId }), enabled: enabled && !!ws });
-export const useMyKpi = (ws: string, month: string) => useQuery({ queryKey: qk.kpi(ws, "me", { month }), queryFn: () => api.getWorkspaceKpiMe(ws, { month }), enabled: !!ws });
+export const useMyKpi = (ws: string, month: string, enabled = true) => useQuery({ queryKey: qk.kpi(ws, "me", { month }), queryFn: () => api.getWorkspaceKpiMe(ws, { month }), enabled: enabled && !!ws });
 export const useMemberBreakdown = (ws: string, memberId: string, month: string) =>
   useQuery({ queryKey: qk.kpi(ws, "breakdown", { memberId, month }), queryFn: () => api.getWorkspaceMemberBreakdown(ws, memberId, { month }), enabled: !!ws && !!memberId });
 export const useKpiSettings = (ws: string, enabled: boolean) => useQuery({ queryKey: qk.kpi(ws, "settings"), queryFn: () => api.getWorkspaceKpiSettings(ws), enabled: enabled && !!ws });

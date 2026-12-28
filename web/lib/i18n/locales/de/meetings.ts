@@ -74,7 +74,6 @@ const messages: Modules["meetings"] = {
   meetingPrint: {
     loading: "Protokoll wird geladen…",
     failed: "Das Protokoll konnte nicht geöffnet werden.",
-    hint: "„PDF herunterladen“ erstellt die Datei auf dem Server – in jedem Browser identisch.",
     print: "Drucken",
     title: "Besprechungsprotokoll",
     time: "Datum",
@@ -92,7 +91,6 @@ const messages: Modules["meetings"] = {
   },
   meetingList: {
     none: "Noch keine Protokolle",
-    noneDesc: "Halten Sie umgesetzte Punkte, neue Anforderungen und offene Aufgaben je Modul fest.",
     confirmDelete: "Protokoll löschen?",
     new: "Neues Protokoll",
     newTitle: "Neues Besprechungsprotokoll",

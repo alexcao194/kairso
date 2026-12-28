@@ -29,7 +29,6 @@ const messages: Modules["authPages"] = {
     welcomeBack: "Selamat datang kembali",
     createAccount: "Buat akun baru",
     loginSubtitle: "Masukkan data akun Anda untuk melanjutkan",
-    registerSubtitle: "Mulai bekerja lebih ringkas dengan Kairso hari ini",
     signIn: "Masuk",
     signUp: "Daftar",
     activeSession: "Sesi aktif",

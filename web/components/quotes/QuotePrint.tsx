@@ -114,7 +114,7 @@ export function QuotePrint({ id }: { id: string }) {
 
       <div className="mx-auto mb-4 flex w-[210mm] max-w-full items-center justify-end gap-2 px-2 print:hidden">
         <FormatSwitch />
-        <span className="mr-auto text-[12.5px] text-(--doc-muted)">{tr().quotePrint.hint}</span>
+        <span className="mr-auto" />
         <label className="flex items-center gap-1.5 text-[12.5px] text-(--doc-ink-2)">
           <input type="checkbox" checked={fit} onChange={(e) => setFit(e.target.checked)} />
           {tr().quotePrint.fitOne}

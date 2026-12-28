@@ -74,7 +74,7 @@ const messages: Modules["tasks"] = {
     save: "सेव करें",
     cancel: "रद्द करें",
     none: "अभी कोई कमेंट नहीं",
-    noneDesc: "चर्चा शुरू करें — किसी को मेंशन करने के लिए @alias लिखें।",
+    noneDesc: "किसी को मेंशन करने के लिए @alias लिखें।",
     suggestions: "सदस्यों के सुझाव",
     write: "कमेंट लिखें",
     writePh: "कमेंट लिखें… (Markdown, मेंशन के लिए @, इमेज पेस्ट करके जोड़ें)",

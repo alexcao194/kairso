@@ -2,7 +2,7 @@ import type { Modules } from "../../dict";
 
 const messages: Modules["apiKeys"] = {
   apiKeys: {
-    intro: "Hubungkan Claude Code, Claude Desktop, Cursor… ke Kairso lewat MCP agar AI bisa membaca proyek, mengelola tugas dan modul, menulis notulen rapat, menyiapkan penawaran, menangani masukan pelanggan, dan menulis laporan harian untuk Anda. AI memakai API key Anda, jadi hanya bisa melakukan apa yang diizinkan untuk Anda.",
+    intro: "Hubungkan Claude Code, Claude Desktop, Cursor… ke Kairso lewat MCP. AI memakai API key Anda, jadi hanya bisa melakukan apa yang diizinkan untuk Anda.",
     keysTitle: "API key Anda",
     create: "Buat API key",
     empty: "Belum ada API key",

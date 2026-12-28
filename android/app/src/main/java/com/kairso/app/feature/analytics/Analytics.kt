@@ -86,10 +86,12 @@ fun AnalyticsScreen(initialTab: String = "kpi") {
     val ctx = LocalContext.current
     val kpiFile = stringResource(R.string.file_kpi)
     val actions = rememberActions()
-    var tab by rememberSaveable { mutableStateOf(initialTab) }
+    var picked by rememberSaveable { mutableStateOf(initialTab) }
     var monthKey by rememberSaveable { mutableStateOf(YearMonth.now().toString()) }
     val month = YearMonth.parse(monthKey)
-    val tabs = listOf("kpi" to R.string.analytics_tab_kpi, "sheets" to R.string.analytics_tab_sheets, "tasks" to R.string.analytics_tab_tasks, "attendance" to R.string.analytics_tab_attendance)
+    val tabs = (if (ws.kpiOn) listOf("kpi" to R.string.analytics_tab_kpi, "sheets" to R.string.analytics_tab_sheets) else emptyList()) +
+        listOf("tasks" to R.string.analytics_tab_tasks, "attendance" to R.string.analytics_tab_attendance)
+    val tab = tabs.firstOrNull { it.first == picked }?.first ?: tabs.first().first
     Scaffold(
         topBar = {
             Column {
@@ -97,12 +99,12 @@ fun AnalyticsScreen(initialTab: String = "kpi") {
                     if (tab == "sheets") IconButton(onClick = {
                         actions.run { shareBytes(ctx, app.api.exportKpiPdf(ws.id, monthKey), "$kpiFile-$monthKey.pdf", "application/pdf") }
                     }) { Icon(Solar.Download, stringResource(R.string.common_export_pdf)) }
-                    else if (ws.isAdmin) IconButton(onClick = {
+                    else if (ws.isAdmin && ws.kpiOn) IconButton(onClick = {
                         actions.run { shareBytes(ctx, app.api.exportKpi(ws.id, monthKey), "$kpiFile-$monthKey.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") }
                     }) { Icon(Solar.Download, stringResource(R.string.common_export_excel)) }
                 })
                 PrimaryTabRow(selectedTabIndex = tabs.indexOfFirst { it.first == tab }, containerColor = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onSurface) {
-                    tabs.forEach { (k, l) -> KTab(tab == k, onClick = { tab = k }, text = { Text(stringResource(l)) }) }
+                    tabs.forEach { (k, l) -> KTab(tab == k, onClick = { picked = k }, text = { Text(stringResource(l)) }) }
                 }
             }
         },
@@ -292,7 +294,7 @@ fun MemberBreakdownScreen(memberId: String) {
     var monthKey by rememberSaveable { mutableStateOf(YearMonth.now().toString()) }
     val month = YearMonth.parse(monthKey)
     val data = rememberQuery(memberId, monthKey, topics = setOf(Topic.TASKS)) { app.api.getMemberBreakdown(ws.id, memberId, monthKey) }
-    val kpi = rememberQuery(memberId, monthKey) { runCatching { app.api.getKpi(ws.id, monthKey, memberId).firstOrNull() }.getOrNull() }
+    val kpi = rememberQuery(memberId, monthKey, ws.kpiOn) { if (!ws.kpiOn) null else runCatching { app.api.getKpi(ws.id, monthKey, memberId).firstOrNull() }.getOrNull() }
     Scaffold(topBar = { KTopBar(kpi.data?.memberName ?: stringResource(R.string.analytics_breakdown), subtitle = stringResource(R.string.analytics_breakdown), onBack = { nav.back() }) }, containerColor = K.colors.bg) { pad ->
         LazyColumn(Modifier.padding(pad).fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp)) {
             item { MonthSwitcher(month) { monthKey = it.toString() } }

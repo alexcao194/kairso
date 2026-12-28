@@ -74,7 +74,6 @@ const messages: Modules["meetings"] = {
   meetingPrint: {
     "loading": "正在加载会议纪要…",
     "failed": "无法打开会议纪要。",
-    "hint": "“下载 PDF”由服务器生成文件，在所有浏览器中效果一致。",
     "print": "打印",
     "title": "会议纪要",
     "time": "时间",
@@ -92,7 +91,6 @@ const messages: Modules["meetings"] = {
   },
   meetingList: {
     "none": "暂无会议纪要",
-    "noneDesc": "按模块记录已部署事项、新需求和待办工作。",
     "confirmDelete": "删除会议纪要？",
     "new": "新建纪要",
     "newTitle": "新建会议纪要",

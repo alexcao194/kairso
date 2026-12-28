@@ -74,7 +74,7 @@ const messages: Modules["tasks"] = {
     "save": "保存",
     "cancel": "取消",
     "none": "暂无评论",
-    "noneDesc": "开始讨论吧——使用 @别名 提及他人。",
+    "noneDesc": "使用 @别名 提及他人。",
     "suggestions": "成员建议",
     "write": "写评论",
     "writePh": "写评论…（支持 Markdown，@ 提及他人，可粘贴图片插入）",

@@ -61,7 +61,6 @@ const messages: Modules["dashboard"] = {
     lateTasks: "지연",
     status: "작업 상태",
     priority: "우선순위",
-    mixHint: "미완료 작업과 이번 달 완료된 작업을 현재 상태 기준으로 표시합니다.",
     projects: "프로젝트별",
     modules: "모듈별",
     noModule: "모듈 없음",

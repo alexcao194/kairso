@@ -46,7 +46,7 @@ const messages: Modules["org"] = {
     viewOnly: "Vous êtes en lecture seule.",
     saved: "Enregistré",
     customRoles: "Rôles personnalisés",
-    customRolesDesc: "Nommez les rôles selon votre organisation (Comptable, Chef d’équipe…). Une personne peut en avoir plusieurs ; les autorisations d’un rôle s’ajoutent à celles de son rôle intégré.",
+    customRolesDesc: "Une personne peut en avoir plusieurs ; les autorisations d’un rôle s’ajoutent à celles de son rôle intégré.",
     newRole: "Nouveau rôle",
     editRole: "Modifier le rôle",
     roleName: "Nom du rôle",

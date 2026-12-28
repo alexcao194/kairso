@@ -149,7 +149,6 @@
     <string name="nav_section_workspace">Workspace</string>
     <string name="nav_section_business">Bisnis</string>
     <string name="ws_choose">Pilih workspace</string>
-    <string name="ws_choose_hint">Workspace menampung proyek, anggota, dan pengaturan tim Anda.</string>
     <string name="ws_create">Buat workspace</string>
     <string name="ws_create_hint">Beri nama workspace Anda</string>
     <string name="ws_create_sample">Tambahkan data contoh</string>
@@ -601,6 +600,8 @@
     <string name="settings_labels">Label tugas</string>
     <string name="settings_attendance">Absensi</string>
     <string name="settings_work_week">Minggu kerja</string>
+    <string name="settings_features">Fitur</string>
+    <string name="settings_payroll_needs_kpi">Gaji dihitung dari KPI, jadi mengaktifkan penggajian juga mengaktifkan KPI.</string>
     <string name="settings_kpi">KPI</string>
     <string name="settings_files">File</string>
     <string name="settings_quotes">Penawaran</string>
@@ -802,7 +803,7 @@
     <string name="payroll_provisional">Sementara. Jam hadir dan KPI masih berubah hingga bulan ditutup.</string>
     <string name="payroll_no_salary">Gaji Anda belum diatur. Hubungi pengelola penggajian di perusahaan Anda.</string>
     <string name="bank_accounts">Rekening bank</string>
-    <string name="bank_hint">Semua orang di workspace bisa melihatnya di profil Anda. Hanya Anda yang bisa mengeditnya. Gaji dikirim ke rekening utama.</string>
+    <string name="bank_hint">Semua orang di workspace bisa melihatnya di profil Anda.</string>
     <string name="bank_empty">Tambahkan rekening untuk menerima gaji.</string>
     <string name="bank_add">Tambah rekening</string>
     <string name="bank_name">Bank</string>

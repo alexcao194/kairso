@@ -36,7 +36,7 @@ export default function InitiativesPage() {
 }
 
 function Initiatives() {
-  const { workspaceId, can } = useWorkspace();
+  const { workspaceId, can, kpiOn } = useWorkspace();
   const canManagePerformance = can("performance.manage");
   const { user } = useAuth();
   const toast = useToast();
@@ -57,7 +57,7 @@ function Initiatives() {
         <Button size="sm" variant="primary" onClick={() => setEdit("new")}><IconPlus size={13} /> {tr().initiatives.propose}</Button>
       </div>
       {q.isLoading ? <SkeletonRows rows={5} height={72} /> : q.isError ? <ErrorState error={q.error} onRetry={() => q.refetch()} /> : list.length === 0 ? (
-        <EmptyState icon={<IconBulb size={28} />} title={tr().initiatives.none} description={tr().initiatives.noneDesc} className="py-12" />
+        <EmptyState icon={<IconBulb size={28} />} title={tr().initiatives.none} description={kpiOn ? tr().initiatives.noneDesc : undefined} className="py-12" />
       ) : (
         <ul className="overflow-hidden bleed border-t border-line">
           {list.map((i) => (

@@ -52,7 +52,6 @@ const messages: Modules["git"] = {
     notConnected: "Aucun dépôt",
 
     sectionTitle: "Intégration Git",
-    sectionIntro: "Liez ce projet à un dépôt GitLab ou GitHub pour voir les commits, merge/pull requests et pipelines sur chaque tâche.",
     provider: "Hébergé sur",
     providerHint: "Détecté d’après l’URL pour github.com et gitlab.com. Choisissez-le vous-même pour les serveurs auto-hébergés ou GitHub Enterprise.",
     repoUrl: "URL du dépôt (HTTPS ou SSH)",

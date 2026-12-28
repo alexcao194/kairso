@@ -21,10 +21,10 @@ UPDATE kpi_closings SET
 WHERE workspace_id = sqlc.arg(workspace_id) AND member_id = sqlc.arg(member_id) AND month = sqlc.arg(month);
 
 -- name: ListWorkspacesToCloseKPI :many
--- Workspaces with a member whose KPI of the month is not closed since the month ended.
+-- Workspaces using KPI with a member whose KPI of the month is not closed since the month ended.
 SELECT DISTINCT wu.workspace_id
 FROM workspace_users wu
-JOIN workspaces w ON w.id = wu.workspace_id AND w.deleted_at IS NULL AND w.created_at < sqlc.arg(month_end)::timestamptz
+JOIN workspaces w ON w.id = wu.workspace_id AND w.deleted_at IS NULL AND w.kpi_enabled AND w.created_at < sqlc.arg(month_end)::timestamptz
 JOIN users u ON u.id = wu.user_id AND u.deleted_at IS NULL AND u.created_at < sqlc.arg(month_end)::timestamptz
 WHERE NOT EXISTS (
     SELECT 1 FROM kpi_closings c

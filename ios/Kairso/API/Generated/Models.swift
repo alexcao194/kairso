@@ -6019,12 +6019,17 @@ struct UpdateWorkspaceRequest: Codable, Hashable, Sendable {
     var avatar: String?
     /// BrandColor is #RRGGBB; send "" to reset to the default theme.
     var brandColor: String?
+    /// KPIEnabled and PayrollEnabled turn the features on. Pay is computed from KPI: turning payroll on turns KPI on, turning KPI off turns payroll off.
+    var kpiEnabled: Bool?
     var name: String?
+    var payrollEnabled: Bool?
 
-    init(avatar: String? = nil, brandColor: String? = nil, name: String? = nil) {
+    init(avatar: String? = nil, brandColor: String? = nil, kpiEnabled: Bool? = nil, name: String? = nil, payrollEnabled: Bool? = nil) {
         self.avatar = avatar
         self.brandColor = brandColor
+        self.kpiEnabled = kpiEnabled
         self.name = name
+        self.payrollEnabled = payrollEnabled
     }
 }
 
@@ -6702,16 +6707,21 @@ struct WorkspaceResponse: Codable, Hashable, Sendable {
     var createdAt: String?
     var createdById: String?
     var id: String?
+    /// KPIEnabled and PayrollEnabled are off until turned on in the settings.
+    var kpiEnabled: Bool?
     var name: String?
+    var payrollEnabled: Bool?
     var updatedAt: String?
 
-    init(avatar: String? = nil, brandColor: String? = nil, createdAt: String? = nil, createdById: String? = nil, id: String? = nil, name: String? = nil, updatedAt: String? = nil) {
+    init(avatar: String? = nil, brandColor: String? = nil, createdAt: String? = nil, createdById: String? = nil, id: String? = nil, kpiEnabled: Bool? = nil, name: String? = nil, payrollEnabled: Bool? = nil, updatedAt: String? = nil) {
         self.avatar = avatar
         self.brandColor = brandColor
         self.createdAt = createdAt
         self.createdById = createdById
         self.id = id
+        self.kpiEnabled = kpiEnabled
         self.name = name
+        self.payrollEnabled = payrollEnabled
         self.updatedAt = updatedAt
     }
 }

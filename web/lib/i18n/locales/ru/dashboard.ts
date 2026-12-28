@@ -62,7 +62,6 @@ const messages: Modules["dashboard"] = {
     lateTasks: "С опозданием",
     status: "Статусы задач",
     priority: "Приоритет",
-    mixHint: "Открытые задачи и задачи, выполненные в этом месяце, по текущему статусу.",
     projects: "По проектам",
     modules: "По модулям",
     noModule: "Без модуля",

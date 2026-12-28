@@ -29,7 +29,6 @@ const messages: Modules["authPages"] = {
     welcomeBack: "Te damos la bienvenida de nuevo",
     createAccount: "Crea una cuenta nueva",
     loginSubtitle: "Introduce los datos de tu cuenta para continuar",
-    registerSubtitle: "Empieza hoy a trabajar de forma más ágil con Kairso",
     signIn: "Iniciar sesión",
     signUp: "Registrarse",
     activeSession: "Sesión activa",

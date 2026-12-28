@@ -66,7 +66,6 @@ const messages: Modules["project2"] = {
     table: "Tabel",
     create: "Buat modul",
     none: "Proyek ini belum punya modul",
-    noneDesc: "Modul mengelompokkan tugas menjadi hasil kerja yang lebih besar, dibagi menjadi sprint pendek hingga tanggal rilis.",
     createFirst: "Buat modul pertama",
     noStart: "Modul belum punya tanggal mulai",
     noStartDesc: "Tambahkan sprint atau atur tanggal mulai agar modul tampil di timeline.",

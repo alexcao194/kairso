@@ -117,7 +117,7 @@ function Board({ token }: { token: string }) {
               <Select small aria-label={tr().publicFb.filterStatus} className="w-40" value={status} onChange={(e) => setStatus(e.target.value)}><option value="">{tr().publicFb.allStatuses}</option>{FEEDBACK_STATUSES.map((s) => <option key={s} value={s}>{FEEDBACK_STATUS_LABEL[s]}</option>)}</Select>
               <Select small aria-label={tr().publicFb.filterType} className="w-36" value={type} onChange={(e) => setType(e.target.value)}><option value="">{tr().publicFb.allTypes}</option>{FEEDBACK_TYPES.map((t) => <option key={t} value={t}>{FEEDBACK_TYPE_LABEL[t]}</option>)}</Select>
             </div>
-            {list.isLoading ? <Skeleton className="h-64" /> : items.length === 0 ? <EmptyState icon={<IconChat size={28} />} title={tr().publicFb.none} description={tr().publicFb.noneDesc} className="py-14" /> : (
+            {list.isLoading ? <Skeleton className="h-64" /> : items.length === 0 ? <EmptyState icon={<IconChat size={28} />} title={tr().publicFb.none} className="py-14" /> : (
               <ul className="flex flex-col gap-3">
                 {items.map((f) => (
                   <li key={f.id} className="py-2">

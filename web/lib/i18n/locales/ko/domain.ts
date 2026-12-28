@@ -13,9 +13,9 @@ const messages: Modules["domain"] = {
   },
   meeting: {
     deployed: "배포된 항목",
-    deployedHint: "완료된 작업입니다. 시스템에 업데이트되면 체크하세요.",
+    deployedHint: "시스템에 업데이트되면 체크하세요.",
     planned: "구현할 항목",
-    plannedHint: "앞으로 할 작업입니다. 작업을 만들어 담당자와 마감일을 지정하세요.",
+    plannedHint: "작업을 만들어 담당자와 마감일을 지정하세요.",
     backlog: "백로그",
     backlogHint: "기록만 하고 아직 계획하지 않은 항목입니다.",
     content: "내용",

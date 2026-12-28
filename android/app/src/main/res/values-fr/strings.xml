@@ -149,7 +149,6 @@
     <string name="nav_section_workspace">Espace de travail</string>
     <string name="nav_section_business">Commercial</string>
     <string name="ws_choose">Choisir un espace de travail</string>
-    <string name="ws_choose_hint">Les espaces de travail regroupent les projets, les membres et les paramètres de votre équipe.</string>
     <string name="ws_create">Créer un espace de travail</string>
     <string name="ws_create_hint">Nommez votre espace de travail</string>
     <string name="ws_create_sample">Ajouter des données d’exemple</string>
@@ -607,6 +606,8 @@
     <string name="settings_labels">Étiquettes des tâches</string>
     <string name="settings_attendance">Pointage</string>
     <string name="settings_work_week">Semaine de travail</string>
+    <string name="settings_features">Fonctionnalités</string>
+    <string name="settings_payroll_needs_kpi">La paie dépend des KPI : l’activer active aussi les KPI.</string>
     <string name="settings_kpi">KPI</string>
     <string name="settings_files">Fichiers</string>
     <string name="settings_quotes">Devis</string>
@@ -822,7 +823,7 @@
     <string name="payroll_provisional">Provisoire. Les heures et les KPI évoluent encore jusqu’à la clôture du mois.</string>
     <string name="payroll_no_salary">Aucun salaire n’a encore été défini pour vous. Adressez-vous à la personne qui gère la paie.</string>
     <string name="bank_accounts">Comptes bancaires</string>
-    <string name="bank_hint">Tous les membres de l’espace de travail peuvent les voir sur votre profil. Vous seul pouvez les modifier. Votre paie est versée sur le compte principal.</string>
+    <string name="bank_hint">Tous les membres de l’espace de travail peuvent les voir sur votre profil.</string>
     <string name="bank_empty">Ajoutez un compte pour être payé.</string>
     <string name="bank_add">Ajouter un compte</string>
     <string name="bank_name">Banque</string>

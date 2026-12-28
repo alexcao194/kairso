@@ -74,7 +74,7 @@ const messages: Modules["tasks"] = {
     save: "저장",
     cancel: "취소",
     none: "아직 댓글이 없습니다",
-    noneDesc: "대화를 시작해 보세요. @별칭으로 다른 사람을 멘션할 수 있습니다.",
+    noneDesc: "@별칭으로 다른 사람을 멘션할 수 있습니다.",
     suggestions: "멤버 추천",
     write: "댓글 작성",
     writePh: "댓글 작성… (Markdown, @로 멘션, 이미지를 붙여넣어 삽입)",

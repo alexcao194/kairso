@@ -66,7 +66,6 @@ const messages: Modules["project2"] = {
     table: "표",
     create: "새 모듈",
     none: "이 프로젝트에는 아직 모듈이 없습니다",
-    noneDesc: "모듈은 작업을 더 큰 결과물로 묶고, 릴리스일까지 짧은 스프린트로 나눕니다.",
     createFirst: "첫 모듈 만들기",
     noStart: "시작일이 있는 모듈이 없습니다",
     noStartDesc: "스프린트를 추가하거나 시작일을 설정하면 타임라인에 모듈이 표시됩니다.",

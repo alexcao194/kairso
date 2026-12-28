@@ -50,7 +50,7 @@ func TestKPISheetSigning(t *testing.T) {
 		return one(`INSERT INTO users (name, alias, firebase_uid) VALUES ($1, $2, $3) RETURNING id`, name, string([]rune(name)[:2])+suffix, name+suffix)
 	}
 	boss, director, head, staff, other := user("Nguyễn Văn Chủ"), user("Trần Thị Giám Đốc"), user("Lê Trưởng Phòng"), user("Phạm Nhân Viên"), user("Đỗ Người Ngoài")
-	ws := one(`INSERT INTO workspaces (name, created_by_id) VALUES ('KPI test', $1) RETURNING id`, boss)
+	ws := one(`INSERT INTO workspaces (name, created_by_id, kpi_enabled) VALUES ('KPI test', $1, true) RETURNING id`, boss)
 	for id, role := range map[string]string{boss: "holder", director: "member", head: "member", staff: "member", other: "member"} {
 		if _, err := pool.Exec(ctx, `INSERT INTO workspace_users (workspace_id, user_id, role) VALUES ($1, $2, $3::workspace_role)`, ws, id, role); err != nil {
 			t.Fatal(err)

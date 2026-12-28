@@ -44,7 +44,7 @@ const messages: Modules["org"] = {
     viewOnly: "보기만 가능합니다.",
     saved: "저장했습니다",
     customRoles: "사용자 지정 역할",
-    customRolesDesc: "조직에 맞게 역할 이름을 정하세요(회계 담당, 팀장…). 한 사람이 여러 역할을 가질 수 있으며, 역할의 권한은 기본 역할에 더해집니다.",
+    customRolesDesc: "한 사람이 여러 역할을 가질 수 있으며, 역할의 권한은 기본 역할에 더해집니다.",
     newRole: "새 역할",
     editRole: "역할 수정",
     roleName: "역할 이름",

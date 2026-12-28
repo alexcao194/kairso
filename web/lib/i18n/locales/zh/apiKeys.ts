@@ -2,7 +2,7 @@ import type { Modules } from "../../dict";
 
 const messages: Modules["apiKeys"] = {
   apiKeys: {
-    intro: "通过 MCP 将 Claude Code、Claude Desktop、Cursor… 连接到 Kairso，让 AI 为您读取项目、管理任务和模块、撰写会议纪要、准备报价单、处理客户反馈并填写日报。AI 使用您的 API 密钥，因此只能执行您有权执行的操作。",
+    intro: "通过 MCP 将 Claude Code、Claude Desktop、Cursor… 连接到 Kairso。AI 使用您的 API 密钥，因此只能执行您有权执行的操作。",
     keysTitle: "您的 API 密钥",
     create: "创建 API 密钥",
     empty: "暂无 API 密钥",

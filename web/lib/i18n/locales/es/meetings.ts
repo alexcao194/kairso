@@ -74,7 +74,6 @@ const messages: Modules["meetings"] = {
   meetingPrint: {
     "loading": "Cargando acta…",
     "failed": "No se pudo abrir el acta de reunión.",
-    "hint": "«Descargar PDF» genera el archivo en el servidor, igual en todos los navegadores.",
     "print": "Imprimir",
     "title": "Acta de reunión",
     "time": "Fecha",
@@ -92,7 +91,6 @@ const messages: Modules["meetings"] = {
   },
   meetingList: {
     "none": "Aún no hay actas de reunión",
-    "noneDesc": "Registra elementos implementados, nuevas solicitudes y pendientes por módulo.",
     "confirmDelete": "¿Eliminar el acta de reunión?",
     "new": "Nueva acta",
     "newTitle": "Nueva acta de reunión",

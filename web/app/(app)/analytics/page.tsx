@@ -33,16 +33,16 @@ import { monthKeyTitle } from "@/lib/domain/format";
 
 
 export default function AnalyticsPage() {
-  const { can } = useWorkspace();
+  const { can, kpiOn } = useWorkspace();
   const canViewTeam = can("attendance.view_all");
   const [tab, setTab] = useUrlState("tab", canViewTeam ? "workspace" : "mine");
   const [month, setMonth] = useUrlState("month", monthKey(new Date()));
   const [sheet, setSheet] = useUrlState("sheet");
   const tabs = [
     ...(canViewTeam
-      ? [{ value: "workspace", label: tr().system.words.workspace }, { value: "members", label: tr().analytics.members }, { value: "projects", label: tr().analytics.projects }]
+      ? [{ value: "workspace", label: tr().system.words.workspace }, ...(kpiOn ? [{ value: "members", label: tr().analytics.members }] : []), { value: "projects", label: tr().analytics.projects }]
       : [{ value: "mine", label: tr().analytics.mine }]),
-    { value: "sheets", label: tr().kpiSheet.tab },
+    ...(kpiOn ? [{ value: "sheets", label: tr().kpiSheet.tab }] : []),
   ];
   const t = tabs.some((x) => x.value === tab) ? tab : tabs[0].value;
   return (
@@ -83,13 +83,13 @@ function KpiBreakdown({ k }: { k: KPIMemberResponse }) {
 }
 
 function Mine({ month }: { month: string }) {
-  const { workspaceId } = useWorkspace();
-  const kpi = useMyKpi(workspaceId, month);
+  const { workspaceId, kpiOn } = useWorkspace();
+  const kpi = useMyKpi(workspaceId, month, kpiOn);
   const stats = useMyTaskStats(workspaceId, { month });
   return (
     <>
-      {kpi.isLoading ? <Skeleton className="h-[58px]" /> : kpi.isError ? <ErrorState error={kpi.error} onRetry={() => kpi.refetch()} /> : kpi.data && <KpiBreakdown k={kpi.data} />}
-      {kpi.data && (
+      {!kpiOn ? null : kpi.isLoading ? <Skeleton className="h-[58px]" /> : kpi.isError ? <ErrorState error={kpi.error} onRetry={() => kpi.refetch()} /> : kpi.data && <KpiBreakdown k={kpi.data} />}
+      {kpiOn && kpi.data && (
         <div><Link href={`/analytics/members/${kpi.data.memberId}?month=${month}`} className="text-[13px] font-medium text-accent-ink hover:underline">{tr().analytics.details}</Link></div>
       )}
       {stats.data && (
@@ -103,34 +103,41 @@ function Mine({ month }: { month: string }) {
 }
 
 function WorkspaceTab({ month }: { month: string }) {
+  const { kpiOn } = useWorkspace();
+  return (
+    <>
+      <MonthDashboard params={{ month }} />
+      {kpiOn && <TeamKpi month={month} />}
+    </>
+  );
+}
+
+function TeamKpi({ month }: { month: string }) {
   const { workspaceId } = useWorkspace();
   const kpi = useKpi(workspaceId, month);
   const list = [...(kpi.data ?? [])].sort((a, b) => b.totalKpi - a.totalKpi);
   const kpiRows = list.map((k) => ({ key: k.memberId, label: k.memberName, value: round1(k.totalKpi) }));
   const kpiBalance = kpiRows.length > 1 ? workloadBalance(kpiRows) : null;
   return (
-    <>
-      <MonthDashboard params={{ month }} />
-      <div className="grid grid-cols-2 gap-5 max-lg:grid-cols-1">
-        <Card title={tr().analytics.kpiByMember}>
-          {kpi.isLoading ? <Skeleton className="h-40" /> : kpi.isError ? <ErrorState error={kpi.error} onRetry={() => kpi.refetch()} /> : list.length === 0 ? <EmptyState icon={<IconChart size={26} />} title={tr().analytics.noKpi} className="py-8" /> : (
-            <div className="flex flex-col gap-3">
-              <BarList label={tr().analytics.totalKpiByMember} unit="%" rows={kpiRows} />
-              {kpiBalance && (
-                <p className="border-t border-line pt-2 text-[13px] text-ink-muted">
-                  {tr().analytics.balance(String(round1(kpiBalance.mean)), String(round1(kpiBalance.stdDev)), Math.round(kpiBalance.cv * 100), kpiBalance.cv < 0.1 ? tr().analytics.even : kpiBalance.cv < 0.25 ? tr().analytics.moderate : tr().analytics.uneven)}
-                </p>
-              )}
-            </div>
-          )}
-        </Card>
-        <Card title={tr().analytics.kpiDist}>
-          {list.length === 0 ? <EmptyState icon={<IconChart size={26} />} title={tr().analytics.noKpi} className="py-8" /> : (
-            <KpiHistogram values={list.map((k) => k.totalKpi)} />
-          )}
-        </Card>
-      </div>
-    </>
+    <div className="grid grid-cols-2 gap-5 max-lg:grid-cols-1">
+      <Card title={tr().analytics.kpiByMember}>
+        {kpi.isLoading ? <Skeleton className="h-40" /> : kpi.isError ? <ErrorState error={kpi.error} onRetry={() => kpi.refetch()} /> : list.length === 0 ? <EmptyState icon={<IconChart size={26} />} title={tr().analytics.noKpi} className="py-8" /> : (
+          <div className="flex flex-col gap-3">
+            <BarList label={tr().analytics.totalKpiByMember} unit="%" rows={kpiRows} />
+            {kpiBalance && (
+              <p className="border-t border-line pt-2 text-[13px] text-ink-muted">
+                {tr().analytics.balance(String(round1(kpiBalance.mean)), String(round1(kpiBalance.stdDev)), Math.round(kpiBalance.cv * 100), kpiBalance.cv < 0.1 ? tr().analytics.even : kpiBalance.cv < 0.25 ? tr().analytics.moderate : tr().analytics.uneven)}
+              </p>
+            )}
+          </div>
+        )}
+      </Card>
+      <Card title={tr().analytics.kpiDist}>
+        {list.length === 0 ? <EmptyState icon={<IconChart size={26} />} title={tr().analytics.noKpi} className="py-8" /> : (
+          <KpiHistogram values={list.map((k) => k.totalKpi)} />
+        )}
+      </Card>
+    </div>
   );
 }
 

@@ -96,7 +96,7 @@ function QuoteList() {
       ) : q.isError ? (
         <ErrorState error={q.error} onRetry={() => q.refetch()} />
       ) : rows.length === 0 ? (
-        <EmptyState className="flex-1" icon={<IconFile size={28} />} title={t.quotes.empty} description={t.quotes.emptyDesc} />
+        <EmptyState className="flex-1" icon={<IconFile size={28} />} title={t.quotes.empty} />
       ) : (
         <div className="min-h-0 flex-1 overflow-auto">
           <table className="w-full min-w-[900px] border-collapse text-[14px]">

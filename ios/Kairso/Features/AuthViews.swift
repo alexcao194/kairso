@@ -335,7 +335,6 @@ struct WorkspacePickerView: View {
 
     var body: some View {
         List {
-            Section { Text(L("ws_choose_hint")).font(.subheadline).foregroundStyle(K.inkMuted) }
             if let inv = invitations.data, !inv.isEmpty {
                 Section(L("ws_invitations")) {
                     ForEach(inv, id: \.id) { i in

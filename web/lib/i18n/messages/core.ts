@@ -25,7 +25,7 @@ export const core = defineMessages({
     shell: {
       loadingApp: "Đang tải Kairso…",
       noWorkspaceTitle: "Bạn chưa thuộc workspace nào",
-      noWorkspaceDesc: "Tạo workspace mới, hoặc nhờ quản trị viên mời bạn bằng alias — lời mời sẽ hiện ở bộ chuyển workspace.",
+      noWorkspaceDesc: "Tạo workspace mới, hoặc nhờ quản trị viên mời bạn bằng alias. Lời mời sẽ hiện ở bộ chuyển workspace.",
       createWorkspace: "Tạo workspace",
     },
     nav: {

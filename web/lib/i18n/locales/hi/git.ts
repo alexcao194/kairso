@@ -49,7 +49,6 @@ const messages: Modules["git"] = {
     notConnected: "रिपॉज़िटरी नहीं है",
 
     sectionTitle: "Git इंटीग्रेशन",
-    sectionIntro: "हर टास्क पर commit, merge/pull request और pipeline देखने के लिए इस प्रोजेक्ट को GitLab या GitHub रिपॉज़िटरी से जोड़ें।",
     provider: "होस्ट",
     providerHint: "github.com और gitlab.com के लिए URL से पहचाना जाता है। खुद होस्ट किए सर्वर या GitHub Enterprise के लिए खुद चुनें।",
     repoUrl: "रिपॉज़िटरी URL (HTTPS या SSH)",

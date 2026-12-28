@@ -35,7 +35,17 @@ data class WorkspaceCtx(
 ) {
     val isAdmin get() = role == "holder" || role == "admin"
     val isHolder get() = role == "holder"
-    fun can(permission: String) = role == "holder" || permission in permissions
+    /** Optional features, off by default. Payroll is computed from KPI, so it is never on alone. */
+    val kpiOn get() = workspace?.kpiEnabled == true
+    val payrollOn get() = workspace?.payrollEnabled == true
+
+    /** False for a permission that belongs to a feature the workspace has not turned on. */
+    fun permInUse(permission: String) = when (permission) {
+        "kpi.settings" -> kpiOn
+        "payroll.manage" -> payrollOn
+        else -> true
+    }
+    fun can(permission: String) = permInUse(permission) && (role == "holder" || permission in permissions)
 }
 
 val LocalWorkspace = staticCompositionLocalOf { WorkspaceCtx("") }

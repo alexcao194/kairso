@@ -3,7 +3,6 @@ import type { Modules } from "../../dict";
 const messages: Modules["jira"] = {
   jira: {
     sectionTitle: "Jira",
-    sectionIntro: "Kairso와 Jira 간에 데이터를 옮깁니다. 이슈를 작업으로 가져오거나, 프로젝트를 Jira에 가져올 수 있는 CSV 파일로 내보내세요.",
     exportTitle: "Jira로 내보내기",
     exportDesc: "Jira의 CSV 가져오기 형식에 맞춘 파일입니다. 모듈은 에픽이 되고 하위 작업은 상위 작업 아래에 유지되며 담당자, 라벨, 댓글, 첨부 파일 링크가 포함됩니다.",
     exportButton: "Jira용 CSV 다운로드",

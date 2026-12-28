@@ -15,9 +15,9 @@ const messages: Modules["domain"] = {
   },
   meeting: {
     deployed: "Éléments déployés",
-    deployedHint: "Travail terminé — cochez une fois la mise à jour effectuée dans le système.",
+    deployedHint: "Cochez une fois la mise à jour effectuée dans le système.",
     planned: "Éléments à réaliser",
-    plannedHint: "Travail à venir — créez des tâches pour désigner un assigné et une échéance.",
+    plannedHint: "Créez des tâches pour désigner un assigné et une échéance.",
     backlog: "Backlog",
     backlogHint: "Noté, pas encore planifié.",
     content: "Contenu",

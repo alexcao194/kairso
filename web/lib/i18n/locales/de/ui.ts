@@ -46,7 +46,7 @@ const messages: Modules["ui"] = {
     crashDesc: "Leider ist ein schwerwiegender Fehler aufgetreten. Bitte laden Sie die Seite neu.",
     reload: "Neu laden",
     errorTitle: "Etwas ist schiefgelaufen",
-    errorDesc: "Leider ist ein unerwarteter Fehler aufgetreten. Sie können es erneut versuchen – der Fehler wurde protokolliert und wird untersucht.",
+    errorDesc: "Leider ist ein unerwarteter Fehler aufgetreten. Sie können es erneut versuchen.",
     retry: "Erneut versuchen",
   },
   wsSwitcher: {
@@ -60,7 +60,6 @@ const messages: Modules["ui"] = {
   },
   createWs: {
     title: "Workspace erstellen",
-    desc: "Jeder Workspace hat eigene Mitglieder, Projekte und eine eigene Zeiterfassung.",
     created: (name: string) => `Workspace ${name} erstellt`,
     name: "Name des Workspace",
     placeholder: "z. B. Muster GmbH",

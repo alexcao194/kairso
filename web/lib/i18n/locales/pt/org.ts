@@ -46,7 +46,7 @@ const messages: Modules["org"] = {
     viewOnly: "Você só pode visualizar.",
     saved: "Salvo",
     customRoles: "Funções personalizadas",
-    customRolesDesc: "Nomeie funções conforme a sua organização (Contador, Líder de equipe…). Uma pessoa pode ter várias; as permissões de cada função se somam às da função padrão.",
+    customRolesDesc: "Uma pessoa pode ter várias; as permissões de cada função se somam às da função padrão.",
     newRole: "Nova função",
     editRole: "Editar função",
     roleName: "Nome da função",

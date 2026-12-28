@@ -591,10 +591,6 @@
     "Choose a workspace",
     "Chọn workspace"
   ],
-  "ws_choose_hint": [
-    "Workspaces hold your team's projects, members and settings.",
-    "Workspace chứa dự án, thành viên và cài đặt của nhóm."
-  ],
   "ws_create": [
     "Create workspace",
     "Tạo workspace"
@@ -2384,6 +2380,14 @@
     "Work week",
     "Tuần làm việc"
   ],
+  "settings_features": [
+    "Features",
+    "Tính năng"
+  ],
+  "settings_payroll_needs_kpi": [
+    "Pay is based on KPI, so turning on payroll also turns on KPI.",
+    "Lương tính theo KPI, bật Lương thì KPI cũng bật."
+  ],
   "settings_kpi": [
     "KPI",
     "KPI"
@@ -2498,7 +2502,7 @@
   ],
   "apikey_created": [
     "Copy your key now — it won't be shown again.",
-    "Hãy sao chép key ngay — key sẽ không hiển thị lại."
+    "Hãy sao chép key ngay. Key sẽ không hiển thị lại."
   ],
   "apikey_revoke": [
     "Revoke",
@@ -2817,7 +2821,7 @@
   ],
   "quote_no_modules": [
     "This project has no modules yet — pick another project",
-    "Dự án chưa có module — chọn dự án khác"
+    "Dự án chưa có module, chọn dự án khác"
   ],
   "stats_by_project": [
     "By project",
@@ -2887,7 +2891,7 @@
   ],
   "org_no_custom_roles": [
     "No custom roles yet — create them on the web under Roles & permissions.",
-    "Chưa có vai trò tuỳ chỉnh — tạo trên bản web ở mục Vai trò & quyền."
+    "Chưa có vai trò tuỳ chỉnh. Tạo trên bản web ở mục Vai trò & quyền."
   ],
   "org_roles_saved": [
     "Roles updated",
@@ -3154,8 +3158,8 @@
     "Tài khoản ngân hàng"
   ],
   "bank_hint": [
-    "Everyone in the workspace can see these on your profile. Only you can edit them. Your pay goes to the primary account.",
-    "Ai trong workspace cũng xem được trên hồ sơ của bạn. Chỉ bạn sửa được. Lương được chuyển vào tài khoản chính."
+    "Everyone in the workspace can see these accounts.",
+    "Mọi người trong workspace đều xem được các tài khoản này."
   ],
   "bank_empty": [
     "Add an account to be paid.",

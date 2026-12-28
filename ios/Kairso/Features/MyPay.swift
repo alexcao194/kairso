@@ -4,9 +4,18 @@ extension BankAccountResponse: Identifiable {}
 
 private func vnd(_ n: Int?) -> String { formatMoney(n, currency: "VND", minorUnits: 0) }
 
-/// `top`, then the user's own pay of a month and the bank accounts it goes to.
+/// `top`, then the user's own pay of a month and the bank accounts it goes to, when the workspace uses payroll.
 struct MyPayList<Top: View>: View {
     @ViewBuilder let top: () -> Top
+    @EnvironmentObject private var ws: WorkspaceContext
+
+    var body: some View {
+        if ws.payrollOn { PayList(top: top) } else { List { top() } }
+    }
+}
+
+private struct PayList<Top: View>: View {
+    let top: () -> Top
     @EnvironmentObject private var app: AppModel
     @EnvironmentObject private var ws: WorkspaceContext
     @StateObject private var pay = Query<MyPayResponse>()

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strconv"
 	"strings"
 	"time"
 
@@ -176,6 +177,7 @@ func (r *repository) UpdateWorkspace(ctx context.Context, workspaceID, callerID 
 		return nil, err
 	}
 	before := workspaceResponseFromDatabaseWorkspace(beforeRow)
+	kpi, payroll := req.features(before)
 	afterRow, err := txQueries.UpdateWorkspaceByID(ctx, database.UpdateWorkspaceByIDParams{
 		NamePresent:       req.namePresent(),
 		Name:              ptr.Value(req.Name),
@@ -183,6 +185,8 @@ func (r *repository) UpdateWorkspace(ctx context.Context, workspaceID, callerID 
 		Avatar:            ptr.Value(req.Avatar),
 		BrandColorPresent: req.brandColorPresent(),
 		BrandColor:        ptr.Value(req.BrandColor),
+		KpiEnabled:        kpi,
+		PayrollEnabled:    payroll,
 		ID:                wid,
 	})
 	if err != nil {
@@ -201,6 +205,17 @@ func (r *repository) UpdateWorkspace(ctx context.Context, workspaceID, callerID 
 	}
 	if req.brandColorPresent() {
 		if err := history.Insert(ctx, txQueries, "workspace", after.ID, callerUID, "brandColor", ptr.NonEmpty(before.BrandColor), ptr.NonEmpty(after.BrandColor)); err != nil {
+			return nil, err
+		}
+	}
+	for _, f := range []struct {
+		field    string
+		was, now bool
+	}{{"kpiEnabled", before.KPIEnabled, after.KPIEnabled}, {"payrollEnabled", before.PayrollEnabled, after.PayrollEnabled}} {
+		if f.was == f.now {
+			continue
+		}
+		if err := history.Insert(ctx, txQueries, "workspace", after.ID, callerUID, f.field, stringPtr(strconv.FormatBool(f.was)), stringPtr(strconv.FormatBool(f.now))); err != nil {
 			return nil, err
 		}
 	}

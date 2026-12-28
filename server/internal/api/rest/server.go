@@ -12,6 +12,7 @@ import (
 	"github.com/alexcao194/kairso/internal/api/rest/middleware"
 	"github.com/alexcao194/kairso/internal/config"
 	"github.com/alexcao194/kairso/internal/database"
+	"github.com/alexcao194/kairso/internal/features/access"
 	"github.com/alexcao194/kairso/internal/features/admin"
 	"github.com/alexcao194/kairso/internal/features/apikey"
 	"github.com/alexcao194/kairso/internal/features/attendance"
@@ -66,6 +67,7 @@ type Server struct {
 	attendance       *attendance.Handler
 	performance      *performance.Handler
 	payroll          *payroll.Handler
+	gate             access.Gate
 	dashboard        *dashboard.Handler
 	event            *event.Handler
 	files            *files.Handler
@@ -280,6 +282,7 @@ func NewServer(cfg config.Config, db *pgxpool.Pool) *Server {
 		attendance:       attendance.NewHandler(attendanceSettingsSvc, attendanceSvc, workScheduleSvc, attendanceStatsSvc, taskStatsSvc, workWeekSvc, checkRequestSvc, dailyReportSvc),
 		performance:      performance.NewHandler(initiativeSvc, lateLogSvc, feedbackSvc, kpiSvc),
 		payroll:          payroll.NewHandler(payrollSvc),
+		gate:             access.NewGate(database.New(db)),
 		dashboard:        dashboard.NewHandler(dashboard.NewService(db, performanceCoreSvc, attendanceCoreSvc)),
 		event:            event.NewHandler(eventSvc),
 		files:            files.NewHandler(filesSvc),
@@ -354,8 +357,8 @@ func (s *Server) setupRoutes(mux *http.ServeMux) {
 	s.projectFeedback.RegisterRoutes(apiMux, s.authMid)
 	s.taskHandler.RegisterRoutes(apiMux, s.authMid)
 	s.attendance.RegisterRoutes(apiMux, s.authMid)
-	s.performance.RegisterRoutes(apiMux, s.authMid)
-	s.payroll.RegisterRoutes(apiMux, s.authMid)
+	s.performance.RegisterRoutes(apiMux, s.authMid, s.gate)
+	s.payroll.RegisterRoutes(apiMux, s.authMid, s.gate)
 	s.dashboard.RegisterRoutes(apiMux, s.authMid)
 	s.event.RegisterRoutes(apiMux, s.authMid)
 	s.files.RegisterRoutes(apiMux, s.authMid)

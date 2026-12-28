@@ -61,7 +61,6 @@ export function NotificationSettings() {
       <div className="flex items-center gap-4 border-t border-line-row py-3.5">
         <div className="min-w-0 flex-1">
           <p className="text-[14px] font-medium text-ink">{t.ops.inApp}</p>
-          <p className="text-[13px] text-ink-muted">{t.ops.inAppHint}</p>
         </div>
         <Badge tone="success">{t.ops.active}</Badge>
       </div>
@@ -69,7 +68,6 @@ export function NotificationSettings() {
         <div className="flex items-center gap-4 border-t border-line-row py-3.5">
           <div className="min-w-0 flex-1">
             <p className="text-[14px] font-medium text-ink">{t.profilePage.push}</p>
-            <p className="text-[13px] text-ink-muted">{t.ops.pushInfo}</p>
           </div>
           <Switch label={t.profilePage.push} checked={push.on} disabled={push.busy || blocked} onChange={push.set} />
         </div>

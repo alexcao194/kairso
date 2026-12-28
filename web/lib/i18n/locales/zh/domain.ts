@@ -13,9 +13,9 @@ const messages: Modules["domain"] = {
   },
   meeting: {
     deployed: "已部署事项",
-    deployedHint: "已完成的工作——更新到系统后请勾选。",
+    deployedHint: "更新到系统后请勾选。",
     planned: "待实施事项",
-    plannedHint: "接下来要做的工作——创建任务以指定负责人和截止日期。",
+    plannedHint: "创建任务以指定负责人和截止日期。",
     backlog: "待规划",
     backlogHint: "已记录，尚未规划。",
     content: "内容",

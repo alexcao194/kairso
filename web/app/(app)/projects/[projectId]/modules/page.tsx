@@ -77,7 +77,7 @@ export default function ProjectModulesPage({ params }: { params: Promise<{ proje
       ) : q.isError ? (
         <ErrorState error={q.error} onRetry={() => q.refetch()} />
       ) : modules.length === 0 ? (
-        <EmptyState icon={<IconLayers size={28} />} title={tr().modulesPage.none} description={tr().modulesPage.noneDesc} action={<Button variant="primary" onClick={() => setForm({ module: null })}>{tr().modulesPage.createFirst}</Button>} className="flex-1" />
+        <EmptyState icon={<IconLayers size={28} />} title={tr().modulesPage.none} action={<Button variant="primary" onClick={() => setForm({ module: null })}>{tr().modulesPage.createFirst}</Button>} className="flex-1" />
       ) : view === "timeline" ? (
         <Gantt rows={rows} defaultZoom="month" empty={<EmptyState title={tr().modulesPage.noStart} description={tr().modulesPage.noStartDesc} className="flex-1" />} />
       ) : (

@@ -13,9 +13,9 @@ const messages: Modules["domain"] = {
   },
   meeting: {
     deployed: "Umgesetzte Punkte",
-    deployedHint: "Fertige Arbeiten – abhaken, sobald sie im System aktualisiert sind.",
+    deployedHint: "Abhaken, sobald sie im System aktualisiert sind.",
     planned: "Umzusetzende Punkte",
-    plannedHint: "Anstehende Arbeiten – erstellen Sie Aufgaben, um Zuständige und Fälligkeit festzulegen.",
+    plannedHint: "Erstellen Sie Aufgaben, um Zuständige und Fälligkeit festzulegen.",
     backlog: "Backlog",
     backlogHint: "Erfasst, noch nicht geplant.",
     content: "Inhalt",

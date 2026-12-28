@@ -28,7 +28,12 @@ interface WorkspaceContextType {
   role: WorkspaceRole | null;
   isHolder: boolean;
   isManager: boolean;
-  /** Whether the current user has a workspace permission (the matrix the holder set). */
+  /** Optional features, off by default. Payroll is computed from KPI, so it is never on alone. */
+  kpiOn: boolean;
+  payrollOn: boolean;
+  /** False for a permission that belongs to a feature the workspace has not turned on. */
+  permInUse: (p: string) => boolean;
+  /** Whether the current user has a workspace permission (the matrix the holder set) and its feature is on. */
   can: (p: Permission) => boolean;
   members: WorkspaceMemberResponse[];
   memberById: (userId?: string | null) => WorkspaceMemberResponse | undefined;
@@ -134,6 +139,13 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     el.textContent = css;
   }, [brandColor]);
 
+  const kpiOn = !!workspace?.kpiEnabled;
+  const payrollOn = !!workspace?.payrollEnabled;
+  const permInUse = useCallback(
+    (p: string) => (p === "kpi.settings" ? kpiOn : p === "payroll.manage" ? payrollOn : true),
+    [kpiOn, payrollOn],
+  );
+
   const value = useMemo<WorkspaceContextType>(
     () => ({
       workspaces,
@@ -143,7 +155,10 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       role,
       isHolder: role === "holder",
       isManager: role === "holder" || role === "admin",
-      can: (p) => mine.has(p),
+      kpiOn,
+      payrollOn,
+      permInUse,
+      can: (p) => permInUse(p) && mine.has(p),
       members,
       memberById: (id) => (id ? members.find((m) => m.userId === id) : undefined),
       projects,
@@ -153,7 +168,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       threadsCount: threadsCount.data?.count ?? 0,
       isLoading: enabled && wsQuery.isLoading,
     }),
-    [workspaces, workspace, workspaceId, setWorkspaceId, role, members, projects, unread.data, myCount.data, threadsCount.data, enabled, wsQuery.isLoading, mine],
+    [workspaces, workspace, workspaceId, setWorkspaceId, role, members, projects, unread.data, myCount.data, threadsCount.data, enabled, wsQuery.isLoading, mine, kpiOn, payrollOn, permInUse],
   );
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;

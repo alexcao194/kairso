@@ -75,7 +75,6 @@ export const meetings = defineMessages({
     meetingPrint: {
       "loading": "Đang tải biên bản…",
       "failed": "Không mở được biên bản họp.",
-      "hint": "“Tải PDF” tạo file trên máy chủ, giống nhau trên mọi trình duyệt.",
       "print": "In",
       "title": "Biên bản họp",
       "time": "Thời gian",
@@ -93,7 +92,6 @@ export const meetings = defineMessages({
     },
     meetingList: {
       "none": "Chưa có biên bản họp",
-      "noneDesc": "Ghi lại hạng mục đã triển khai, yêu cầu mới và việc cần làm theo từng phân hệ.",
       "confirmDelete": "Xoá biên bản họp?",
       "new": "Biên bản mới",
       "newTitle": "Biên bản họp mới",
@@ -203,7 +201,6 @@ export const meetings = defineMessages({
     meetingPrint: {
       "loading": "Loading minutes…",
       "failed": "Couldn't open the meeting minutes.",
-      "hint": "“Download PDF” builds the file on the server, the same in every browser.",
       "print": "Print",
       "title": "Meeting minutes",
       "time": "Date",
@@ -221,7 +218,6 @@ export const meetings = defineMessages({
     },
     meetingList: {
       "none": "No meeting minutes yet",
-      "noneDesc": "Record deployed items, new requests and to-dos per module.",
       "confirmDelete": "Delete meeting minutes?",
       "new": "New minutes",
       "newTitle": "New meeting minutes",

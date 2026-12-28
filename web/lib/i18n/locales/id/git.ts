@@ -54,7 +54,6 @@ const messages: Modules["git"] = {
     notConnected: "Belum ada repositori",
 
     sectionTitle: "Integrasi Git",
-    sectionIntro: "Hubungkan proyek ini ke repositori GitLab atau GitHub untuk melihat commit, merge/pull request, dan pipeline di setiap tugas.",
     provider: "Di-host di",
     providerHint: "Terdeteksi dari URL untuk github.com dan gitlab.com. Pilih sendiri untuk server self-hosted atau GitHub Enterprise.",
     repoUrl: "URL repositori (HTTPS atau SSH)",

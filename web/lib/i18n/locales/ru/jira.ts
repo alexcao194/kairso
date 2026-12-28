@@ -10,7 +10,6 @@ const sprints = (n: number) => `${n} ${pl(n, "спринт", "спринта", "
 const messages: Modules["jira"] = {
   jira: {
     sectionTitle: "Jira",
-    sectionIntro: "Переносите данные между Kairso и Jira: импортируйте issue как задачи или экспортируйте проект в CSV-файл для импорта в Jira.",
     exportTitle: "Экспорт в Jira",
     exportDesc: "CSV-файл в формате импортёра Jira: модули становятся эпиками, подзадачи остаются под родительскими задачами, вместе с исполнителями, метками, комментариями и ссылками на вложения.",
     exportButton: "Скачать CSV для Jira",

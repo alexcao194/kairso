@@ -61,7 +61,6 @@ const messages: Modules["dashboard"] = {
     lateTasks: "逾期",
     status: "任务状态",
     priority: "优先级",
-    mixHint: "未完成的任务和本月完成的任务，按其当前状态统计。",
     projects: "按项目",
     modules: "按模块",
     noModule: "无模块",

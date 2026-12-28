@@ -17,7 +17,7 @@ export const ui = defineMessages({
       unassigned: "Chưa giao cho ai",
       itemsCount: (n: number) => `${n} mục`,
       breadcrumb: "Đường dẫn",
-      offline: "Bạn đang ngoại tuyến — dữ liệu có thể đã cũ, các thay đổi sẽ không được lưu.",
+      offline: "Bạn đang ngoại tuyến. Dữ liệu có thể đã cũ, các thay đổi sẽ không được lưu.",
       themeLight: "Chuyển sang giao diện sáng",
       themeDark: "Chuyển sang giao diện tối",
       saveShortcut: "Lưu (Ctrl/⌘+Enter)",
@@ -25,7 +25,7 @@ export const ui = defineMessages({
       noData: "không có dữ liệu",
       uploadUrlFailed: "Không tạo được đường dẫn tải lên",
       uploadFailed: (status: number) => `Tải file lên thất bại (${status})`,
-      workspaceLinkReadonly: "Link workspace không sửa được — hãy xoá rồi tạo lại",
+      workspaceLinkReadonly: "Link workspace không sửa được, hãy xoá rồi tạo lại",
       overdue: "Quá hạn",
       lateDays: (n: number) => `trễ ${n} ngày`,
       today: "Hôm nay",
@@ -47,7 +47,7 @@ export const ui = defineMessages({
       crashDesc: "Rất tiếc, có lỗi nghiêm trọng xảy ra. Vui lòng tải lại trang.",
       reload: "Tải lại",
       errorTitle: "Đã xảy ra lỗi",
-      errorDesc: "Rất tiếc, có lỗi ngoài ý muốn xảy ra. Bạn có thể thử lại, lỗi sẽ được ghi nhận để chúng tôi kiểm tra.",
+      errorDesc: "Có lỗi xảy ra. Vui lòng thử lại.",
       retry: "Thử lại",
     },
     wsSwitcher: {
@@ -61,7 +61,6 @@ export const ui = defineMessages({
     },
     createWs: {
       title: "Tạo workspace",
-      desc: "Mỗi workspace có thành viên, dự án và chấm công riêng.",
       created: (name: string) => `Đã tạo workspace ${name}`,
       name: "Tên workspace",
       placeholder: "VD: Công ty ABC",
@@ -146,7 +145,7 @@ export const ui = defineMessages({
       crashDesc: "Sorry, a critical error occurred. Please reload the page.",
       reload: "Reload",
       errorTitle: "Something went wrong",
-      errorDesc: "Sorry, an unexpected error occurred. You can try again — the error has been logged for us to look into.",
+      errorDesc: "An unexpected error occurred. Please try again.",
       retry: "Try again",
     },
     wsSwitcher: {
@@ -160,7 +159,6 @@ export const ui = defineMessages({
     },
     createWs: {
       title: "Create workspace",
-      desc: "Each workspace has its own members, projects and attendance.",
       created: (name: string) => `Created workspace ${name}`,
       name: "Workspace name",
       placeholder: "e.g. Acme Inc.",

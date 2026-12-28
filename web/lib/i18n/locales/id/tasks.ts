@@ -74,7 +74,7 @@ const messages: Modules["tasks"] = {
     save: "Simpan",
     cancel: "Batal",
     none: "Belum ada komentar",
-    noneDesc: "Mulai diskusi — gunakan @alias untuk menyebut seseorang.",
+    noneDesc: "Gunakan @alias untuk menyebut seseorang.",
     suggestions: "Saran anggota",
     write: "Tulis komentar",
     writePh: "Tulis komentar… (Markdown, @ untuk menyebut, tempel gambar untuk menyisipkan)",

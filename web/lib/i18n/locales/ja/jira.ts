@@ -3,7 +3,6 @@ import type { Modules } from "../../dict";
 const messages: Modules["jira"] = {
   jira: {
     sectionTitle: "Jira",
-    sectionIntro: "Jiraとの間でデータを移行します。課題をタスクとしてインポートするか、プロジェクトをCSVファイルに出力してJiraにインポートできます。",
     exportTitle: "Jiraへエクスポート",
     exportDesc: "JiraのCSVインポーターに対応した形式のCSVファイルです。モジュールはエピックになり、サブタスクは親タスクの下に入ります。担当者、ラベル、コメント、添付ファイルのリンクも含まれます。",
     exportButton: "Jira用CSVをダウンロード",

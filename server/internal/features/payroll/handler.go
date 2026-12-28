@@ -6,6 +6,7 @@ import (
 	"strconv"
 
 	"github.com/alexcao194/kairso/internal/api/rest/middleware"
+	"github.com/alexcao194/kairso/internal/features/access"
 	"github.com/alexcao194/kairso/pkg/httpx"
 )
 
@@ -13,21 +14,22 @@ type Handler struct{ svc *Service }
 
 func NewHandler(svc *Service) *Handler { return &Handler{svc: svc} }
 
-func (h *Handler) RegisterRoutes(mux *http.ServeMux, authMid *middleware.AuthMiddleware) {
+func (h *Handler) RegisterRoutes(mux *http.ServeMux, authMid *middleware.AuthMiddleware, gate access.Gate) {
+	on := func(next http.HandlerFunc) http.HandlerFunc { return gate.Require(access.FeaturePayroll, next) }
 	const base = "/v1/workspaces/{workspaceId}"
-	mux.HandleFunc("GET "+base+"/payroll", authMid.Handle(h.GetMonth))
-	mux.HandleFunc("GET "+base+"/payroll/me", authMid.Handle(h.GetMine))
-	mux.HandleFunc("GET "+base+"/payroll/export", authMid.Handle(h.Export))
-	mux.HandleFunc("PUT "+base+"/payroll/settings", authMid.Handle(h.UpdateSettings))
-	mux.HandleFunc("GET "+base+"/payroll/members/{memberId}/salaries", authMid.Handle(h.ListSalaries))
-	mux.HandleFunc("PUT "+base+"/payroll/members/{memberId}/salaries", authMid.Handle(h.SetSalary))
-	mux.HandleFunc("DELETE "+base+"/payroll/members/{memberId}/salaries/{fromMonth}", authMid.Handle(h.DeleteSalary))
-	mux.HandleFunc("PUT "+base+"/payroll/members/{memberId}/note", authMid.Handle(h.SetNote))
-	mux.HandleFunc("GET "+base+"/payroll/members/{memberId}/bank-accounts", authMid.Handle(h.ListMemberBankAccounts))
-	mux.HandleFunc("GET "+base+"/bank-accounts", authMid.Handle(h.ListMyBankAccounts))
-	mux.HandleFunc("POST "+base+"/bank-accounts", authMid.Handle(h.CreateBankAccount))
-	mux.HandleFunc("PUT "+base+"/bank-accounts/{accountId}", authMid.Handle(h.UpdateBankAccount))
-	mux.HandleFunc("DELETE "+base+"/bank-accounts/{accountId}", authMid.Handle(h.DeleteBankAccount))
+	mux.HandleFunc("GET "+base+"/payroll", authMid.Handle(on(h.GetMonth)))
+	mux.HandleFunc("GET "+base+"/payroll/me", authMid.Handle(on(h.GetMine)))
+	mux.HandleFunc("GET "+base+"/payroll/export", authMid.Handle(on(h.Export)))
+	mux.HandleFunc("PUT "+base+"/payroll/settings", authMid.Handle(on(h.UpdateSettings)))
+	mux.HandleFunc("GET "+base+"/payroll/members/{memberId}/salaries", authMid.Handle(on(h.ListSalaries)))
+	mux.HandleFunc("PUT "+base+"/payroll/members/{memberId}/salaries", authMid.Handle(on(h.SetSalary)))
+	mux.HandleFunc("DELETE "+base+"/payroll/members/{memberId}/salaries/{fromMonth}", authMid.Handle(on(h.DeleteSalary)))
+	mux.HandleFunc("PUT "+base+"/payroll/members/{memberId}/note", authMid.Handle(on(h.SetNote)))
+	mux.HandleFunc("GET "+base+"/payroll/members/{memberId}/bank-accounts", authMid.Handle(on(h.ListMemberBankAccounts)))
+	mux.HandleFunc("GET "+base+"/bank-accounts", authMid.Handle(on(h.ListMyBankAccounts)))
+	mux.HandleFunc("POST "+base+"/bank-accounts", authMid.Handle(on(h.CreateBankAccount)))
+	mux.HandleFunc("PUT "+base+"/bank-accounts/{accountId}", authMid.Handle(on(h.UpdateBankAccount)))
+	mux.HandleFunc("DELETE "+base+"/bank-accounts/{accountId}", authMid.Handle(on(h.DeleteBankAccount)))
 }
 
 func writeErr(w http.ResponseWriter, err error) {

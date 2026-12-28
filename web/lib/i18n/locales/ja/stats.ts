@@ -71,7 +71,6 @@ const messages: Modules["stats"] = {
     filterType: "種類で絞り込み",
     allTypes: "すべての種類",
     none: "フィードバックはまだありません",
-    noneDesc: "最初のご意見をお寄せください。",
     image: "添付画像",
     loadMore: "さらに読み込む",
     publicNote: "フィードバックはこのページで公開されます。",

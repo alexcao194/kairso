@@ -13,7 +13,7 @@ export const adminDoc = defineMessages({
       signWet: "In ra ký tay",
       place: "Địa danh",
       placePh: "VD: Hà Nội",
-      notSigned: "Chưa ký trong phần mềm — ô ký sẽ để trống.",
+      notSigned: "Chưa ký trong phần mềm, ô ký sẽ để trống.",
       downloadPdf: "Tải PDF",
       downloadExcel: "Tải Excel",
       nation: "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM",

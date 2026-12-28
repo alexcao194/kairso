@@ -72,7 +72,7 @@ function countPeople(tree: Tree, id: string): number {
 }
 
 export function OrgChart() {
-  const { workspaceId, can } = useWorkspace();
+  const { workspaceId, can, kpiOn } = useWorkspace();
   const canEdit = can("org.manage");
   const chart = useOrgChart(workspaceId);
   const { members } = useAcceptedMembers(workspaceId);
@@ -152,7 +152,7 @@ export function OrgChart() {
         <Card
           node={n}
           member={n.userId ? memberById.get(n.userId) : undefined}
-          signers={unitSigners(n, memberById)}
+          signers={kpiOn ? unitSigners(n, memberById) : []}
           roles={roles}
           held={n.userId ? heldBy.get(n.userId) : undefined}
           peopleCount={n.kind === "unit" ? countPeople(tree, n.id) : kids.length}
@@ -422,7 +422,7 @@ function AddNodeModal({ kind, parentId, tree, memberById, roles, heldBy, unplace
   unplaced: WorkspaceMemberResponse[];
   onClose: () => void;
 }) {
-  const { workspaceId } = useWorkspace();
+  const { workspaceId, kpiOn } = useWorkspace();
   const m = useOrgChartMutations(workspaceId);
   const roleM = useRoleMutations(workspaceId);
   const t = tr().org;
@@ -474,7 +474,7 @@ function AddNodeModal({ kind, parentId, tree, memberById, roles, heldBy, unplace
           userId && <PersonRolesField target={memberById.get(userId)} roles={roles} value={chosen} onChange={setPicked} onCreate={() => setCreating(true)} />
         )}
         <Field label={t.parent}>{(p) => <ParentSelect id={p.id} value={parent} onChange={setParent} tree={tree} memberById={memberById} />}</Field>
-        {kind === "unit" && <KpiSignersFields tree={tree} parentId={parent} memberById={memberById} controller={controller} approver={approver} onController={setController} onApprover={setApprover} />}
+        {kind === "unit" && kpiOn && <KpiSignersFields tree={tree} parentId={parent} memberById={memberById} controller={controller} approver={approver} onController={setController} onApprover={setApprover} />}
         {kind === "unit" && (
           <div className="flex flex-col gap-1.5"><span className="text-[13px] font-medium text-ink-2">{t.color}</span><HuePicker value={color} onChange={setColor} label={t.color} /></div>
         )}
@@ -492,7 +492,7 @@ function EditNodeModal({ node, tree, memberById, roles, heldBy, onClose }: {
   heldBy: Map<string, string[]>;
   onClose: () => void;
 }) {
-  const { workspaceId } = useWorkspace();
+  const { workspaceId, kpiOn } = useWorkspace();
   const m = useOrgChartMutations(workspaceId);
   const roleM = useRoleMutations(workspaceId);
   const held = (node.userId && heldBy.get(node.userId)) || [];
@@ -543,7 +543,7 @@ function EditNodeModal({ node, tree, memberById, roles, heldBy, onClose }: {
           <PersonRolesField target={member} roles={roles} value={chosen} onChange={setPicked} onCreate={() => setCreating(true)} />
         )}
         <Field label={t.parent}>{(p) => <ParentSelect id={p.id} value={parent} onChange={setParent} tree={tree} memberById={memberById} exclude={exclude} />}</Field>
-        {isUnit && <KpiSignersFields tree={tree} parentId={parent} memberById={memberById} controller={controller} approver={approver} onController={setController} onApprover={setApprover} />}
+        {isUnit && kpiOn && <KpiSignersFields tree={tree} parentId={parent} memberById={memberById} controller={controller} approver={approver} onController={setController} onApprover={setApprover} />}
         {isUnit && (
           <div className="flex flex-col gap-1.5"><span className="text-[13px] font-medium text-ink-2">{t.color}</span><HuePicker value={color} onChange={setColor} label={t.color} /></div>
         )}

@@ -74,7 +74,7 @@ const messages: Modules["tasks"] = {
     save: "保存",
     cancel: "キャンセル",
     none: "コメントはまだありません",
-    noneDesc: "会話を始めましょう。@エイリアスでメンションできます。",
+    noneDesc: "@エイリアスでメンションできます。",
     suggestions: "メンバーの候補",
     write: "コメントを書く",
     writePh: "コメントを書く…（Markdown、@でメンション、画像を貼り付けて挿入）",

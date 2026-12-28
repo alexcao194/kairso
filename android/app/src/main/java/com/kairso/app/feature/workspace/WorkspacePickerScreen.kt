@@ -90,9 +90,6 @@ fun WorkspacePickerScreen(currentId: String? = null, onBack: (() -> Unit)? = nul
         containerColor = K.colors.bg,
     ) { pad ->
         LazyColumn(Modifier.fillMaxSize().padding(pad), contentPadding = PaddingValues(bottom = 96.dp)) {
-            item {
-                Text(stringResource(R.string.ws_choose_hint), color = K.colors.inkMuted, modifier = Modifier.padding(16.dp))
-            }
             val inv = invitations.data.orEmpty()
             if (inv.isNotEmpty()) {
                 item { SectionHeader(stringResource(R.string.ws_invitations), count = inv.size) }

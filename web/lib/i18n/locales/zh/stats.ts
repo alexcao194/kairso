@@ -71,7 +71,6 @@ const messages: Modules["stats"] = {
     "filterType": "按类型筛选",
     "allTypes": "全部类型",
     "none": "暂无反馈",
-    "noneDesc": "来第一个分享您的想法吧。",
     "image": "附图",
     "loadMore": "加载更多",
     "publicNote": "您的反馈将公开显示在此页面上。",

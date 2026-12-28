@@ -46,7 +46,7 @@ const messages: Modules["org"] = {
     viewOnly: "Sie haben nur Lesezugriff.",
     saved: "Gespeichert",
     customRoles: "Eigene Rollen",
-    customRolesDesc: "Benennen Sie Rollen passend zu Ihrer Organisation (Buchhaltung, Teamleitung…). Eine Person kann mehrere haben; ihre Berechtigungen ergänzen die Standardrolle.",
+    customRolesDesc: "Eine Person kann mehrere haben; ihre Berechtigungen ergänzen die Standardrolle.",
     newRole: "Neue Rolle",
     editRole: "Rolle bearbeiten",
     roleName: "Name der Rolle",

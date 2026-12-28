@@ -73,7 +73,7 @@ export const calendar1 = defineMessages({
     schedWeek: {
       "savedDefault": "Đã lưu lịch mặc định của bạn",
       "savedForMember": "Đã lưu lịch cho thành viên",
-      "submitted": "Đã gửi đăng ký lịch — chờ quản lý duyệt",
+      "submitted": "Đã gửi đăng ký lịch, chờ quản lý duyệt",
       "prevWeek": "Tuần trước",
       "nextWeek": "Tuần sau",
       "thisWeek": "Tuần này",

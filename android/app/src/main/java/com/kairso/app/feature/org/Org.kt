@@ -266,7 +266,7 @@ private fun ChartTab(
                     member = byUser[n.userId], roles = held[n.userId].orEmpty(),
                     people = if (n.kind == "unit") tree.people(id) else 0,
                     reports = tree.kids(id).size,
-                    signers = listOfNotNull(
+                    signers = if (!ws.kpiOn) emptyList() else listOfNotNull(
                         byUser[n.kpiControllerId]?.userName?.let { stringResource(R.string.org_kpi_controller, it) },
                         byUser[n.kpiApproverId]?.userName?.let { stringResource(R.string.org_kpi_approver, it) },
                     ),

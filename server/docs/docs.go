@@ -25591,8 +25591,15 @@ const docTemplate = `{
                     "description": "BrandColor is #RRGGBB; send \"\" to reset to the default theme.",
                     "type": "string"
                 },
+                "kpiEnabled": {
+                    "description": "KPIEnabled and PayrollEnabled turn the features on. Pay is computed from KPI:\nturning payroll on turns KPI on, turning KPI off turns payroll off.",
+                    "type": "boolean"
+                },
                 "name": {
                     "type": "string"
+                },
+                "payrollEnabled": {
+                    "type": "boolean"
                 }
             }
         },
@@ -26386,8 +26393,15 @@ const docTemplate = `{
                 "id": {
                     "type": "string"
                 },
+                "kpiEnabled": {
+                    "description": "KPIEnabled and PayrollEnabled are off until turned on in the settings.",
+                    "type": "boolean"
+                },
                 "name": {
                     "type": "string"
+                },
+                "payrollEnabled": {
+                    "type": "boolean"
                 },
                 "updatedAt": {
                     "type": "string",

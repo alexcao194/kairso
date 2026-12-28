@@ -193,7 +193,11 @@ func (s *Service) Get(ctx context.Context, workspaceID, callerID string, f Filte
 	var monthKPI map[string]performance.MonthKPI
 	var monthAtt map[string]attendance.MonthAttendance
 	kpiOf := map[string]*float64{}
-	seeKPI := !pid.Valid && (v.kpiAll || !v.all)
+	features, err := s.q.GetWorkspaceFeatures(ctx, ws)
+	if err != nil {
+		return nil, err
+	}
+	seeKPI := features.KpiEnabled && !pid.Valid && (v.kpiAll || !v.all)
 	if seeKPI {
 		if !cur.from.After(now) {
 			if monthKPI, err = s.kpi.MonthKPIs(ctx, workspaceID, onlyStr, f.Month); err != nil {

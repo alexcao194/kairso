@@ -44,7 +44,7 @@ const messages: Modules["org"] = {
     viewOnly: "您只能查看。",
     saved: "已保存",
     customRoles: "自定义角色",
-    customRolesDesc: "按照您的组织命名角色（会计、团队负责人…）。一个人可以拥有多个角色；角色的权限会叠加到其内置角色上。",
+    customRolesDesc: "一个人可以拥有多个角色；角色的权限会叠加到其内置角色上。",
     newRole: "新建角色",
     editRole: "编辑角色",
     roleName: "角色名称",

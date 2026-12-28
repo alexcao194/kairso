@@ -177,7 +177,7 @@ func (q *Queries) ListKPIClosings(ctx context.Context, arg ListKPIClosingsParams
 const listWorkspacesToCloseKPI = `-- name: ListWorkspacesToCloseKPI :many
 SELECT DISTINCT wu.workspace_id
 FROM workspace_users wu
-JOIN workspaces w ON w.id = wu.workspace_id AND w.deleted_at IS NULL AND w.created_at < $1::timestamptz
+JOIN workspaces w ON w.id = wu.workspace_id AND w.deleted_at IS NULL AND w.kpi_enabled AND w.created_at < $1::timestamptz
 JOIN users u ON u.id = wu.user_id AND u.deleted_at IS NULL AND u.created_at < $1::timestamptz
 WHERE NOT EXISTS (
     SELECT 1 FROM kpi_closings c
@@ -191,7 +191,7 @@ type ListWorkspacesToCloseKPIParams struct {
 	Month    pgtype.Date        `json:"month"`
 }
 
-// Workspaces with a member whose KPI of the month is not closed since the month ended.
+// Workspaces using KPI with a member whose KPI of the month is not closed since the month ended.
 func (q *Queries) ListWorkspacesToCloseKPI(ctx context.Context, arg ListWorkspacesToCloseKPIParams) ([]pgtype.UUID, error) {
 	rows, err := q.db.Query(ctx, listWorkspacesToCloseKPI, arg.MonthEnd, arg.Month)
 	if err != nil {

@@ -48,7 +48,7 @@ const messages: Modules["ui"] = {
     crashDesc: "Désolé, une erreur critique s’est produite. Veuillez recharger la page.",
     reload: "Recharger",
     errorTitle: "Une erreur s’est produite",
-    errorDesc: "Désolé, une erreur inattendue s’est produite. Vous pouvez réessayer — l’erreur a été enregistrée pour que nous puissions l’examiner.",
+    errorDesc: "Désolé, une erreur inattendue s’est produite. Vous pouvez réessayer.",
     retry: "Réessayer",
   },
   wsSwitcher: {
@@ -62,7 +62,6 @@ const messages: Modules["ui"] = {
   },
   createWs: {
     title: "Créer un espace de travail",
-    desc: "Chaque espace de travail a ses propres membres, projets et pointages.",
     created: (name: string) => `Espace de travail ${name} créé`,
     name: "Nom de l’espace de travail",
     placeholder: "p. ex. Acme SARL",

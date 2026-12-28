@@ -49,7 +49,6 @@ const messages: Modules["git"] = {
     notConnected: "저장소 없음",
 
     sectionTitle: "Git 연동",
-    sectionIntro: "이 프로젝트를 GitLab 또는 GitHub 저장소에 연결하면 작업마다 커밋, merge/pull request, 파이프라인을 볼 수 있습니다.",
     provider: "호스팅",
     providerHint: "github.com과 gitlab.com은 URL로 자동 감지됩니다. 자체 호스팅 서버나 GitHub Enterprise는 직접 선택하세요.",
     repoUrl: "저장소 URL (HTTPS 또는 SSH)",

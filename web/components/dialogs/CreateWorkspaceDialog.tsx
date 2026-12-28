@@ -13,7 +13,7 @@ import { tr } from "@/lib/i18n";
 
 export function CreateWorkspaceDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (
-    <Modal open={open} onClose={onClose} title={tr().createWs.title} description={tr().createWs.desc} width={440}>
+    <Modal open={open} onClose={onClose} title={tr().createWs.title} width={440}>
       <Form onClose={onClose} />
     </Modal>
   );

@@ -44,7 +44,7 @@ const messages: Modules["org"] = {
     viewOnly: "閲覧のみ可能です。",
     saved: "保存しました",
     customRoles: "カスタムロール",
-    customRolesDesc: "組織に合わせたロール名（経理、チームリーダーなど）を付けられます。1人が複数のロールを持つことができ、ロールの権限はシステムロールの権限に加算されます。",
+    customRolesDesc: "1人が複数のロールを持つことができ、ロールの権限はシステムロールの権限に加算されます。",
     newRole: "ロールを作成",
     editRole: "ロールを編集",
     roleName: "ロール名",

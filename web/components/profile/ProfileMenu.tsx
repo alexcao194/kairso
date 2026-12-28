@@ -16,11 +16,11 @@ const ROW = "flex h-10 shrink-0 items-center gap-2.5 whitespace-nowrap rounded-m
 
 /** The signed-in person's own pages. Workspace settings are in the sidebar, never here. */
 export function useProfileTabs(): Array<{ value: ProfileTab; hue: Hue; icon: ReactNode; label: string }> {
-  const { workspaceId } = useWorkspace();
+  const { payrollOn } = useWorkspace();
   const t = useT();
   return [
     { value: "info", hue: "violet", icon: <IconUser size={17} />, label: t.profilePage.info },
-    ...(workspaceId ? [{ value: "pay", hue: "green", icon: <IconWallet size={17} />, label: t.profilePage.pay } as const] : []),
+    ...(payrollOn ? [{ value: "pay", hue: "green", icon: <IconWallet size={17} />, label: t.profilePage.pay } as const] : []),
     { value: "notifications", hue: "rose", icon: <IconBell size={17} />, label: t.settingsNav.items.notifications },
     { value: "festive", hue: "cyan", icon: <IconSnowflake size={17} />, label: t.festive.settings },
     { value: "whats-new", hue: "amber", icon: <IconBulb size={17} />, label: t.userMenu.whatsNew },

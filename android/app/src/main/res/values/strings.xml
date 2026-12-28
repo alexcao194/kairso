@@ -149,7 +149,6 @@
     <string name="nav_section_workspace">Workspace</string>
     <string name="nav_section_business">Business</string>
     <string name="ws_choose">Choose a workspace</string>
-    <string name="ws_choose_hint">Workspaces hold your team\'s projects, members and settings.</string>
     <string name="ws_create">Create workspace</string>
     <string name="ws_create_hint">Name your workspace</string>
     <string name="ws_create_sample">Add sample data</string>
@@ -604,6 +603,8 @@
     <string name="settings_labels">Task labels</string>
     <string name="settings_attendance">Attendance</string>
     <string name="settings_work_week">Work week</string>
+    <string name="settings_features">Features</string>
+    <string name="settings_payroll_needs_kpi">Pay is based on KPI, so turning on payroll also turns on KPI.</string>
     <string name="settings_kpi">KPI</string>
     <string name="settings_files">Files</string>
     <string name="settings_quotes">Quotes</string>
@@ -812,7 +813,7 @@
     <string name="payroll_provisional">Provisional. Hours and KPI still change until the month is closed.</string>
     <string name="payroll_no_salary">No salary has been set for you yet. Ask whoever manages payroll.</string>
     <string name="bank_accounts">Bank accounts</string>
-    <string name="bank_hint">Everyone in the workspace can see these on your profile. Only you can edit them. Your pay goes to the primary account.</string>
+    <string name="bank_hint">Everyone in the workspace can see these accounts.</string>
     <string name="bank_empty">Add an account to be paid.</string>
     <string name="bank_add">Add account</string>
     <string name="bank_name">Bank</string>

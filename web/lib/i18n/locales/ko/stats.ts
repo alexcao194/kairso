@@ -71,7 +71,6 @@ const messages: Modules["stats"] = {
     filterType: "유형으로 필터",
     allTypes: "모든 유형",
     none: "아직 피드백이 없습니다",
-    noneDesc: "첫 번째로 의견을 남겨 보세요.",
     image: "첨부 이미지",
     loadMore: "더 불러오기",
     publicNote: "피드백은 이 페이지에 공개적으로 표시됩니다.",

@@ -74,7 +74,7 @@ const messages: Modules["tasks"] = {
     "save": "Guardar",
     "cancel": "Cancelar",
     "none": "Aún no hay comentarios",
-    "noneDesc": "Inicia la conversación: usa @alias para mencionar a alguien.",
+    "noneDesc": "Usa @alias para mencionar a alguien.",
     "suggestions": "Sugerencias de miembros",
     "write": "Escribir un comentario",
     "writePh": "Escribe un comentario… (Markdown, @ para mencionar, pega imágenes para insertarlas)",

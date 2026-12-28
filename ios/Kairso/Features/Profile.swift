@@ -70,20 +70,22 @@ private struct MemberProfile: View {
                     List {
                         ProfileHeader(p: p)
                         ProfileInfo(p: p)
-                        Section(L("bank_accounts")) {
-                            QueryView(query: accounts) { list in
-                                if list.isEmpty { Text(L("bank_none")).foregroundStyle(K.inkFaint) }
-                                ForEach(list) { a in
-                                    HStack {
-                                        BankAccountLabel(a: a)
-                                        Spacer()
-                                        BankQRButton(a: a) { showingQR = a }
-                                        Button {
-                                            UIPasteboard.general.string = a.accountNumber
-                                            app.toast = L("profile_account_copied")
-                                        } label: { Image(systemName: "doc.on.doc") }
-                                            .buttonStyle(.borderless)
-                                            .accessibilityLabel(L("common_copy"))
+                        if ws.payrollOn {
+                            Section(L("bank_accounts")) {
+                                QueryView(query: accounts) { list in
+                                    if list.isEmpty { Text(L("bank_none")).foregroundStyle(K.inkFaint) }
+                                    ForEach(list) { a in
+                                        HStack {
+                                            BankAccountLabel(a: a)
+                                            Spacer()
+                                            BankQRButton(a: a) { showingQR = a }
+                                            Button {
+                                                UIPasteboard.general.string = a.accountNumber
+                                                app.toast = L("profile_account_copied")
+                                            } label: { Image(systemName: "doc.on.doc") }
+                                                .buttonStyle(.borderless)
+                                                .accessibilityLabel(L("common_copy"))
+                                        }
                                     }
                                 }
                             }
@@ -95,7 +97,7 @@ private struct MemberProfile: View {
         }
         .sheet(item: $showingQR) { BankQRSheet(a: $0) }
         .query(profile, id: ws.id + userId, topics: [.members]) { try await app.api.aMembersProfile(workspaceId: ws.id, userId: userId) }
-        .query(accounts, id: ws.id + userId, topics: [.payroll]) { try await app.api.aMembersBankAccounts(workspaceId: ws.id, memberId: userId) }
+        .query(accounts, id: "\(ws.id)\(userId)\(ws.payrollOn)", topics: [.payroll]) { !ws.payrollOn ? [] : try await app.api.aMembersBankAccounts(workspaceId: ws.id, memberId: userId) }
     }
 }
 

@@ -65,11 +65,15 @@ private fun vnd(n: Long?) = formatMoney(n, "VND", 0)
 /** Stands in for an amount until the user asks to see it. */
 private const val HIDDEN = "••••••"
 
-/** [top], then the user's own pay of a month and the bank accounts it goes to. */
+/** [top], then the user's own pay of a month and the bank accounts it goes to, when the workspace uses payroll. */
 @Composable
 fun MyPayList(modifier: Modifier = Modifier, top: LazyListScope.() -> Unit) {
     val app = LocalApp.current
     val ws = LocalWorkspace.current
+    if (!ws.payrollOn) {
+        LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp)) { top() }
+        return
+    }
     val actions = rememberActions()
     val ctx = LocalContext.current
     var monthKey by rememberSaveable { mutableStateOf(YearMonth.now().toString()) }

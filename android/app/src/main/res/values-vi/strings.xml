@@ -149,7 +149,6 @@
     <string name="nav_section_workspace">Workspace</string>
     <string name="nav_section_business">Kinh doanh</string>
     <string name="ws_choose">Chọn workspace</string>
-    <string name="ws_choose_hint">Workspace chứa dự án, thành viên và cài đặt của nhóm.</string>
     <string name="ws_create">Tạo workspace</string>
     <string name="ws_create_hint">Đặt tên workspace</string>
     <string name="ws_create_sample">Tạo dữ liệu mẫu</string>
@@ -601,6 +600,8 @@
     <string name="settings_labels">Nhãn task</string>
     <string name="settings_attendance">Chấm công</string>
     <string name="settings_work_week">Tuần làm việc</string>
+    <string name="settings_features">Tính năng</string>
+    <string name="settings_payroll_needs_kpi">Lương tính theo KPI, bật Lương thì KPI cũng bật.</string>
     <string name="settings_kpi">KPI</string>
     <string name="settings_files">File</string>
     <string name="settings_quotes">Báo giá</string>
@@ -629,7 +630,7 @@
     <string name="perm_org_manage">Quản lý tổ chức &amp; văn phòng</string>
     <string name="apikey_new">Tạo API key</string>
     <string name="apikey_expires_days">Hết hạn sau (ngày, để trống = không hết hạn)</string>
-    <string name="apikey_created">Hãy sao chép key ngay — key sẽ không hiển thị lại.</string>
+    <string name="apikey_created">Hãy sao chép key ngay. Key sẽ không hiển thị lại.</string>
     <string name="apikey_revoke">Thu hồi</string>
     <string name="apikey_revoke_confirm">Thu hồi key này? Ứng dụng đang dùng sẽ ngừng hoạt động.</string>
     <string name="apikey_last_used">Dùng lần cuối %1$s</string>
@@ -715,7 +716,7 @@
     <string name="files_kind_archive">File nén</string>
     <string name="files_kind_other">Khác</string>
     <string name="meetings_export">Xuất biên bản</string>
-    <string name="quote_no_modules">Dự án chưa có module — chọn dự án khác</string>
+    <string name="quote_no_modules">Dự án chưa có module, chọn dự án khác</string>
     <string name="stats_by_project">Theo dự án</string>
     <string name="nav_org">Tổ chức</string>
     <string name="org_tab_chart">Sơ đồ tổ chức</string>
@@ -735,7 +736,7 @@
     <string name="org_custom_roles">Vai trò tuỳ chỉnh</string>
     <string name="org_assign_roles">Gán vai trò</string>
     <string name="org_roles_of">Vai trò tuỳ chỉnh của %1$s</string>
-    <string name="org_no_custom_roles">Chưa có vai trò tuỳ chỉnh — tạo trên bản web ở mục Vai trò &amp; quyền.</string>
+    <string name="org_no_custom_roles">Chưa có vai trò tuỳ chỉnh. Tạo trên bản web ở mục Vai trò &amp; quyền.</string>
     <string name="org_roles_saved">Đã cập nhật vai trò</string>
     <string name="org_role_forbidden">Bạn không thể gán hoặc gỡ vai trò “%1$s” vì nó có quyền mà bạn không có.</string>
     <string name="org_change_role">Đổi vai trò hệ thống</string>
@@ -802,7 +803,7 @@
     <string name="payroll_provisional">Tạm tính. Giờ có mặt và KPI còn thay đổi đến khi chốt tháng.</string>
     <string name="payroll_no_salary">Bạn chưa được đặt mức lương. Liên hệ người quản lý lương trong công ty.</string>
     <string name="bank_accounts">Tài khoản ngân hàng</string>
-    <string name="bank_hint">Ai trong workspace cũng xem được trên hồ sơ của bạn. Chỉ bạn sửa được. Lương được chuyển vào tài khoản chính.</string>
+    <string name="bank_hint">Mọi người trong workspace đều xem được các tài khoản này.</string>
     <string name="bank_empty">Thêm tài khoản để nhận lương.</string>
     <string name="bank_add">Thêm tài khoản</string>
     <string name="bank_name">Ngân hàng</string>

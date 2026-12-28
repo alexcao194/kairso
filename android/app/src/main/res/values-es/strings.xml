@@ -149,7 +149,6 @@
     <string name="nav_section_workspace">Espacio de trabajo</string>
     <string name="nav_section_business">Negocio</string>
     <string name="ws_choose">Elige un espacio de trabajo</string>
-    <string name="ws_choose_hint">Los espacios de trabajo reúnen los proyectos, los miembros y la configuración de tu equipo.</string>
     <string name="ws_create">Crear espacio de trabajo</string>
     <string name="ws_create_hint">Ponle nombre a tu espacio de trabajo</string>
     <string name="ws_create_sample">Añadir datos de ejemplo</string>
@@ -607,6 +606,8 @@
     <string name="settings_labels">Etiquetas de tareas</string>
     <string name="settings_attendance">Asistencia</string>
     <string name="settings_work_week">Semana laboral</string>
+    <string name="settings_features">Funciones</string>
+    <string name="settings_payroll_needs_kpi">El salario depende de los KPI: al activar la nómina también se activan los KPI.</string>
     <string name="settings_kpi">KPI</string>
     <string name="settings_files">Archivos</string>
     <string name="settings_quotes">Cotizaciones</string>
@@ -822,7 +823,7 @@
     <string name="payroll_provisional">Provisional. Las horas y el KPI siguen cambiando hasta que se cierre el mes.</string>
     <string name="payroll_no_salary">Aún no se te ha fijado un salario. Pregunta a quien gestiona la nómina.</string>
     <string name="bank_accounts">Cuentas bancarias</string>
-    <string name="bank_hint">Todos en el espacio de trabajo pueden verlas en tu perfil. Solo tú puedes editarlas. Tu pago se ingresa en la cuenta principal.</string>
+    <string name="bank_hint">Todos en el espacio de trabajo pueden verlas en tu perfil.</string>
     <string name="bank_empty">Añade una cuenta para recibir tu pago.</string>
     <string name="bank_add">Añadir cuenta</string>
     <string name="bank_name">Banco</string>

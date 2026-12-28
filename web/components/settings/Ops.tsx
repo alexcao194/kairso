@@ -16,6 +16,7 @@ import { useFeedbackSettings } from "@/lib/hooks/feedback";
 import { useToast } from "@/lib/toast/ToastProvider";
 import { Avatar } from "@/components/ui/Avatar";
 import { BrandColorCard } from "@/components/settings/BrandColor";
+import { FeaturesCard } from "@/components/settings/Features";
 import { GitIntegrationsCard } from "@/components/git/GitIntegrationsCard";
 import { Alert, Badge, Skeleton } from "@/components/ui/feedback";
 import { Button } from "@/components/ui/Button";
@@ -70,6 +71,7 @@ export function WorkspaceSection() {
         <p className="mt-3 text-[13px] text-ink-faint">{tr().ops.createdOn(fmtDate(workspace.createdAt))}</p>
       </Card>
       <BrandColorCard />
+      <FeaturesCard />
       {isHolder && (
         <section className="border-t border-line pt-6">
           <h2 className="mb-1 text-[15px] font-semibold text-danger">{tr().ops.danger}</h2>
@@ -214,13 +216,14 @@ export function ShiftsSection() {
 const KPI_FIELDS = ["progressWeight", "qualityWeight", "punctualityWeight", "attitudeWeight", "initiativeWeight", "customerWeight"] as const;
 
 export function KpiSection() {
-  const { workspaceId, can } = useWorkspace();
+  const { workspaceId, can, kpiOn } = useWorkspace();
   const canKpiSettings = can("kpi.settings");
   const toast = useToast();
   const q = useKpiSettings(workspaceId, canKpiSettings);
   const { saveKpiSettings } = usePerformanceMutations(workspaceId);
   const [w, setW] = useState<Record<string, string>>({});
   useEffect(() => { if (q.data) setW(Object.fromEntries(KPI_FIELDS.map((k) => [k, String(q.data![k])]))); }, [q.data]);
+  if (!kpiOn) return <Alert tone="info">{tr().ops.featureOff}</Alert>;
   if (!canKpiSettings) return <Alert tone="warning">{tr().ops.kpiOwnerOnly}</Alert>;
   if (q.isLoading) return <Skeleton className="h-48" />;
   const sum = KPI_FIELDS.reduce((n, [k]) => n + (Number(w[k]) || 0), 0);
@@ -239,7 +242,7 @@ export function IntegrationsSection() {
   const { workspaceId, projects, isManager } = useWorkspace();
   return (
     <div className="flex flex-col gap-4">
-      <Card title={tr().ops.publicFb} hint={tr().ops.publicFbHint}>
+      <Card title={tr().ops.publicFb}>
         <ul className="divide-y divide-line-row">
           {projects.map((p) => <ProjectFeedbackRow key={p.id} id={p.id} name={p.name} ws={workspaceId} manage={isManager} />)}
           {projects.length === 0 && <li className="py-3 text-[14px] text-ink-muted">{tr().ops.noProjects}</li>}

@@ -74,7 +74,6 @@ const messages: Modules["meetings"] = {
   meetingPrint: {
     loading: "मिनट्स लोड हो रहे हैं…",
     failed: "मीटिंग मिनट्स नहीं खुल सके।",
-    hint: "“PDF डाउनलोड करें” से फ़ाइल सर्वर पर बनती है और हर ब्राउज़र में एक जैसी होती है।",
     print: "प्रिंट करें",
     title: "मीटिंग मिनट्स",
     time: "समय",
@@ -92,7 +91,6 @@ const messages: Modules["meetings"] = {
   },
   meetingList: {
     none: "अभी कोई मीटिंग मिनट्स नहीं",
-    noneDesc: "हर मॉड्यूल के डिप्लॉय हुए आइटम, नए अनुरोध और करने वाले काम दर्ज करें।",
     confirmDelete: "मीटिंग मिनट्स हटाएँ?",
     new: "नए मिनट्स",
     newTitle: "नए मीटिंग मिनट्स",

@@ -46,7 +46,7 @@ const messages: Modules["ui"] = {
     crashDesc: "죄송합니다. 심각한 오류가 발생했습니다. 페이지를 새로고침해 주세요.",
     reload: "새로고침",
     errorTitle: "문제가 발생했습니다",
-    errorDesc: "죄송합니다. 예기치 않은 오류가 발생했습니다. 다시 시도해 보세요. 오류는 확인할 수 있도록 기록되었습니다.",
+    errorDesc: "죄송합니다. 예기치 않은 오류가 발생했습니다. 다시 시도해 보세요.",
     retry: "다시 시도",
   },
   wsSwitcher: {
@@ -60,7 +60,6 @@ const messages: Modules["ui"] = {
   },
   createWs: {
     title: "워크스페이스 만들기",
-    desc: "워크스페이스마다 멤버, 프로젝트, 근태가 따로 관리됩니다.",
     created: (name: string) => `${name} 워크스페이스를 만들었습니다`,
     name: "워크스페이스 이름",
     placeholder: "예: Acme Inc.",

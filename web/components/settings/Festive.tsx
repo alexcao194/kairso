@@ -34,7 +34,7 @@ export function FestiveSection() {
     <div className="flex flex-col gap-4">
       <p className="text-[13px] text-ink-muted">{t.localNote}</p>
 
-      <Card title={t.effects} hint={t.effectsHint}>
+      <Card title={t.effects}>
         <div className="flex items-center justify-between gap-3">
           <span className="text-[14px] text-ink">{t.effectsLabel}</span>
           <Switch checked={enabled} onChange={setEnabled} label={t.effectsLabel} />
@@ -42,7 +42,7 @@ export function FestiveSection() {
         {themeId && <p className="mt-2 text-[13px] text-ink-muted">{t.today(t.themeName[themeId])}</p>}
       </Card>
 
-      <Card title={t.density} hint={t.densityHint}>
+      <Card title={t.density}>
         <SegmentedControl
           label={t.density}
           value={density}
@@ -50,10 +50,9 @@ export function FestiveSection() {
           options={DENSITIES.map((d) => ({ value: d, label: t.densities[d] }))}
         />
         {reduced && <p className="mt-2 text-[13px] text-warning">{t.reducedMotion}</p>}
-        {!enabled && <p className="mt-2 text-[13px] text-ink-faint">{t.offHint}</p>}
       </Card>
 
-      <Card title={t.music} hint={t.musicHint}>
+      <Card title={t.music}>
         <div className="flex items-center justify-between gap-3">
           <span className="text-[14px] text-ink">{t.musicLabel}</span>
           <span data-festive-music>

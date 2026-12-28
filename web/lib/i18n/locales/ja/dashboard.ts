@@ -61,7 +61,6 @@ const messages: Modules["dashboard"] = {
     lateTasks: "遅延",
     status: "タスクのステータス",
     priority: "優先度",
-    mixHint: "未完了のタスクと今月完了したタスク（現在のステータス別）。",
     projects: "プロジェクト別",
     modules: "モジュール別",
     noModule: "モジュールなし",

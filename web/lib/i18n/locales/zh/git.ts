@@ -49,7 +49,6 @@ const messages: Modules["git"] = {
     notConnected: "无仓库",
 
     sectionTitle: "Git 集成",
-    sectionIntro: "将此项目关联到 GitLab 或 GitHub 仓库，即可在每个任务上查看提交、合并/拉取请求和流水线。",
     provider: "托管平台",
     providerHint: "github.com 和 gitlab.com 会根据 URL 自动识别。自托管服务器或 GitHub Enterprise 请手动选择。",
     repoUrl: "仓库 URL（HTTPS 或 SSH）",

@@ -68,7 +68,6 @@ const messages: Modules["project2"] = {
     table: "Liste",
     create: "Nouveau module",
     none: "Ce projet n’a pas encore de module",
-    noneDesc: "Les modules regroupent les tâches en livrables plus importants, découpés en sprints courts jusqu’à la date de livraison.",
     createFirst: "Créer le premier module",
     noStart: "Les modules n’ont pas de date de début",
     noStartDesc: "Ajoutez un sprint ou définissez une date de début pour afficher les modules sur la chronologie.",

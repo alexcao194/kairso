@@ -71,7 +71,6 @@ const messages: Modules["stats"] = {
     filterType: "टाइप से फ़िल्टर करें",
     allTypes: "सभी टाइप",
     none: "अभी कोई फ़ीडबैक नहीं",
-    noneDesc: "सबसे पहले अपनी राय दें।",
     image: "अटैच की हुई इमेज",
     loadMore: "और दिखाएँ",
     publicNote: "आपका फ़ीडबैक इस पेज पर सबको दिखेगा।",

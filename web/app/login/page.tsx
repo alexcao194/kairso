@@ -207,13 +207,11 @@ const t = useT();
             <h2 className="text-2xl font-bold text-ink tracking-tight">
               {passwordToken ? t.setPassword.title : mode === "login" ? t.login.welcomeBack : t.login.createAccount}
             </h2>
-            <p className="text-[14px] text-ink-muted mt-1">
-              {passwordToken
-                ? t.setPassword.migrateDesc
-                : mode === "login"
-                ? t.login.loginSubtitle
-                : t.login.registerSubtitle}
-            </p>
+            {(passwordToken || mode === "login") && (
+              <p className="text-[14px] text-ink-muted mt-1">
+                {passwordToken ? t.setPassword.migrateDesc : t.login.loginSubtitle}
+              </p>
+            )}
           </div>
 
           {passwordToken ? (

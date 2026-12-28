@@ -71,7 +71,6 @@ const messages: Modules["stats"] = {
     filterType: "Filter menurut jenis",
     allTypes: "Semua jenis",
     none: "Belum ada masukan",
-    noneDesc: "Jadilah yang pertama menyampaikan pendapat.",
     image: "Gambar terlampir",
     loadMore: "Muat lagi",
     publicNote: "Masukan Anda akan ditampilkan secara publik di halaman ini.",

@@ -3,7 +3,6 @@ import type { Modules } from "../../dict";
 const messages: Modules["jira"] = {
   jira: {
     sectionTitle: "Jira",
-    sectionIntro: "在 Kairso 与 Jira 之间迁移数据：将 issue 导入为任务，或将项目导出为 CSV 文件以导入 Jira。",
     exportTitle: "导出到 Jira",
     exportDesc: "符合 Jira CSV 导入器格式的 CSV 文件：模块变为 Epic，子任务保留在其父任务下，并包含负责人、标签、评论和附件链接。",
     exportButton: "下载用于 Jira 的 CSV",

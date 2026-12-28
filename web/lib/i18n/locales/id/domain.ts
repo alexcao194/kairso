@@ -13,9 +13,9 @@ const messages: Modules["domain"] = {
   },
   meeting: {
     deployed: "Item yang telah diterapkan",
-    deployedHint: "Pekerjaan yang sudah selesai — centang setelah diperbarui di sistem.",
+    deployedHint: "Centang setelah diperbarui di sistem.",
     planned: "Item yang akan dikerjakan",
-    plannedHint: "Pekerjaan berikutnya — buat tugas agar ada penanggung jawab dan tenggat.",
+    plannedHint: "Buat tugas agar ada penanggung jawab dan tenggat.",
     backlog: "Backlog",
     backlogHint: "Dicatat, belum direncanakan.",
     content: "Isi",

@@ -196,7 +196,7 @@ private struct ChartTab: View {
                     ChartNodeRow(
                         node: n, depth: row.depth, name: name(n), member: byUser[n.userId ?? ""], roles: held[n.userId ?? ""] ?? [],
                         people: n.kind == "unit" ? tree.people(id) : 0, reports: tree.kids(id).count,
-                        signers: [
+                        signers: !ws.kpiOn ? [] : [
                             byUser[n.kpiControllerId ?? ""]?.userName.map { L("org_kpi_controller", $0) },
                             byUser[n.kpiApproverId ?? ""]?.userName.map { L("org_kpi_approver", $0) },
                         ].compactMap { $0 },

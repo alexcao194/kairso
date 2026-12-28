@@ -149,7 +149,6 @@
     <string name="nav_section_workspace">工作区</string>
     <string name="nav_section_business">商务</string>
     <string name="ws_choose">选择工作区</string>
-    <string name="ws_choose_hint">工作区包含您团队的项目、成员和设置。</string>
     <string name="ws_create">创建工作区</string>
     <string name="ws_create_hint">为工作区命名</string>
     <string name="ws_create_sample">添加示例数据</string>
@@ -601,6 +600,8 @@
     <string name="settings_labels">任务标签</string>
     <string name="settings_attendance">考勤</string>
     <string name="settings_work_week">每周排班</string>
+    <string name="settings_features">功能</string>
+    <string name="settings_payroll_needs_kpi">薪酬按 KPI 计算，开启薪酬时会同时开启 KPI。</string>
     <string name="settings_kpi">KPI</string>
     <string name="settings_files">文件</string>
     <string name="settings_quotes">报价单</string>
@@ -802,7 +803,7 @@
     <string name="payroll_provisional">暂定数据。在当月锁定之前，工时和 KPI 仍会变化。</string>
     <string name="payroll_no_salary">尚未为您设置薪资。请咨询薪酬管理者。</string>
     <string name="bank_accounts">银行账户</string>
-    <string name="bank_hint">工作区中的所有人都可以在您的个人资料中看到这些账户。只有您可以编辑。工资将发放到主账户。</string>
+    <string name="bank_hint">工作区中的所有人都可以在您的个人资料中看到这些账户。</string>
     <string name="bank_empty">添加账户以便收取工资。</string>
     <string name="bank_add">添加账户</string>
     <string name="bank_name">银行</string>

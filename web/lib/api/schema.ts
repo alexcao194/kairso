@@ -2834,7 +2834,10 @@ export interface UpdateWorkspaceRequest {
   avatar?: string;
   /** BrandColor is #RRGGBB; send "" to reset to the default theme. */
   brandColor?: string;
+  /** KPIEnabled and PayrollEnabled turn the features on. Pay is computed from KPI: */
+  kpiEnabled?: boolean;
   name?: string;
+  payrollEnabled?: boolean;
 }
 
 export interface UpsertAttendanceSessionRequest {
@@ -3121,7 +3124,10 @@ export interface WorkspaceResponse {
   createdAt: string;
   createdById: string;
   id: string;
+  /** KPIEnabled and PayrollEnabled are off until turned on in the settings. */
+  kpiEnabled: boolean;
   name: string;
+  payrollEnabled: boolean;
   updatedAt: string;
 }
 

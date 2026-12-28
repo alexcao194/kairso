@@ -167,7 +167,7 @@ fun SettingsScreen() {
                 }
             }
             GROUPS.forEach { (title, sections) ->
-                val visible = sections.filter { !it.adminOnly || ws.isAdmin }
+                val visible = sections.filter { (!it.adminOnly || ws.isAdmin) && (it.key != "kpi" || ws.kpiOn) }
                 if (visible.isEmpty()) return@forEach
                 item { SectionHeader(stringResource(title)) }
                 item {
@@ -445,6 +445,20 @@ private fun WorkspaceSection() {
                 }
             })
         }
+        if (ws.can("workspace.settings")) item {
+            fun save(body: UpdateWorkspaceRequest) {
+                if (!actions.busy) actions.run(successMessage = res.getString(R.string.common_saved)) {
+                    app.api.updateWorkspace(ws.id, body)
+                    app.realtime.invalidate(Topic.WORKSPACES)
+                }
+            }
+            SectionHeader(stringResource(R.string.settings_features))
+            KCard {
+                SwitchRow(stringResource(R.string.settings_kpi), ws.kpiOn, onChange = { save(UpdateWorkspaceRequest(kpiEnabled = it)) })
+                KDivider()
+                SwitchRow(stringResource(R.string.payroll_title), ws.payrollOn, onChange = { save(UpdateWorkspaceRequest(payrollEnabled = it)) }, subtitle = stringResource(R.string.settings_payroll_needs_kpi))
+            }
+        }
         if (ws.isHolder) item {
             SectionHeader(stringResource(R.string.settings_workspace_delete))
             KCard { ListRow(stringResource(R.string.settings_workspace_delete), leading = { Icon(Solar.Trash, null, tint = K.colors.danger) }, onClick = { deleting = true }) }
@@ -597,7 +611,7 @@ private fun PermissionsSection() {
                 item { SectionHeader(stringResource(roleRes(role))) }
                 item {
                     KCard(Modifier.padding(horizontal = 16.dp)) {
-                        PERMISSIONS.forEach { (p, label) ->
+                        PERMISSIONS.filter { ws.permInUse(it.first) }.forEach { (p, label) ->
                             val on = p in matrix[role].orEmpty()
                             SwitchRow(stringResource(label), on, onChange = { matrix[role] = if (it) matrix[role].orEmpty() + p else matrix[role].orEmpty() - p })
                         }

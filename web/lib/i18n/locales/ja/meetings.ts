@@ -74,7 +74,6 @@ const messages: Modules["meetings"] = {
   meetingPrint: {
     loading: "議事録を読み込み中…",
     failed: "議事録を開けませんでした。",
-    hint: "「PDFをダウンロード」はサーバーでファイルを作成するため、どのブラウザでも同じ仕上がりになります。",
     print: "印刷",
     title: "議事録",
     time: "日時",
@@ -92,7 +91,6 @@ const messages: Modules["meetings"] = {
   },
   meetingList: {
     none: "議事録はまだありません",
-    noneDesc: "実施済み項目、新しい要望、やることをモジュールごとに記録します。",
     confirmDelete: "議事録を削除しますか？",
     new: "議事録を作成",
     newTitle: "新しい議事録",

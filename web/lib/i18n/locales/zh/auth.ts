@@ -29,7 +29,6 @@ const messages: Modules["authPages"] = {
     welcomeBack: "欢迎回来",
     createAccount: "创建新账号",
     loginSubtitle: "输入账号信息以继续",
-    registerSubtitle: "即刻使用 Kairso，让工作更精简",
     signIn: "登录",
     signUp: "注册",
     activeSession: "当前会话",

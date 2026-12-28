@@ -3,7 +3,7 @@ import { defineMessages } from "../define";
 export const webhooks = defineMessages({
   vi: {
     webhooks: {
-      intro: "Gửi mọi sự kiện của workspace (task, dự án, module, chấm công, báo giá…) tới URL của bạn ngay khi chúng xảy ra — dùng cho n8n, Zapier, Make hoặc hệ thống riêng.",
+      intro: "Gửi sự kiện của workspace (task, dự án, module, chấm công, báo giá…) tới URL của bạn. Dùng được với n8n, Zapier, Make hoặc hệ thống riêng.",
       managerOnly: "Bạn cần quyền “Quản lý webhook” để xem và cấu hình webhook.",
       add: "Thêm webhook",
       edit: "Sửa webhook",

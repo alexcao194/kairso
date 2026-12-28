@@ -4,7 +4,6 @@ export const jira = defineMessages({
   vi: {
     jira: {
       sectionTitle: "Jira",
-      sectionIntro: "Chuyển dữ liệu qua lại với Jira: nhập issue thành task, hoặc xuất dự án ra tệp CSV để nhập vào Jira.",
       exportTitle: "Xuất sang Jira",
       exportDesc: "Tệp CSV theo định dạng trình nhập CSV của Jira: module thành epic, task con nằm dưới task cha, kèm người làm, nhãn, bình luận và link tệp đính kèm.",
       exportButton: "Tải CSV cho Jira",
@@ -106,7 +105,6 @@ export const jira = defineMessages({
   en: {
     jira: {
       sectionTitle: "Jira",
-      sectionIntro: "Move data between Kairso and Jira: import issues as tasks, or export the project as a CSV file to import into Jira.",
       exportTitle: "Export to Jira",
       exportDesc: "A CSV file in the format Jira's CSV importer reads: modules become epics, sub-tasks stay under their parent, with assignees, labels, comments and attachment links.",
       exportButton: "Download CSV for Jira",
