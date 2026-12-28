@@ -1,33 +1,44 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent, type ReactNode } from "react";
 import type { FileResponse, TreeNode } from "@/lib/api/schema";
 import { useWorkspace } from "@/lib/workspace/WorkspaceContext";
 import { useToast } from "@/lib/toast/ToastProvider";
 import { useConfirm } from "@/components/ui/Confirm";
-import { presignAndUpload, useFileMutations, useFileSettings, useFileTree } from "@/lib/hooks/files";
+import { useFileMutations, useFileSettings, useFileTree, type ItemRef } from "@/lib/hooks/files";
 import { useSetUrlParams, useUrlState } from "@/lib/hooks/useUrlState";
 import {
-  buildIndex, canPreview, FILTER_KINDS, fileKind, normalize, sortFiles, sortFolders,
+  buildIndex, canPreview, FILTER_KINDS, fileKind, filesUnder, normalize, sortFiles, sortFolders, zipName,
   type FileKind, type SortDir, type SortKey,
 } from "@/lib/domain/files";
 import { useT } from "@/lib/i18n";
 import { Button, IconButton } from "@/components/ui/Button";
+import { ContextMenu, Menu } from "@/components/ui/Popover";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/feedback";
 import { SearchInput, Select } from "@/components/ui/form";
 import {
   IconChevronDown, IconChevronRight, IconChevronUp, IconClock, IconColumns, IconDownload, IconEdit,
-  IconFolder, IconGlobe, IconGrid, IconImage, IconList, IconMaximize, IconPlus, IconSettings, IconTrash, IconUpload,
+  IconClose, IconCopy, IconFile, IconFolder, IconGlobe, IconGrid, IconImage, IconLink, IconList, IconMaximize, IconPlus, IconSettings, IconTrash, IconUpload,
 } from "@/components/icons";
 import { FolderTree } from "./FolderTree";
 import { FileDetails } from "./FileDetails";
-import { GalleryView, GridView, ListView, type MenuItems, type ViewProps } from "./FileViews";
-import { NewFolderModal, PreviewModal, RenameModal, SettingsModal, VersionsModal, type RenameTarget } from "./FileModals";
+import { GalleryView, GridView, itemKey, ListView, type ItemKind, type MenuItems, type ViewProps } from "./FileViews";
+import { downloadOne, downloadZip, MAX_ZIP_MB } from "./download";
+import { MoveModal } from "./MoveModal";
+import { TrashView } from "./TrashView";
+import { UploadPanel } from "./UploadPanel";
+import { droppedItems, pickedItems, useUploads, type ConflictChoice } from "./useUploads";
+import { ConflictModal, NewFolderModal, PreviewModal, RenameModal, SettingsModal, VersionsModal, type RenameTarget } from "./FileModals";
 
 const DRAG_MIME = "application/x-kairso-file";
 const VIEWS = ["grid", "list", "gallery"] as const;
 type View = (typeof VIEWS)[number];
 const SORTS: SortKey[] = ["name", "updated", "size", "type"];
+const NONE: ReadonlySet<string> = new Set();
+const refOf = (key: string): ItemRef => {
+  const [kind, id] = key.split(":");
+  return { kind: kind as ItemKind, id };
+};
 /** Kinds listed explicitly in the filter; anything else counts as "other". */
 const NAMED_KINDS = new Set<FileKind>(FILTER_KINDS.filter((k) => k !== "other"));
 
@@ -70,19 +81,32 @@ export function FileManager() {
     return () => clearTimeout(h);
   }, [query, qParam, setParams]);
 
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [fileParam] = useUrlState("file", "");
+  const [trashParam] = useUrlState("trash", "");
+  const trashOpen = isManager && trashParam === "1";
+
+  const [selection, setSelection] = useState<ReadonlySet<string>>(NONE);
+  /** Where a Shift+click range starts. */
+  const anchor = useRef("");
   const [detailsOpen, setDetailsOpen] = useState(true);
   const [dropTarget, setDropTarget] = useState("");
   const [contentDrag, setContentDrag] = useState(false);
   const dragDepth = useRef(0);
-  const [busy, setBusy] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
+  const folderInput = useRef<HTMLInputElement>(null);
 
   const [preview, setPreview] = useState<FileResponse | null>(null);
   const [versionsFor, setVersionsFor] = useState<FileResponse | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [newFolderIn, setNewFolderIn] = useState<string | null>(null);
   const [rename, setRename] = useState<RenameTarget | null>(null);
+  const [moving, setMoving] = useState<ItemRef[] | null>(null);
+  const [context, setContext] = useState<{ x: number; y: number; items: MenuItems } | null>(null);
+  const [conflict, setConflict] = useState<{ names: string[]; settle: (c: ConflictChoice) => void } | null>(null);
+  const closeContext = useCallback(() => setContext(null), []);
+
+  const uploads = useUploads(ws, (names) => new Promise((settle) => setConflict({ names, settle })));
+  const upload = uploads.upload;
 
   const idx = useMemo(() => buildIndex(tree.data), [tree.data]);
   const current = folderParam ? idx.folders.get(folderParam) : undefined;
@@ -109,14 +133,39 @@ export function FileManager() {
     };
   }, [searching, qParam, idx, current, tree.data, kindParam, sort, dir]);
 
-  const selected = selectedId ? idx.files.find((x) => x.file.id === selectedId)?.file : undefined;
+  // Only what is on screen counts as selected: a filter or a refresh can take items away.
+  const order = useMemo(
+    () => [...folders.filter((n) => n.kind === "custom").map((n) => itemKey("folder", n.id ?? "")), ...files.map((f) => itemKey("file", f.id))],
+    [folders, files],
+  );
+  const picked = useMemo(() => new Set(order.filter((k) => selection.has(k))), [order, selection]);
+  const only = picked.size === 1 ? refOf([...picked][0]) : undefined;
+  const selected = only?.kind === "file" ? files.find((f) => f.id === only.id) : undefined;
+
+  // A link to a file opens its folder with the file selected.
+  const loaded = !!tree.data;
+  useEffect(() => {
+    if (!fileParam || !loaded) return;
+    const hit = idx.files.find((x) => x.file.id === fileParam)?.file;
+    if (hit) {
+      setSelection(new Set([itemKey("file", hit.id)]));
+      setDetailsOpen(true);
+    } else toast.error(t.fileMissing);
+    setParams({ file: null, trash: null, ...(hit ? { folder: hit.folderId ?? null, q: null, type: null } : {}) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fileParam, loaded]);
 
   // ---- actions ----
 
   const openFolder = (id: string) => {
-    setSelectedId(null);
+    setSelection(NONE);
     setQuery("");
-    setParams({ folder: id || null, q: null });
+    setParams({ folder: id || null, q: null, trash: null });
+  };
+  const openTrash = () => {
+    setSelection(NONE);
+    setQuery("");
+    setParams({ trash: "1", folder: null, q: null, type: null });
   };
 
   const openFile = (f: FileResponse) => {
@@ -124,20 +173,42 @@ export function FileManager() {
     else window.open(f.url, "_blank", "noopener");
   };
 
-  const upload = async (list: FileList | File[], target: string) => {
-    const arr = Array.from(list);
-    if (!arr.length) return;
-    setBusy(true);
-    try {
-      for (const f of arr) {
-        const up = await presignAndUpload(ws, f);
-        await m.createFile.mutateAsync({ folderId: target || "", name: f.name, objectName: up.objectName, contentType: up.contentType, sizeBytes: up.sizeBytes, isPublic: false });
+  const copy = (text: string, done: string) =>
+    navigator.clipboard.writeText(text).then(() => toast.success(done), () => toast.error(t.copyFailed));
+  const copyLink = (kind: ItemKind, id: string) =>
+    copy(`${window.location.origin}/files?${new URLSearchParams({ ws, [kind]: id })}`, t.linkCopied);
+  const copyDirectLink = (f: FileResponse) => copy(new URL(f.url, window.location.origin).href, t.directLinkCopied);
+
+  const download = async (items: ItemRef[], name: string) => {
+    const list = items.flatMap(({ kind, id }) => {
+      if (kind === "folder") {
+        const node = idx.folders.get(id)?.node;
+        return node ? filesUnder(node) : [];
       }
-      toast.success(arr.length > 1 ? fm.uploadedMany : fm.uploadedOne);
+      const file = idx.files.find((x) => x.file.id === id)?.file;
+      return file ? [{ file, path: zipName(file.name) }] : [];
+    });
+    if (!list.length) return toast.info(t.emptyFolder);
+    if (items.length === 1 && items[0].kind === "file") {
+      // Without access to the bytes (a storage server that refuses it) the browser still opens the file.
+      return downloadOne(list[0].file).catch(() => { window.open(list[0].file.url, "_blank", "noopener"); });
+    }
+    if (list.reduce((n, x) => n + x.file.sizeBytes, 0) > MAX_ZIP_MB * 1024 * 1024) return toast.error(t.zipTooBig(MAX_ZIP_MB));
+    toast.info(t.preparingDownload);
+    try {
+      await downloadZip(list, zipName(name));
+    } catch {
+      toast.error(t.downloadFailed);
+    }
+  };
+
+  const duplicate = async (id: string) => {
+    try {
+      const f = await m.copyFile.mutateAsync(id);
+      toast.success(t.duplicated);
+      setSelection(new Set([itemKey("file", f.id)]));
     } catch (e) {
       toast.error(e);
-    } finally {
-      setBusy(false);
     }
   };
 
@@ -150,19 +221,87 @@ export function FileManager() {
     }
   };
 
-  const remove = async (kind: "folder" | "file", id: string, name: string) => {
-    const ok = await confirm({ title: fm.confirmDelete(kind === "file", name), message: kind === "folder" ? fm.deleteFolderDesc : undefined, danger: true });
+  const remove = async (items: ItemRef[], name = "") => {
+    const withFolder = items.some((i) => i.kind === "folder");
+    const ok = await confirm({
+      title: items.length === 1 ? fm.confirmDelete(items[0].kind === "file", name) : t.confirmDeleteMany(items.length),
+      message: `${withFolder ? `${fm.deleteFolderDesc} ` : ""}${t.trashNote}`,
+      danger: true,
+    });
     if (!ok) return;
     try {
-      if (kind === "file") await m.deleteFile.mutateAsync(id);
-      else await m.deleteFolder.mutateAsync(id);
-      if (kind === "file" && selectedId === id) setSelectedId(null);
-      if (kind === "folder" && folderId === id) openFolder(current?.node.parentId ?? "");
-      toast.success(fm.deleted);
+      await m.deleteItems.mutateAsync(items);
+      setSelection(NONE);
+      if (items.some((i) => i.kind === "folder" && i.id === folderId)) openFolder(current?.node.parentId ?? "");
+      toast.success(t.movedToTrash);
     } catch (e) {
       toast.error(e);
     }
   };
+
+  const nameOf = (it: ItemRef) => (it.kind === "file" ? idx.files.find((x) => x.file.id === it.id)?.file.name : idx.folders.get(it.id)?.node.name) ?? "";
+  const removePicked = () => {
+    const items = [...picked].map(refOf);
+    return remove(items, nameOf(items[0]));
+  };
+
+  // ---- selection ----
+
+  const toggle = (kind: ItemKind, id: string) => {
+    const key = itemKey(kind, id);
+    const next = new Set(picked);
+    if (!next.delete(key)) next.add(key);
+    anchor.current = key;
+    setSelection(next);
+  };
+
+  const pick = (e: MouseEvent, kind: ItemKind, id: string) => {
+    const key = itemKey(kind, id);
+    const can = order.includes(key);
+    if (can && (e.metaKey || e.ctrlKey)) return toggle(kind, id);
+    if (can && e.shiftKey) {
+      const from = order.indexOf(anchor.current);
+      const to = order.indexOf(key);
+      return setSelection(new Set(order.slice(Math.min(from < 0 ? to : from, to), Math.max(from, to) + 1)));
+    }
+    if (kind === "folder") return openFolder(id);
+    anchor.current = key;
+    setSelection(new Set([key]));
+    setDetailsOpen(true);
+    // No double tap on touch screens, and small ones have no details panel.
+    if (window.matchMedia("(hover: none)").matches) {
+      const f = files.find((x) => x.id === id);
+      if (f) openFile(f);
+    }
+  };
+
+  const toggleAll = () => setSelection(picked.size === order.length ? NONE : new Set(order));
+
+  // Keyboard: Ctrl/Cmd+A, Delete, F2, Esc.
+  const keys = useRef<(e: KeyboardEvent) => void>(() => {});
+  useEffect(() => {
+    keys.current = (e) => {
+      const el = e.target as HTMLElement | null;
+      const typing = el?.isContentEditable || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement || (el instanceof HTMLInputElement && el.type !== "checkbox");
+      if (typing || trashOpen || context || document.querySelector("dialog[open], [role=menu]")) return;
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "a" && order.length) {
+        e.preventDefault();
+        setSelection(new Set(order));
+      } else if (e.key === "Escape" && picked.size) setSelection(NONE);
+      else if (isManager && (e.key === "Delete" || (e.metaKey && e.key === "Backspace")) && picked.size) {
+        e.preventDefault();
+        removePicked();
+      } else if (isManager && e.key === "F2" && only) {
+        e.preventDefault();
+        setRename({ ...only, name: nameOf(only) });
+      }
+    };
+  });
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => keys.current(e);
+    window.addEventListener("keydown", on);
+    return () => window.removeEventListener("keydown", on);
+  }, []);
 
   // ---- drag & drop: OS files upload, internal items move ----
 
@@ -175,14 +314,14 @@ export function FileManager() {
     setContentDrag(false);
     dragDepth.current = 0;
     if (!isManager) return;
-    if (e.dataTransfer.files?.length) return upload(e.dataTransfer.files, target);
+    if (isFileDrag(e)) return upload(await droppedItems(e.dataTransfer), target);
     const raw = e.dataTransfer.getData(DRAG_MIME);
     if (!raw) return;
     try {
-      const { kind, id } = JSON.parse(raw) as { kind: "folder" | "file"; id: string };
-      if (id === target) return;
-      if (kind === "file") await m.updateFile.mutateAsync({ id, body: { folderId: target || "" } });
-      else await m.updateFolder.mutateAsync({ id, body: { parentId: target || "" } });
+      const items = (JSON.parse(raw) as ItemRef[]).filter((it) => it.id !== target);
+      if (!items.length) return;
+      await m.moveItems.mutateAsync({ items, target });
+      setSelection(NONE);
       toast.success(fm.moved);
     } catch (err) {
       toast.error(err);
@@ -196,9 +335,11 @@ export function FileManager() {
     setDropTarget(id || "__root__");
   };
 
-  const startDrag = (e: DragEvent, kind: "file" | "folder", id: string) => {
+  const startDrag = (e: DragEvent, kind: ItemKind, id: string) => {
     if (!isManager) return;
-    e.dataTransfer.setData(DRAG_MIME, JSON.stringify({ kind, id }));
+    // Dragging one of the selected items moves them all.
+    const items = picked.has(itemKey(kind, id)) ? [...picked].map(refOf) : [{ kind, id }];
+    e.dataTransfer.setData(DRAG_MIME, JSON.stringify(items));
     e.dataTransfer.effectAllowed = "move";
   };
 
@@ -206,13 +347,17 @@ export function FileManager() {
 
   const fileMenu = (f: FileResponse): MenuItems => [
     { label: canPreview(f) ? fm.preview : t.open, icon: <IconMaximize size={14} />, onSelect: () => openFile(f) },
-    { label: fm.download, icon: <IconDownload size={14} />, onSelect: () => window.open(f.url, "_blank", "noopener") },
+    { label: fm.download, icon: <IconDownload size={14} />, onSelect: () => download([{ kind: "file", id: f.id }], f.name) },
+    { label: t.copyLink, icon: <IconLink size={14} />, onSelect: () => copyLink("file", f.id) },
+    ...(isManager ? [{ label: t.copyDirectLink, icon: <IconGlobe size={14} />, onSelect: () => copyDirectLink(f) }] : []),
     { label: fm.versions, icon: <IconClock size={14} />, onSelect: () => setVersionsFor(f) },
     ...(isManager
       ? [
           { label: f.isPublic ? t.private : t.public, icon: <IconGlobe size={14} />, onSelect: () => togglePublic("file", f.id, !f.isPublic) },
           { label: fm.rename, icon: <IconEdit size={14} />, onSelect: () => setRename({ kind: "file" as const, id: f.id, name: f.name }) },
-          { label: fm.delete, icon: <IconTrash size={14} />, danger: true, separated: true, onSelect: () => remove("file", f.id, f.name) },
+          { label: t.move, icon: <IconFolder size={14} />, onSelect: () => setMoving([{ kind: "file", id: f.id }]) },
+          { label: t.duplicate, icon: <IconCopy size={14} />, onSelect: () => duplicate(f.id) },
+          { label: fm.delete, icon: <IconTrash size={14} />, danger: true, separated: true, onSelect: () => remove([{ kind: "file", id: f.id }], f.name) },
         ]
       : []),
   ];
@@ -222,6 +367,8 @@ export function FileManager() {
     const custom = n.kind === "custom";
     return [
       { label: t.open, icon: <IconFolder size={14} />, onSelect: () => openFolder(id) },
+      { label: fm.download, icon: <IconDownload size={14} />, onSelect: () => download([{ kind: "folder", id }], n.name ?? "") },
+      { label: t.copyLink, icon: <IconLink size={14} />, onSelect: () => copyLink("folder", id) },
       ...(isManager
         ? [
             { label: fm.newSubfolder, icon: <IconPlus size={14} />, onSelect: () => setNewFolderIn(id) },
@@ -229,12 +376,43 @@ export function FileManager() {
             ...(custom
               ? [
                   { label: fm.rename, icon: <IconEdit size={14} />, onSelect: () => setRename({ kind: "folder" as const, id, name: n.name ?? "" }) },
-                  { label: fm.delete, icon: <IconTrash size={14} />, danger: true, separated: true, onSelect: () => remove("folder", id, n.name ?? "") },
+                  { label: t.move, icon: <IconFolder size={14} />, onSelect: () => setMoving([{ kind: "folder" as const, id }]) },
+                  { label: fm.delete, icon: <IconTrash size={14} />, danger: true, separated: true, onSelect: () => remove([{ kind: "folder", id }], n.name ?? "") },
                 ]
               : []),
           ]
         : []),
     ];
+  };
+
+  const currentName = current?.node.name ?? t.allFiles;
+
+  const pickedMenu = (): MenuItems => {
+    const items = [...picked].map(refOf);
+    return [
+      { label: fm.download, icon: <IconDownload size={14} />, onSelect: () => download(items, currentName) },
+      ...(isManager
+        ? [
+            { label: t.move, icon: <IconFolder size={14} />, onSelect: () => setMoving(items) },
+            { label: fm.delete, icon: <IconTrash size={14} />, danger: true, separated: true, onSelect: removePicked },
+          ]
+        : []),
+    ];
+  };
+
+  const openContext = (e: MouseEvent, kind: ItemKind, id: string) => {
+    e.preventDefault();
+    const key = itemKey(kind, id);
+    let items: MenuItems = [];
+    if (picked.size > 1 && picked.has(key)) items = pickedMenu();
+    else {
+      setSelection(order.includes(key) ? new Set([key]) : NONE);
+      const f = kind === "file" ? files.find((x) => x.id === id) : undefined;
+      const n = kind === "folder" ? idx.folders.get(id)?.node : undefined;
+      if (f) items = fileMenu(f);
+      else if (n) items = folderMenu(n);
+    }
+    if (items.length) setContext({ x: e.clientX, y: e.clientY, items });
   };
 
   // ---- render ----
@@ -249,9 +427,12 @@ export function FileManager() {
   if (tree.isError) return <ErrorState error={tree.error} onRetry={() => tree.refetch()} />;
 
   const viewProps: ViewProps = {
-    folders, files, idx, selectedId, showPath: searching, isManager, dropTarget, sort, dir,
+    folders, files, idx, selection: picked, showPath: searching, isManager, dropTarget, sort, dir,
     onSort: (k) => setParams(k === sort ? { dir: dir === "asc" ? "desc" : null } : { sort: k === "name" ? null : k, dir: null }),
-    onSelect: (f) => { setSelectedId(f.id); setDetailsOpen(true); },
+    onPick: pick,
+    onToggle: toggle,
+    onToggleAll: toggleAll,
+    onContext: openContext,
     onOpen: openFile,
     onOpenFolder: openFolder,
     fileMenu,
@@ -264,14 +445,13 @@ export function FileManager() {
   };
 
   const crumbs = current?.path ?? [];
-  const currentName = current?.node.name ?? t.allFiles;
   const nothingHere = folders.length === 0 && files.length === 0;
-  const showDetails = detailsOpen && !!selected;
+  const showDetails = detailsOpen && !!selected && !trashOpen;
 
   return (
     <div className="flex h-full min-h-0">
       {/* Folder tree */}
-      <div className="w-[240px] shrink-0 overflow-y-auto border-r border-line bg-surface p-2 max-md:hidden">
+      <div className={`w-[240px] shrink-0 overflow-y-auto border-r border-line bg-surface p-2 ${showDetails ? "max-xl:hidden" : "max-md:hidden"}`}>
         <FolderTree
           folders={tree.data?.folders ?? []}
           idx={idx}
@@ -281,6 +461,8 @@ export function FileManager() {
           onDragOver={folderDragOver}
           onDragLeave={() => setDropTarget("")}
           onDrop={dropInto}
+          onOpenTrash={isManager ? openTrash : undefined}
+          trashOpen={trashOpen}
         />
       </div>
 
@@ -288,7 +470,13 @@ export function FileManager() {
         {/* Header: breadcrumb + primary actions */}
         <div className="flex min-h-toolbar flex-wrap items-center gap-2 border-b border-line px-4 py-1.5">
           <nav aria-label={t.location} className="flex min-w-0 flex-1 items-center gap-1 text-[14px]">
-            <CrumbButton onClick={() => openFolder("")} current={!searching && crumbs.length === 0}>{t.allFiles}</CrumbButton>
+            <CrumbButton onClick={() => openFolder("")} current={!searching && !trashOpen && crumbs.length === 0}>{t.allFiles}</CrumbButton>
+            {trashOpen && (
+              <span className="flex min-w-0 items-center gap-1">
+                <IconChevronRight size={12} className="shrink-0 text-ink-faint" />
+                <CrumbButton onClick={openTrash} current>{t.trash}</CrumbButton>
+              </span>
+            )}
             {crumbs.map((n, i) => (
               <span key={n.id} className="flex min-w-0 items-center gap-1">
                 <IconChevronRight size={12} className="shrink-0 text-ink-faint" />
@@ -296,18 +484,48 @@ export function FileManager() {
               </span>
             ))}
           </nav>
-          {isManager && (
+          {isManager && !trashOpen && (
             <div className="flex items-center gap-1.5">
-              <input ref={fileInput} type="file" multiple hidden onChange={(e) => { if (e.target.files) upload(e.target.files, folderId); e.target.value = ""; }} />
+              <input ref={fileInput} type="file" multiple hidden onChange={(e) => { if (e.target.files) upload(pickedItems(e.target.files), folderId); e.target.value = ""; }} />
+              <input
+                ref={(el) => { folderInput.current = el; el?.setAttribute("webkitdirectory", ""); }}
+                type="file"
+                multiple
+                hidden
+                onChange={(e) => { if (e.target.files) upload(pickedItems(e.target.files), folderId); e.target.value = ""; }}
+              />
+              <IconButton label={t.trash} variant="ghost" size="sm" className="md:hidden" onClick={openTrash}><IconTrash size={15} /></IconButton>
               <Button size="sm" variant="ghost" onClick={() => setNewFolderIn(folderId)}><IconPlus size={14} /> {fm.folder}</Button>
-              <Button size="sm" variant="primary" loading={busy} onClick={() => fileInput.current?.click()}><IconUpload size={14} /> {fm.upload}</Button>
+              <Menu
+                align="end"
+                trigger={({ ref, onClick, open, ...p }) => <Button size="sm" variant="primary" ref={ref} onClick={onClick} data-open={open || undefined} {...p}><IconUpload size={14} /> {fm.upload} <IconChevronDown size={12} /></Button>}
+                items={[
+                  { label: t.uploadFiles, icon: <IconFile size={14} />, onSelect: () => fileInput.current?.click() },
+                  { label: t.uploadFolder, icon: <IconFolder size={14} />, onSelect: () => folderInput.current?.click() },
+                ]}
+              />
               <IconButton label={fm.uploadSettings} variant="ghost" size="sm" onClick={() => setSettingsOpen(true)}><IconSettings size={15} /></IconButton>
             </div>
           )}
         </div>
 
-        {/* Toolbar: search, type, sort, view */}
-        <div className="flex min-h-toolbar flex-wrap items-center gap-2 border-b border-line px-4 py-1.5">
+        {/* Toolbar: search, type, sort, view; with items selected, what can be done with them */}
+        {!trashOpen && (picked.size > 1 || only?.kind === "folder") && (
+          <div role="toolbar" aria-label={t.selected(picked.size)} className="flex min-h-toolbar flex-wrap items-center gap-1.5 border-b border-line bg-accent-soft px-4 py-1.5">
+            <IconButton label={t.clearSelection} variant="ghost" size="sm" onClick={() => setSelection(NONE)}><IconClose size={14} /></IconButton>
+            <span className="mr-2 text-[14px] font-semibold text-accent-ink" aria-live="polite">{t.selected(picked.size)}</span>
+            {picked.size < order.length && <Button size="sm" variant="ghost" onClick={toggleAll}>{t.selectAll}</Button>}
+            <span className="flex-1" />
+            <Button size="sm" variant="ghost" onClick={() => download([...picked].map(refOf), currentName)}><IconDownload size={13} /> {fm.download}</Button>
+            {isManager && (
+              <>
+                <Button size="sm" variant="ghost" onClick={() => setMoving([...picked].map(refOf))}><IconFolder size={13} /> {t.move}</Button>
+                <Button size="sm" variant="ghost" className="text-danger!" loading={m.deleteItems.isPending} onClick={removePicked}><IconTrash size={13} /> {fm.delete}</Button>
+              </>
+            )}
+          </div>
+        )}
+        {!trashOpen && !(picked.size > 1 || only?.kind === "folder") && <div className="flex min-h-toolbar flex-wrap items-center gap-2 border-b border-line px-4 py-1.5">
           <SearchInput value={query} onChange={setQuery} placeholder={t.search} label={t.search} className="w-64 max-sm:w-full" />
           <Select small aria-label={t.type} value={kindParam} onChange={(e) => setParams({ type: e.target.value || null })} className="w-40">
             <option value="">{t.typeAll}</option>
@@ -337,9 +555,11 @@ export function FileManager() {
           {selected && !detailsOpen && (
             <IconButton label={t.showDetails} variant="ghost" size="sm" onClick={() => setDetailsOpen(true)}><IconColumns size={15} /></IconButton>
           )}
-        </div>
+        </div>}
 
         {/* Content: drop OS files anywhere to upload into the current folder */}
+        {trashOpen ? <div className="min-h-0 flex-1 overflow-auto"><TrashView ws={ws} /></div> : (
+        <div className="relative flex min-h-0 flex-1 flex-col">
         <div
           className="relative min-h-0 flex-1 overflow-auto"
           onDragEnter={(e) => {
@@ -357,7 +577,7 @@ export function FileManager() {
           }}
           onDrop={(e) => dropInto(e, folderId)}
           onClick={(e) => {
-            if (e.target === e.currentTarget) setSelectedId(null);
+            if (e.target === e.currentTarget) setSelection(NONE);
           }}
         >
           <div className={view === "list" ? "" : "p-4"}>
@@ -388,12 +608,10 @@ export function FileManager() {
               </p>
             </div>
           )}
-          {busy && (
-            <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-surface px-3 py-1.5 text-[13px] text-ink-2 shadow-overlay">
-              {t.uploading}
-            </div>
-          )}
         </div>
+        <UploadPanel jobs={uploads.jobs} busy={uploads.busy} onRetry={uploads.retry} onClose={uploads.clear} />
+        </div>
+        )}
       </div>
 
       {showDetails && selected && (
@@ -405,7 +623,12 @@ export function FileManager() {
           onOpen={() => openFile(selected)}
           onVersions={() => setVersionsFor(selected)}
           onRename={() => setRename({ kind: "file", id: selected.id, name: selected.name })}
-          onDelete={() => remove("file", selected.id, selected.name)}
+          onDelete={() => remove([{ kind: "file", id: selected.id }], selected.name)}
+          onDownload={() => download([{ kind: "file", id: selected.id }], selected.name)}
+          onCopyLink={() => copyLink("file", selected.id)}
+          onCopyDirectLink={() => copyDirectLink(selected)}
+          onMove={() => setMoving([{ kind: "file", id: selected.id }])}
+          onDuplicate={() => duplicate(selected.id)}
           onTogglePublic={(v) => togglePublic("file", selected.id, v)}
           onOpenFolder={openFolder}
         />
@@ -413,7 +636,19 @@ export function FileManager() {
 
       {newFolderIn !== null && <NewFolderModal ws={ws} parentId={newFolderIn} onClose={() => setNewFolderIn(null)} />}
       {rename && <RenameModal target={rename} onClose={() => setRename(null)} />}
-      {preview && <PreviewModal file={preview} onClose={() => setPreview(null)} />}
+      {preview && (
+        <PreviewModal
+          file={preview}
+          siblings={files.filter(canPreview)}
+          onShow={setPreview}
+          onDownload={() => download([{ kind: "file", id: preview.id }], preview.name)}
+          onCopyLink={() => copyLink("file", preview.id)}
+          onClose={() => setPreview(null)}
+        />
+      )}
+      {moving && <MoveModal ws={ws} folders={tree.data?.folders ?? []} items={moving} onClose={() => setMoving(null)} onMoved={() => setSelection(NONE)} />}
+      {conflict && <ConflictModal names={conflict.names} onChoose={(c) => { setConflict(null); conflict.settle(c); }} />}
+      {context && <ContextMenu at={context} items={context.items} onClose={closeContext} />}
       {versionsFor && <VersionsModal ws={ws} file={versionsFor} isManager={isManager} onClose={() => setVersionsFor(null)} />}
       {settingsOpen && <SettingsModal ws={ws} current={settings.data} onClose={() => setSettingsOpen(false)} />}
     </div>

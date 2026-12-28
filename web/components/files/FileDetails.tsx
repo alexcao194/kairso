@@ -8,7 +8,7 @@ import { fmtBytes } from "@/lib/upload";
 import { useT } from "@/lib/i18n";
 import { Button, IconButton } from "@/components/ui/Button";
 import { Switch } from "@/components/ui/form";
-import { IconClock, IconClose, IconDownload, IconEdit, IconMaximize, IconTrash } from "@/components/icons";
+import { IconClock, IconClose, IconCopy, IconDownload, IconEdit, IconFolder, IconGlobe, IconLink, IconMaximize, IconTrash } from "@/components/icons";
 import { FileGlyph } from "./FileViews";
 
 type Props = {
@@ -20,6 +20,11 @@ type Props = {
   onVersions: () => void;
   onRename: () => void;
   onDelete: () => void;
+  onDownload: () => void;
+  onCopyLink: () => void;
+  onCopyDirectLink: () => void;
+  onMove: () => void;
+  onDuplicate: () => void;
   onTogglePublic: (v: boolean) => void;
   onOpenFolder: (id: string) => void;
 };
@@ -71,12 +76,11 @@ export function FileDetails(p: Props) {
           <Button size="sm" variant="primary" onClick={p.onOpen}>
             <IconMaximize size={13} /> {canPreview(f) ? all.fm.preview : t.open}
           </Button>
-          <a href={f.url} target="_blank" rel="noreferrer" download>
-            <Button size="sm"><IconDownload size={13} /> {all.fm.download}</Button>
-          </a>
+          <Button size="sm" onClick={p.onDownload}><IconDownload size={13} /> {all.fm.download}</Button>
+          <Button size="sm" onClick={p.onCopyLink}><IconLink size={13} /> {t.copyLink}</Button>
         </div>
 
-        <dl className="mt-4 divide-y divide-line-row bleed border-t border-line-row">
+        <dl className="mt-4 divide-y divide-line-row border-t border-line-row">
           <Row label={t.type}>{t.kind[kind]}{fileExt(f.name) ? ` (.${fileExt(f.name)})` : ""}</Row>
           <Row label={t.size}>{fmtBytes(f.sizeBytes)}</Row>
           <Row label={t.location}>
@@ -93,6 +97,7 @@ export function FileDetails(p: Props) {
               <button type="button" onClick={() => p.onOpenFolder("")} className="text-accent-ink hover:underline">{t.allFiles}</button>
             )}
           </Row>
+          {f.createdByName && <Row label={t.uploader}>{f.createdByName}</Row>}
           <Row label={t.uploadedAt}>{fmtDateTime(f.createdAt)}</Row>
           <Row label={t.updatedAt}>{fmtDateTime(f.updatedAt)}</Row>
         </dl>
@@ -106,12 +111,15 @@ export function FileDetails(p: Props) {
           )}
           {f.isPublic && !eff && <p className="mt-1.5 text-[13px] text-(--amber)">{t.publicHidden}</p>}
           <p className="mt-1.5 text-[12.5px] text-ink-faint">{t.publicHint}</p>
+          {p.isManager && <Button size="sm" variant="ghost" className="mt-1 justify-start" onClick={p.onCopyDirectLink}><IconGlobe size={13} /> {t.copyDirectLink}</Button>}
         </div>
 
         {p.isManager && (
           <div className="mt-4 flex flex-col gap-1">
             <Button size="sm" variant="ghost" className="justify-start" onClick={p.onVersions}><IconClock size={13} /> {all.fm.versions}</Button>
             <Button size="sm" variant="ghost" className="justify-start" onClick={p.onRename}><IconEdit size={13} /> {all.fm.rename}</Button>
+            <Button size="sm" variant="ghost" className="justify-start" onClick={p.onMove}><IconFolder size={13} /> {t.move}</Button>
+            <Button size="sm" variant="ghost" className="justify-start" onClick={p.onDuplicate}><IconCopy size={13} /> {t.duplicate}</Button>
             <Button size="sm" variant="ghost" className="justify-start text-danger" onClick={p.onDelete}><IconTrash size={13} /> {all.fm.delete}</Button>
           </div>
         )}

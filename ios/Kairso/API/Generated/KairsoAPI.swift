@@ -885,6 +885,22 @@ final class KairsoAPI: Sendable {
         return try await client.send("PUT", "/v1/workspaces/\(seg(workspaceId))/file-manager/settings", query: [], body: body)
     }
 
+    /// List deleted files and folders — `GET /v1/workspaces/{workspaceId}/file-manager/trash`
+    @discardableResult
+    func listFileTrash(workspaceId: String) async throws -> [TrashItemResponse] {
+        return try await client.send("GET", "/v1/workspaces/\(seg(workspaceId))/file-manager/trash", query: [], body: nil as Empty?)
+    }
+
+    /// Delete files and folders of the trash for good — `POST /v1/workspaces/{workspaceId}/file-manager/trash/purge`
+    func purgeFileTrash(workspaceId: String, body: TrashRequest) async throws {
+        try await client.sendVoid("POST", "/v1/workspaces/\(seg(workspaceId))/file-manager/trash/purge", query: [], body: body)
+    }
+
+    /// Restore deleted files and folders — `POST /v1/workspaces/{workspaceId}/file-manager/trash/restore`
+    func restoreFileTrash(workspaceId: String, body: TrashRequest) async throws {
+        try await client.sendVoid("POST", "/v1/workspaces/\(seg(workspaceId))/file-manager/trash/restore", query: [], body: body)
+    }
+
     /// Get workspace file tree — `GET /v1/workspaces/{workspaceId}/file-manager/tree`
     @discardableResult
     func getFileTree(workspaceId: String) async throws -> TreeResponse {
@@ -900,6 +916,12 @@ final class KairsoAPI: Sendable {
     @discardableResult
     func updateFile(workspaceId: String, fileId: String, body: UpdateFileRequest) async throws -> FileResponse {
         return try await client.send("PATCH", "/v1/workspaces/\(seg(workspaceId))/file-manager/\(seg(fileId))", query: [], body: body)
+    }
+
+    /// Copy a file into the same folder — `POST /v1/workspaces/{workspaceId}/file-manager/{fileId}/copy`
+    @discardableResult
+    func copyFile(workspaceId: String, fileId: String) async throws -> FileResponse {
+        return try await client.send("POST", "/v1/workspaces/\(seg(workspaceId))/file-manager/\(seg(fileId))/copy", query: [], body: nil as Empty?)
     }
 
     /// List file versions — `GET /v1/workspaces/{workspaceId}/file-manager/{fileId}/versions`

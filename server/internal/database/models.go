@@ -438,6 +438,8 @@ type File struct {
 	SizeBytes   int64              `json:"size_bytes"`
 	IsPublic    bool               `json:"is_public"`
 	CreatedBy   pgtype.UUID        `json:"created_by"`
+	DeletedWith pgtype.UUID        `json:"deleted_with"`
+	DeletedBy   pgtype.UUID        `json:"deleted_by"`
 }
 
 type FileFolder struct {
@@ -453,6 +455,8 @@ type FileFolder struct {
 	ModuleID    pgtype.UUID        `json:"module_id"`
 	IsPublic    bool               `json:"is_public"`
 	CreatedBy   pgtype.UUID        `json:"created_by"`
+	DeletedWith pgtype.UUID        `json:"deleted_with"`
+	DeletedBy   pgtype.UUID        `json:"deleted_by"`
 }
 
 type FileVersion struct {

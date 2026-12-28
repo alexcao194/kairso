@@ -1386,6 +1386,8 @@ data class FeedbackSummaryResponse(
 data class FileResponse(
     val contentType: String? = null,
     val createdAt: String? = null,
+    /** CreatedByName is who uploaded the file; only in the workspace tree. */
+    val createdByName: String? = null,
     val folderId: String? = null,
     val id: String? = null,
     val isPublic: Boolean? = null,
@@ -1405,7 +1407,11 @@ data class FileSettingsResponse(
 data class FileVersionResponse(
     val contentType: String? = null,
     val createdAt: String? = null,
+    /** CreatedByName is who uploaded the version. */
+    val createdByName: String? = null,
     val id: String? = null,
+    /** IsCurrent marks the version the file shows now. */
+    val isCurrent: Boolean? = null,
     val sizeBytes: Long? = null,
     val url: String? = null,
 )
@@ -3224,6 +3230,27 @@ data class ThreadsCountResponse(
 data class TokenResponse(
     val accessToken: String? = null,
     val refreshToken: String? = null,
+)
+
+@Serializable
+data class TrashItemResponse(
+    val contentType: String? = null,
+    val deletedAt: String? = null,
+    val deletedByName: String? = null,
+    /** FileCount is the number of files in a folder. */
+    val fileCount: Int? = null,
+    val id: String? = null,
+    val kind: String? = null,
+    /** Location is the name of the folder it was in; empty for the top level. */
+    val location: String? = null,
+    val name: String? = null,
+    val sizeBytes: Long? = null,
+)
+
+@Serializable
+data class TrashRequest(
+    val fileIds: List<String>? = null,
+    val folderIds: List<String>? = null,
 )
 
 @Serializable

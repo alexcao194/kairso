@@ -48,10 +48,17 @@ export const KIND_HUE: Record<FileKind, Hue> = {
 /** Kinds the "type" filter offers, in display order. */
 export const FILTER_KINDS: FileKind[] = ["image", "pdf", "doc", "sheet", "slide", "video", "archive", "other"];
 
+const TEXT_EXT = new Set(["txt", "md", "csv", "json", "xml", "yml", "yaml", "js", "ts", "css", "sql", "go", "py", "log", "html"]);
+const MAX_TEXT_PREVIEW = 1024 * 1024;
+
+/** Files the preview shows as text (never rendered, so an HTML file cannot run). */
+export const isPlainText = (f: Pick<FileResponse, "name" | "contentType"> & { sizeBytes?: number }) =>
+  TEXT_EXT.has(fileExt(f.name)) && (f.sizeBytes ?? 0) <= MAX_TEXT_PREVIEW;
+
 /** Whether the in-app preview can render the file. */
 export const canPreview = (f: Pick<FileResponse, "name" | "contentType">) => {
   const k = fileKind(f);
-  return k === "image" || k === "pdf" || k === "video" || k === "audio";
+  return k === "image" || k === "pdf" || k === "video" || k === "audio" || isPlainText(f);
 };
 
 export type FolderInfo = {
@@ -121,3 +128,26 @@ export function countFiles(n: TreeNode): number {
 
 export const normalize = (s: string) =>
   s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
+
+/** Numbers a name until it is not taken: "a.pdf" gives "a (2).pdf". `taken` holds lowercase names. */
+export function freeName(name: string, taken: Set<string>): string {
+  if (!taken.has(name.toLowerCase())) return name;
+  const ext = fileExt(name) ? name.slice(name.lastIndexOf(".")) : "";
+  const base = name.slice(0, name.length - ext.length);
+  for (let n = 2; ; n++) {
+    const c = `${base} (${n})${ext}`;
+    if (!taken.has(c.toLowerCase())) return c;
+  }
+}
+
+/** Every file under a folder with its path inside a ZIP, starting with the folder's name. */
+export function filesUnder(n: TreeNode, prefix = ""): Array<{ file: FileResponse; path: string }> {
+  const dir = `${prefix}${zipName(n.name ?? "")}/`;
+  return [
+    ...(n.files ?? []).map((file) => ({ file, path: dir + zipName(file.name) })),
+    ...(n.children ?? []).flatMap((c) => filesUnder(c, dir)),
+  ];
+}
+
+/** A name safe as one path segment. */
+export const zipName = (s: string) => s.replace(/[\\/:*?"<>|\x00-\x1f]/g, "_").replace(/^\.+$/, "_") || "_";

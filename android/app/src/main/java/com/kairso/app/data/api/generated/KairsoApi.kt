@@ -616,6 +616,18 @@ class KairsoApi(private val http: ApiClient) {
     suspend fun updateFileSettings(workspaceId: String, body: UpsertFileSettingsRequest): FileSettingsResponse =
         http.send<FileSettingsResponse>("PUT", "/v1/workspaces/${http.seg(workspaceId)}/file-manager/settings", listOf(), http.encode(body))
 
+    /** List deleted files and folders — `GET /v1/workspaces/{workspaceId}/file-manager/trash` */
+    suspend fun listFileTrash(workspaceId: String): List<TrashItemResponse> =
+        http.send<List<TrashItemResponse>>("GET", "/v1/workspaces/${http.seg(workspaceId)}/file-manager/trash", listOf(), null)
+
+    /** Delete files and folders of the trash for good — `POST /v1/workspaces/{workspaceId}/file-manager/trash/purge` */
+    suspend fun purgeFileTrash(workspaceId: String, body: TrashRequest): Unit =
+        http.sendUnit("POST", "/v1/workspaces/${http.seg(workspaceId)}/file-manager/trash/purge", listOf(), http.encode(body))
+
+    /** Restore deleted files and folders — `POST /v1/workspaces/{workspaceId}/file-manager/trash/restore` */
+    suspend fun restoreFileTrash(workspaceId: String, body: TrashRequest): Unit =
+        http.sendUnit("POST", "/v1/workspaces/${http.seg(workspaceId)}/file-manager/trash/restore", listOf(), http.encode(body))
+
     /** Get workspace file tree — `GET /v1/workspaces/{workspaceId}/file-manager/tree` */
     suspend fun getFileTree(workspaceId: String): TreeResponse =
         http.send<TreeResponse>("GET", "/v1/workspaces/${http.seg(workspaceId)}/file-manager/tree", listOf(), null)
@@ -627,6 +639,10 @@ class KairsoApi(private val http: ApiClient) {
     /** Update a file (rename/move/public) — `PATCH /v1/workspaces/{workspaceId}/file-manager/{fileId}` */
     suspend fun updateFile(workspaceId: String, fileId: String, body: UpdateFileRequest): FileResponse =
         http.send<FileResponse>("PATCH", "/v1/workspaces/${http.seg(workspaceId)}/file-manager/${http.seg(fileId)}", listOf(), http.encode(body))
+
+    /** Copy a file into the same folder — `POST /v1/workspaces/{workspaceId}/file-manager/{fileId}/copy` */
+    suspend fun copyFile(workspaceId: String, fileId: String): FileResponse =
+        http.send<FileResponse>("POST", "/v1/workspaces/${http.seg(workspaceId)}/file-manager/${http.seg(fileId)}/copy", listOf(), null)
 
     /** List file versions — `GET /v1/workspaces/{workspaceId}/file-manager/{fileId}/versions` */
     suspend fun listFileVersions(workspaceId: String, fileId: String): List<FileVersionResponse> =

@@ -1028,6 +1028,8 @@ export type FeedbackType = "feature" | "improvement" | "bug";
 export interface FileResponse {
   contentType: string;
   createdAt: string;
+  /** CreatedByName is who uploaded the file; only in the workspace tree. */
+  createdByName?: string;
   folderId?: string;
   id: string;
   isPublic: boolean;
@@ -1045,7 +1047,11 @@ export interface FileSettingsResponse {
 export interface FileVersionResponse {
   contentType: string;
   createdAt: string;
+  /** CreatedByName is who uploaded the version. */
+  createdByName?: string;
   id: string;
+  /** IsCurrent marks the version the file shows now. */
+  isCurrent: boolean;
   sizeBytes: number;
   url: string;
 }
@@ -2594,6 +2600,25 @@ export interface ThreadsCountResponse {
 export interface TokenResponse {
   accessToken: string;
   refreshToken: string;
+}
+
+export interface TrashItemResponse {
+  contentType: string;
+  deletedAt: string;
+  deletedByName?: string;
+  /** FileCount is the number of files in a folder. */
+  fileCount: number;
+  id: string;
+  kind: "file" | "folder";
+  /** Location is the name of the folder it was in; empty for the top level. */
+  location: string;
+  name: string;
+  sizeBytes: number;
+}
+
+export interface TrashRequest {
+  fileIds: string[];
+  folderIds: string[];
 }
 
 export interface TreeNode {

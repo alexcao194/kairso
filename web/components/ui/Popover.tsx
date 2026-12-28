@@ -116,7 +116,7 @@ export function Popover({
   );
 }
 
-interface MenuItem {
+export interface MenuItem {
   label: string;
   icon?: ReactNode;
   onSelect?: () => void;
@@ -125,6 +125,35 @@ interface MenuItem {
   checked?: boolean;
   separated?: boolean;
   hint?: string;
+}
+
+function MenuList({ items, close }: { items: MenuItem[]; close: () => void }) {
+  return (
+    <ul className="flex flex-col">
+      {items.map((it, i) => (
+        <li key={`${it.label}-${i}`} role="none">
+          {it.separated && <div className="my-1 h-px bg-line" role="separator" />}
+          <button
+            type="button"
+            role="menuitem"
+            disabled={it.disabled}
+            onClick={() => {
+              close();
+              it.onSelect?.();
+            }}
+            className={`flex h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-left text-[14px] disabled:cursor-not-allowed disabled:text-ink-disabled ${
+              it.danger ? "text-danger hover:bg-danger-bg" : "text-ink hover:bg-hover"
+            }`}
+          >
+            {it.icon && <span className="shrink-0 text-ink-faint">{it.icon}</span>}
+            <span className="min-w-0 flex-1 truncate">{it.label}</span>
+            {it.hint && <span className="tabular-nums text-[12px] text-ink-faint">{it.hint}</span>}
+            {it.checked && <IconCheck size={14} className="text-accent" />}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 export function Menu({
@@ -140,32 +169,47 @@ export function Menu({
 }) {
   return (
     <Popover trigger={trigger} align={align} role="menu" minWidth={minWidth}>
-      {(close) => (
-        <ul className="flex flex-col">
-          {items.map((it, i) => (
-            <li key={`${it.label}-${i}`} role="none">
-              {it.separated && <div className="my-1 h-px bg-line" role="separator" />}
-              <button
-                type="button"
-                role="menuitem"
-                disabled={it.disabled}
-                onClick={() => {
-                  close();
-                  it.onSelect?.();
-                }}
-                className={`flex h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-left text-[14px] disabled:cursor-not-allowed disabled:text-ink-disabled ${
-                  it.danger ? "text-danger hover:bg-danger-bg" : "text-ink hover:bg-hover"
-                }`}
-              >
-                {it.icon && <span className="shrink-0 text-ink-faint">{it.icon}</span>}
-                <span className="min-w-0 flex-1 truncate">{it.label}</span>
-                {it.hint && <span className="tabular-nums text-[12px] text-ink-faint">{it.hint}</span>}
-                {it.checked && <IconCheck size={14} className="text-accent" />}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+      {(close) => <MenuList items={items} close={close} />}
     </Popover>
+  );
+}
+
+/** The same menu opened at the pointer, for right clicks. */
+export function ContextMenu({ at, items, onClose }: { at: { x: number; y: number }; items: MenuItem[]; onClose: () => void }) {
+  const panel = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
+
+  useLayoutEffect(() => {
+    if (!panel.current) return;
+    const { offsetWidth: w, offsetHeight: h } = panel.current;
+    setPos({ left: Math.max(8, Math.min(at.x, window.innerWidth - w - 8)), top: Math.max(8, Math.min(at.y, window.innerHeight - h - 8)) });
+    panel.current.querySelector<HTMLElement>("[role=menuitem]")?.focus({ preventScroll: true });
+  }, [at]);
+
+  useEffect(() => {
+    const onDown = (e: MouseEvent) => { if (!panel.current?.contains(e.target as Node)) onClose(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    window.addEventListener("scroll", onClose, true);
+    window.addEventListener("resize", onClose);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+      window.removeEventListener("scroll", onClose, true);
+      window.removeEventListener("resize", onClose);
+    };
+  }, [onClose]);
+
+  return createPortal(
+    <div
+      ref={panel}
+      role="menu"
+      style={{ position: "fixed", top: pos?.top ?? 0, left: pos?.left ?? 0, minWidth: 200, maxHeight: "calc(100vh - 16px)", visibility: pos ? "visible" : "hidden" }}
+      className="z-50 overflow-y-auto rounded-lg bg-surface p-1.5 shadow-overlay"
+    >
+      <MenuList items={items} close={onClose} />
+    </div>,
+    document.body,
   );
 }

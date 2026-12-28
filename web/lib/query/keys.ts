@@ -40,6 +40,7 @@ export const qk = {
   links: (ws: string, p?: string) => ["links", ws, p ?? "workspace"] as const,
   files: (ws: string, p?: string) => ["files", ws, p ?? "workspace"] as const,
   fileTree: (ws: string) => ["file-tree", ws] as const,
+  fileTrash: (ws: string) => ["file-trash", ws] as const,
   fileSettings: (ws: string) => ["file-settings", ws] as const,
   fileVersions: (fileId: string) => ["file-versions", fileId] as const,
   meetings: (ws: string, p?: string) => ["meetings", ws, p ?? "workspace"] as const,

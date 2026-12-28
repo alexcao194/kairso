@@ -36,6 +36,8 @@ type FileResponse struct {
 	URL         string    `json:"url"`
 	CreatedAt   time.Time `json:"createdAt" swaggertype:"string" format:"date-time"`
 	UpdatedAt   time.Time `json:"updatedAt" swaggertype:"string" format:"date-time"`
+	// CreatedByName is who uploaded the file; only in the workspace tree.
+	CreatedByName string `json:"createdByName,omitempty"`
 }
 
 type TreeNode struct {
@@ -60,6 +62,31 @@ type FileVersionResponse struct {
 	SizeBytes   int64     `json:"sizeBytes"`
 	URL         string    `json:"url"`
 	CreatedAt   time.Time `json:"createdAt" swaggertype:"string" format:"date-time"`
+	// CreatedByName is who uploaded the version.
+	CreatedByName string `json:"createdByName,omitempty"`
+	// IsCurrent marks the version the file shows now.
+	IsCurrent bool `json:"isCurrent"`
+}
+
+// TrashItemResponse is a deleted file, or a deleted folder with everything that was in it.
+type TrashItemResponse struct {
+	ID          string `json:"id"`
+	Kind        string `json:"kind" enums:"file,folder"`
+	Name        string `json:"name"`
+	ContentType string `json:"contentType"`
+	SizeBytes   int64  `json:"sizeBytes"`
+	// FileCount is the number of files in a folder.
+	FileCount int64 `json:"fileCount"`
+	// Location is the name of the folder it was in; empty for the top level.
+	Location      string    `json:"location"`
+	DeletedByName string    `json:"deletedByName,omitempty"`
+	DeletedAt     time.Time `json:"deletedAt" swaggertype:"string" format:"date-time"`
+}
+
+// TrashRequest names items of the trash.
+type TrashRequest struct {
+	FileIDs   []string `json:"fileIds"`
+	FolderIDs []string `json:"folderIds"`
 }
 
 type PresignUploadResponse struct {

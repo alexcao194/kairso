@@ -81,7 +81,114 @@ UPDATE files SET object_name = $2, content_type = $3, size_bytes = $4
 WHERE id = $1 AND deleted_at IS NULL RETURNING *;
 
 -- name: SoftDeleteFile :exec
-UPDATE files SET deleted_at = NOW() WHERE id = $1 AND deleted_at IS NULL;
+UPDATE files SET deleted_at = NOW(), deleted_by = sqlc.narg(deleted_by), deleted_with = NULL
+WHERE id = sqlc.arg(id) AND deleted_at IS NULL;
+
+-- name: SoftDeleteFileFolderTree :exec
+-- Deletes a folder with everything in it, as one entry of the trash.
+WITH RECURSIVE tree AS (
+    SELECT f.id FROM file_folders f WHERE f.id = sqlc.arg(id)::uuid AND f.deleted_at IS NULL
+    UNION
+    SELECT c.id FROM file_folders c JOIN tree t ON c.parent_id = t.id WHERE c.deleted_at IS NULL
+), gone AS (
+    UPDATE files SET deleted_at = NOW(), deleted_by = sqlc.narg(deleted_by), deleted_with = sqlc.arg(id)::uuid
+    WHERE folder_id IN (SELECT tree.id FROM tree) AND deleted_at IS NULL
+)
+UPDATE file_folders SET deleted_at = NOW(), deleted_by = sqlc.narg(deleted_by),
+    deleted_with = NULLIF(sqlc.arg(id)::uuid, file_folders.id)
+WHERE file_folders.id IN (SELECT tree.id FROM tree);
+
+-- name: ListFileTrash :many
+SELECT f.id, 'file'::text AS kind, f.name, f.content_type, f.size_bytes, f.object_name, 0::bigint AS file_count,
+    f.deleted_at, COALESCE(p.name, '')::text AS location, COALESCE(u.name, '')::text AS deleted_by_name
+FROM files f
+LEFT JOIN file_folders p ON p.id = f.folder_id
+LEFT JOIN users u ON u.id = f.deleted_by
+WHERE f.workspace_id = $1 AND f.deleted_at IS NOT NULL AND f.deleted_with IS NULL
+UNION ALL
+SELECT d.id, 'folder'::text, d.name, ''::varchar, COALESCE(s.size_bytes, 0)::bigint, ''::varchar, COALESCE(s.file_count, 0)::bigint,
+    d.deleted_at, COALESCE(p.name, '')::text, COALESCE(u.name, '')::text
+FROM file_folders d
+LEFT JOIN file_folders p ON p.id = d.parent_id
+LEFT JOIN users u ON u.id = d.deleted_by
+LEFT JOIN LATERAL (
+    SELECT SUM(x.size_bytes) AS size_bytes, COUNT(*) AS file_count FROM files x WHERE x.deleted_with = d.id
+) s ON true
+WHERE d.workspace_id = $1 AND d.deleted_at IS NOT NULL AND d.deleted_with IS NULL AND d.kind = 'custom'
+ORDER BY deleted_at DESC;
+
+-- name: RestoreFiles :execrows
+-- A file whose folder is gone comes back at the top level.
+UPDATE files f SET deleted_at = NULL, deleted_by = NULL,
+    folder_id = (SELECT p.id FROM file_folders p WHERE p.id = f.folder_id AND p.deleted_at IS NULL)
+WHERE f.workspace_id = sqlc.arg(workspace_id) AND f.id = ANY(sqlc.arg(ids)::uuid[])
+    AND f.deleted_at IS NOT NULL AND f.deleted_with IS NULL;
+
+-- name: RestoreFileFolders :execrows
+-- Restores folders with what was deleted along with them.
+WITH root AS (
+    SELECT r.id FROM file_folders r
+    WHERE r.workspace_id = sqlc.arg(workspace_id) AND r.id = ANY(sqlc.arg(ids)::uuid[])
+        AND r.deleted_at IS NOT NULL AND r.deleted_with IS NULL AND r.kind = 'custom'
+), back AS (
+    UPDATE files SET deleted_at = NULL, deleted_by = NULL, deleted_with = NULL
+    WHERE deleted_with IN (SELECT root.id FROM root)
+)
+UPDATE file_folders f SET deleted_at = NULL, deleted_by = NULL, deleted_with = NULL,
+    parent_id = CASE WHEN f.deleted_with IS NOT NULL THEN f.parent_id
+        ELSE (SELECT p.id FROM file_folders p WHERE p.id = f.parent_id AND p.deleted_at IS NULL) END
+WHERE f.id IN (SELECT root.id FROM root) OR f.deleted_with IN (SELECT root.id FROM root);
+
+-- name: ListTrashedFolderIDs :many
+SELECT id FROM file_folders
+WHERE workspace_id = sqlc.arg(workspace_id) AND id = ANY(sqlc.arg(ids)::uuid[])
+    AND deleted_at IS NOT NULL AND deleted_with IS NULL AND kind = 'custom';
+
+-- name: DetachOtherTrashedFiles :exec
+-- What was deleted from these folders before they were stays in the trash when they are purged.
+UPDATE files SET folder_id = NULL
+WHERE folder_id IN (SELECT d.id FROM file_folders d WHERE d.id = ANY(sqlc.arg(roots)::uuid[]) OR d.deleted_with = ANY(sqlc.arg(roots)::uuid[]))
+    AND (deleted_with IS NULL OR NOT deleted_with = ANY(sqlc.arg(roots)::uuid[]));
+
+-- name: DetachOtherTrashedFolders :exec
+UPDATE file_folders c SET parent_id = NULL
+WHERE c.parent_id IN (SELECT d.id FROM file_folders d WHERE d.id = ANY(sqlc.arg(roots)::uuid[]) OR d.deleted_with = ANY(sqlc.arg(roots)::uuid[]))
+    AND NOT c.id = ANY(sqlc.arg(roots)::uuid[])
+    AND (c.deleted_with IS NULL OR NOT c.deleted_with = ANY(sqlc.arg(roots)::uuid[]));
+
+-- name: ListTrashedObjects :many
+-- Stored objects, current and older versions, of the trashed files to purge.
+SELECT f.object_name FROM files f
+WHERE f.workspace_id = sqlc.arg(workspace_id) AND f.deleted_at IS NOT NULL
+    AND ((f.id = ANY(sqlc.arg(ids)::uuid[]) AND f.deleted_with IS NULL) OR f.deleted_with = ANY(sqlc.arg(roots)::uuid[]))
+UNION
+SELECT v.object_name FROM file_versions v JOIN files f ON f.id = v.file_id
+WHERE f.workspace_id = sqlc.arg(workspace_id) AND f.deleted_at IS NOT NULL
+    AND ((f.id = ANY(sqlc.arg(ids)::uuid[]) AND f.deleted_with IS NULL) OR f.deleted_with = ANY(sqlc.arg(roots)::uuid[]));
+
+-- name: PurgeFiles :exec
+DELETE FROM files f
+WHERE f.workspace_id = sqlc.arg(workspace_id) AND f.deleted_at IS NOT NULL
+    AND ((f.id = ANY(sqlc.arg(ids)::uuid[]) AND f.deleted_with IS NULL) OR f.deleted_with = ANY(sqlc.arg(roots)::uuid[]));
+
+-- name: PurgeFileFolders :exec
+DELETE FROM file_folders
+WHERE workspace_id = sqlc.arg(workspace_id) AND deleted_at IS NOT NULL
+    AND (id = ANY(sqlc.arg(roots)::uuid[]) OR deleted_with = ANY(sqlc.arg(roots)::uuid[]));
+
+-- name: ListObjectsInUse :many
+-- Copies of a file share its stored object.
+SELECT object_name FROM files WHERE object_name = ANY(sqlc.arg(names)::text[])
+UNION
+SELECT object_name FROM file_versions WHERE object_name = ANY(sqlc.arg(names)::text[]);
+
+-- name: ListFileUploaders :many
+SELECT u.id, u.name FROM users u
+WHERE u.id IN (
+    SELECT f.created_by FROM files f WHERE f.workspace_id = $1
+    UNION
+    SELECT v.created_by FROM file_versions v JOIN files f ON f.id = v.file_id WHERE f.workspace_id = $1
+);
 
 -- name: CreateFileVersion :one
 INSERT INTO file_versions (file_id, object_name, content_type, size_bytes, created_by)

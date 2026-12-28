@@ -1377,6 +1377,10 @@
     "This folder is empty.",
     "Thư mục trống."
   ],
+  "files_no_results": [
+    "No matching files",
+    "Không có tệp phù hợp"
+  ],
   "files_public": [
     "Public",
     "Công khai"
@@ -1424,6 +1428,90 @@
   "files_delete_folder_confirm": [
     "Delete this folder and everything in it?",
     "Xoá thư mục cùng toàn bộ nội dung?"
+  ],
+  "files_copy_link": [
+    "Copy link",
+    "Sao chép link"
+  ],
+  "files_copy_direct_link": [
+    "Copy link that needs no sign-in",
+    "Sao chép link không cần đăng nhập"
+  ],
+  "files_link_copied": [
+    "Link copied. Only workspace members can open it.",
+    "Đã sao chép link. Chỉ thành viên workspace mở được."
+  ],
+  "files_direct_link_copied": [
+    "Link copied. Anyone with the link can open the file.",
+    "Đã sao chép link. Ai có link cũng mở được tệp."
+  ],
+  "files_move": [
+    "Move",
+    "Di chuyển"
+  ],
+  "files_move_none": [
+    "No matching folder",
+    "Không có thư mục phù hợp"
+  ],
+  "files_duplicate": [
+    "Duplicate",
+    "Nhân bản"
+  ],
+  "files_duplicated": [
+    "Duplicated",
+    "Đã nhân bản"
+  ],
+  "files_trash": [
+    "Trash",
+    "Thùng rác"
+  ],
+  "files_trash_empty": [
+    "Trash is empty",
+    "Thùng rác trống"
+  ],
+  "files_trash_note": [
+    "You can restore it from the Trash.",
+    "Bạn có thể khôi phục từ Thùng rác."
+  ],
+  "files_moved_to_trash": [
+    "Moved to Trash",
+    "Đã chuyển vào Thùng rác"
+  ],
+  "files_restored": [
+    "Restored",
+    "Đã khôi phục"
+  ],
+  "files_delete_forever": [
+    "Delete forever",
+    "Xoá vĩnh viễn"
+  ],
+  "files_purge_note": [
+    "This cannot be undone. Links to these files stop working too.",
+    "Không thể khôi phục. Link tới các tệp này cũng ngừng hoạt động."
+  ],
+  "files_empty_trash": [
+    "Empty trash",
+    "Dọn sạch thùng rác"
+  ],
+  "files_uploader": [
+    "Uploaded by",
+    "Người tải lên"
+  ],
+  "files_deleted_by": [
+    "Deleted by",
+    "Người xoá"
+  ],
+  "files_share": [
+    "Share file",
+    "Chia sẻ tệp"
+  ],
+  "files_moved": [
+    "Moved",
+    "Đã di chuyển"
+  ],
+  "files_current": [
+    "Current",
+    "Hiện tại"
   ],
   "cal_title": [
     "Calendar & attendance",

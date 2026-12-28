@@ -34,9 +34,18 @@ fun copyText(context: Context, text: String) {
 
 /** Save [bytes] to the cache and open the share sheet (PDF / Excel exports). */
 fun shareBytes(context: Context, bytes: ByteArray, fileName: String, mime: String) {
-    val dir = File(context.cacheDir, "exports").apply { mkdirs() }
-    val file = File(dir, fileName.replace(Regex("[\\\\/:*?\"<>|]"), "_"))
+    val file = shareableFile(context, fileName)
     file.writeBytes(bytes)
+    shareFile(context, file, fileName, mime)
+}
+
+/** Where a file has to be for [shareFile] to hand it to other apps. */
+fun shareableFile(context: Context, fileName: String): File {
+    val dir = File(context.cacheDir, "exports").apply { mkdirs() }
+    return File(dir, fileName.replace(Regex("[\\\\/:*?\"<>|]"), "_"))
+}
+
+fun shareFile(context: Context, file: File, fileName: String, mime: String) {
     val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
     val send = Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     context.startActivity(Intent.createChooser(send, fileName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

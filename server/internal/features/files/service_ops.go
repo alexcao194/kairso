@@ -148,45 +148,7 @@ func (s *Service) DeleteFolder(ctx context.Context, workspaceID, callerID, folde
 	if folder.Kind != FolderKindCustom {
 		return ErrLocked
 	}
-	folders, err := s.repo.ListFolders(ctx, workspaceID)
-	if err != nil {
-		return err
-	}
-	childrenOf := map[string][]string{}
-	for _, f := range folders {
-		if f.ParentID.Valid {
-			pid := pgutil.UUIDToString(f.ParentID)
-			childrenOf[pid] = append(childrenOf[pid], pgutil.UUIDToString(f.ID))
-		}
-	}
-	toDelete := map[string]bool{}
-	stack := []string{folderID}
-	for len(stack) > 0 {
-		cur := stack[len(stack)-1]
-		stack = stack[:len(stack)-1]
-		if toDelete[cur] {
-			continue
-		}
-		toDelete[cur] = true
-		stack = append(stack, childrenOf[cur]...)
-	}
-	fileRows, err := s.repo.ListFiles(ctx, workspaceID)
-	if err != nil {
-		return err
-	}
-	for _, f := range fileRows {
-		if f.FolderID.Valid && toDelete[pgutil.UUIDToString(f.FolderID)] {
-			if err := s.repo.SoftDeleteFile(ctx, pgutil.UUIDToString(f.ID)); err != nil {
-				return err
-			}
-		}
-	}
-	for id := range toDelete {
-		if err := s.repo.SoftDeleteFolder(ctx, id); err != nil {
-			return err
-		}
-	}
-	return nil
+	return s.repo.DeleteFolderTree(ctx, folderID, callerID)
 }
 
 func (s *Service) PresignUpload(ctx context.Context, workspaceID, callerID string, req PresignUploadRequest) (*PresignUploadResponse, error) {
@@ -331,7 +293,7 @@ func (s *Service) DeleteFile(ctx context.Context, workspaceID, callerID, fileID 
 	if pgutil.UUIDToString(file.WorkspaceID) != workspaceID {
 		return ErrForbidden
 	}
-	return s.repo.SoftDeleteFile(ctx, fileID)
+	return s.repo.SoftDeleteFile(ctx, fileID, callerID)
 }
 
 func (s *Service) AddVersion(ctx context.Context, workspaceID, callerID, fileID string, req CreateVersionRequest) (*FileResponse, error) {
@@ -385,9 +347,18 @@ func (s *Service) ListVersions(ctx context.Context, workspaceID, callerID, fileI
 	if err != nil {
 		return nil, err
 	}
+	names, err := s.repo.ListUploaders(ctx, workspaceID)
+	if err != nil {
+		return nil, err
+	}
 	out := make([]FileVersionResponse, 0, len(rows))
+	current := false
 	for _, v := range rows {
-		out = append(out, fileVersionResponse(v, s.url(v.ObjectName)))
+		r := fileVersionResponse(v, s.url(v.ObjectName))
+		r.CreatedByName = names[pgutil.UUIDToString(v.CreatedBy)]
+		r.IsCurrent = !current && v.ObjectName == file.ObjectName
+		current = current || r.IsCurrent
+		out = append(out, r)
 	}
 	return out, nil
 }
@@ -483,7 +454,7 @@ func (s *Service) GetPublicTree(ctx context.Context, token string) (*TreeRespons
 		}
 	}
 
-	tree := s.buildTree(folders, fileRows, publicOnly)
+	tree := s.buildTree(folders, fileRows, publicOnly, nil)
 	for _, root := range tree.Folders {
 		if root.ID == projectFolderID {
 			return &TreeResponse{Folders: root.Children, RootFiles: root.Files}, nil

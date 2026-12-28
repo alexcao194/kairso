@@ -23,7 +23,7 @@ VALUES (
     $7,
     $8
 )
-RETURNING id, created_at, updated_at, deleted_at, workspace_id, folder_id, name, object_name, content_type, size_bytes, is_public, created_by
+RETURNING id, created_at, updated_at, deleted_at, workspace_id, folder_id, name, object_name, content_type, size_bytes, is_public, created_by, deleted_with, deleted_by
 `
 
 type CreateFileParams struct {
@@ -62,6 +62,8 @@ func (q *Queries) CreateFile(ctx context.Context, arg CreateFileParams) (File, e
 		&i.SizeBytes,
 		&i.IsPublic,
 		&i.CreatedBy,
+		&i.DeletedWith,
+		&i.DeletedBy,
 	)
 	return i, err
 }
@@ -78,7 +80,7 @@ VALUES (
     $7,
     $8
 )
-RETURNING id, created_at, updated_at, deleted_at, workspace_id, parent_id, name, kind, project_id, module_id, is_public, created_by
+RETURNING id, created_at, updated_at, deleted_at, workspace_id, parent_id, name, kind, project_id, module_id, is_public, created_by, deleted_with, deleted_by
 `
 
 type CreateFileFolderParams struct {
@@ -117,6 +119,8 @@ func (q *Queries) CreateFileFolder(ctx context.Context, arg CreateFileFolderPara
 		&i.ModuleID,
 		&i.IsPublic,
 		&i.CreatedBy,
+		&i.DeletedWith,
+		&i.DeletedBy,
 	)
 	return i, err
 }
@@ -156,8 +160,32 @@ func (q *Queries) CreateFileVersion(ctx context.Context, arg CreateFileVersionPa
 	return i, err
 }
 
+const detachOtherTrashedFiles = `-- name: DetachOtherTrashedFiles :exec
+UPDATE files SET folder_id = NULL
+WHERE folder_id IN (SELECT d.id FROM file_folders d WHERE d.id = ANY($1::uuid[]) OR d.deleted_with = ANY($1::uuid[]))
+    AND (deleted_with IS NULL OR NOT deleted_with = ANY($1::uuid[]))
+`
+
+// What was deleted from these folders before they were stays in the trash when they are purged.
+func (q *Queries) DetachOtherTrashedFiles(ctx context.Context, roots []pgtype.UUID) error {
+	_, err := q.db.Exec(ctx, detachOtherTrashedFiles, roots)
+	return err
+}
+
+const detachOtherTrashedFolders = `-- name: DetachOtherTrashedFolders :exec
+UPDATE file_folders c SET parent_id = NULL
+WHERE c.parent_id IN (SELECT d.id FROM file_folders d WHERE d.id = ANY($1::uuid[]) OR d.deleted_with = ANY($1::uuid[]))
+    AND NOT c.id = ANY($1::uuid[])
+    AND (c.deleted_with IS NULL OR NOT c.deleted_with = ANY($1::uuid[]))
+`
+
+func (q *Queries) DetachOtherTrashedFolders(ctx context.Context, roots []pgtype.UUID) error {
+	_, err := q.db.Exec(ctx, detachOtherTrashedFolders, roots)
+	return err
+}
+
 const getFileByID = `-- name: GetFileByID :one
-SELECT id, created_at, updated_at, deleted_at, workspace_id, folder_id, name, object_name, content_type, size_bytes, is_public, created_by FROM files WHERE id = $1 AND deleted_at IS NULL LIMIT 1
+SELECT id, created_at, updated_at, deleted_at, workspace_id, folder_id, name, object_name, content_type, size_bytes, is_public, created_by, deleted_with, deleted_by FROM files WHERE id = $1 AND deleted_at IS NULL LIMIT 1
 `
 
 func (q *Queries) GetFileByID(ctx context.Context, id pgtype.UUID) (File, error) {
@@ -176,12 +204,14 @@ func (q *Queries) GetFileByID(ctx context.Context, id pgtype.UUID) (File, error)
 		&i.SizeBytes,
 		&i.IsPublic,
 		&i.CreatedBy,
+		&i.DeletedWith,
+		&i.DeletedBy,
 	)
 	return i, err
 }
 
 const getFileFolderByID = `-- name: GetFileFolderByID :one
-SELECT id, created_at, updated_at, deleted_at, workspace_id, parent_id, name, kind, project_id, module_id, is_public, created_by FROM file_folders WHERE id = $1 AND deleted_at IS NULL LIMIT 1
+SELECT id, created_at, updated_at, deleted_at, workspace_id, parent_id, name, kind, project_id, module_id, is_public, created_by, deleted_with, deleted_by FROM file_folders WHERE id = $1 AND deleted_at IS NULL LIMIT 1
 `
 
 func (q *Queries) GetFileFolderByID(ctx context.Context, id pgtype.UUID) (FileFolder, error) {
@@ -200,6 +230,8 @@ func (q *Queries) GetFileFolderByID(ctx context.Context, id pgtype.UUID) (FileFo
 		&i.ModuleID,
 		&i.IsPublic,
 		&i.CreatedBy,
+		&i.DeletedWith,
+		&i.DeletedBy,
 	)
 	return i, err
 }
@@ -268,7 +300,7 @@ func (q *Queries) GetWorkspaceFileSettings(ctx context.Context, workspaceID pgty
 }
 
 const listFileFoldersByWorkspace = `-- name: ListFileFoldersByWorkspace :many
-SELECT id, created_at, updated_at, deleted_at, workspace_id, parent_id, name, kind, project_id, module_id, is_public, created_by FROM file_folders
+SELECT id, created_at, updated_at, deleted_at, workspace_id, parent_id, name, kind, project_id, module_id, is_public, created_by, deleted_with, deleted_by FROM file_folders
 WHERE workspace_id = $1 AND deleted_at IS NULL
 ORDER BY name
 `
@@ -295,7 +327,107 @@ func (q *Queries) ListFileFoldersByWorkspace(ctx context.Context, workspaceID pg
 			&i.ModuleID,
 			&i.IsPublic,
 			&i.CreatedBy,
+			&i.DeletedWith,
+			&i.DeletedBy,
 		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listFileTrash = `-- name: ListFileTrash :many
+SELECT f.id, 'file'::text AS kind, f.name, f.content_type, f.size_bytes, f.object_name, 0::bigint AS file_count,
+    f.deleted_at, COALESCE(p.name, '')::text AS location, COALESCE(u.name, '')::text AS deleted_by_name
+FROM files f
+LEFT JOIN file_folders p ON p.id = f.folder_id
+LEFT JOIN users u ON u.id = f.deleted_by
+WHERE f.workspace_id = $1 AND f.deleted_at IS NOT NULL AND f.deleted_with IS NULL
+UNION ALL
+SELECT d.id, 'folder'::text, d.name, ''::varchar, COALESCE(s.size_bytes, 0)::bigint, ''::varchar, COALESCE(s.file_count, 0)::bigint,
+    d.deleted_at, COALESCE(p.name, '')::text, COALESCE(u.name, '')::text
+FROM file_folders d
+LEFT JOIN file_folders p ON p.id = d.parent_id
+LEFT JOIN users u ON u.id = d.deleted_by
+LEFT JOIN LATERAL (
+    SELECT SUM(x.size_bytes) AS size_bytes, COUNT(*) AS file_count FROM files x WHERE x.deleted_with = d.id
+) s ON true
+WHERE d.workspace_id = $1 AND d.deleted_at IS NOT NULL AND d.deleted_with IS NULL AND d.kind = 'custom'
+ORDER BY deleted_at DESC
+`
+
+type ListFileTrashRow struct {
+	ID            pgtype.UUID        `json:"id"`
+	Kind          string             `json:"kind"`
+	Name          string             `json:"name"`
+	ContentType   string             `json:"content_type"`
+	SizeBytes     int64              `json:"size_bytes"`
+	ObjectName    string             `json:"object_name"`
+	FileCount     int64              `json:"file_count"`
+	DeletedAt     pgtype.Timestamptz `json:"deleted_at"`
+	Location      string             `json:"location"`
+	DeletedByName string             `json:"deleted_by_name"`
+}
+
+func (q *Queries) ListFileTrash(ctx context.Context, workspaceID pgtype.UUID) ([]ListFileTrashRow, error) {
+	rows, err := q.db.Query(ctx, listFileTrash, workspaceID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListFileTrashRow{}
+	for rows.Next() {
+		var i ListFileTrashRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.Kind,
+			&i.Name,
+			&i.ContentType,
+			&i.SizeBytes,
+			&i.ObjectName,
+			&i.FileCount,
+			&i.DeletedAt,
+			&i.Location,
+			&i.DeletedByName,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listFileUploaders = `-- name: ListFileUploaders :many
+SELECT u.id, u.name FROM users u
+WHERE u.id IN (
+    SELECT f.created_by FROM files f WHERE f.workspace_id = $1
+    UNION
+    SELECT v.created_by FROM file_versions v JOIN files f ON f.id = v.file_id WHERE f.workspace_id = $1
+)
+`
+
+type ListFileUploadersRow struct {
+	ID   pgtype.UUID `json:"id"`
+	Name string      `json:"name"`
+}
+
+func (q *Queries) ListFileUploaders(ctx context.Context, workspaceID pgtype.UUID) ([]ListFileUploadersRow, error) {
+	rows, err := q.db.Query(ctx, listFileUploaders, workspaceID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListFileUploadersRow{}
+	for rows.Next() {
+		var i ListFileUploadersRow
+		if err := rows.Scan(&i.ID, &i.Name); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -339,7 +471,7 @@ func (q *Queries) ListFileVersionsByFile(ctx context.Context, fileID pgtype.UUID
 }
 
 const listFilesByWorkspace = `-- name: ListFilesByWorkspace :many
-SELECT id, created_at, updated_at, deleted_at, workspace_id, folder_id, name, object_name, content_type, size_bytes, is_public, created_by FROM files WHERE workspace_id = $1 AND deleted_at IS NULL ORDER BY name
+SELECT id, created_at, updated_at, deleted_at, workspace_id, folder_id, name, object_name, content_type, size_bytes, is_public, created_by, deleted_with, deleted_by FROM files WHERE workspace_id = $1 AND deleted_at IS NULL ORDER BY name
 `
 
 func (q *Queries) ListFilesByWorkspace(ctx context.Context, workspaceID pgtype.UUID) ([]File, error) {
@@ -364,6 +496,8 @@ func (q *Queries) ListFilesByWorkspace(ctx context.Context, workspaceID pgtype.U
 			&i.SizeBytes,
 			&i.IsPublic,
 			&i.CreatedBy,
+			&i.DeletedWith,
+			&i.DeletedBy,
 		); err != nil {
 			return nil, err
 		}
@@ -409,6 +543,33 @@ func (q *Queries) ListModulesForFileSync(ctx context.Context, workspaceID pgtype
 	return items, nil
 }
 
+const listObjectsInUse = `-- name: ListObjectsInUse :many
+SELECT object_name FROM files WHERE object_name = ANY($1::text[])
+UNION
+SELECT object_name FROM file_versions WHERE object_name = ANY($1::text[])
+`
+
+// Copies of a file share its stored object.
+func (q *Queries) ListObjectsInUse(ctx context.Context, names []string) ([]string, error) {
+	rows, err := q.db.Query(ctx, listObjectsInUse, names)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []string{}
+	for rows.Next() {
+		var object_name string
+		if err := rows.Scan(&object_name); err != nil {
+			return nil, err
+		}
+		items = append(items, object_name)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listProjectsForFileSync = `-- name: ListProjectsForFileSync :many
 SELECT id, name FROM projects
 WHERE workspace_id = $1 AND deleted_at IS NULL ORDER BY created_at
@@ -439,12 +600,169 @@ func (q *Queries) ListProjectsForFileSync(ctx context.Context, workspaceID pgtyp
 	return items, nil
 }
 
-const softDeleteFile = `-- name: SoftDeleteFile :exec
-UPDATE files SET deleted_at = NOW() WHERE id = $1 AND deleted_at IS NULL
+const listTrashedFolderIDs = `-- name: ListTrashedFolderIDs :many
+SELECT id FROM file_folders
+WHERE workspace_id = $1 AND id = ANY($2::uuid[])
+    AND deleted_at IS NOT NULL AND deleted_with IS NULL AND kind = 'custom'
 `
 
-func (q *Queries) SoftDeleteFile(ctx context.Context, id pgtype.UUID) error {
-	_, err := q.db.Exec(ctx, softDeleteFile, id)
+type ListTrashedFolderIDsParams struct {
+	WorkspaceID pgtype.UUID   `json:"workspace_id"`
+	Ids         []pgtype.UUID `json:"ids"`
+}
+
+func (q *Queries) ListTrashedFolderIDs(ctx context.Context, arg ListTrashedFolderIDsParams) ([]pgtype.UUID, error) {
+	rows, err := q.db.Query(ctx, listTrashedFolderIDs, arg.WorkspaceID, arg.Ids)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []pgtype.UUID{}
+	for rows.Next() {
+		var id pgtype.UUID
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		items = append(items, id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listTrashedObjects = `-- name: ListTrashedObjects :many
+SELECT f.object_name FROM files f
+WHERE f.workspace_id = $1 AND f.deleted_at IS NOT NULL
+    AND ((f.id = ANY($2::uuid[]) AND f.deleted_with IS NULL) OR f.deleted_with = ANY($3::uuid[]))
+UNION
+SELECT v.object_name FROM file_versions v JOIN files f ON f.id = v.file_id
+WHERE f.workspace_id = $1 AND f.deleted_at IS NOT NULL
+    AND ((f.id = ANY($2::uuid[]) AND f.deleted_with IS NULL) OR f.deleted_with = ANY($3::uuid[]))
+`
+
+type ListTrashedObjectsParams struct {
+	WorkspaceID pgtype.UUID   `json:"workspace_id"`
+	Ids         []pgtype.UUID `json:"ids"`
+	Roots       []pgtype.UUID `json:"roots"`
+}
+
+// Stored objects, current and older versions, of the trashed files to purge.
+func (q *Queries) ListTrashedObjects(ctx context.Context, arg ListTrashedObjectsParams) ([]string, error) {
+	rows, err := q.db.Query(ctx, listTrashedObjects, arg.WorkspaceID, arg.Ids, arg.Roots)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []string{}
+	for rows.Next() {
+		var object_name string
+		if err := rows.Scan(&object_name); err != nil {
+			return nil, err
+		}
+		items = append(items, object_name)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const purgeFileFolders = `-- name: PurgeFileFolders :exec
+DELETE FROM file_folders
+WHERE workspace_id = $1 AND deleted_at IS NOT NULL
+    AND (id = ANY($2::uuid[]) OR deleted_with = ANY($2::uuid[]))
+`
+
+type PurgeFileFoldersParams struct {
+	WorkspaceID pgtype.UUID   `json:"workspace_id"`
+	Roots       []pgtype.UUID `json:"roots"`
+}
+
+func (q *Queries) PurgeFileFolders(ctx context.Context, arg PurgeFileFoldersParams) error {
+	_, err := q.db.Exec(ctx, purgeFileFolders, arg.WorkspaceID, arg.Roots)
+	return err
+}
+
+const purgeFiles = `-- name: PurgeFiles :exec
+DELETE FROM files f
+WHERE f.workspace_id = $1 AND f.deleted_at IS NOT NULL
+    AND ((f.id = ANY($2::uuid[]) AND f.deleted_with IS NULL) OR f.deleted_with = ANY($3::uuid[]))
+`
+
+type PurgeFilesParams struct {
+	WorkspaceID pgtype.UUID   `json:"workspace_id"`
+	Ids         []pgtype.UUID `json:"ids"`
+	Roots       []pgtype.UUID `json:"roots"`
+}
+
+func (q *Queries) PurgeFiles(ctx context.Context, arg PurgeFilesParams) error {
+	_, err := q.db.Exec(ctx, purgeFiles, arg.WorkspaceID, arg.Ids, arg.Roots)
+	return err
+}
+
+const restoreFileFolders = `-- name: RestoreFileFolders :execrows
+WITH root AS (
+    SELECT r.id FROM file_folders r
+    WHERE r.workspace_id = $1 AND r.id = ANY($2::uuid[])
+        AND r.deleted_at IS NOT NULL AND r.deleted_with IS NULL AND r.kind = 'custom'
+), back AS (
+    UPDATE files SET deleted_at = NULL, deleted_by = NULL, deleted_with = NULL
+    WHERE deleted_with IN (SELECT root.id FROM root)
+)
+UPDATE file_folders f SET deleted_at = NULL, deleted_by = NULL, deleted_with = NULL,
+    parent_id = CASE WHEN f.deleted_with IS NOT NULL THEN f.parent_id
+        ELSE (SELECT p.id FROM file_folders p WHERE p.id = f.parent_id AND p.deleted_at IS NULL) END
+WHERE f.id IN (SELECT root.id FROM root) OR f.deleted_with IN (SELECT root.id FROM root)
+`
+
+type RestoreFileFoldersParams struct {
+	WorkspaceID pgtype.UUID   `json:"workspace_id"`
+	Ids         []pgtype.UUID `json:"ids"`
+}
+
+// Restores folders with what was deleted along with them.
+func (q *Queries) RestoreFileFolders(ctx context.Context, arg RestoreFileFoldersParams) (int64, error) {
+	result, err := q.db.Exec(ctx, restoreFileFolders, arg.WorkspaceID, arg.Ids)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const restoreFiles = `-- name: RestoreFiles :execrows
+UPDATE files f SET deleted_at = NULL, deleted_by = NULL,
+    folder_id = (SELECT p.id FROM file_folders p WHERE p.id = f.folder_id AND p.deleted_at IS NULL)
+WHERE f.workspace_id = $1 AND f.id = ANY($2::uuid[])
+    AND f.deleted_at IS NOT NULL AND f.deleted_with IS NULL
+`
+
+type RestoreFilesParams struct {
+	WorkspaceID pgtype.UUID   `json:"workspace_id"`
+	Ids         []pgtype.UUID `json:"ids"`
+}
+
+// A file whose folder is gone comes back at the top level.
+func (q *Queries) RestoreFiles(ctx context.Context, arg RestoreFilesParams) (int64, error) {
+	result, err := q.db.Exec(ctx, restoreFiles, arg.WorkspaceID, arg.Ids)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const softDeleteFile = `-- name: SoftDeleteFile :exec
+UPDATE files SET deleted_at = NOW(), deleted_by = $1, deleted_with = NULL
+WHERE id = $2 AND deleted_at IS NULL
+`
+
+type SoftDeleteFileParams struct {
+	DeletedBy pgtype.UUID `json:"deleted_by"`
+	ID        pgtype.UUID `json:"id"`
+}
+
+func (q *Queries) SoftDeleteFile(ctx context.Context, arg SoftDeleteFileParams) error {
+	_, err := q.db.Exec(ctx, softDeleteFile, arg.DeletedBy, arg.ID)
 	return err
 }
 
@@ -457,9 +775,34 @@ func (q *Queries) SoftDeleteFileFolder(ctx context.Context, id pgtype.UUID) erro
 	return err
 }
 
+const softDeleteFileFolderTree = `-- name: SoftDeleteFileFolderTree :exec
+WITH RECURSIVE tree AS (
+    SELECT f.id FROM file_folders f WHERE f.id = $2::uuid AND f.deleted_at IS NULL
+    UNION
+    SELECT c.id FROM file_folders c JOIN tree t ON c.parent_id = t.id WHERE c.deleted_at IS NULL
+), gone AS (
+    UPDATE files SET deleted_at = NOW(), deleted_by = $1, deleted_with = $2::uuid
+    WHERE folder_id IN (SELECT tree.id FROM tree) AND deleted_at IS NULL
+)
+UPDATE file_folders SET deleted_at = NOW(), deleted_by = $1,
+    deleted_with = NULLIF($2::uuid, file_folders.id)
+WHERE file_folders.id IN (SELECT tree.id FROM tree)
+`
+
+type SoftDeleteFileFolderTreeParams struct {
+	DeletedBy pgtype.UUID `json:"deleted_by"`
+	ID        pgtype.UUID `json:"id"`
+}
+
+// Deletes a folder with everything in it, as one entry of the trash.
+func (q *Queries) SoftDeleteFileFolderTree(ctx context.Context, arg SoftDeleteFileFolderTreeParams) error {
+	_, err := q.db.Exec(ctx, softDeleteFileFolderTree, arg.DeletedBy, arg.ID)
+	return err
+}
+
 const updateFileFolder = `-- name: UpdateFileFolder :one
 UPDATE files SET folder_id = $1
-WHERE id = $2 AND deleted_at IS NULL RETURNING id, created_at, updated_at, deleted_at, workspace_id, folder_id, name, object_name, content_type, size_bytes, is_public, created_by
+WHERE id = $2 AND deleted_at IS NULL RETURNING id, created_at, updated_at, deleted_at, workspace_id, folder_id, name, object_name, content_type, size_bytes, is_public, created_by, deleted_with, deleted_by
 `
 
 type UpdateFileFolderParams struct {
@@ -483,12 +826,14 @@ func (q *Queries) UpdateFileFolder(ctx context.Context, arg UpdateFileFolderPara
 		&i.SizeBytes,
 		&i.IsPublic,
 		&i.CreatedBy,
+		&i.DeletedWith,
+		&i.DeletedBy,
 	)
 	return i, err
 }
 
 const updateFileFolderName = `-- name: UpdateFileFolderName :one
-UPDATE file_folders SET name = $2 WHERE id = $1 AND deleted_at IS NULL RETURNING id, created_at, updated_at, deleted_at, workspace_id, parent_id, name, kind, project_id, module_id, is_public, created_by
+UPDATE file_folders SET name = $2 WHERE id = $1 AND deleted_at IS NULL RETURNING id, created_at, updated_at, deleted_at, workspace_id, parent_id, name, kind, project_id, module_id, is_public, created_by, deleted_with, deleted_by
 `
 
 type UpdateFileFolderNameParams struct {
@@ -512,13 +857,15 @@ func (q *Queries) UpdateFileFolderName(ctx context.Context, arg UpdateFileFolder
 		&i.ModuleID,
 		&i.IsPublic,
 		&i.CreatedBy,
+		&i.DeletedWith,
+		&i.DeletedBy,
 	)
 	return i, err
 }
 
 const updateFileFolderParent = `-- name: UpdateFileFolderParent :one
 UPDATE file_folders SET parent_id = $1
-WHERE id = $2 AND deleted_at IS NULL RETURNING id, created_at, updated_at, deleted_at, workspace_id, parent_id, name, kind, project_id, module_id, is_public, created_by
+WHERE id = $2 AND deleted_at IS NULL RETURNING id, created_at, updated_at, deleted_at, workspace_id, parent_id, name, kind, project_id, module_id, is_public, created_by, deleted_with, deleted_by
 `
 
 type UpdateFileFolderParentParams struct {
@@ -542,12 +889,14 @@ func (q *Queries) UpdateFileFolderParent(ctx context.Context, arg UpdateFileFold
 		&i.ModuleID,
 		&i.IsPublic,
 		&i.CreatedBy,
+		&i.DeletedWith,
+		&i.DeletedBy,
 	)
 	return i, err
 }
 
 const updateFileFolderPublic = `-- name: UpdateFileFolderPublic :one
-UPDATE file_folders SET is_public = $2 WHERE id = $1 AND deleted_at IS NULL RETURNING id, created_at, updated_at, deleted_at, workspace_id, parent_id, name, kind, project_id, module_id, is_public, created_by
+UPDATE file_folders SET is_public = $2 WHERE id = $1 AND deleted_at IS NULL RETURNING id, created_at, updated_at, deleted_at, workspace_id, parent_id, name, kind, project_id, module_id, is_public, created_by, deleted_with, deleted_by
 `
 
 type UpdateFileFolderPublicParams struct {
@@ -571,12 +920,14 @@ func (q *Queries) UpdateFileFolderPublic(ctx context.Context, arg UpdateFileFold
 		&i.ModuleID,
 		&i.IsPublic,
 		&i.CreatedBy,
+		&i.DeletedWith,
+		&i.DeletedBy,
 	)
 	return i, err
 }
 
 const updateFileName = `-- name: UpdateFileName :one
-UPDATE files SET name = $2 WHERE id = $1 AND deleted_at IS NULL RETURNING id, created_at, updated_at, deleted_at, workspace_id, folder_id, name, object_name, content_type, size_bytes, is_public, created_by
+UPDATE files SET name = $2 WHERE id = $1 AND deleted_at IS NULL RETURNING id, created_at, updated_at, deleted_at, workspace_id, folder_id, name, object_name, content_type, size_bytes, is_public, created_by, deleted_with, deleted_by
 `
 
 type UpdateFileNameParams struct {
@@ -600,13 +951,15 @@ func (q *Queries) UpdateFileName(ctx context.Context, arg UpdateFileNameParams) 
 		&i.SizeBytes,
 		&i.IsPublic,
 		&i.CreatedBy,
+		&i.DeletedWith,
+		&i.DeletedBy,
 	)
 	return i, err
 }
 
 const updateFileObject = `-- name: UpdateFileObject :one
 UPDATE files SET object_name = $2, content_type = $3, size_bytes = $4
-WHERE id = $1 AND deleted_at IS NULL RETURNING id, created_at, updated_at, deleted_at, workspace_id, folder_id, name, object_name, content_type, size_bytes, is_public, created_by
+WHERE id = $1 AND deleted_at IS NULL RETURNING id, created_at, updated_at, deleted_at, workspace_id, folder_id, name, object_name, content_type, size_bytes, is_public, created_by, deleted_with, deleted_by
 `
 
 type UpdateFileObjectParams struct {
@@ -637,12 +990,14 @@ func (q *Queries) UpdateFileObject(ctx context.Context, arg UpdateFileObjectPara
 		&i.SizeBytes,
 		&i.IsPublic,
 		&i.CreatedBy,
+		&i.DeletedWith,
+		&i.DeletedBy,
 	)
 	return i, err
 }
 
 const updateFilePublic = `-- name: UpdateFilePublic :one
-UPDATE files SET is_public = $2 WHERE id = $1 AND deleted_at IS NULL RETURNING id, created_at, updated_at, deleted_at, workspace_id, folder_id, name, object_name, content_type, size_bytes, is_public, created_by
+UPDATE files SET is_public = $2 WHERE id = $1 AND deleted_at IS NULL RETURNING id, created_at, updated_at, deleted_at, workspace_id, folder_id, name, object_name, content_type, size_bytes, is_public, created_by, deleted_with, deleted_by
 `
 
 type UpdateFilePublicParams struct {
@@ -666,6 +1021,8 @@ func (q *Queries) UpdateFilePublic(ctx context.Context, arg UpdateFilePublicPara
 		&i.SizeBytes,
 		&i.IsPublic,
 		&i.CreatedBy,
+		&i.DeletedWith,
+		&i.DeletedBy,
 	)
 	return i, err
 }

@@ -1,6 +1,7 @@
 package files
 
 import (
+	"context"
 	"errors"
 	"net/http"
 
@@ -29,6 +30,12 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux, authMid *middleware.AuthMid
 	mux.HandleFunc("POST /v1/workspaces/{workspaceId}/file-manager", authMid.Handle(h.CreateFile))
 	mux.HandleFunc("PATCH /v1/workspaces/{workspaceId}/file-manager/{fileId}", authMid.Handle(h.UpdateFile))
 	mux.HandleFunc("DELETE /v1/workspaces/{workspaceId}/file-manager/{fileId}", authMid.Handle(h.DeleteFile))
+
+	mux.HandleFunc("POST /v1/workspaces/{workspaceId}/file-manager/{fileId}/copy", authMid.Handle(h.CopyFile))
+
+	mux.HandleFunc("GET /v1/workspaces/{workspaceId}/file-manager/trash", authMid.Handle(h.ListTrash))
+	mux.HandleFunc("POST /v1/workspaces/{workspaceId}/file-manager/trash/restore", authMid.Handle(h.RestoreTrash))
+	mux.HandleFunc("POST /v1/workspaces/{workspaceId}/file-manager/trash/purge", authMid.Handle(h.PurgeTrash))
 
 	mux.HandleFunc("GET /v1/workspaces/{workspaceId}/file-manager/{fileId}/versions", authMid.Handle(h.ListVersions))
 	mux.HandleFunc("POST /v1/workspaces/{workspaceId}/file-manager/{fileId}/versions", authMid.Handle(h.AddVersion))
@@ -295,6 +302,88 @@ func (h *Handler) DeleteFile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := h.svc.DeleteFile(r.Context(), r.PathValue("workspaceId"), callerID, r.PathValue("fileId")); err != nil {
+		writeErr(w, err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
+// @Summary Copy a file into the same folder
+// @Tags Files
+// @Security BearerAuth
+// @Produce json
+// @Param workspaceId path string true "Workspace ID"
+// @Param fileId path string true "File ID"
+// @Success 201 {object} FileResponse
+// @Router /v1/workspaces/{workspaceId}/file-manager/{fileId}/copy [post]
+func (h *Handler) CopyFile(w http.ResponseWriter, r *http.Request) {
+	callerID, ok := middleware.RequireUser(w, r)
+	if !ok {
+		return
+	}
+	resp, err := h.svc.CopyFile(r.Context(), r.PathValue("workspaceId"), callerID, r.PathValue("fileId"))
+	if err != nil {
+		writeErr(w, err)
+		return
+	}
+	httpx.JSON(w, http.StatusCreated, resp)
+}
+
+// @Summary List deleted files and folders
+// @Tags Files
+// @Security BearerAuth
+// @Produce json
+// @Param workspaceId path string true "Workspace ID"
+// @Success 200 {array} TrashItemResponse
+// @Router /v1/workspaces/{workspaceId}/file-manager/trash [get]
+func (h *Handler) ListTrash(w http.ResponseWriter, r *http.Request) {
+	callerID, ok := middleware.RequireUser(w, r)
+	if !ok {
+		return
+	}
+	resp, err := h.svc.ListTrash(r.Context(), r.PathValue("workspaceId"), callerID)
+	if err != nil {
+		writeErr(w, err)
+		return
+	}
+	httpx.JSON(w, http.StatusOK, resp)
+}
+
+// @Summary Restore deleted files and folders
+// @Tags Files
+// @Security BearerAuth
+// @Accept json
+// @Param workspaceId path string true "Workspace ID"
+// @Param request body TrashRequest true "Items"
+// @Success 204
+// @Router /v1/workspaces/{workspaceId}/file-manager/trash/restore [post]
+func (h *Handler) RestoreTrash(w http.ResponseWriter, r *http.Request) {
+	h.trashAction(w, r, h.svc.RestoreTrash)
+}
+
+// @Summary Delete files and folders of the trash for good
+// @Tags Files
+// @Security BearerAuth
+// @Accept json
+// @Param workspaceId path string true "Workspace ID"
+// @Param request body TrashRequest true "Items"
+// @Success 204
+// @Router /v1/workspaces/{workspaceId}/file-manager/trash/purge [post]
+func (h *Handler) PurgeTrash(w http.ResponseWriter, r *http.Request) {
+	h.trashAction(w, r, h.svc.PurgeTrash)
+}
+
+func (h *Handler) trashAction(w http.ResponseWriter, r *http.Request, act func(ctx context.Context, workspaceID, callerID string, req TrashRequest) error) {
+	callerID, ok := middleware.RequireUser(w, r)
+	if !ok {
+		return
+	}
+	var req TrashRequest
+	if err := httpx.DecodeJSON(r, &req); err != nil {
+		httpx.Error(w, http.StatusBadRequest, "Nội dung yêu cầu không hợp lệ")
+		return
+	}
+	if err := act(r.Context(), r.PathValue("workspaceId"), callerID, req); err != nil {
 		writeErr(w, err)
 		return
 	}

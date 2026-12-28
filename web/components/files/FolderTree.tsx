@@ -4,7 +4,7 @@ import { useEffect, useState, type DragEvent } from "react";
 import type { TreeNode } from "@/lib/api/schema";
 import type { FileIndex } from "@/lib/domain/files";
 import { useT } from "@/lib/i18n";
-import { IconChevronRight, IconFolder, IconLayers } from "@/components/icons";
+import { IconChevronRight, IconFolder, IconLayers, IconTrash } from "@/components/icons";
 import { hueVars } from "@/lib/domain/hue";
 
 type Props = {
@@ -16,6 +16,9 @@ type Props = {
   onDragOver: (e: DragEvent, id: string) => void;
   onDragLeave: () => void;
   onDrop: (e: DragEvent, id: string) => void;
+  /** Undefined hides the trash (only for those who manage files). */
+  onOpenTrash?: () => void;
+  trashOpen: boolean;
 };
 
 /** Sidebar folder tree. Expands the path to the current folder automatically. */
@@ -49,8 +52,8 @@ export function FolderTree(p: Props) {
         onDragOver={(e) => p.onDragOver(e, "")}
         onDragLeave={p.onDragLeave}
         onDrop={(e) => p.onDrop(e, "")}
-        aria-current={p.current === "" ? "page" : undefined}
-        className={`flex h-8 items-center gap-2 rounded-md px-2 text-left ${p.current === "" ? "bg-accent-soft font-semibold text-accent-ink" : "text-ink-2 hover:bg-hover"} ${p.dropTarget === "__root__" ? "ring-2 ring-accent" : ""}`}
+        aria-current={p.current === "" && !p.trashOpen ? "page" : undefined}
+        className={`flex h-8 items-center gap-2 rounded-md px-2 text-left ${p.current === "" && !p.trashOpen ? "bg-accent-soft font-semibold text-accent-ink" : "text-ink-2 hover:bg-hover"} ${p.dropTarget === "__root__" ? "ring-2 ring-accent" : ""}`}
       >
         <IconLayers size={15} />
         {t.allFiles}
@@ -58,6 +61,17 @@ export function FolderTree(p: Props) {
       {p.folders.map((n) => (
         <Node key={n.id} node={n} depth={0} open={open} toggle={toggle} {...p} />
       ))}
+      {p.onOpenTrash && (
+        <button
+          type="button"
+          onClick={p.onOpenTrash}
+          aria-current={p.trashOpen ? "page" : undefined}
+          className={`mt-2 flex h-8 items-center gap-2 rounded-md px-2 text-left ${p.trashOpen ? "bg-accent-soft font-semibold text-accent-ink" : "text-ink-2 hover:bg-hover"}`}
+        >
+          <IconTrash size={15} />
+          {t.trash}
+        </button>
+      )}
     </nav>
   );
 }
@@ -68,7 +82,7 @@ function Node({ node, depth, open, toggle, ...p }: Props & { node: TreeNode; dep
   const id = node.id ?? "";
   const kids = node.children ?? [];
   const expanded = open.has(id);
-  const active = p.current === id;
+  const active = p.current === id && !p.trashOpen;
   const hue = node.kind === "project" ? "violet" : node.kind === "module" ? "blue" : "amber";
   return (
     <div>

@@ -1,18 +1,20 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import type { FileResponse } from "@/lib/api/schema";
 import { useWorkspace } from "@/lib/workspace/WorkspaceContext";
 import { useToast } from "@/lib/toast/ToastProvider";
 import { presignAndUpload, useFileMutations, useFileVersions } from "@/lib/hooks/files";
-import { fileKind } from "@/lib/domain/files";
+import { fileKind, isPlainText } from "@/lib/domain/files";
 import { fmtBytes } from "@/lib/upload";
+import { downloadOne } from "./download";
 import { dateLocale, tr } from "@/lib/i18n";
 import { Button, IconButton } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { Field, Input } from "@/components/ui/form";
 import { Skeleton } from "@/components/ui/feedback";
-import { IconClock, IconDownload, IconUpload } from "@/components/icons";
+import { IconChevronLeft, IconChevronRight, IconClock, IconDownload, IconLink, IconUpload } from "@/components/icons";
 
 export type RenameTarget = { kind: "folder" | "file"; id: string; name: string };
 
@@ -60,10 +62,34 @@ export function RenameModal({ target, onClose }: { target: RenameTarget; onClose
   );
 }
 
-export function PreviewModal({ file, onClose }: { file: FileResponse; onClose: () => void }) {
+/** Shows a file; the arrows (and arrow keys) go through the other files of the list. */
+export function PreviewModal({ file, siblings, onShow, onDownload, onCopyLink, onClose }: {
+  file: FileResponse;
+  siblings: FileResponse[];
+  onShow: (f: FileResponse) => void;
+  onDownload: () => void;
+  onCopyLink: () => void;
+  onClose: () => void;
+}) {
+  const t = tr().fx;
   const kind = fileKind(file);
   const name = file.name || tr().fm.file;
   const url = file.url;
+  const at = siblings.findIndex((f) => f.id === file.id);
+  const prev = at > 0 ? siblings[at - 1] : undefined;
+  const next = at >= 0 ? siblings[at + 1] : undefined;
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      // The arrows seek inside a player.
+      if (e.target instanceof HTMLMediaElement) return;
+      if (e.key === "ArrowLeft" && prev) onShow(prev);
+      if (e.key === "ArrowRight" && next) onShow(next);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [prev, next, onShow]);
+
   return (
     <Modal
       open
@@ -71,21 +97,69 @@ export function PreviewModal({ file, onClose }: { file: FileResponse; onClose: (
       title={name}
       width={900}
       footer={
-        <a href={url} target="_blank" rel="noreferrer" download>
-          <Button variant="ghost"><IconDownload size={14} /> {tr().fm.download}</Button>
-        </a>
+        <>
+          {siblings.length > 1 && at >= 0 && (
+            <span className="mr-auto flex items-center gap-1 text-[13px] tabular-nums text-ink-faint">
+              <IconButton label={t.prevFile} variant="ghost" size="sm" disabled={!prev} onClick={() => prev && onShow(prev)}><IconChevronLeft size={14} /></IconButton>
+              {at + 1}/{siblings.length}
+              <IconButton label={t.nextFile} variant="ghost" size="sm" disabled={!next} onClick={() => next && onShow(next)}><IconChevronRight size={14} /></IconButton>
+            </span>
+          )}
+          <Button variant="ghost" onClick={onCopyLink}><IconLink size={14} /> {t.copyLink}</Button>
+          <Button variant="ghost" onClick={onDownload}><IconDownload size={14} /> {tr().fm.download}</Button>
+        </>
       }
     >
       {kind === "image" ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={url} alt={name} className="mx-auto max-h-[72vh] rounded-md" />
+        <img src={url} alt={name} className="mx-auto max-h-[68vh] rounded-md" />
       ) : kind === "video" ? (
-        <video src={url} controls className="mx-auto max-h-[72vh] w-full rounded-md bg-surface-sunken" />
+        <video key={url} src={url} controls className="mx-auto max-h-[68vh] w-full rounded-md bg-surface-sunken" />
       ) : kind === "audio" ? (
-        <audio src={url} controls className="w-full" />
+        <audio key={url} src={url} controls className="w-full" />
+      ) : isPlainText(file) ? (
+        <TextPreview key={url} url={url} />
       ) : (
-        <iframe src={url} title={name} className="h-[72vh] w-full rounded-md border border-line" />
+        <iframe key={url} src={url} title={name} className="h-[68vh] w-full rounded-md border border-line" />
       )}
+    </Modal>
+  );
+}
+
+function TextPreview({ url }: { url: string }) {
+  const text = useQuery({
+    queryKey: ["file-text", url],
+    queryFn: async () => {
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) throw new Error(tr().fx.textFailed);
+      return res.text();
+    },
+  });
+  if (text.isLoading) return <Skeleton className="h-40 w-full" />;
+  if (text.isError) return <p className="text-[13px] text-danger">{tr().fx.textFailed}</p>;
+  return <pre className="max-h-[68vh] overflow-auto whitespace-pre-wrap break-words rounded-md bg-surface-sunken p-3 font-mono text-[13px] text-ink">{text.data}</pre>;
+}
+
+/** Asks what to do with uploads whose names are taken; null cancels the upload. */
+export function ConflictModal({ names, onChoose }: { names: string[]; onChoose: (c: "both" | "version" | null) => void }) {
+  const t = tr().fx;
+  return (
+    <Modal
+      open
+      onClose={() => onChoose(null)}
+      title={t.conflictTitle(names.length)}
+      footer={
+        <>
+          <Button variant="ghost" onClick={() => onChoose(null)}>{tr().fm.cancel}</Button>
+          <Button onClick={() => onChoose("version")}>{t.asNewVersion}</Button>
+          <Button variant="primary" onClick={() => onChoose("both")}>{t.keepBoth}</Button>
+        </>
+      }
+    >
+      <p className="text-[14px] text-ink-2">{t.conflictDesc}</p>
+      <ul className="mt-2 max-h-48 overflow-y-auto text-[14px] text-ink">
+        {names.map((n, i) => <li key={i} className="truncate py-0.5">{n}</li>)}
+      </ul>
     </Modal>
   );
 }
@@ -141,14 +215,19 @@ export function VersionsModal({ ws, file, isManager, onClose }: { ws: string; fi
             <IconClock size={14} className="text-ink-faint" />
             <div className="min-w-0 flex-1">
               <p className="text-[13px] text-ink">
-                {i === 0 ? tr().fm.current : tr().fm.versionN(versions.data!.length - i)} · <span className="tabular-nums text-[12px] text-ink-faint">{fmtBytes(v.sizeBytes)}</span>
+                {tr().fm.versionN(versions.data!.length - i)}{v.isCurrent && ` · ${tr().fm.current}`} · <span className="tabular-nums text-[12px] text-ink-faint">{fmtBytes(v.sizeBytes)}</span>
               </p>
-              <p className="text-[12px] text-ink-faint">{new Date(v.createdAt).toLocaleString(dateLocale())}</p>
+              <p className="text-[12px] text-ink-faint">{new Date(v.createdAt).toLocaleString(dateLocale())}{v.createdByName && ` · ${v.createdByName}`}</p>
             </div>
-            <a href={v.url} target="_blank" rel="noreferrer" download>
-              <IconButton label={tr().fm.download} variant="ghost" size="sm"><IconDownload size={14} /></IconButton>
-            </a>
-            {isManager && i !== 0 && <Button size="sm" variant="ghost" onClick={() => restore(v.id)}>{tr().fm.restore}</Button>}
+            <IconButton
+              label={tr().fm.download}
+              variant="ghost"
+              size="sm"
+              onClick={() => downloadOne({ ...file, url: v.url }).catch(() => toast.error(tr().fx.downloadFailed))}
+            >
+              <IconDownload size={14} />
+            </IconButton>
+            {isManager && !v.isCurrent && <Button size="sm" variant="ghost" onClick={() => restore(v.id)}>{tr().fm.restore}</Button>}
           </li>
         ))}
       </ul>

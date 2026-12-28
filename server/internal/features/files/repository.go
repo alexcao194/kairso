@@ -66,7 +66,15 @@ type Repository interface {
 	MoveFile(ctx context.Context, fileID string, folderID *string) (database.File, error)
 	SetFilePublic(ctx context.Context, fileID string, public bool) (database.File, error)
 	SetFileObject(ctx context.Context, fileID, objectName, contentType string, size int64) (database.File, error)
-	SoftDeleteFile(ctx context.Context, fileID string) error
+	SoftDeleteFile(ctx context.Context, fileID, callerID string) error
+	DeleteFolderTree(ctx context.Context, folderID, callerID string) error
+
+	ListTrash(ctx context.Context, workspaceID string) ([]database.ListFileTrashRow, error)
+	Restore(ctx context.Context, workspaceID string, fileIDs, folderIDs []string) (int64, error)
+	// Purge deletes trashed items for good and returns the stored objects nothing uses any more.
+	Purge(ctx context.Context, workspaceID string, fileIDs, folderIDs []string) ([]string, error)
+	// ListUploaders maps user IDs to names.
+	ListUploaders(ctx context.Context, workspaceID string) (map[string]string, error)
 
 	CreateVersion(ctx context.Context, p CreateVersionParams) (database.FileVersion, error)
 	ListVersions(ctx context.Context, fileID string) ([]database.FileVersion, error)
@@ -79,11 +87,12 @@ type Repository interface {
 }
 
 type repository struct {
+	pool    *pgxpool.Pool
 	queries *database.Queries
 }
 
 func NewRepository(pool *pgxpool.Pool) Repository {
-	return &repository{queries: database.New(pool)}
+	return &repository{pool: pool, queries: database.New(pool)}
 }
 
 func nullableUUID(s *string) (pgtype.UUID, error) {
@@ -306,12 +315,16 @@ func (r *repository) SetFileObject(ctx context.Context, fileID, objectName, cont
 	})
 }
 
-func (r *repository) SoftDeleteFile(ctx context.Context, fileID string) error {
+func (r *repository) SoftDeleteFile(ctx context.Context, fileID, callerID string) error {
 	id, err := pgutil.ParseUUID(fileID)
 	if err != nil {
 		return err
 	}
-	return r.queries.SoftDeleteFile(ctx, id)
+	by, err := pgutil.ParseUUID(callerID)
+	if err != nil {
+		return err
+	}
+	return r.queries.SoftDeleteFile(ctx, database.SoftDeleteFileParams{ID: id, DeletedBy: by})
 }
 
 func (r *repository) CreateVersion(ctx context.Context, p CreateVersionParams) (database.FileVersion, error) {

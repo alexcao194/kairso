@@ -996,6 +996,21 @@ export const getWorkspaceFileManagerSettings = (workspaceId: string, opts?: Requ
 export const putWorkspaceFileManagerSettings = (workspaceId: string, body: S.UpsertFileSettingsRequest, opts?: RequestOptions): Promise<S.FileSettingsResponse> =>
   request<S.FileSettingsResponse>("PUT", `/v1/workspaces/${enc(workspaceId)}/file-manager/settings`, { body, ...opts });
 
+/** GET /v1/workspaces/{workspaceId}/file-manager/trash
+ * List deleted files and folders */
+export const getWorkspaceFileManagerTrash = (workspaceId: string, opts?: RequestOptions): Promise<S.TrashItemResponse[]> =>
+  request<S.TrashItemResponse[]>("GET", `/v1/workspaces/${enc(workspaceId)}/file-manager/trash`, { ...opts });
+
+/** POST /v1/workspaces/{workspaceId}/file-manager/trash/purge
+ * Delete files and folders of the trash for good */
+export const postWorkspaceFileManagerTrashPurge = (workspaceId: string, body: S.TrashRequest, opts?: RequestOptions): Promise<void> =>
+  request<void>("POST", `/v1/workspaces/${enc(workspaceId)}/file-manager/trash/purge`, { body, ...opts });
+
+/** POST /v1/workspaces/{workspaceId}/file-manager/trash/restore
+ * Restore deleted files and folders */
+export const postWorkspaceFileManagerTrashRestore = (workspaceId: string, body: S.TrashRequest, opts?: RequestOptions): Promise<void> =>
+  request<void>("POST", `/v1/workspaces/${enc(workspaceId)}/file-manager/trash/restore`, { body, ...opts });
+
 /** GET /v1/workspaces/{workspaceId}/file-manager/tree
  * Get workspace file tree */
 export const getWorkspaceFileManagerTree = (workspaceId: string, opts?: RequestOptions): Promise<S.TreeResponse> =>
@@ -1010,6 +1025,11 @@ export const deleteWorkspaceFileManager = (workspaceId: string, fileId: string, 
  * Update a file (rename/move/public) */
 export const patchWorkspaceFileManager = (workspaceId: string, fileId: string, body: S.UpdateFileRequest, opts?: RequestOptions): Promise<S.FileResponse> =>
   request<S.FileResponse>("PATCH", `/v1/workspaces/${enc(workspaceId)}/file-manager/${enc(fileId)}`, { body, ...opts });
+
+/** POST /v1/workspaces/{workspaceId}/file-manager/{fileId}/copy
+ * Copy a file into the same folder */
+export const postWorkspaceFileManagerCopy = (workspaceId: string, fileId: string, opts?: RequestOptions): Promise<S.FileResponse> =>
+  request<S.FileResponse>("POST", `/v1/workspaces/${enc(workspaceId)}/file-manager/${enc(fileId)}/copy`, { ...opts });
 
 /** GET /v1/workspaces/{workspaceId}/file-manager/{fileId}/versions
  * List file versions */

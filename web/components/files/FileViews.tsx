@@ -1,6 +1,6 @@
 "use client";
 
-import type { ComponentProps, DragEvent, KeyboardEvent, ReactNode } from "react";
+import type { ComponentProps, DragEvent, KeyboardEvent, MouseEvent, ReactNode } from "react";
 import type { FileResponse, TreeNode } from "@/lib/api/schema";
 import { countFiles, fileEffPublic, fileExt, fileKind, KIND_HUE, type FileIndex, type SortDir, type SortKey } from "@/lib/domain/files";
 import { fmtRelative } from "@/lib/domain/format";
@@ -12,11 +12,15 @@ import { IconChevronDown, IconChevronUp, IconFile, IconFolder, IconGlobe, IconIm
 
 export type MenuItems = ComponentProps<typeof Menu>["items"];
 
+export type ItemKind = "file" | "folder";
+export const itemKey = (kind: ItemKind, id: string) => `${kind}:${id}`;
+
 export type ViewProps = {
   folders: TreeNode[];
   files: FileResponse[];
   idx: FileIndex;
-  selectedId: string | null;
+  /** Keys of the selected items, see itemKey. */
+  selection: ReadonlySet<string>;
   /** Search results span folders: show each item's location. */
   showPath: boolean;
   isManager: boolean;
@@ -24,7 +28,13 @@ export type ViewProps = {
   sort: SortKey;
   dir: SortDir;
   onSort: (key: SortKey) => void;
-  onSelect: (f: FileResponse) => void;
+  /** A click: with Ctrl/Cmd or Shift it extends the selection. */
+  onPick: (e: MouseEvent, kind: ItemKind, id: string) => void;
+  /** The item's checkbox. */
+  onToggle: (kind: ItemKind, id: string) => void;
+  /** Selects everything shown, or nothing. */
+  onToggleAll: () => void;
+  onContext: (e: MouseEvent, kind: ItemKind, id: string) => void;
   onOpen: (f: FileResponse) => void;
   onOpenFolder: (id: string) => void;
   fileMenu: (f: FileResponse) => MenuItems;
@@ -101,8 +111,26 @@ function ItemMenu({ items, label }: { items: MenuItems; label: string }) {
   );
 }
 
+/** Shown on hover, and always where nothing hovers (touch) or something is selected. */
+const reveal = (on: boolean) => (on ? "" : "opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100");
+
+function PickBox({ p, kind, id, name }: { p: ViewProps; kind: ItemKind; id: string; name: string }) {
+  const t = useT().fx;
+  return (
+    <input
+      type="checkbox"
+      aria-label={t.selectFile(name)}
+      checked={p.selection.has(itemKey(kind, id))}
+      onChange={() => p.onToggle(kind, id)}
+      onClick={(e) => e.stopPropagation()}
+      onDoubleClick={(e) => e.stopPropagation()}
+      className="size-4 shrink-0 cursor-pointer accent-[var(--accent)]"
+    />
+  );
+}
+
 const onActivate = (open: () => void) => (e: KeyboardEvent) => {
-  if (e.key === "Enter") {
+  if (e.key === "Enter" && e.target === e.currentTarget) {
     e.preventDefault();
     open();
   }
@@ -124,6 +152,7 @@ export function GridView(p: ViewProps) {
           <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-2.5">
             {p.folders.map((n) => {
               const id = n.id ?? "";
+              const selected = p.selection.has(itemKey("folder", id));
               return (
                 <div
                   key={id}
@@ -135,10 +164,10 @@ export function GridView(p: ViewProps) {
                   onDragOver={(e) => p.onFolderDragOver(e, id)}
                   onDragLeave={p.onFolderDragLeave}
                   onDrop={(e) => p.onFolderDrop(e, id)}
-                  onDoubleClick={() => p.onOpenFolder(id)}
-                  onClick={() => p.onOpenFolder(id)}
+                  onClick={(e) => p.onPick(e, "folder", id)}
+                  onContextMenu={(e) => p.onContext(e, "folder", id)}
                   onKeyDown={onActivate(() => p.onOpenFolder(id))}
-                  className={`group flex h-14 cursor-pointer items-center gap-2.5 rounded-lg bg-surface-sunken px-3 transition-colors hover:bg-hover ${p.dropTarget === id ? "ring-2 ring-accent" : ""}`}
+                  className={`group flex h-14 cursor-pointer items-center gap-2.5 rounded-lg bg-surface-sunken px-3 transition-colors hover:bg-hover ${p.dropTarget === id || selected ? "ring-2 ring-accent" : ""}`}
                 >
                   <FolderGlyph node={n} size={30} />
                   <span className="min-w-0 flex-1">
@@ -147,7 +176,8 @@ export function GridView(p: ViewProps) {
                       {n.kind === "project" ? t.projectFolder : n.kind === "module" ? t.moduleFolder : t.fileCount(countFiles(n))}
                     </span>
                   </span>
-                  <span className="opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+                  <span className={`flex items-center gap-1 ${reveal(selected)}`}>
+                    {n.kind === "custom" && <PickBox p={p} kind="folder" id={id} name={n.name ?? ""} />}
                     <ItemMenu items={p.folderMenu(n)} label={n.name ?? ""} />
                   </span>
                 </div>
@@ -163,7 +193,7 @@ export function GridView(p: ViewProps) {
           <div className="grid grid-cols-[repeat(auto-fill,minmax(176px,1fr))] gap-3">
             {p.files.map((f) => {
               const kind = fileKind(f);
-              const selected = p.selectedId === f.id;
+              const selected = p.selection.has(itemKey("file", f.id));
               return (
                 <div
                   key={f.id}
@@ -173,7 +203,8 @@ export function GridView(p: ViewProps) {
                   aria-pressed={selected}
                   draggable={p.isManager}
                   onDragStart={(e) => p.onFileDragStart(e, f)}
-                  onClick={() => p.onSelect(f)}
+                  onClick={(e) => p.onPick(e, "file", f.id)}
+                  onContextMenu={(e) => p.onContext(e, "file", f.id)}
                   onDoubleClick={() => p.onOpen(f)}
                   onKeyDown={onActivate(() => p.onOpen(f))}
                   className={`group flex cursor-pointer flex-col overflow-hidden rounded-lg bg-surface-sunken transition-colors hover:bg-hover ${selected ? "ring-2 ring-accent" : ""}`}
@@ -185,8 +216,9 @@ export function GridView(p: ViewProps) {
                     ) : (
                       <FileGlyph file={f} size={52} />
                     )}
-                    <span className="absolute left-2 top-2"><ExtBadge file={f} /></span>
-                    <span className="absolute right-1.5 top-1.5 rounded-md bg-surface/90 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+                    <span className="absolute bottom-2 left-2"><ExtBadge file={f} /></span>
+                    <span className={`absolute left-2 top-2 grid size-6 place-items-center rounded-md bg-surface/90 ${reveal(selected)}`}><PickBox p={p} kind="file" id={f.id} name={f.name} /></span>
+                    <span className={`absolute right-1.5 top-1.5 rounded-md bg-surface/90 ${reveal(false)}`}>
                       <ItemMenu items={p.fileMenu(f)} label={f.name} />
                     </span>
                   </div>
@@ -225,14 +257,26 @@ function SortHeader({ k, label, p, className = "" }: { k: SortKey; label: string
 
 export function ListView(p: ViewProps) {
   const t = useT().fx;
+  const pickable = p.files.length + p.folders.filter((n) => n.kind === "custom").length;
   return (
     <table className="w-full min-w-[720px] border-collapse text-[14px]">
       <thead className="sticky top-0 z-10 bg-surface text-left text-[12px] font-medium text-ink-faint">
         <tr className="h-thead border-b border-line">
-          <SortHeader k="name" label={t.colName} p={p} className="pl-3" />
+          <th className="w-10 pl-3">
+            <input
+              type="checkbox"
+              aria-label={t.selectAll}
+              checked={pickable > 0 && p.selection.size === pickable}
+              disabled={!pickable}
+              onChange={p.onToggleAll}
+              className="block size-4 cursor-pointer accent-[var(--accent)]"
+            />
+          </th>
+          <SortHeader k="name" label={t.colName} p={p} />
           <SortHeader k="type" label={t.colType} p={p} className="w-32" />
           <SortHeader k="size" label={t.colSize} p={p} className="w-24 text-right" />
           <SortHeader k="updated" label={t.colUpdated} p={p} className="w-36" />
+          <th className="w-36 px-2 max-xl:hidden">{t.uploader}</th>
           <th className="w-28 px-2">{t.colSharing}</th>
           <th className="w-10" />
         </tr>
@@ -240,6 +284,7 @@ export function ListView(p: ViewProps) {
       <tbody>
         {p.folders.map((n) => {
           const id = n.id ?? "";
+          const selected = p.selection.has(itemKey("folder", id));
           return (
             <tr
               key={id}
@@ -250,11 +295,13 @@ export function ListView(p: ViewProps) {
               onDragOver={(e) => p.onFolderDragOver(e, id)}
               onDragLeave={p.onFolderDragLeave}
               onDrop={(e) => p.onFolderDrop(e, id)}
-              onClick={() => p.onOpenFolder(id)}
+              onClick={(e) => p.onPick(e, "folder", id)}
+                  onContextMenu={(e) => p.onContext(e, "folder", id)}
               onKeyDown={onActivate(() => p.onOpenFolder(id))}
-              className={`group h-row cursor-pointer border-b border-line-row hover:bg-row-hover ${p.dropTarget === id ? "bg-accent-soft" : ""}`}
+              className={`group h-row cursor-pointer border-b border-line-row hover:bg-row-hover ${p.dropTarget === id || selected ? "bg-accent-soft" : ""}`}
             >
-              <td className="px-3">
+              <td className="pl-3">{n.kind === "custom" && <span className={`flex items-center ${reveal(selected)}`}><PickBox p={p} kind="folder" id={id} name={n.name ?? ""} /></span>}</td>
+              <td className="px-2">
                 <span className="flex items-center gap-2.5">
                   <FolderGlyph node={n} size={24} />
                   <span className="truncate font-medium text-ink">{n.name}</span>
@@ -263,13 +310,14 @@ export function ListView(p: ViewProps) {
               <td className="px-2 text-ink-2">{n.kind === "project" ? t.projectFolder : n.kind === "module" ? t.moduleFolder : t.foldersHeading}</td>
               <td className="px-2 text-right tabular-nums text-[13px] text-ink-faint">{t.fileCount(countFiles(n))}</td>
               <td className="px-2 text-ink-faint">—</td>
+              <td className="px-2 max-xl:hidden" />
               <td className="px-2" />
-              <td className="px-1 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"><ItemMenu items={p.folderMenu(n)} label={n.name ?? ""} /></td>
+              <td className={`px-1 ${reveal(false)}`}><ItemMenu items={p.folderMenu(n)} label={n.name ?? ""} /></td>
             </tr>
           );
         })}
         {p.files.map((f) => {
-          const selected = p.selectedId === f.id;
+          const selected = p.selection.has(itemKey("file", f.id));
           const eff = fileEffPublic(p.idx, f);
           return (
             <tr
@@ -279,12 +327,14 @@ export function ListView(p: ViewProps) {
               aria-selected={selected}
               draggable={p.isManager}
               onDragStart={(e) => p.onFileDragStart(e, f)}
-              onClick={() => p.onSelect(f)}
+              onClick={(e) => p.onPick(e, "file", f.id)}
+                  onContextMenu={(e) => p.onContext(e, "file", f.id)}
               onDoubleClick={() => p.onOpen(f)}
               onKeyDown={onActivate(() => p.onOpen(f))}
               className={`group h-row cursor-pointer border-b border-line-row ${selected ? "bg-accent-soft" : "hover:bg-row-hover"}`}
             >
-              <td className="px-3">
+              <td className="pl-3"><span className={`flex items-center ${reveal(selected)}`}><PickBox p={p} kind="file" id={f.id} name={f.name} /></span></td>
+              <td className="px-2">
                 <span className="flex min-w-0 items-center gap-2.5">
                   <FileGlyph file={f} size={24} />
                   <span className="min-w-0">
@@ -296,6 +346,7 @@ export function ListView(p: ViewProps) {
               <td className="px-2 text-ink-2">{t.kind[fileKind(f)]}</td>
               <td className="px-2 text-right tabular-nums text-[13px] text-ink-2">{fmtBytes(f.sizeBytes)}</td>
               <td className="px-2 text-ink-2">{fmtRelative(f.updatedAt)}</td>
+              <td className="max-w-36 truncate px-2 text-ink-2 max-xl:hidden">{f.createdByName || "—"}</td>
               <td className="px-2">
                 {f.isPublic ? (
                   <span className={`inline-flex items-center gap-1 text-[13px] ${eff ? "text-(--green)" : "text-(--amber)"}`} title={eff ? undefined : t.publicHidden}>
@@ -305,7 +356,7 @@ export function ListView(p: ViewProps) {
                   <span className="text-[13px] text-ink-faint">{t.private}</span>
                 )}
               </td>
-              <td className="px-1 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"><ItemMenu items={p.fileMenu(f)} label={f.name} /></td>
+              <td className={`px-1 ${reveal(false)}`}><ItemMenu items={p.fileMenu(f)} label={f.name} /></td>
             </tr>
           );
         })}
@@ -328,7 +379,7 @@ export function GalleryView(p: ViewProps) {
   return (
     <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-2">
       {media.map((f) => {
-        const selected = p.selectedId === f.id;
+        const selected = p.selection.has(itemKey("file", f.id));
         const video = fileKind(f) === "video";
         return (
           <div
@@ -339,7 +390,8 @@ export function GalleryView(p: ViewProps) {
             aria-pressed={selected}
             draggable={p.isManager}
             onDragStart={(e) => p.onFileDragStart(e, f)}
-            onClick={() => p.onSelect(f)}
+            onClick={(e) => p.onPick(e, "file", f.id)}
+                  onContextMenu={(e) => p.onContext(e, "file", f.id)}
             onDoubleClick={() => p.onOpen(f)}
             onKeyDown={onActivate(() => p.onOpen(f))}
             className={`group relative aspect-square cursor-pointer overflow-hidden rounded-lg bg-surface-sunken ${selected ? "ring-2 ring-accent" : ""}`}
@@ -358,7 +410,8 @@ export function GalleryView(p: ViewProps) {
             <span className="absolute inset-x-0 bottom-0 truncate bg-(--scrim) px-2.5 py-1.5 text-[13px] font-medium text-white opacity-0 transition-opacity group-hover:opacity-100">
               {f.name}
             </span>
-            <span className="absolute right-1.5 top-1.5 rounded-md bg-surface/90 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+            <span className={`absolute left-2 top-2 grid size-6 place-items-center rounded-md bg-surface/90 ${reveal(selected)}`}><PickBox p={p} kind="file" id={f.id} name={f.name} /></span>
+            <span className={`absolute right-1.5 top-1.5 rounded-md bg-surface/90 ${reveal(false)}`}>
               <ItemMenu items={p.fileMenu(f)} label={f.name} />
             </span>
           </div>

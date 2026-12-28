@@ -37,6 +37,7 @@ func invalid(format string, a ...any) error { return ValidationError{Msg: fmt.Sp
 type Storage interface {
 	PresignPutObject(ctx context.Context, input storage.PresignPutInput) (storage.PresignPutOutput, error)
 	ObjectURL(objectName string) string
+	RemoveObject(ctx context.Context, objectName string) error
 }
 
 type Service struct {
@@ -172,11 +173,15 @@ func (s *Service) GetTree(ctx context.Context, workspaceID, callerID string) (*T
 	if err != nil {
 		return nil, err
 	}
-	tree := s.buildTree(folders, fileRows, nil)
+	names, err := s.repo.ListUploaders(ctx, workspaceID)
+	if err != nil {
+		return nil, err
+	}
+	tree := s.buildTree(folders, fileRows, nil, names)
 	return &tree, nil
 }
 
-func (s *Service) buildTree(folders []database.FileFolder, fileRows []database.File, publicOnly map[string]bool) TreeResponse {
+func (s *Service) buildTree(folders []database.FileFolder, fileRows []database.File, publicOnly map[string]bool, uploaders map[string]string) TreeResponse {
 	nodes := make(map[string]*TreeNode, len(folders))
 	order := make([]*TreeNode, 0, len(folders))
 	for i := range folders {
@@ -208,6 +213,7 @@ func (s *Service) buildTree(folders []database.FileFolder, fileRows []database.F
 			continue
 		}
 		fr := fileResponse(f, s.url(f.ObjectName))
+		fr.CreatedByName = uploaders[pgutil.UUIDToString(f.CreatedBy)]
 		if fr.FolderID == nil {
 			rootFiles = append(rootFiles, fr)
 			continue

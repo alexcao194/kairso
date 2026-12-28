@@ -2269,6 +2269,8 @@ struct FeedbackSummaryResponse: Codable, Hashable, Sendable {
 struct FileResponse: Codable, Hashable, Sendable {
     var contentType: String?
     var createdAt: String?
+    /// CreatedByName is who uploaded the file; only in the workspace tree.
+    var createdByName: String?
     var folderId: String?
     var id: String?
     var isPublic: Bool?
@@ -2277,9 +2279,10 @@ struct FileResponse: Codable, Hashable, Sendable {
     var updatedAt: String?
     var url: String?
 
-    init(contentType: String? = nil, createdAt: String? = nil, folderId: String? = nil, id: String? = nil, isPublic: Bool? = nil, name: String? = nil, sizeBytes: Int? = nil, updatedAt: String? = nil, url: String? = nil) {
+    init(contentType: String? = nil, createdAt: String? = nil, createdByName: String? = nil, folderId: String? = nil, id: String? = nil, isPublic: Bool? = nil, name: String? = nil, sizeBytes: Int? = nil, updatedAt: String? = nil, url: String? = nil) {
         self.contentType = contentType
         self.createdAt = createdAt
+        self.createdByName = createdByName
         self.folderId = folderId
         self.id = id
         self.isPublic = isPublic
@@ -2303,14 +2306,20 @@ struct FileSettingsResponse: Codable, Hashable, Sendable {
 struct FileVersionResponse: Codable, Hashable, Sendable {
     var contentType: String?
     var createdAt: String?
+    /// CreatedByName is who uploaded the version.
+    var createdByName: String?
     var id: String?
+    /// IsCurrent marks the version the file shows now.
+    var isCurrent: Bool?
     var sizeBytes: Int?
     var url: String?
 
-    init(contentType: String? = nil, createdAt: String? = nil, id: String? = nil, sizeBytes: Int? = nil, url: String? = nil) {
+    init(contentType: String? = nil, createdAt: String? = nil, createdByName: String? = nil, id: String? = nil, isCurrent: Bool? = nil, sizeBytes: Int? = nil, url: String? = nil) {
         self.contentType = contentType
         self.createdAt = createdAt
+        self.createdByName = createdByName
         self.id = id
+        self.isCurrent = isCurrent
         self.sizeBytes = sizeBytes
         self.url = url
     }
@@ -5547,6 +5556,42 @@ struct TokenResponse: Codable, Hashable, Sendable {
     init(accessToken: String? = nil, refreshToken: String? = nil) {
         self.accessToken = accessToken
         self.refreshToken = refreshToken
+    }
+}
+
+struct TrashItemResponse: Codable, Hashable, Sendable {
+    var contentType: String?
+    var deletedAt: String?
+    var deletedByName: String?
+    /// FileCount is the number of files in a folder.
+    var fileCount: Int?
+    var id: String?
+    var kind: String?
+    /// Location is the name of the folder it was in; empty for the top level.
+    var location: String?
+    var name: String?
+    var sizeBytes: Int?
+
+    init(contentType: String? = nil, deletedAt: String? = nil, deletedByName: String? = nil, fileCount: Int? = nil, id: String? = nil, kind: String? = nil, location: String? = nil, name: String? = nil, sizeBytes: Int? = nil) {
+        self.contentType = contentType
+        self.deletedAt = deletedAt
+        self.deletedByName = deletedByName
+        self.fileCount = fileCount
+        self.id = id
+        self.kind = kind
+        self.location = location
+        self.name = name
+        self.sizeBytes = sizeBytes
+    }
+}
+
+struct TrashRequest: Codable, Hashable, Sendable {
+    var fileIds: [String]?
+    var folderIds: [String]?
+
+    init(fileIds: [String]? = nil, folderIds: [String]? = nil) {
+        self.fileIds = fileIds
+        self.folderIds = folderIds
     }
 }
 

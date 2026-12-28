@@ -1873,6 +1873,10 @@ definitions:
       createdAt:
         format: date-time
         type: string
+      createdByName:
+        description: CreatedByName is who uploaded the file; only in the workspace
+          tree.
+        type: string
       folderId:
         type: string
       id:
@@ -1903,8 +1907,14 @@ definitions:
       createdAt:
         format: date-time
         type: string
+      createdByName:
+        description: CreatedByName is who uploaded the version.
+        type: string
       id:
         type: string
+      isCurrent:
+        description: IsCurrent marks the version the file shows now.
+        type: boolean
       sizeBytes:
         type: integer
       url:
@@ -5356,6 +5366,45 @@ definitions:
         type: string
       refreshToken:
         type: string
+    type: object
+  TrashItemResponse:
+    properties:
+      contentType:
+        type: string
+      deletedAt:
+        format: date-time
+        type: string
+      deletedByName:
+        type: string
+      fileCount:
+        description: FileCount is the number of files in a folder.
+        type: integer
+      id:
+        type: string
+      kind:
+        enum:
+        - file
+        - folder
+        type: string
+      location:
+        description: Location is the name of the folder it was in; empty for the top
+          level.
+        type: string
+      name:
+        type: string
+      sizeBytes:
+        type: integer
+    type: object
+  TrashRequest:
+    properties:
+      fileIds:
+        items:
+          type: string
+        type: array
+      folderIds:
+        items:
+          type: string
+        type: array
     type: object
   TreeNode:
     properties:
@@ -11043,6 +11092,31 @@ paths:
       summary: Update a file (rename/move/public)
       tags:
       - Files
+  /v1/workspaces/{workspaceId}/file-manager/{fileId}/copy:
+    post:
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: File ID
+        in: path
+        name: fileId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/FileResponse'
+      security:
+      - BearerAuth: []
+      summary: Copy a file into the same folder
+      tags:
+      - Files
   /v1/workspaces/{workspaceId}/file-manager/{fileId}/versions:
     get:
       parameters:
@@ -11286,6 +11360,76 @@ paths:
       security:
       - BearerAuth: []
       summary: Update workspace file settings
+      tags:
+      - Files
+  /v1/workspaces/{workspaceId}/file-manager/trash:
+    get:
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/TrashItemResponse'
+            type: array
+      security:
+      - BearerAuth: []
+      summary: List deleted files and folders
+      tags:
+      - Files
+  /v1/workspaces/{workspaceId}/file-manager/trash/purge:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Items
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/TrashRequest'
+      responses:
+        "204":
+          description: No Content
+      security:
+      - BearerAuth: []
+      summary: Delete files and folders of the trash for good
+      tags:
+      - Files
+  /v1/workspaces/{workspaceId}/file-manager/trash/restore:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Workspace ID
+        in: path
+        name: workspaceId
+        required: true
+        type: string
+      - description: Items
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/TrashRequest'
+      responses:
+        "204":
+          description: No Content
+      security:
+      - BearerAuth: []
+      summary: Restore deleted files and folders
       tags:
       - Files
   /v1/workspaces/{workspaceId}/file-manager/tree:

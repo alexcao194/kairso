@@ -81,6 +81,14 @@ class ApiClient(
         }
     }
 
+    /** Like [download], straight to [file]: for files that may not fit in memory. */
+    suspend fun downloadTo(url: String, file: java.io.File): Unit = withContext(Dispatchers.IO) {
+        okHttp.newCall(Request.Builder().url(url).build()).execute().use { r ->
+            if (!r.isSuccessful) throw ApiException(r.code, "Download failed (${r.code})")
+            file.outputStream().use { out -> r.body.byteStream().copyTo(out) }
+        }
+    }
+
     fun url(path: String, query: List<Pair<String, Any?>> = emptyList()): HttpUrl {
         val base = (session.current.serverUrl.trimEnd('/') + "/api/proxy" + path).toHttpUrl().newBuilder()
         for ((k, v) in query) {

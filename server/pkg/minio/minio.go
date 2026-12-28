@@ -232,3 +232,8 @@ func (c *Client) Ping(ctx context.Context) error {
 	}
 	return nil
 }
+
+// RemoveObject deletes an object; one that does not exist is not an error.
+func (c *Client) RemoveObject(ctx context.Context, objectName string) error {
+	return c.client.RemoveObject(ctx, c.bucket, objectName, miniogo.RemoveObjectOptions{})
+}
